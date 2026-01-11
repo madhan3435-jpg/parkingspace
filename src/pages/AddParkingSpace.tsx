@@ -1,0 +1,332 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { MainLayout } from "@/components/layout/MainLayout";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, MapPin, ArrowLeft } from "lucide-react";
+
+interface City {
+  id: string;
+  name: string;
+  state: string;
+}
+
+const AddParkingSpace = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  
+  const [loading, setLoading] = useState(false);
+  const [cities, setCities] = useState<City[]>([]);
+  
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    address: "",
+    city_id: "",
+    latitude: "",
+    longitude: "",
+    hourly_rate: "",
+    total_slots: "1",
+    is_covered: false,
+    has_cctv: false,
+    has_ev_charging: false,
+    operating_hours_start: "08:00",
+    operating_hours_end: "22:00",
+  });
+
+  useEffect(() => {
+    fetchCities();
+  }, []);
+
+  const fetchCities = async () => {
+    const { data } = await supabase
+      .from("cities")
+      .select("*")
+      .eq("is_active", true)
+      .order("name");
+    
+    if (data) setCities(data);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    const { error } = await supabase.from("parking_spaces").insert({
+      owner_id: user?.id,
+      name: formData.name,
+      description: formData.description,
+      address: formData.address,
+      city_id: formData.city_id,
+      latitude: parseFloat(formData.latitude) || 0,
+      longitude: parseFloat(formData.longitude) || 0,
+      hourly_rate: parseFloat(formData.hourly_rate),
+      total_slots: parseInt(formData.total_slots),
+      available_slots: parseInt(formData.total_slots),
+      is_covered: formData.is_covered,
+      has_cctv: formData.has_cctv,
+      has_ev_charging: formData.has_ev_charging,
+      operating_hours_start: formData.operating_hours_start,
+      operating_hours_end: formData.operating_hours_end,
+      status: "pending",
+    });
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Success!",
+        description: "Your parking space has been submitted for review.",
+      });
+      navigate("/owner/dashboard");
+    }
+
+    setLoading(false);
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  return (
+    <MainLayout>
+      <div className="container max-w-2xl py-8">
+        <Button
+          variant="ghost"
+          className="mb-6"
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                <MapPin className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle>Add Parking Space</CardTitle>
+                <CardDescription>
+                  List your parking space and start earning
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Basic Info */}
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Parking Space Name *</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    placeholder="e.g., Downtown Secure Parking"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe your parking space..."
+                    value={formData.description}
+                    onChange={handleChange}
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="address">Full Address *</Label>
+                  <Input
+                    id="address"
+                    name="address"
+                    placeholder="Street address, landmark"
+                    value={formData.address}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="city_id">City *</Label>
+                  <select
+                    id="city_id"
+                    name="city_id"
+                    value={formData.city_id}
+                    onChange={handleChange}
+                    required
+                    className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="">Select a city</option>
+                    {cities.map((city) => (
+                      <option key={city.id} value={city.id}>
+                        {city.name}, {city.state}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="latitude">Latitude</Label>
+                    <Input
+                      id="latitude"
+                      name="latitude"
+                      type="number"
+                      step="any"
+                      placeholder="19.0760"
+                      value={formData.latitude}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="longitude">Longitude</Label>
+                    <Input
+                      id="longitude"
+                      name="longitude"
+                      type="number"
+                      step="any"
+                      placeholder="72.8777"
+                      value={formData.longitude}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Pricing & Capacity */}
+              <div className="space-y-4">
+                <h3 className="font-semibold">Pricing & Capacity</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="hourly_rate">Hourly Rate (₹) *</Label>
+                    <Input
+                      id="hourly_rate"
+                      name="hourly_rate"
+                      type="number"
+                      min="1"
+                      placeholder="50"
+                      value={formData.hourly_rate}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="total_slots">Total Slots *</Label>
+                    <Input
+                      id="total_slots"
+                      name="total_slots"
+                      type="number"
+                      min="1"
+                      placeholder="10"
+                      value={formData.total_slots}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="operating_hours_start">Opens At</Label>
+                    <Input
+                      id="operating_hours_start"
+                      name="operating_hours_start"
+                      type="time"
+                      value={formData.operating_hours_start}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="operating_hours_end">Closes At</Label>
+                    <Input
+                      id="operating_hours_end"
+                      name="operating_hours_end"
+                      type="time"
+                      value={formData.operating_hours_end}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Amenities */}
+              <div className="space-y-4">
+                <h3 className="font-semibold">Amenities</h3>
+                <div className="space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="is_covered"
+                      checked={formData.is_covered}
+                      onCheckedChange={(checked) =>
+                        setFormData((prev) => ({ ...prev, is_covered: checked as boolean }))
+                      }
+                    />
+                    <label htmlFor="is_covered" className="text-sm">
+                      Covered Parking
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="has_cctv"
+                      checked={formData.has_cctv}
+                      onCheckedChange={(checked) =>
+                        setFormData((prev) => ({ ...prev, has_cctv: checked as boolean }))
+                      }
+                    />
+                    <label htmlFor="has_cctv" className="text-sm">
+                      CCTV Surveillance
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="has_ev_charging"
+                      checked={formData.has_ev_charging}
+                      onCheckedChange={(checked) =>
+                        setFormData((prev) => ({ ...prev, has_ev_charging: checked as boolean }))
+                      }
+                    />
+                    <label htmlFor="has_ev_charging" className="text-sm">
+                      EV Charging Available
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Submit for Review
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </MainLayout>
+  );
+};
+
+export default AddParkingSpace;

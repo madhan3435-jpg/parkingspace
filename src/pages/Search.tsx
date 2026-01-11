@@ -1,0 +1,278 @@
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { MainLayout } from "@/components/layout/MainLayout";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
+import { 
+  Search as SearchIcon, 
+  MapPin, 
+  Filter, 
+  Clock, 
+  Star,
+  Car,
+  Shield,
+  Zap,
+  ChevronRight
+} from "lucide-react";
+import { Link } from "react-router-dom";
+
+interface City {
+  id: string;
+  name: string;
+  state: string;
+}
+
+interface ParkingSpace {
+  id: string;
+  name: string;
+  address: string;
+  hourly_rate: number;
+  available_slots: number;
+  total_slots: number;
+  is_covered: boolean;
+  has_cctv: boolean;
+  has_ev_charging: boolean;
+  images: string[];
+  cities: City;
+}
+
+const Search = () => {
+  const [searchParams] = useSearchParams();
+  const cityParam = searchParams.get("city");
+  
+  const [searchQuery, setSearchQuery] = useState("");
+  const [cities, setCities] = useState<City[]>([]);
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetchCities();
+  }, []);
+
+  useEffect(() => {
+    if (cityParam && cities.length > 0) {
+      const matchingCity = cities.find(
+        (c) => c.name.toLowerCase() === cityParam.toLowerCase()
+      );
+      if (matchingCity) {
+        setSelectedCity(matchingCity.id);
+      }
+    }
+  }, [cityParam, cities]);
+
+  useEffect(() => {
+    if (selectedCity) {
+      fetchParkingSpaces();
+    }
+  }, [selectedCity]);
+
+  const fetchCities = async () => {
+    const { data, error } = await supabase
+      .from("cities")
+      .select("*")
+      .eq("is_active", true)
+      .order("name");
+
+    if (!error && data) {
+      setCities(data);
+    }
+  };
+
+  const fetchParkingSpaces = async () => {
+    setLoading(true);
+    let query = supabase
+      .from("parking_spaces")
+      .select(`
+        *,
+        cities (id, name, state)
+      `)
+      .eq("status", "approved");
+
+    if (selectedCity) {
+      query = query.eq("city_id", selectedCity);
+    }
+
+    if (searchQuery) {
+      query = query.or(`name.ilike.%${searchQuery}%,address.ilike.%${searchQuery}%`);
+    }
+
+    const { data, error } = await query.order("available_slots", { ascending: false });
+
+    if (!error && data) {
+      setParkingSpaces(data as ParkingSpace[]);
+    }
+    setLoading(false);
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchParkingSpaces();
+  };
+
+  return (
+    <MainLayout hideFooter>
+      <div className="flex flex-col h-[calc(100vh-4rem)]">
+        {/* Search Header */}
+        <div className="bg-card border-b p-4">
+          <form onSubmit={handleSearch} className="container">
+            <div className="flex flex-col sm:flex-row gap-3">
+              {/* City Selector */}
+              <select
+                value={selectedCity || ""}
+                onChange={(e) => setSelectedCity(e.target.value || null)}
+                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              >
+                <option value="">All Cities</option>
+                {cities.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
+
+              {/* Search Input */}
+              <div className="relative flex-1">
+                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search by location, landmark, or area..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+
+              <Button type="submit" disabled={loading}>
+                <SearchIcon className="mr-2 h-4 w-4" />
+                Search
+              </Button>
+
+              <Button type="button" variant="outline" size="icon">
+                <Filter className="h-4 w-4" />
+              </Button>
+            </div>
+          </form>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 grid lg:grid-cols-2">
+          {/* Results List */}
+          <div className="overflow-y-auto p-4 border-r">
+            <div className="space-y-4">
+              {loading ? (
+                <div className="text-center py-12">
+                  <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                  <p className="text-muted-foreground">Searching parking spots...</p>
+                </div>
+              ) : parkingSpaces.length === 0 ? (
+                <div className="text-center py-12">
+                  <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+                  <h3 className="font-semibold mb-2">No Parking Spots Found</h3>
+                  <p className="text-muted-foreground text-sm mb-4">
+                    {selectedCity
+                      ? "Try searching a different area or adjusting filters"
+                      : "Select a city to see available parking spots"}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Found {parkingSpaces.length} parking spot{parkingSpaces.length !== 1 ? "s" : ""}
+                  </p>
+                  {parkingSpaces.map((space) => (
+                    <Link key={space.id} to={`/parking/${space.id}`}>
+                      <Card className="hover:shadow-card transition-shadow cursor-pointer group">
+                        <CardContent className="p-4">
+                          <div className="flex gap-4">
+                            {/* Thumbnail */}
+                            <div className="h-24 w-24 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
+                              {space.images && space.images.length > 0 ? (
+                                <img
+                                  src={space.images[0]}
+                                  alt={space.name}
+                                  className="h-full w-full object-cover rounded-lg"
+                                />
+                              ) : (
+                                <Car className="h-8 w-8 text-muted-foreground" />
+                              )}
+                            </div>
+
+                            {/* Details */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <h3 className="font-semibold truncate group-hover:text-primary transition-colors">
+                                  {space.name}
+                                </h3>
+                                <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                              </div>
+                              <p className="text-sm text-muted-foreground truncate mb-2">
+                                <MapPin className="inline h-3 w-3 mr-1" />
+                                {space.address}
+                              </p>
+
+                              {/* Amenities */}
+                              <div className="flex gap-2 mb-2">
+                                {space.is_covered && (
+                                  <Badge variant="secondary" className="text-xs">Covered</Badge>
+                                )}
+                                {space.has_cctv && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    <Shield className="h-3 w-3 mr-1" />
+                                    CCTV
+                                  </Badge>
+                                )}
+                                {space.has_ev_charging && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    <Zap className="h-3 w-3 mr-1" />
+                                    EV
+                                  </Badge>
+                                )}
+                              </div>
+
+                              {/* Price & Availability */}
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <span className={`inline-flex h-2 w-2 rounded-full ${
+                                    space.available_slots > 0 ? "bg-success" : "bg-destructive"
+                                  }`} />
+                                  <span className="text-sm">
+                                    {space.available_slots}/{space.total_slots} available
+                                  </span>
+                                </div>
+                                <div className="text-right">
+                                  <span className="font-bold text-primary">₹{space.hourly_rate}</span>
+                                  <span className="text-sm text-muted-foreground">/hr</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  ))}
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Map Placeholder */}
+          <div className="hidden lg:flex items-center justify-center bg-muted/50">
+            <div className="text-center p-8">
+              <MapPin className="h-16 w-16 mx-auto mb-4 text-primary opacity-50" />
+              <h3 className="font-semibold mb-2">Interactive Map Coming Soon</h3>
+              <p className="text-muted-foreground text-sm max-w-xs">
+                We're integrating Google Maps to show parking locations visually. 
+                For now, browse the list on the left.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </MainLayout>
+  );
+};
+
+export default Search;
