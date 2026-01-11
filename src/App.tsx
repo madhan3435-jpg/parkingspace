@@ -14,6 +14,7 @@ import Dashboard from "./pages/Dashboard";
 import Search from "./pages/Search";
 import OwnerDashboard from "./pages/OwnerDashboard";
 import AddParkingSpace from "./pages/AddParkingSpace";
+import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -56,6 +57,16 @@ const App = () => (
               element={
                 <ProtectedRoute allowedRoles={["owner", "admin"]}>
                   <AddParkingSpace />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin Routes */}
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboard />
                 </ProtectedRoute>
               }
             />
