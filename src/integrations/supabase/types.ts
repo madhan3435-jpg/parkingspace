@@ -165,6 +165,36 @@ export type Database = {
           },
         ]
       }
+      page_visits: {
+        Row: {
+          created_at: string | null
+          id: string
+          ip_address: string | null
+          page_path: string
+          referrer: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          ip_address?: string | null
+          page_path: string
+          referrer?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          ip_address?: string | null
+          page_path?: string
+          referrer?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       parking_spaces: {
         Row: {
           address: string
@@ -186,6 +216,7 @@ export type Database = {
           operating_hours_end: string | null
           operating_hours_start: string | null
           owner_id: string
+          parking_type: Database["public"]["Enums"]["parking_type"] | null
           status: Database["public"]["Enums"]["parking_space_status"]
           total_slots: number
           updated_at: string
@@ -210,6 +241,7 @@ export type Database = {
           operating_hours_end?: string | null
           operating_hours_start?: string | null
           owner_id: string
+          parking_type?: Database["public"]["Enums"]["parking_type"] | null
           status?: Database["public"]["Enums"]["parking_space_status"]
           total_slots?: number
           updated_at?: string
@@ -234,6 +266,7 @@ export type Database = {
           operating_hours_end?: string | null
           operating_hours_start?: string | null
           owner_id?: string
+          parking_type?: Database["public"]["Enums"]["parking_type"] | null
           status?: Database["public"]["Enums"]["parking_space_status"]
           total_slots?: number
           updated_at?: string
@@ -259,6 +292,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          email: string | null
           full_name: string | null
           id: string
           phone: string | null
@@ -268,6 +302,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id?: string
           phone?: string | null
@@ -277,6 +312,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id?: string
           phone?: string | null
@@ -446,6 +482,36 @@ export type Database = {
           },
         ]
       }
+      user_activity_log: {
+        Row: {
+          action: string
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          resource_id: string | null
+          resource_type: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -523,6 +589,7 @@ export type Database = {
         | "completed"
         | "cancelled"
       parking_space_status: "pending" | "approved" | "rejected" | "suspended"
+      parking_type: "paid" | "free" | "government" | "mall"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -659,6 +726,7 @@ export const Constants = {
         "cancelled",
       ],
       parking_space_status: ["pending", "approved", "rejected", "suspended"],
+      parking_type: ["paid", "free", "government", "mall"],
     },
   },
 } as const
