@@ -15,6 +15,7 @@ import Search from "./pages/Search";
 import OwnerDashboard from "./pages/OwnerDashboard";
 import AddParkingSpace from "./pages/AddParkingSpace";
 import AdminDashboard from "./pages/AdminDashboard";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,13 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              }
 
             {/* Owner Routes */}
             <Route

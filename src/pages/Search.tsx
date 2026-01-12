@@ -9,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { 
   Search as SearchIcon, 
   MapPin, 
-  Filter, 
   Clock, 
   Star,
   Car,
@@ -18,6 +17,8 @@ import {
   ChevronRight
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
+import MapView from "@/components/MapView";
 
 interface City {
   id: string;
@@ -29,6 +30,8 @@ interface ParkingSpace {
   id: string;
   name: string;
   address: string;
+  latitude: number;
+  longitude: number;
   hourly_rate: number;
   available_slots: number;
   total_slots: number;
@@ -36,8 +39,16 @@ interface ParkingSpace {
   has_cctv: boolean;
   has_ev_charging: boolean;
   images: string[];
+  parking_type: string | null;
   cities: City;
 }
+
+const defaultFilters: FilterState = {
+  parkingTypes: [],
+  amenities: [],
+  priceRange: [0, 500],
+  onlyAvailable: false,
+};
 
 const Search = () => {
   const [searchParams] = useSearchParams();
@@ -48,6 +59,8 @@ const Search = () => {
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState<FilterState>(defaultFilters);
+  const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchCities();
@@ -65,10 +78,8 @@ const Search = () => {
   }, [cityParam, cities]);
 
   useEffect(() => {
-    if (selectedCity) {
-      fetchParkingSpaces();
-    }
-  }, [selectedCity]);
+    fetchParkingSpaces();
+  }, [selectedCity, filters]);
 
   const fetchCities = async () => {
     const { data, error } = await supabase
@@ -100,6 +111,31 @@ const Search = () => {
       query = query.or(`name.ilike.%${searchQuery}%,address.ilike.%${searchQuery}%`);
     }
 
+    // Apply parking type filters
+    if (filters.parkingTypes.length > 0) {
+      query = query.in("parking_type", filters.parkingTypes as ("paid" | "free" | "government" | "mall")[]);
+    }
+
+    // Apply price range filter
+    query = query.gte("hourly_rate", filters.priceRange[0]);
+    query = query.lte("hourly_rate", filters.priceRange[1]);
+
+    // Apply availability filter
+    if (filters.onlyAvailable) {
+      query = query.gt("available_slots", 0);
+    }
+
+    // Apply amenity filters
+    if (filters.amenities.includes("covered")) {
+      query = query.eq("is_covered", true);
+    }
+    if (filters.amenities.includes("cctv")) {
+      query = query.eq("has_cctv", true);
+    }
+    if (filters.amenities.includes("ev_charging")) {
+      query = query.eq("has_ev_charging", true);
+    }
+
     const { data, error } = await query.order("available_slots", { ascending: false });
 
     if (!error && data) {
@@ -111,6 +147,40 @@ const Search = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     fetchParkingSpaces();
+  };
+
+  const handleRemoveFilter = (type: string, value?: string) => {
+    const newFilters = { ...filters };
+    
+    switch (type) {
+      case "parkingType":
+        newFilters.parkingTypes = newFilters.parkingTypes.filter((t) => t !== value);
+        break;
+      case "amenity":
+        newFilters.amenities = newFilters.amenities.filter((a) => a !== value);
+        break;
+      case "available":
+        newFilters.onlyAvailable = false;
+        break;
+      case "price":
+        newFilters.priceRange = [0, 500];
+        break;
+    }
+    
+    setFilters(newFilters);
+  };
+
+  const getParkingTypeBadge = (type: string | null) => {
+    switch (type) {
+      case "free":
+        return <Badge className="bg-success text-success-foreground">Free</Badge>;
+      case "government":
+        return <Badge variant="secondary">Govt</Badge>;
+      case "mall":
+        return <Badge className="bg-accent text-accent-foreground">Mall</Badge>;
+      default:
+        return <Badge variant="outline">Paid</Badge>;
+    }
   };
 
   return (
@@ -150,10 +220,15 @@ const Search = () => {
                 Search
               </Button>
 
-              <Button type="button" variant="outline" size="icon">
-                <Filter className="h-4 w-4" />
-              </Button>
+              <SearchFilters
+                filters={filters}
+                onFiltersChange={setFilters}
+                onClearFilters={() => setFilters(defaultFilters)}
+              />
             </div>
+            
+            {/* Active Filters */}
+            <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} />
           </form>
         </div>
 
@@ -183,91 +258,99 @@ const Search = () => {
                     Found {parkingSpaces.length} parking spot{parkingSpaces.length !== 1 ? "s" : ""}
                   </p>
                   {parkingSpaces.map((space) => (
-                    <Link key={space.id} to={`/parking/${space.id}`}>
-                      <Card className="hover:shadow-card transition-shadow cursor-pointer group">
-                        <CardContent className="p-4">
-                          <div className="flex gap-4">
-                            {/* Thumbnail */}
-                            <div className="h-24 w-24 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
-                              {space.images && space.images.length > 0 ? (
-                                <img
-                                  src={space.images[0]}
-                                  alt={space.name}
-                                  className="h-full w-full object-cover rounded-lg"
-                                />
-                              ) : (
-                                <Car className="h-8 w-8 text-muted-foreground" />
-                              )}
-                            </div>
-
-                            {/* Details */}
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2">
-                                <h3 className="font-semibold truncate group-hover:text-primary transition-colors">
-                                  {space.name}
-                                </h3>
-                                <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-                              </div>
-                              <p className="text-sm text-muted-foreground truncate mb-2">
-                                <MapPin className="inline h-3 w-3 mr-1" />
-                                {space.address}
-                              </p>
-
-                              {/* Amenities */}
-                              <div className="flex gap-2 mb-2">
-                                {space.is_covered && (
-                                  <Badge variant="secondary" className="text-xs">Covered</Badge>
-                                )}
-                                {space.has_cctv && (
-                                  <Badge variant="secondary" className="text-xs">
-                                    <Shield className="h-3 w-3 mr-1" />
-                                    CCTV
-                                  </Badge>
-                                )}
-                                {space.has_ev_charging && (
-                                  <Badge variant="secondary" className="text-xs">
-                                    <Zap className="h-3 w-3 mr-1" />
-                                    EV
-                                  </Badge>
+                    <div
+                      key={space.id}
+                      onMouseEnter={() => setSelectedSpaceId(space.id)}
+                      onMouseLeave={() => setSelectedSpaceId(null)}
+                    >
+                      <Link to={`/parking/${space.id}`}>
+                        <Card className={`hover:shadow-card transition-shadow cursor-pointer group ${
+                          selectedSpaceId === space.id ? "ring-2 ring-primary" : ""
+                        }`}>
+                          <CardContent className="p-4">
+                            <div className="flex gap-4">
+                              {/* Thumbnail */}
+                              <div className="h-24 w-24 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
+                                {space.images && space.images.length > 0 ? (
+                                  <img
+                                    src={space.images[0]}
+                                    alt={space.name}
+                                    className="h-full w-full object-cover rounded-lg"
+                                  />
+                                ) : (
+                                  <Car className="h-8 w-8 text-muted-foreground" />
                                 )}
                               </div>
 
-                              {/* Price & Availability */}
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <span className={`inline-flex h-2 w-2 rounded-full ${
-                                    space.available_slots > 0 ? "bg-success" : "bg-destructive"
-                                  }`} />
-                                  <span className="text-sm">
-                                    {space.available_slots}/{space.total_slots} available
-                                  </span>
+                              {/* Details */}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <h3 className="font-semibold truncate group-hover:text-primary transition-colors">
+                                      {space.name}
+                                    </h3>
+                                    {getParkingTypeBadge(space.parking_type)}
+                                  </div>
+                                  <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" />
                                 </div>
-                                <div className="text-right">
-                                  <span className="font-bold text-primary">₹{space.hourly_rate}</span>
-                                  <span className="text-sm text-muted-foreground">/hr</span>
+                                <p className="text-sm text-muted-foreground truncate mb-2">
+                                  <MapPin className="inline h-3 w-3 mr-1" />
+                                  {space.address}
+                                </p>
+
+                                {/* Amenities */}
+                                <div className="flex gap-2 mb-2">
+                                  {space.is_covered && (
+                                    <Badge variant="secondary" className="text-xs">Covered</Badge>
+                                  )}
+                                  {space.has_cctv && (
+                                    <Badge variant="secondary" className="text-xs">
+                                      <Shield className="h-3 w-3 mr-1" />
+                                      CCTV
+                                    </Badge>
+                                  )}
+                                  {space.has_ev_charging && (
+                                    <Badge variant="secondary" className="text-xs">
+                                      <Zap className="h-3 w-3 mr-1" />
+                                      EV
+                                    </Badge>
+                                  )}
+                                </div>
+
+                                {/* Price & Availability */}
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className={`inline-flex h-2 w-2 rounded-full ${
+                                      space.available_slots > 0 ? "bg-success" : "bg-destructive"
+                                    }`} />
+                                    <span className="text-sm">
+                                      {space.available_slots}/{space.total_slots} available
+                                    </span>
+                                  </div>
+                                  <div className="text-right">
+                                    <span className="font-bold text-primary">₹{space.hourly_rate}</span>
+                                    <span className="text-sm text-muted-foreground">/hr</span>
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </Link>
+                          </CardContent>
+                        </Card>
+                      </Link>
+                    </div>
                   ))}
                 </>
               )}
             </div>
           </div>
 
-          {/* Map Placeholder */}
-          <div className="hidden lg:flex items-center justify-center bg-muted/50">
-            <div className="text-center p-8">
-              <MapPin className="h-16 w-16 mx-auto mb-4 text-primary opacity-50" />
-              <h3 className="font-semibold mb-2">Interactive Map Coming Soon</h3>
-              <p className="text-muted-foreground text-sm max-w-xs">
-                We're integrating Google Maps to show parking locations visually. 
-                For now, browse the list on the left.
-              </p>
-            </div>
+          {/* Map View */}
+          <div className="hidden lg:block">
+            <MapView
+              parkingSpaces={parkingSpaces}
+              selectedSpaceId={selectedSpaceId}
+              onMarkerClick={setSelectedSpaceId}
+            />
           </div>
         </div>
       </div>

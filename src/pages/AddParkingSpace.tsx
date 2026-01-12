@@ -35,6 +35,7 @@ const AddParkingSpace = () => {
     longitude: "",
     hourly_rate: "",
     total_slots: "1",
+    parking_type: "paid" as "paid" | "free" | "government" | "mall",
     is_covered: false,
     has_cctv: false,
     has_ev_charging: false,
@@ -60,7 +61,7 @@ const AddParkingSpace = () => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.from("parking_spaces").insert({
+    const { error } = await supabase.from("parking_spaces").insert([{
       owner_id: user?.id,
       name: formData.name,
       description: formData.description,
@@ -71,13 +72,14 @@ const AddParkingSpace = () => {
       hourly_rate: parseFloat(formData.hourly_rate),
       total_slots: parseInt(formData.total_slots),
       available_slots: parseInt(formData.total_slots),
+      parking_type: formData.parking_type,
       is_covered: formData.is_covered,
       has_cctv: formData.has_cctv,
       has_ev_charging: formData.has_ev_charging,
       operating_hours_start: formData.operating_hours_start,
       operating_hours_end: formData.operating_hours_end,
       status: "pending",
-    });
+    }]);
 
     if (error) {
       toast({
@@ -215,6 +217,38 @@ const AddParkingSpace = () => {
                       onChange={handleChange}
                     />
                   </div>
+                </div>
+              </div>
+
+              {/* Parking Type */}
+              <div className="space-y-4">
+                <h3 className="font-semibold">Parking Type</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { value: "paid", label: "Paid" },
+                    { value: "free", label: "Free" },
+                    { value: "government", label: "Government" },
+                    { value: "mall", label: "Mall" },
+                  ].map((type) => (
+                    <label
+                      key={type.value}
+                      className={`flex items-center justify-center p-3 border rounded-lg cursor-pointer transition-colors ${
+                        formData.parking_type === type.value
+                          ? "border-primary bg-primary/5 text-primary"
+                          : "border-border hover:border-primary/50"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="parking_type"
+                        value={type.value}
+                        checked={formData.parking_type === type.value}
+                        onChange={handleChange}
+                        className="sr-only"
+                      />
+                      <span className="text-sm font-medium">{type.label}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
 
