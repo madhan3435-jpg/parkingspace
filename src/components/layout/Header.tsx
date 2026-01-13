@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Car, Menu, X, User, LogOut } from "lucide-react";
+import { Car, Menu, X, User, LogOut, Shield } from "lucide-react";
 import { useState } from "react";
 import {
   DropdownMenu,
@@ -64,13 +65,30 @@ export const Header = () => {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
+                  {role === 'admin' && <Shield className="h-4 w-4 text-emerald-500" />}
                   <User className="h-4 w-4" />
                   <span className="max-w-[100px] truncate">
                     {user.user_metadata?.full_name || user.email}
                   </span>
+                  {role === 'admin' && (
+                    <Badge className="ml-1 bg-emerald-500/10 text-emerald-500 text-xs py-0">
+                      Admin
+                    </Badge>
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
+                {role === 'admin' && (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link to="/admin" className="cursor-pointer font-medium text-emerald-600">
+                        <Shield className="mr-2 h-4 w-4" />
+                        Admin Dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
                 <DropdownMenuItem asChild>
                   <Link to={getDashboardLink()} className="cursor-pointer">
                     Dashboard
