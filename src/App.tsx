@@ -50,6 +50,7 @@ const App = () => (
                   <Profile />
                 </ProtectedRoute>
               }
+            />
 
             {/* Owner Routes */}
             <Route
