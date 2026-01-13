@@ -32,17 +32,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchUserRole = async (userId: string) => {
     try {
+      // Fetch all roles for user - may have multiple (e.g., owner + admin)
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", userId)
-        .maybeSingle();
+        .eq("user_id", userId);
 
       if (error) {
         console.error("Error fetching user role:", error);
         return null;
       }
-      return data?.role as AppRole | null;
+      
+      if (!data || data.length === 0) return null;
+      
+      // Prioritize admin role if user has multiple roles
+      const roles = data.map(r => r.role as AppRole);
+      if (roles.includes('admin')) return 'admin';
+      if (roles.includes('owner')) return 'owner';
+      return roles[0];
     } catch (error) {
       console.error("Error fetching user role:", error);
       return null;
