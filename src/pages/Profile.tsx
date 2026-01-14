@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User, Mail, Phone, ArrowLeft, Save } from "lucide-react";
+import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield } from "lucide-react";
+import OwnerVerification from "@/components/OwnerVerification";
 
 interface ProfileData {
   id: string;
@@ -17,6 +19,10 @@ interface ProfileData {
   phone: string | null;
   email: string | null;
   avatar_url: string | null;
+  phone_verified: boolean;
+  govt_id_type: string | null;
+  govt_id_number: string | null;
+  govt_id_verified: boolean;
 }
 
 const Profile = () => {
@@ -47,7 +53,7 @@ const Profile = () => {
       .from("profiles")
       .select("*")
       .eq("user_id", user?.id)
-      .single();
+      .maybeSingle();
 
     if (!error && data) {
       setProfile(data);
@@ -137,86 +143,116 @@ const Profile = () => {
           Back
         </Button>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-4 mb-2">
-              <Avatar className="h-16 w-16">
-                <AvatarImage src={profile?.avatar_url || undefined} />
-                <AvatarFallback className="text-lg bg-primary text-primary-foreground">
-                  {getInitials(formData.full_name)}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <CardTitle>My Profile</CardTitle>
-                <CardDescription>
-                  Manage your personal information
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Full Name */}
-              <div className="space-y-2">
-                <Label htmlFor="full_name" className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-muted-foreground" />
-                  Full Name
-                </Label>
-                <Input
-                  id="full_name"
-                  name="full_name"
-                  placeholder="Enter your full name"
-                  value={formData.full_name}
-                  onChange={handleChange}
-                />
-              </div>
+        <div className="flex items-center gap-4 mb-6">
+          <Avatar className="h-16 w-16">
+            <AvatarImage src={profile?.avatar_url || undefined} />
+            <AvatarFallback className="text-lg bg-primary text-primary-foreground">
+              {getInitials(formData.full_name)}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <h1 className="text-2xl font-bold">My Profile</h1>
+            <p className="text-muted-foreground">
+              Manage your personal information and verification
+            </p>
+          </div>
+        </div>
 
-              {/* Email */}
-              <div className="space-y-2">
-                <Label htmlFor="email" className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  Email Address
-                </Label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="your.email@gmail.com"
-                  value={formData.email}
-                  onChange={handleChange}
-                />
-                <p className="text-xs text-muted-foreground">
-                  This is the email address you use to sign in: {user?.email}
-                </p>
-              </div>
+        <Tabs defaultValue="profile" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="profile" className="flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="verification" className="flex items-center gap-2">
+              <Shield className="h-4 w-4" />
+              Verification
+            </TabsTrigger>
+          </TabsList>
 
-              {/* Phone Number */}
-              <div className="space-y-2">
-                <Label htmlFor="phone" className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  Phone Number
-                </Label>
-                <Input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  placeholder="+91 98765 43210"
-                  value={formData.phone}
-                  onChange={handleChange}
-                />
-              </div>
+          <TabsContent value="profile">
+            <Card>
+              <CardHeader>
+                <CardTitle>Personal Information</CardTitle>
+                <CardDescription>Update your profile details</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Full Name */}
+                  <div className="space-y-2">
+                    <Label htmlFor="full_name" className="flex items-center gap-2">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      Full Name
+                    </Label>
+                    <Input
+                      id="full_name"
+                      name="full_name"
+                      placeholder="Enter your full name"
+                      value={formData.full_name}
+                      onChange={handleChange}
+                    />
+                  </div>
 
-              <Button type="submit" className="w-full" disabled={saving}>
-                {saving ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Save className="mr-2 h-4 w-4" />
-                )}
-                Save Changes
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+                  {/* Email */}
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
+                      Email Address
+                    </Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      placeholder="your.email@gmail.com"
+                      value={formData.email}
+                      onChange={handleChange}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      This is the email address you use to sign in: {user?.email}
+                    </p>
+                  </div>
+
+                  {/* Phone Number */}
+                  <div className="space-y-2">
+                    <Label htmlFor="phone" className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-muted-foreground" />
+                      Phone Number
+                    </Label>
+                    <Input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      placeholder="+91 98765 43210"
+                      value={formData.phone}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <Button type="submit" className="w-full" disabled={saving}>
+                    {saving ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="mr-2 h-4 w-4" />
+                    )}
+                    Save Changes
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="verification">
+            <OwnerVerification
+              userId={user?.id || ""}
+              phoneVerified={profile?.phone_verified || false}
+              govtIdVerified={profile?.govt_id_verified || false}
+              govtIdType={profile?.govt_id_type || null}
+              govtIdNumber={profile?.govt_id_number || null}
+              phone={profile?.phone || null}
+              onUpdate={fetchProfile}
+            />
+          </TabsContent>
+        </Tabs>
       </div>
     </MainLayout>
   );

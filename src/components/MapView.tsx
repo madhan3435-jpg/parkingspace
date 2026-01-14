@@ -33,10 +33,10 @@ const containerStyle = {
   height: "100%",
 };
 
-// Default center (Mumbai, India)
+// Default center (Hyderabad, India)
 const defaultCenter = {
-  lat: 19.076,
-  lng: 72.8777,
+  lat: 17.385,
+  lng: 78.4867,
 };
 
 const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapViewProps) => {
@@ -247,9 +247,21 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapV
                   </Badge>
                 )}
               </div>
-              <Button size="sm" className="w-full" asChild>
-                <Link to={`/parking/${selectedMarker.id}`}>View Details</Link>
-              </Button>
+              <div className="flex gap-2">
+                <Button size="sm" className="flex-1" asChild>
+                  <Link to={`/parking/${selectedMarker.id}`}>View Details</Link>
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => {
+                    const url = `https://www.google.com/maps/dir/?api=1&destination=${selectedMarker.latitude},${selectedMarker.longitude}`;
+                    window.open(url, "_blank");
+                  }}
+                >
+                  <Navigation className="h-4 w-4" />
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </InfoWindow>

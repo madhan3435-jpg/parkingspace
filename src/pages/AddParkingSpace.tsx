@@ -34,8 +34,12 @@ const AddParkingSpace = () => {
     latitude: "",
     longitude: "",
     hourly_rate: "",
+    min_hourly_rate: "",
+    max_hourly_rate: "",
     total_slots: "1",
-    parking_type: "paid" as "paid" | "free" | "government" | "mall",
+    car_capacity: "",
+    bike_capacity: "",
+    parking_type: "paid" as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant",
     is_covered: false,
     has_cctv: false,
     has_ev_charging: false,
@@ -70,8 +74,12 @@ const AddParkingSpace = () => {
       latitude: parseFloat(formData.latitude) || 0,
       longitude: parseFloat(formData.longitude) || 0,
       hourly_rate: parseFloat(formData.hourly_rate),
+      min_hourly_rate: formData.min_hourly_rate ? parseFloat(formData.min_hourly_rate) : null,
+      max_hourly_rate: formData.max_hourly_rate ? parseFloat(formData.max_hourly_rate) : null,
       total_slots: parseInt(formData.total_slots),
       available_slots: parseInt(formData.total_slots),
+      car_capacity: formData.car_capacity ? parseInt(formData.car_capacity) : 0,
+      bike_capacity: formData.bike_capacity ? parseInt(formData.bike_capacity) : 0,
       parking_type: formData.parking_type,
       is_covered: formData.is_covered,
       has_cctv: formData.has_cctv,
@@ -229,6 +237,9 @@ const AddParkingSpace = () => {
                     { value: "free", label: "Free" },
                     { value: "government", label: "Government" },
                     { value: "mall", label: "Mall" },
+                    { value: "hotel", label: "Hotel" },
+                    { value: "highway", label: "Highway" },
+                    { value: "restaurant", label: "Restaurant" },
                   ].map((type) => (
                     <label
                       key={type.value}
@@ -257,7 +268,7 @@ const AddParkingSpace = () => {
                 <h3 className="font-semibold">Pricing & Capacity</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="hourly_rate">Hourly Rate (₹) *</Label>
+                    <Label htmlFor="hourly_rate">Base Hourly Rate (₹) *</Label>
                     <Input
                       id="hourly_rate"
                       name="hourly_rate"
@@ -280,6 +291,60 @@ const AddParkingSpace = () => {
                       value={formData.total_slots}
                       onChange={handleChange}
                       required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="min_hourly_rate">Min Rate (₹)</Label>
+                    <Input
+                      id="min_hourly_rate"
+                      name="min_hourly_rate"
+                      type="number"
+                      min="1"
+                      placeholder="20"
+                      value={formData.min_hourly_rate}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="max_hourly_rate">Max Rate (₹)</Label>
+                    <Input
+                      id="max_hourly_rate"
+                      name="max_hourly_rate"
+                      type="number"
+                      min="1"
+                      placeholder="100"
+                      value={formData.max_hourly_rate}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="car_capacity">Car Capacity</Label>
+                    <Input
+                      id="car_capacity"
+                      name="car_capacity"
+                      type="number"
+                      min="0"
+                      placeholder="10"
+                      value={formData.car_capacity}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="bike_capacity">Bike Capacity</Label>
+                    <Input
+                      id="bike_capacity"
+                      name="bike_capacity"
+                      type="number"
+                      min="0"
+                      placeholder="20"
+                      value={formData.bike_capacity}
+                      onChange={handleChange}
                     />
                   </div>
                 </div>

@@ -13,7 +13,7 @@ import {
   SheetTrigger,
   SheetFooter,
 } from "@/components/ui/sheet";
-import { Filter, X, Building2, Car, Landmark, ShoppingBag, Shield, Zap, Umbrella } from "lucide-react";
+import { Filter, X, Building2, Car, Landmark, ShoppingBag, Shield, Zap, Umbrella, Hotel, Route, UtensilsCrossed } from "lucide-react";
 
 export interface FilterState {
   parkingTypes: string[];
@@ -33,6 +33,9 @@ const parkingTypeOptions = [
   { value: "free", label: "Free", icon: Car },
   { value: "government", label: "Government", icon: Landmark },
   { value: "mall", label: "Mall", icon: ShoppingBag },
+  { value: "hotel", label: "Hotel", icon: Hotel },
+  { value: "highway", label: "Highway", icon: Route },
+  { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed },
 ];
 
 const amenityOptions = [
