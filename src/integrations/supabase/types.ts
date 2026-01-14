@@ -201,6 +201,8 @@ export type Database = {
           amenities: string[] | null
           area_id: string | null
           available_slots: number
+          bike_capacity: number | null
+          car_capacity: number | null
           city_id: string
           created_at: string
           description: string | null
@@ -212,10 +214,13 @@ export type Database = {
           is_covered: boolean | null
           latitude: number
           longitude: number
+          max_hourly_rate: number | null
+          min_hourly_rate: number | null
           name: string
           operating_hours_end: string | null
           operating_hours_start: string | null
           owner_id: string
+          parking_category: string | null
           parking_type: Database["public"]["Enums"]["parking_type"] | null
           status: Database["public"]["Enums"]["parking_space_status"]
           total_slots: number
@@ -226,6 +231,8 @@ export type Database = {
           amenities?: string[] | null
           area_id?: string | null
           available_slots?: number
+          bike_capacity?: number | null
+          car_capacity?: number | null
           city_id: string
           created_at?: string
           description?: string | null
@@ -237,10 +244,13 @@ export type Database = {
           is_covered?: boolean | null
           latitude: number
           longitude: number
+          max_hourly_rate?: number | null
+          min_hourly_rate?: number | null
           name: string
           operating_hours_end?: string | null
           operating_hours_start?: string | null
           owner_id: string
+          parking_category?: string | null
           parking_type?: Database["public"]["Enums"]["parking_type"] | null
           status?: Database["public"]["Enums"]["parking_space_status"]
           total_slots?: number
@@ -251,6 +261,8 @@ export type Database = {
           amenities?: string[] | null
           area_id?: string | null
           available_slots?: number
+          bike_capacity?: number | null
+          car_capacity?: number | null
           city_id?: string
           created_at?: string
           description?: string | null
@@ -262,10 +274,13 @@ export type Database = {
           is_covered?: boolean | null
           latitude?: number
           longitude?: number
+          max_hourly_rate?: number | null
+          min_hourly_rate?: number | null
           name?: string
           operating_hours_end?: string | null
           operating_hours_start?: string | null
           owner_id?: string
+          parking_category?: string | null
           parking_type?: Database["public"]["Enums"]["parking_type"] | null
           status?: Database["public"]["Enums"]["parking_space_status"]
           total_slots?: number
@@ -288,14 +303,48 @@ export type Database = {
           },
         ]
       }
+      phone_verifications: {
+        Row: {
+          created_at: string | null
+          expires_at: string
+          id: string
+          otp_code: string
+          phone: string
+          user_id: string
+          verified: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at: string
+          id?: string
+          otp_code: string
+          phone: string
+          user_id: string
+          verified?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string
+          id?: string
+          otp_code?: string
+          phone?: string
+          user_id?: string
+          verified?: boolean | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
           email: string | null
           full_name: string | null
+          govt_id_number: string | null
+          govt_id_type: string | null
+          govt_id_verified: boolean | null
           id: string
           phone: string | null
+          phone_verified: boolean | null
           updated_at: string
           user_id: string
         }
@@ -304,8 +353,12 @@ export type Database = {
           created_at?: string
           email?: string | null
           full_name?: string | null
+          govt_id_number?: string | null
+          govt_id_type?: string | null
+          govt_id_verified?: boolean | null
           id?: string
           phone?: string | null
+          phone_verified?: boolean | null
           updated_at?: string
           user_id: string
         }
@@ -314,8 +367,12 @@ export type Database = {
           created_at?: string
           email?: string | null
           full_name?: string | null
+          govt_id_number?: string | null
+          govt_id_type?: string | null
+          govt_id_verified?: boolean | null
           id?: string
           phone?: string | null
+          phone_verified?: boolean | null
           updated_at?: string
           user_id?: string
         }
@@ -589,7 +646,14 @@ export type Database = {
         | "completed"
         | "cancelled"
       parking_space_status: "pending" | "approved" | "rejected" | "suspended"
-      parking_type: "paid" | "free" | "government" | "mall"
+      parking_type:
+        | "paid"
+        | "free"
+        | "government"
+        | "mall"
+        | "hotel"
+        | "highway"
+        | "restaurant"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -726,7 +790,15 @@ export const Constants = {
         "cancelled",
       ],
       parking_space_status: ["pending", "approved", "rejected", "suspended"],
-      parking_type: ["paid", "free", "government", "mall"],
+      parking_type: [
+        "paid",
+        "free",
+        "government",
+        "mall",
+        "hotel",
+        "highway",
+        "restaurant",
+      ],
     },
   },
 } as const

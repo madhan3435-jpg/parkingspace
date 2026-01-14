@@ -12,9 +12,15 @@ import {
   Clock, 
   Star,
   Car,
+  Bike,
   Shield,
   Zap,
-  ChevronRight
+  ChevronRight,
+  Navigation,
+  Building2,
+  Store,
+  Route,
+  UtensilsCrossed
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
@@ -33,13 +39,18 @@ interface ParkingSpace {
   latitude: number;
   longitude: number;
   hourly_rate: number;
+  min_hourly_rate: number | null;
+  max_hourly_rate: number | null;
   available_slots: number;
   total_slots: number;
+  car_capacity: number;
+  bike_capacity: number;
   is_covered: boolean;
   has_cctv: boolean;
   has_ev_charging: boolean;
   images: string[];
   parking_type: string | null;
+  parking_category: string | null;
   cities: City;
 }
 
@@ -66,13 +77,24 @@ const Search = () => {
     fetchCities();
   }, []);
 
+  // Default to Hyderabad or use URL param
   useEffect(() => {
-    if (cityParam && cities.length > 0) {
-      const matchingCity = cities.find(
-        (c) => c.name.toLowerCase() === cityParam.toLowerCase()
+    if (cities.length > 0) {
+      if (cityParam) {
+        const matchingCity = cities.find(
+          (c) => c.name.toLowerCase() === cityParam.toLowerCase()
+        );
+        if (matchingCity) {
+          setSelectedCity(matchingCity.id);
+          return;
+        }
+      }
+      // Default to Hyderabad
+      const hyderabad = cities.find(
+        (c) => c.name.toLowerCase() === "hyderabad"
       );
-      if (matchingCity) {
-        setSelectedCity(matchingCity.id);
+      if (hyderabad && !selectedCity) {
+        setSelectedCity(hyderabad.id);
       }
     }
   }, [cityParam, cities]);
@@ -177,10 +199,21 @@ const Search = () => {
       case "government":
         return <Badge variant="secondary">Govt</Badge>;
       case "mall":
-        return <Badge className="bg-accent text-accent-foreground">Mall</Badge>;
+        return <Badge className="bg-accent text-accent-foreground"><Building2 className="h-3 w-3 mr-1" />Mall</Badge>;
+      case "hotel":
+        return <Badge className="bg-blue-500 text-white"><Store className="h-3 w-3 mr-1" />Hotel</Badge>;
+      case "highway":
+        return <Badge className="bg-orange-500 text-white"><Route className="h-3 w-3 mr-1" />Highway</Badge>;
+      case "restaurant":
+        return <Badge className="bg-pink-500 text-white"><UtensilsCrossed className="h-3 w-3 mr-1" />Restaurant</Badge>;
       default:
         return <Badge variant="outline">Paid</Badge>;
     }
+  };
+
+  const openGoogleMapsNavigation = (lat: number, lng: number, name: string) => {
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${encodeURIComponent(name)}`;
+    window.open(url, "_blank");
   };
 
   return (
@@ -298,8 +331,24 @@ const Search = () => {
                                   {space.address}
                                 </p>
 
+                                {/* Vehicle Capacity */}
+                                <div className="flex gap-3 mb-2">
+                                  {(space.car_capacity > 0 || space.total_slots > 0) && (
+                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                      <Car className="h-3 w-3" />
+                                      {space.car_capacity || space.total_slots} cars
+                                    </span>
+                                  )}
+                                  {space.bike_capacity > 0 && (
+                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                      <Bike className="h-3 w-3" />
+                                      {space.bike_capacity} bikes
+                                    </span>
+                                  )}
+                                </div>
+
                                 {/* Amenities */}
-                                <div className="flex gap-2 mb-2">
+                                <div className="flex gap-2 mb-2 flex-wrap">
                                   {space.is_covered && (
                                     <Badge variant="secondary" className="text-xs">Covered</Badge>
                                   )}
@@ -328,10 +377,34 @@ const Search = () => {
                                     </span>
                                   </div>
                                   <div className="text-right">
-                                    <span className="font-bold text-primary">₹{space.hourly_rate}</span>
-                                    <span className="text-sm text-muted-foreground">/hr</span>
+                                    {space.min_hourly_rate && space.max_hourly_rate ? (
+                                      <>
+                                        <span className="font-bold text-primary">₹{space.min_hourly_rate}-{space.max_hourly_rate}</span>
+                                        <span className="text-sm text-muted-foreground">/hr</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <span className="font-bold text-primary">₹{space.hourly_rate}</span>
+                                        <span className="text-sm text-muted-foreground">/hr</span>
+                                      </>
+                                    )}
                                   </div>
                                 </div>
+
+                                {/* Navigation Button */}
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="w-full mt-2"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    openGoogleMapsNavigation(space.latitude, space.longitude, space.name);
+                                  }}
+                                >
+                                  <Navigation className="h-4 w-4 mr-2" />
+                                  Get Directions
+                                </Button>
                               </div>
                             </div>
                           </CardContent>
