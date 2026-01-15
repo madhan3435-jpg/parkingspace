@@ -142,7 +142,7 @@ const Index = () => {
       <section className="py-20 bg-muted/50">
         <div className="container">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Why Choose ParkSpace?</h2>
+            <h2 className="text-3xl font-bold mb-4">Why Choose ParkingSpace?</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               The smarter way to park. Save time, money, and hassle with India's leading parking platform.
             </p>

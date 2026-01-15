@@ -40,7 +40,7 @@ const Signup = () => {
     } else {
       toast({
         title: "Account Created!",
-        description: "Welcome to ParkSpace. Your account is ready.",
+        description: "Welcome to ParkingSpace. Your account is ready.",
       });
       navigate(selectedRole === "owner" ? "/owner/dashboard" : "/dashboard");
     }
@@ -60,7 +60,7 @@ const Signup = () => {
             </div>
             <CardTitle className="text-2xl">Create Account</CardTitle>
             <CardDescription>
-              Join ParkSpace and start parking smarter
+              Join ParkingSpace and start parking smarter
             </CardDescription>
           </CardHeader>
           <CardContent>
