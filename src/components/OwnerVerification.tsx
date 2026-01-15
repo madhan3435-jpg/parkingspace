@@ -75,15 +75,11 @@ const OwnerVerification = ({
     // Generate a 6-digit OTP
     const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
     
-    // Store OTP in database with expiry
-    const expiresAt = new Date();
-    expiresAt.setMinutes(expiresAt.getMinutes() + 10);
-
-    const { error } = await supabase.from("phone_verifications").insert({
-      user_id: userId,
-      phone: phoneNumber,
-      otp_code: generatedOtp,
-      expires_at: expiresAt.toISOString(),
+    // Use secure database function to store hashed OTP
+    const { error } = await supabase.rpc("create_phone_verification", {
+      _user_id: userId,
+      _phone: phoneNumber,
+      _otp_code: generatedOtp,
     });
 
     if (error) {
@@ -117,20 +113,14 @@ const OwnerVerification = ({
 
     setVerifyingOtp(true);
 
-    // Check OTP from database
-    const { data: verificationData, error: verifyError } = await supabase
-      .from("phone_verifications")
-      .select("*")
-      .eq("user_id", userId)
-      .eq("phone", phoneNumber)
-      .eq("otp_code", otp)
-      .eq("verified", false)
-      .gte("expires_at", new Date().toISOString())
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    // Use secure database function to verify OTP (compares hashes server-side)
+    const { data: isValid, error: verifyError } = await supabase.rpc("verify_phone_otp", {
+      _user_id: userId,
+      _phone: phoneNumber,
+      _otp_code: otp,
+    });
 
-    if (verifyError || !verificationData) {
+    if (verifyError || !isValid) {
       toast({
         title: "Invalid OTP",
         description: "The OTP is incorrect or has expired",
@@ -139,21 +129,6 @@ const OwnerVerification = ({
       setVerifyingOtp(false);
       return;
     }
-
-    // Mark verification as complete
-    await supabase
-      .from("phone_verifications")
-      .update({ verified: true })
-      .eq("id", verificationData.id);
-
-    // Update profile with phone verified
-    await supabase
-      .from("profiles")
-      .update({ 
-        phone: phoneNumber,
-        phone_verified: true 
-      })
-      .eq("user_id", userId);
 
     toast({
       title: "Phone Verified!",

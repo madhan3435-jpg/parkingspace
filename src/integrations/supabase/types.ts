@@ -454,6 +454,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "owner_bookings_view"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "reviews_parking_space_id_fkey"
             columns: ["parking_space_id"]
             isOneToOne: false
@@ -535,6 +542,13 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: false
             referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "owner_bookings_view"
             referencedColumns: ["id"]
           },
         ]
@@ -622,9 +636,44 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      owner_bookings_view: {
+        Row: {
+          amount: number | null
+          created_at: string | null
+          end_time: string | null
+          hours: number | null
+          id: string | null
+          parking_space_id: string | null
+          qr_code: string | null
+          start_time: string | null
+          status: Database["public"]["Enums"]["booking_status"] | null
+          updated_at: string | null
+          user_id: string | null
+          vehicle_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_parking_space_id_fkey"
+            columns: ["parking_space_id"]
+            isOneToOne: false
+            referencedRelation: "parking_spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      create_phone_verification: {
+        Args: { _otp_code: string; _phone: string; _user_id: string }
+        Returns: boolean
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -634,6 +683,23 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      hash_otp: { Args: { otp_code: string }; Returns: string }
+      insert_payment_transaction: {
+        Args: {
+          _amount: number
+          _booking_id: string
+          _razorpay_order_id?: string
+          _razorpay_payment_id?: string
+          _status?: string
+          _type: string
+          _user_id: string
+        }
+        Returns: string
+      }
+      verify_phone_otp: {
+        Args: { _otp_code: string; _phone: string; _user_id: string }
         Returns: boolean
       }
     }
