@@ -73,7 +73,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
             <Car className="h-5 w-5 text-sidebar-primary-foreground" />
           </div>
           <div>
-            <span className="text-lg font-bold">ParkSpace</span>
+            <span className="text-lg font-bold">ParkingSpace</span>
             <div className="flex items-center gap-1">
               <Shield className="h-3 w-3 text-sidebar-primary" />
               <span className="text-xs text-sidebar-foreground/70">Admin Panel</span>
