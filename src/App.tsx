@@ -16,6 +16,7 @@ import OwnerDashboard from "./pages/OwnerDashboard";
 import AddParkingSpace from "./pages/AddParkingSpace";
 import AdminDashboard from "./pages/AdminDashboard";
 import Profile from "./pages/Profile";
+import HowItWorks from "./pages/HowItWorks";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,8 +34,8 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/search" element={<Search />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
 
-            {/* Driver Routes */}
             <Route
               path="/dashboard"
               element={
