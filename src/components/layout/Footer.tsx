@@ -79,15 +79,15 @@ export const Footer = () => {
             <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-2 text-muted-foreground">
                 <Mail className="h-4 w-4" />
-                support@parkingspace.in
+                madhan3435@gmail.com
               </li>
               <li className="flex items-center gap-2 text-muted-foreground">
                 <Phone className="h-4 w-4" />
-                +91 1800-123-4567
+                +91 8142223435
               </li>
               <li className="flex items-start gap-2 text-muted-foreground">
                 <MapPin className="h-4 w-4 mt-0.5" />
-                <span>Mumbai, Maharashtra, India</span>
+                <span>Hyderabad, India</span>
               </li>
             </ul>
           </div>
