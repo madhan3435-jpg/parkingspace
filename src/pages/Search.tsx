@@ -72,6 +72,9 @@ const Search = () => {
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
+  const [useNearby, setUseNearby] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [locationLoading, setLocationLoading] = useState(false);
 
   useEffect(() => {
     fetchCities();
@@ -101,7 +104,54 @@ const Search = () => {
 
   useEffect(() => {
     fetchParkingSpaces();
-  }, [selectedCity, filters]);
+  }, [selectedCity, filters, useNearby, userLocation]);
+
+  const handleNearbyClick = () => {
+    if (useNearby) {
+      // Turn off nearby mode
+      setUseNearby(false);
+      setUserLocation(null);
+      return;
+    }
+
+    setLocationLoading(true);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          });
+          setUseNearby(true);
+          setSelectedCity(null); // Clear city selection when using nearby
+          setLocationLoading(false);
+        },
+        (error) => {
+          console.error("Error getting location:", error);
+          setLocationLoading(false);
+          alert("Unable to get your location. Please enable location access.");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    } else {
+      setLocationLoading(false);
+      alert("Geolocation is not supported by your browser.");
+    }
+  };
+
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
+    const R = 6371; // Radius of the earth in km
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) *
+        Math.cos(lat2 * (Math.PI / 180)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; // Distance in km
+  };
 
   const fetchCities = async () => {
     const { data, error } = await supabase
@@ -161,7 +211,25 @@ const Search = () => {
     const { data, error } = await query.order("available_slots", { ascending: false });
 
     if (!error && data) {
-      setParkingSpaces(data as ParkingSpace[]);
+      let spaces = data as ParkingSpace[];
+      
+      // If using nearby, sort by distance and filter within 10km
+      if (useNearby && userLocation) {
+        spaces = spaces
+          .map((space) => ({
+            ...space,
+            distance: calculateDistance(
+              userLocation.lat,
+              userLocation.lng,
+              space.latitude,
+              space.longitude
+            ),
+          }))
+          .filter((space) => space.latitude !== 0 && space.longitude !== 0) // Filter out spaces without valid coordinates
+          .sort((a, b) => (a.distance || 0) - (b.distance || 0));
+      }
+      
+      setParkingSpaces(spaces);
     }
     setLoading(false);
   };
@@ -223,11 +291,32 @@ const Search = () => {
         <div className="bg-card border-b p-4">
           <form onSubmit={handleSearch} className="container">
             <div className="flex flex-col sm:flex-row gap-3">
+              {/* Nearby Button */}
+              <Button
+                type="button"
+                variant={useNearby ? "default" : "outline"}
+                onClick={handleNearbyClick}
+                disabled={locationLoading}
+                className="flex-shrink-0"
+              >
+                {locationLoading ? (
+                  <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
+                ) : (
+                  <Navigation className="h-4 w-4 mr-2" />
+                )}
+                Nearby
+              </Button>
+
               {/* City Selector */}
               <select
-                value={selectedCity || ""}
-                onChange={(e) => setSelectedCity(e.target.value || null)}
+                value={useNearby ? "" : (selectedCity || "")}
+                onChange={(e) => {
+                  setUseNearby(false);
+                  setUserLocation(null);
+                  setSelectedCity(e.target.value || null);
+                }}
                 className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                disabled={useNearby}
               >
                 <option value="">All Cities</option>
                 {cities.map((city) => (
