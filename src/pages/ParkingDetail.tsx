@@ -1,0 +1,382 @@
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { MainLayout } from "@/components/layout/MainLayout";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { ChatDialog } from "@/components/ChatDialog";
+import {
+  ArrowLeft,
+  MapPin,
+  Phone,
+  MessageCircle,
+  Navigation,
+  Car,
+  Bike,
+  Shield,
+  Zap,
+  Clock,
+  Building2,
+  Store,
+  Route,
+  UtensilsCrossed,
+  Loader2,
+} from "lucide-react";
+import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
+
+interface ParkingSpace {
+  id: string;
+  name: string;
+  address: string;
+  description: string | null;
+  latitude: number;
+  longitude: number;
+  hourly_rate: number;
+  min_hourly_rate: number | null;
+  max_hourly_rate: number | null;
+  available_slots: number;
+  total_slots: number;
+  car_capacity: number;
+  bike_capacity: number;
+  is_covered: boolean;
+  has_cctv: boolean;
+  has_ev_charging: boolean;
+  images: string[];
+  parking_type: string | null;
+  owner_id: string;
+  owner_phone: string | null;
+  operating_hours_start: string | null;
+  operating_hours_end: string | null;
+  cities: {
+    id: string;
+    name: string;
+    state: string;
+  };
+}
+
+const mapContainerStyle = {
+  width: "100%",
+  height: "250px",
+  borderRadius: "0.5rem",
+};
+
+const ParkingDetail = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [space, setSpace] = useState<ParkingSpace | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
+
+  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  const { isLoaded } = useJsApiLoader({
+    id: "google-map-script",
+    googleMapsApiKey: apiKey || "",
+  });
+
+  useEffect(() => {
+    if (id) {
+      fetchParkingSpace();
+    }
+  }, [id]);
+
+  const fetchParkingSpace = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("parking_spaces")
+      .select(`
+        *,
+        cities (id, name, state)
+      `)
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!error && data) {
+      setSpace(data as ParkingSpace);
+    }
+    setLoading(false);
+  };
+
+  const handleCall = () => {
+    if (space?.owner_phone) {
+      window.location.href = `tel:${space.owner_phone}`;
+    }
+  };
+
+  const handleChat = () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    setChatOpen(true);
+  };
+
+  const handleNavigate = () => {
+    if (space) {
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${space.latitude},${space.longitude}`;
+      window.open(url, "_blank");
+    }
+  };
+
+  const getParkingTypeBadge = (type: string | null) => {
+    switch (type) {
+      case "free":
+        return <Badge className="bg-success text-success-foreground">Free Parking</Badge>;
+      case "government":
+        return <Badge variant="secondary">Government</Badge>;
+      case "mall":
+        return <Badge className="bg-accent text-accent-foreground"><Building2 className="h-3 w-3 mr-1" />Mall</Badge>;
+      case "hotel":
+        return <Badge className="bg-blue-500 text-white"><Store className="h-3 w-3 mr-1" />Hotel</Badge>;
+      case "highway":
+        return <Badge className="bg-orange-500 text-white"><Route className="h-3 w-3 mr-1" />Highway</Badge>;
+      case "restaurant":
+        return <Badge className="bg-pink-500 text-white"><UtensilsCrossed className="h-3 w-3 mr-1" />Restaurant</Badge>;
+      default:
+        return <Badge variant="outline">Paid Parking</Badge>;
+    }
+  };
+
+  if (loading) {
+    return (
+      <MainLayout>
+        <div className="container max-w-2xl py-8">
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (!space) {
+    return (
+      <MainLayout>
+        <div className="container max-w-2xl py-8">
+          <Button variant="ghost" onClick={() => navigate(-1)} className="mb-6">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
+          <div className="text-center py-20">
+            <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+            <h2 className="text-xl font-semibold mb-2">Parking Space Not Found</h2>
+            <p className="text-muted-foreground">This parking space may have been removed or is no longer available.</p>
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  return (
+    <MainLayout>
+      <div className="container max-w-2xl py-6">
+        {/* Back Button */}
+        <Button variant="ghost" onClick={() => navigate(-1)} className="mb-4">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Search
+        </Button>
+
+        {/* Main Card */}
+        <Card>
+          <CardContent className="p-0">
+            {/* Image or Placeholder */}
+            <div className="h-48 bg-muted flex items-center justify-center rounded-t-lg">
+              {space.images && space.images.length > 0 ? (
+                <img
+                  src={space.images[0]}
+                  alt={space.name}
+                  className="h-full w-full object-cover rounded-t-lg"
+                />
+              ) : (
+                <Car className="h-16 w-16 text-muted-foreground" />
+              )}
+            </div>
+
+            <div className="p-6 space-y-6">
+              {/* Header */}
+              <div>
+                <div className="flex items-start justify-between gap-4 mb-2">
+                  <h1 className="text-2xl font-bold">{space.name}</h1>
+                  {getParkingTypeBadge(space.parking_type)}
+                </div>
+                
+                {/* Address */}
+                <div className="flex items-start gap-2 text-muted-foreground">
+                  <MapPin className="h-5 w-5 mt-0.5 flex-shrink-0" />
+                  <p>{space.address}</p>
+                </div>
+                
+                {space.cities && (
+                  <p className="text-sm text-muted-foreground ml-7">
+                    {space.cities.name}, {space.cities.state}
+                  </p>
+                )}
+              </div>
+
+              {/* Contact Section */}
+              <div className="p-4 bg-muted/50 rounded-lg space-y-3">
+                <h3 className="font-semibold">Contact Owner</h3>
+                
+                {space.owner_phone ? (
+                  <div className="flex items-center gap-3">
+                    <Phone className="h-5 w-5 text-primary" />
+                    <span className="font-medium">{space.owner_phone}</span>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Phone number not available. Use chat to contact the owner.
+                  </p>
+                )}
+
+                <div className="flex gap-3">
+                  {space.owner_phone ? (
+                    <Button onClick={handleCall} className="flex-1">
+                      <Phone className="h-4 w-4 mr-2" />
+                      Call Now
+                    </Button>
+                  ) : (
+                    <Button onClick={handleChat} className="flex-1">
+                      <MessageCircle className="h-4 w-4 mr-2" />
+                      Chat with Owner
+                    </Button>
+                  )}
+                  <Button variant="outline" onClick={handleNavigate} className="flex-1">
+                    <Navigation className="h-4 w-4 mr-2" />
+                    Get Directions
+                  </Button>
+                </div>
+              </div>
+
+              {/* Availability & Pricing */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 border rounded-lg text-center">
+                  <p className="text-sm text-muted-foreground mb-1">Availability</p>
+                  <p className="text-2xl font-bold text-primary">
+                    {space.available_slots}/{space.total_slots}
+                  </p>
+                  <p className="text-xs text-muted-foreground">slots available</p>
+                </div>
+                <div className="p-4 border rounded-lg text-center">
+                  <p className="text-sm text-muted-foreground mb-1">Rate</p>
+                  {space.min_hourly_rate && space.max_hourly_rate ? (
+                    <p className="text-2xl font-bold text-primary">
+                      ₹{space.min_hourly_rate}-{space.max_hourly_rate}
+                    </p>
+                  ) : (
+                    <p className="text-2xl font-bold text-primary">₹{space.hourly_rate}</p>
+                  )}
+                  <p className="text-xs text-muted-foreground">per hour</p>
+                </div>
+              </div>
+
+              {/* Vehicle Capacity */}
+              <div>
+                <h3 className="font-semibold mb-3">Vehicle Capacity</h3>
+                <div className="flex gap-4">
+                  {(space.car_capacity > 0 || space.total_slots > 0) && (
+                    <div className="flex items-center gap-2 p-3 border rounded-lg">
+                      <Car className="h-5 w-5 text-primary" />
+                      <span>{space.car_capacity || space.total_slots} Cars</span>
+                    </div>
+                  )}
+                  {space.bike_capacity > 0 && (
+                    <div className="flex items-center gap-2 p-3 border rounded-lg">
+                      <Bike className="h-5 w-5 text-primary" />
+                      <span>{space.bike_capacity} Bikes</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Operating Hours */}
+              {space.operating_hours_start && space.operating_hours_end && (
+                <div>
+                  <h3 className="font-semibold mb-3">Operating Hours</h3>
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Clock className="h-5 w-5" />
+                    <span>
+                      {space.operating_hours_start} - {space.operating_hours_end}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Amenities */}
+              {(space.is_covered || space.has_cctv || space.has_ev_charging) && (
+                <div>
+                  <h3 className="font-semibold mb-3">Amenities</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {space.is_covered && (
+                      <Badge variant="secondary" className="py-2 px-3">
+                        Covered Parking
+                      </Badge>
+                    )}
+                    {space.has_cctv && (
+                      <Badge variant="secondary" className="py-2 px-3">
+                        <Shield className="h-4 w-4 mr-1" />
+                        CCTV Surveillance
+                      </Badge>
+                    )}
+                    {space.has_ev_charging && (
+                      <Badge variant="secondary" className="py-2 px-3">
+                        <Zap className="h-4 w-4 mr-1" />
+                        EV Charging
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Description */}
+              {space.description && (
+                <div>
+                  <h3 className="font-semibold mb-2">About this space</h3>
+                  <p className="text-muted-foreground">{space.description}</p>
+                </div>
+              )}
+
+              {/* Map */}
+              <div>
+                <h3 className="font-semibold mb-3">Location</h3>
+                {isLoaded && space.latitude && space.longitude ? (
+                  <GoogleMap
+                    mapContainerStyle={mapContainerStyle}
+                    center={{ lat: space.latitude, lng: space.longitude }}
+                    zoom={16}
+                    options={{
+                      streetViewControl: false,
+                      mapTypeControl: false,
+                      fullscreenControl: false,
+                    }}
+                  >
+                    <Marker position={{ lat: space.latitude, lng: space.longitude }} />
+                  </GoogleMap>
+                ) : (
+                  <div className="h-[250px] bg-muted rounded-lg flex items-center justify-center">
+                    <p className="text-muted-foreground">Loading map...</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Chat Dialog */}
+      {space && (
+        <ChatDialog
+          open={chatOpen}
+          onOpenChange={setChatOpen}
+          receiverId={space.owner_id}
+          receiverName="Owner"
+          parkingSpaceId={space.id}
+          parkingSpaceName={space.name}
+        />
+      )}
+    </MainLayout>
+  );
+};
+
+export default ParkingDetail;
