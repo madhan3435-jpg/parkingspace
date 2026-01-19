@@ -45,11 +45,32 @@ import {
   LogIn,
   FileText,
   Plus,
+  Ban,
+  AlertTriangle,
+  UserX,
+  MoreHorizontal,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface ParkingSpace {
   id: string;
@@ -73,6 +94,19 @@ interface Profile {
   full_name: string | null;
   email: string | null;
   phone: string | null;
+  created_at: string;
+  is_blocked?: boolean;
+  blocked_at?: string;
+  blocked_reason?: string;
+}
+
+interface UserWarning {
+  id: string;
+  user_id: string;
+  admin_id: string;
+  warning_message: string;
+  severity: 'low' | 'medium' | 'high';
+  is_read: boolean;
   created_at: string;
 }
 
@@ -146,6 +180,7 @@ const AdminDashboard = () => {
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [pageVisits, setPageVisits] = useState<PageVisit[]>([]);
   const [userActivity, setUserActivity] = useState<UserActivity[]>([]);
+  const [userWarnings, setUserWarnings] = useState<UserWarning[]>([]);
   
   // Dialog states
   const [selectedSpace, setSelectedSpace] = useState<ParkingSpace | null>(null);
@@ -156,6 +191,18 @@ const AdminDashboard = () => {
   const [editLocation, setEditLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
   const [savingLocation, setSavingLocation] = useState(false);
   const [savingSpace, setSavingSpace] = useState(false);
+  
+  // User management states
+  const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
+  const [showBlockDialog, setShowBlockDialog] = useState(false);
+  const [showWarningDialog, setShowWarningDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showUserWarningsDialog, setShowUserWarningsDialog] = useState(false);
+  const [blockReason, setBlockReason] = useState("");
+  const [warningMessage, setWarningMessage] = useState("");
+  const [warningSeverity, setWarningSeverity] = useState<'low' | 'medium' | 'high'>('low');
+  const [processingAction, setProcessingAction] = useState(false);
+
   const [newSpace, setNewSpace] = useState({
     name: "",
     address: "",
@@ -202,6 +249,7 @@ const AdminDashboard = () => {
       { data: ticketsData },
       { data: pageVisitsData },
       { data: activityData },
+      { data: warningsData },
     ] = await Promise.all([
       supabase.from("parking_spaces").select("*").order("created_at", { ascending: false }),
       supabase.from("profiles").select("*").order("created_at", { ascending: false }),
@@ -211,6 +259,7 @@ const AdminDashboard = () => {
       supabase.from("support_tickets").select("*").order("created_at", { ascending: false }),
       supabase.from("page_visits").select("*").order("created_at", { ascending: false }).limit(500),
       supabase.from("user_activity_log").select("*").order("created_at", { ascending: false }).limit(500),
+      supabase.from("user_warnings").select("*").order("created_at", { ascending: false }),
     ]);
 
     if (spacesData) setParkingSpaces(spacesData);
@@ -221,6 +270,7 @@ const AdminDashboard = () => {
     if (ticketsData) setTickets(ticketsData);
     if (pageVisitsData) setPageVisits(pageVisitsData);
     if (activityData) setUserActivity(activityData);
+    if (warningsData) setUserWarnings(warningsData as UserWarning[]);
 
     // Calculate stats
     const uniqueIps = new Set(pageVisitsData?.map(v => v.ip_address).filter(Boolean));
@@ -426,6 +476,85 @@ const AdminDashboard = () => {
       case "closed": return <Badge variant="outline">Closed</Badge>;
       default: return <Badge variant="outline">{status}</Badge>;
     }
+  };
+
+  // User management functions
+  const handleBlockUser = async () => {
+    if (!selectedUser) return;
+    setProcessingAction(true);
+    
+    const isCurrentlyBlocked = selectedUser.is_blocked;
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        is_blocked: !isCurrentlyBlocked,
+        blocked_at: isCurrentlyBlocked ? null : new Date().toISOString(),
+        blocked_reason: isCurrentlyBlocked ? null : blockReason,
+      })
+      .eq("user_id", selectedUser.user_id);
+
+    if (error) {
+      toast({ title: "Error", description: `Failed to ${isCurrentlyBlocked ? 'unblock' : 'block'} user`, variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: `User ${isCurrentlyBlocked ? 'unblocked' : 'blocked'} successfully` });
+      setShowBlockDialog(false);
+      setBlockReason("");
+      fetchAllData();
+    }
+    setProcessingAction(false);
+  };
+
+  const handleSendWarning = async () => {
+    if (!selectedUser || !warningMessage.trim()) return;
+    setProcessingAction(true);
+
+    const { error } = await supabase
+      .from("user_warnings")
+      .insert({
+        user_id: selectedUser.user_id,
+        admin_id: user?.id,
+        warning_message: warningMessage.trim(),
+        severity: warningSeverity,
+      });
+
+    if (error) {
+      toast({ title: "Error", description: "Failed to send warning", variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "Warning sent to user" });
+      setShowWarningDialog(false);
+      setWarningMessage("");
+      setWarningSeverity("low");
+      fetchAllData();
+    }
+    setProcessingAction(false);
+  };
+
+  const handleDeleteUser = async () => {
+    if (!selectedUser) return;
+    setProcessingAction(true);
+
+    // Delete user's profile (cascade will handle related data)
+    const { error } = await supabase
+      .from("profiles")
+      .delete()
+      .eq("user_id", selectedUser.user_id);
+
+    if (error) {
+      toast({ title: "Error", description: "Failed to delete user", variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "User deleted successfully" });
+      setShowDeleteDialog(false);
+      fetchAllData();
+    }
+    setProcessingAction(false);
+  };
+
+  const getUserWarningsCount = (userId: string) => {
+    return userWarnings.filter(w => w.user_id === userId).length;
+  };
+
+  const getUserWarningsList = (userId: string) => {
+    return userWarnings.filter(w => w.user_id === userId);
   };
 
   // Prepare chart data
@@ -753,7 +882,7 @@ const AdminDashboard = () => {
             <Card className="bg-slate-900/50 border-slate-800">
               <CardHeader>
                 <CardTitle className="text-slate-100">All Users</CardTitle>
-                <CardDescription className="text-slate-400">Registered users and their roles</CardDescription>
+                <CardDescription className="text-slate-400">Manage users - block, warn, or delete accounts</CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -763,33 +892,103 @@ const AdminDashboard = () => {
                       <TableHead className="text-slate-400">Email</TableHead>
                       <TableHead className="text-slate-400">Phone</TableHead>
                       <TableHead className="text-slate-400">Role</TableHead>
+                      <TableHead className="text-slate-400">Status</TableHead>
+                      <TableHead className="text-slate-400">Warnings</TableHead>
                       <TableHead className="text-slate-400">Joined</TableHead>
+                      <TableHead className="text-slate-400">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {profiles.map((profile) => (
-                      <TableRow key={profile.id} className="border-slate-800 hover:bg-slate-800/50">
-                        <TableCell className="font-medium text-slate-200">{profile.full_name || "N/A"}</TableCell>
-                        <TableCell className="text-slate-300">{profile.email || "N/A"}</TableCell>
-                        <TableCell className="text-slate-300">{profile.phone || "N/A"}</TableCell>
-                        <TableCell>
-                          <Badge 
-                            className={`capitalize ${
-                              getUserRole(profile.user_id) === 'admin' 
-                                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
-                                : getUserRole(profile.user_id) === 'owner'
-                                ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                                : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                            }`}
-                          >
-                            {getUserRole(profile.user_id)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-slate-400">
-                          {new Date(profile.created_at).toLocaleDateString()}
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {profiles.map((profile) => {
+                      const warningsCount = getUserWarningsCount(profile.user_id);
+                      const isAdmin = getUserRole(profile.user_id) === 'admin';
+                      
+                      return (
+                        <TableRow key={profile.id} className="border-slate-800 hover:bg-slate-800/50">
+                          <TableCell className="font-medium text-slate-200">{profile.full_name || "N/A"}</TableCell>
+                          <TableCell className="text-slate-300">{profile.email || "N/A"}</TableCell>
+                          <TableCell className="text-slate-300">{profile.phone || "N/A"}</TableCell>
+                          <TableCell>
+                            <Badge 
+                              className={`capitalize ${
+                                isAdmin
+                                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
+                                  : getUserRole(profile.user_id) === 'owner'
+                                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                                  : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                              }`}
+                            >
+                              {getUserRole(profile.user_id)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {profile.is_blocked ? (
+                              <Badge className="bg-red-500/10 text-red-400 border-red-500/20">
+                                <Ban className="h-3 w-3 mr-1" />
+                                Blocked
+                              </Badge>
+                            ) : (
+                              <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                                Active
+                              </Badge>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {warningsCount > 0 ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-amber-400 hover:text-amber-300 p-0 h-auto"
+                                onClick={() => { setSelectedUser(profile); setShowUserWarningsDialog(true); }}
+                              >
+                                <AlertTriangle className="h-4 w-4 mr-1" />
+                                {warningsCount}
+                              </Button>
+                            ) : (
+                              <span className="text-slate-500">0</span>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-slate-400">
+                            {new Date(profile.created_at).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            {!isAdmin && (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="bg-slate-900 border-slate-700">
+                                  <DropdownMenuItem
+                                    onClick={() => { setSelectedUser(profile); setShowWarningDialog(true); }}
+                                    className="text-amber-400 focus:text-amber-300"
+                                  >
+                                    <AlertTriangle className="mr-2 h-4 w-4" />
+                                    Send Warning
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() => { setSelectedUser(profile); setShowBlockDialog(true); }}
+                                    className={profile.is_blocked ? "text-emerald-400 focus:text-emerald-300" : "text-orange-400 focus:text-orange-300"}
+                                  >
+                                    <Ban className="mr-2 h-4 w-4" />
+                                    {profile.is_blocked ? "Unblock User" : "Block User"}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator className="bg-slate-700" />
+                                  <DropdownMenuItem
+                                    onClick={() => { setSelectedUser(profile); setShowDeleteDialog(true); }}
+                                    className="text-red-400 focus:text-red-300"
+                                  >
+                                    <UserX className="mr-2 h-4 w-4" />
+                                    Delete User
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </CardContent>
@@ -1193,6 +1392,170 @@ const AdminDashboard = () => {
                 disabled={savingSpace}
               >
                 {savingSpace ? "Adding..." : "Add Parking Space"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Block User Dialog */}
+        <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
+          <AlertDialogContent className="bg-slate-900 border-slate-700">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-slate-100 flex items-center gap-2">
+                <Ban className="h-5 w-5 text-orange-400" />
+                {selectedUser?.is_blocked ? "Unblock User" : "Block User"}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-slate-400">
+                {selectedUser?.is_blocked 
+                  ? `Are you sure you want to unblock ${selectedUser?.full_name || selectedUser?.email}?`
+                  : `This will prevent ${selectedUser?.full_name || selectedUser?.email} from accessing the platform.`
+                }
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {!selectedUser?.is_blocked && (
+              <div className="py-4">
+                <Label className="text-slate-400">Reason for blocking (optional)</Label>
+                <Textarea
+                  value={blockReason}
+                  onChange={(e) => setBlockReason(e.target.value)}
+                  placeholder="Enter reason for blocking this user..."
+                  className="mt-2 bg-slate-800 border-slate-700 text-slate-200"
+                />
+              </div>
+            )}
+            <AlertDialogFooter>
+              <AlertDialogCancel className="bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleBlockUser}
+                disabled={processingAction}
+                className={selectedUser?.is_blocked 
+                  ? "bg-emerald-500 hover:bg-emerald-600" 
+                  : "bg-orange-500 hover:bg-orange-600"
+                }
+              >
+                {processingAction ? "Processing..." : selectedUser?.is_blocked ? "Unblock" : "Block User"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Warning Dialog */}
+        <Dialog open={showWarningDialog} onOpenChange={setShowWarningDialog}>
+          <DialogContent className="bg-slate-900 border-slate-700">
+            <DialogHeader>
+              <DialogTitle className="text-slate-100 flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-amber-400" />
+                Send Warning to {selectedUser?.full_name || selectedUser?.email}
+              </DialogTitle>
+              <DialogDescription className="text-slate-400">
+                This warning will be recorded and visible to the user.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div>
+                <Label className="text-slate-400">Severity</Label>
+                <Select value={warningSeverity} onValueChange={(v) => setWarningSeverity(v as 'low' | 'medium' | 'high')}>
+                  <SelectTrigger className="mt-2 bg-slate-800 border-slate-700 text-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="low">Low - Minor Issue</SelectItem>
+                    <SelectItem value="medium">Medium - Needs Attention</SelectItem>
+                    <SelectItem value="high">High - Serious Violation</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-slate-400">Warning Message *</Label>
+                <Textarea
+                  value={warningMessage}
+                  onChange={(e) => setWarningMessage(e.target.value)}
+                  placeholder="Describe the issue or violation..."
+                  className="mt-2 bg-slate-800 border-slate-700 text-slate-200 min-h-[100px]"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" className="border-slate-700" onClick={() => setShowWarningDialog(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSendWarning}
+                disabled={processingAction || !warningMessage.trim()}
+                className="bg-amber-500 hover:bg-amber-600"
+              >
+                {processingAction ? "Sending..." : "Send Warning"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete User Dialog */}
+        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <AlertDialogContent className="bg-slate-900 border-slate-700">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-slate-100 flex items-center gap-2">
+                <UserX className="h-5 w-5 text-red-400" />
+                Delete User
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-slate-400">
+                Are you sure you want to permanently delete {selectedUser?.full_name || selectedUser?.email}? 
+                This action cannot be undone and will remove all associated data.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleDeleteUser}
+                disabled={processingAction}
+                className="bg-red-500 hover:bg-red-600"
+              >
+                {processingAction ? "Deleting..." : "Delete User"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* View User Warnings Dialog */}
+        <Dialog open={showUserWarningsDialog} onOpenChange={setShowUserWarningsDialog}>
+          <DialogContent className="bg-slate-900 border-slate-700 max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="text-slate-100 flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-amber-400" />
+                Warnings for {selectedUser?.full_name || selectedUser?.email}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="max-h-[400px] overflow-y-auto space-y-3 py-4">
+              {selectedUser && getUserWarningsList(selectedUser.user_id).map((warning) => (
+                <div key={warning.id} className="p-3 rounded-lg bg-slate-800 border border-slate-700">
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge className={
+                      warning.severity === 'high' 
+                        ? 'bg-red-500/10 text-red-400 border-red-500/20'
+                        : warning.severity === 'medium'
+                        ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                        : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                    }>
+                      {warning.severity.toUpperCase()}
+                    </Badge>
+                    <span className="text-xs text-slate-500">
+                      {new Date(warning.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-300">{warning.warning_message}</p>
+                </div>
+              ))}
+              {selectedUser && getUserWarningsList(selectedUser.user_id).length === 0 && (
+                <p className="text-center text-slate-500 py-4">No warnings found</p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" className="border-slate-700" onClick={() => setShowUserWarningsDialog(false)}>
+                Close
               </Button>
             </DialogFooter>
           </DialogContent>
