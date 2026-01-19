@@ -165,6 +165,44 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          content: string
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          parking_space_id: string | null
+          receiver_id: string
+          sender_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          parking_space_id?: string | null
+          receiver_id: string
+          sender_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          parking_space_id?: string | null
+          receiver_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_parking_space_id_fkey"
+            columns: ["parking_space_id"]
+            isOneToOne: false
+            referencedRelation: "parking_spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       page_visits: {
         Row: {
           created_at: string | null
@@ -211,6 +249,7 @@ export type Database = {
           hourly_rate: number
           id: string
           images: string[] | null
+          is_available: boolean | null
           is_covered: boolean | null
           latitude: number
           longitude: number
@@ -220,6 +259,7 @@ export type Database = {
           operating_hours_end: string | null
           operating_hours_start: string | null
           owner_id: string
+          owner_phone: string | null
           parking_category: string | null
           parking_type: Database["public"]["Enums"]["parking_type"] | null
           status: Database["public"]["Enums"]["parking_space_status"]
@@ -241,6 +281,7 @@ export type Database = {
           hourly_rate: number
           id?: string
           images?: string[] | null
+          is_available?: boolean | null
           is_covered?: boolean | null
           latitude: number
           longitude: number
@@ -250,6 +291,7 @@ export type Database = {
           operating_hours_end?: string | null
           operating_hours_start?: string | null
           owner_id: string
+          owner_phone?: string | null
           parking_category?: string | null
           parking_type?: Database["public"]["Enums"]["parking_type"] | null
           status?: Database["public"]["Enums"]["parking_space_status"]
@@ -271,6 +313,7 @@ export type Database = {
           hourly_rate?: number
           id?: string
           images?: string[] | null
+          is_available?: boolean | null
           is_covered?: boolean | null
           latitude?: number
           longitude?: number
@@ -280,6 +323,7 @@ export type Database = {
           operating_hours_end?: string | null
           operating_hours_start?: string | null
           owner_id?: string
+          owner_phone?: string | null
           parking_category?: string | null
           parking_type?: Database["public"]["Enums"]["parking_type"] | null
           status?: Database["public"]["Enums"]["parking_space_status"]
