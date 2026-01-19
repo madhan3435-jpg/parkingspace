@@ -44,7 +44,11 @@ import {
   UserCheck,
   LogIn,
   FileText,
+  Plus,
 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 
 interface ParkingSpace {
@@ -147,9 +151,26 @@ const AdminDashboard = () => {
   const [selectedSpace, setSelectedSpace] = useState<ParkingSpace | null>(null);
   const [showSpaceDialog, setShowSpaceDialog] = useState(false);
   const [showCityDialog, setShowCityDialog] = useState(false);
+  const [showAddSpaceDialog, setShowAddSpaceDialog] = useState(false);
   const [newCity, setNewCity] = useState({ name: "", state: "" });
   const [editLocation, setEditLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
   const [savingLocation, setSavingLocation] = useState(false);
+  const [savingSpace, setSavingSpace] = useState(false);
+  const [newSpace, setNewSpace] = useState({
+    name: "",
+    address: "",
+    description: "",
+    city_id: "",
+    hourly_rate: 0,
+    total_slots: 1,
+    parking_type: "paid",
+    is_covered: false,
+    has_cctv: false,
+    has_ev_charging: false,
+    owner_phone: "",
+    latitude: 0,
+    longitude: 0,
+  });
 
   // Stats
   const [stats, setStats] = useState({
@@ -310,6 +331,70 @@ const AdminDashboard = () => {
       fetchAllData();
     }
     setSavingLocation(false);
+  };
+
+  const handleNewSpaceLocationSelect = (lat: number, lng: number, address: string) => {
+    setNewSpace((prev) => ({ ...prev, latitude: lat, longitude: lng, address: address || prev.address }));
+  };
+
+  const resetNewSpaceForm = () => {
+    setNewSpace({
+      name: "",
+      address: "",
+      description: "",
+      city_id: "",
+      hourly_rate: 0,
+      total_slots: 1,
+      parking_type: "paid",
+      is_covered: false,
+      has_cctv: false,
+      has_ev_charging: false,
+      owner_phone: "",
+      latitude: 0,
+      longitude: 0,
+    });
+  };
+
+  const addParkingSpace = async () => {
+    if (!newSpace.name || !newSpace.address || !newSpace.city_id) {
+      toast({ title: "Error", description: "Please fill required fields (Name, Address, City)", variant: "destructive" });
+      return;
+    }
+    if (newSpace.latitude === 0 && newSpace.longitude === 0) {
+      toast({ title: "Error", description: "Please select a location on the map", variant: "destructive" });
+      return;
+    }
+
+    setSavingSpace(true);
+    const { error } = await supabase.from("parking_spaces").insert({
+      name: newSpace.name,
+      address: newSpace.address,
+      description: newSpace.description || null,
+      city_id: newSpace.city_id,
+      hourly_rate: newSpace.hourly_rate,
+      total_slots: newSpace.total_slots,
+      available_slots: newSpace.total_slots,
+      parking_type: newSpace.parking_type as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant",
+      is_covered: newSpace.is_covered,
+      has_cctv: newSpace.has_cctv,
+      has_ev_charging: newSpace.has_ev_charging,
+      owner_phone: newSpace.owner_phone || null,
+      latitude: newSpace.latitude,
+      longitude: newSpace.longitude,
+      owner_id: user?.id,
+      status: "approved",
+    });
+
+    if (error) {
+      console.error("Error adding space:", error);
+      toast({ title: "Error", description: "Failed to add parking space", variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "Parking space added successfully" });
+      setShowAddSpaceDialog(false);
+      resetNewSpaceForm();
+      fetchAllData();
+    }
+    setSavingSpace(false);
   };
 
   const getUserRole = (userId: string) => {
@@ -597,9 +682,18 @@ const AdminDashboard = () => {
                   <CardTitle className="text-slate-100">All Parking Spaces</CardTitle>
                   <CardDescription className="text-slate-400">Manage and approve parking listings</CardDescription>
                 </div>
-                <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20">
-                  {stats.pendingSpaces} pending
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20">
+                    {stats.pendingSpaces} pending
+                  </Badge>
+                  <Button 
+                    className="bg-emerald-500 hover:bg-emerald-600"
+                    onClick={() => setShowAddSpaceDialog(true)}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add New Place
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -919,6 +1013,187 @@ const AdminDashboard = () => {
                 Cancel
               </Button>
               <Button className="bg-emerald-500 hover:bg-emerald-600" onClick={addCity}>Add City</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Add Parking Space Dialog */}
+        <Dialog open={showAddSpaceDialog} onOpenChange={(open) => {
+          setShowAddSpaceDialog(open);
+          if (!open) resetNewSpaceForm();
+        }}>
+          <DialogContent className="bg-slate-900 border-slate-800 max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-slate-100">Add New Parking Space</DialogTitle>
+              <DialogDescription className="text-slate-400">Add a new parking location to the platform</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-6">
+              {/* Basic Info */}
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="spaceName" className="text-slate-400">Name *</Label>
+                  <Input
+                    id="spaceName"
+                    value={newSpace.name}
+                    onChange={(e) => setNewSpace({ ...newSpace, name: e.target.value })}
+                    placeholder="e.g., Central Mall Parking"
+                    className="bg-slate-800 border-slate-700"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ownerPhone" className="text-slate-400">Contact Phone</Label>
+                  <Input
+                    id="ownerPhone"
+                    value={newSpace.owner_phone}
+                    onChange={(e) => setNewSpace({ ...newSpace, owner_phone: e.target.value })}
+                    placeholder="e.g., +91 9876543210"
+                    className="bg-slate-800 border-slate-700"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="spaceAddress" className="text-slate-400">Address *</Label>
+                <Input
+                  id="spaceAddress"
+                  value={newSpace.address}
+                  onChange={(e) => setNewSpace({ ...newSpace, address: e.target.value })}
+                  placeholder="e.g., 123 Main Street, Hyderabad"
+                  className="bg-slate-800 border-slate-700"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="spaceDescription" className="text-slate-400">Description</Label>
+                <Textarea
+                  id="spaceDescription"
+                  value={newSpace.description}
+                  onChange={(e) => setNewSpace({ ...newSpace, description: e.target.value })}
+                  placeholder="Brief description of the parking space..."
+                  className="bg-slate-800 border-slate-700"
+                  rows={3}
+                />
+              </div>
+
+              {/* Dropdowns */}
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-slate-400">City *</Label>
+                  <Select value={newSpace.city_id} onValueChange={(value) => setNewSpace({ ...newSpace, city_id: value })}>
+                    <SelectTrigger className="bg-slate-800 border-slate-700">
+                      <SelectValue placeholder="Select city" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      {cities.map((city) => (
+                        <SelectItem key={city.id} value={city.id}>{city.name}, {city.state}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-slate-400">Parking Type</Label>
+                  <Select value={newSpace.parking_type} onValueChange={(value) => setNewSpace({ ...newSpace, parking_type: value })}>
+                    <SelectTrigger className="bg-slate-800 border-slate-700">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectItem value="paid">Paid</SelectItem>
+                      <SelectItem value="free">Free</SelectItem>
+                      <SelectItem value="government">Government</SelectItem>
+                      <SelectItem value="mall">Mall</SelectItem>
+                      <SelectItem value="hotel">Hotel</SelectItem>
+                      <SelectItem value="highway">Highway</SelectItem>
+                      <SelectItem value="restaurant">Restaurant</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Numbers */}
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="hourlyRate" className="text-slate-400">Hourly Rate (₹)</Label>
+                  <Input
+                    id="hourlyRate"
+                    type="number"
+                    value={newSpace.hourly_rate}
+                    onChange={(e) => setNewSpace({ ...newSpace, hourly_rate: parseFloat(e.target.value) || 0 })}
+                    placeholder="e.g., 50"
+                    className="bg-slate-800 border-slate-700"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="totalSlots" className="text-slate-400">Total Slots</Label>
+                  <Input
+                    id="totalSlots"
+                    type="number"
+                    value={newSpace.total_slots}
+                    onChange={(e) => setNewSpace({ ...newSpace, total_slots: parseInt(e.target.value) || 1 })}
+                    placeholder="e.g., 50"
+                    className="bg-slate-800 border-slate-700"
+                  />
+                </div>
+              </div>
+
+              {/* Amenities */}
+              <div>
+                <Label className="text-slate-400 mb-3 block">Amenities</Label>
+                <div className="flex flex-wrap gap-6">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="isCovered"
+                      checked={newSpace.is_covered}
+                      onCheckedChange={(checked) => setNewSpace({ ...newSpace, is_covered: !!checked })}
+                    />
+                    <Label htmlFor="isCovered" className="text-slate-300 cursor-pointer">Covered Parking</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="hasCCTV"
+                      checked={newSpace.has_cctv}
+                      onCheckedChange={(checked) => setNewSpace({ ...newSpace, has_cctv: !!checked })}
+                    />
+                    <Label htmlFor="hasCCTV" className="text-slate-300 cursor-pointer">CCTV Surveillance</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="hasEV"
+                      checked={newSpace.has_ev_charging}
+                      onCheckedChange={(checked) => setNewSpace({ ...newSpace, has_ev_charging: !!checked })}
+                    />
+                    <Label htmlFor="hasEV" className="text-slate-300 cursor-pointer">EV Charging</Label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Location Picker */}
+              <div className="space-y-2 pt-4 border-t border-slate-800">
+                <Label className="text-slate-300">Select Location on Map *</Label>
+                <p className="text-xs text-slate-500 mb-2">Click on the map to set the parking location</p>
+                <LocationPickerMap
+                  onLocationSelect={handleNewSpaceLocationSelect}
+                />
+                {newSpace.latitude !== 0 && newSpace.longitude !== 0 && (
+                  <div className="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
+                    <p className="text-sm text-emerald-400">Location selected</p>
+                    <p className="text-xs text-slate-400">
+                      {newSpace.latitude.toFixed(6)}, {newSpace.longitude.toFixed(6)}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+            <DialogFooter className="mt-6">
+              <Button variant="outline" className="border-slate-700" onClick={() => setShowAddSpaceDialog(false)}>
+                Cancel
+              </Button>
+              <Button 
+                className="bg-emerald-500 hover:bg-emerald-600" 
+                onClick={addParkingSpace}
+                disabled={savingSpace}
+              >
+                {savingSpace ? "Adding..." : "Add Parking Space"}
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
