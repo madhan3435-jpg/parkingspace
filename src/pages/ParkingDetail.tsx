@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { ChatDialog } from "@/components/ChatDialog";
+import { LoginRequiredSection } from "@/components/LoginRequiredSection";
 import {
   ArrowLeft,
   MapPin,
@@ -23,6 +24,7 @@ import {
   Route,
   UtensilsCrossed,
   Loader2,
+  Lock,
 } from "lucide-react";
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 
@@ -216,60 +218,86 @@ const ParkingDetail = () => {
               </div>
 
               {/* Contact Section */}
-              <div className="p-4 bg-muted/50 rounded-lg space-y-3">
-                <h3 className="font-semibold">Contact Owner</h3>
-                
-                {space.owner_phone ? (
-                  <div className="flex items-center gap-3">
-                    <Phone className="h-5 w-5 text-primary" />
-                    <span className="font-medium">{space.owner_phone}</span>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Phone number not available. Use chat to contact the owner.
-                  </p>
-                )}
-
-                <div className="flex gap-3">
+              {user ? (
+                <div className="p-4 bg-muted/50 rounded-lg space-y-3">
+                  <h3 className="font-semibold">Contact Owner</h3>
+                  
                   {space.owner_phone ? (
-                    <Button onClick={handleCall} className="flex-1">
-                      <Phone className="h-4 w-4 mr-2" />
-                      Call Now
-                    </Button>
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-5 w-5 text-primary" />
+                      <span className="font-medium">{space.owner_phone}</span>
+                    </div>
                   ) : (
-                    <Button onClick={handleChat} className="flex-1">
-                      <MessageCircle className="h-4 w-4 mr-2" />
-                      Chat with Owner
-                    </Button>
+                    <p className="text-sm text-muted-foreground">
+                      Phone number not available. Use chat to contact the owner.
+                    </p>
                   )}
-                  <Button variant="outline" onClick={handleNavigate} className="flex-1">
-                    <Navigation className="h-4 w-4 mr-2" />
-                    Get Directions
+
+                  <div className="flex gap-3">
+                    {space.owner_phone ? (
+                      <Button onClick={handleCall} className="flex-1">
+                        <Phone className="h-4 w-4 mr-2" />
+                        Call Now
+                      </Button>
+                    ) : (
+                      <Button onClick={handleChat} className="flex-1">
+                        <MessageCircle className="h-4 w-4 mr-2" />
+                        Chat with Owner
+                      </Button>
+                    )}
+                    <Button variant="outline" onClick={handleNavigate} className="flex-1">
+                      <Navigation className="h-4 w-4 mr-2" />
+                      Get Directions
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 bg-muted/50 rounded-lg text-center">
+                  <Lock className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                  <p className="font-medium mb-1">Contact Owner</p>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Login to contact the parking owner and get directions
+                  </p>
+                  <Button asChild>
+                    <Link to="/login">Login to View</Link>
                   </Button>
                 </div>
-              </div>
+              )}
 
               {/* Availability & Pricing */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="p-4 border rounded-lg text-center">
-                  <p className="text-sm text-muted-foreground mb-1">Availability</p>
-                  <p className="text-2xl font-bold text-primary">
-                    {space.available_slots}/{space.total_slots}
-                  </p>
-                  <p className="text-xs text-muted-foreground">slots available</p>
-                </div>
-                <div className="p-4 border rounded-lg text-center">
-                  <p className="text-sm text-muted-foreground mb-1">Rate</p>
-                  {space.min_hourly_rate && space.max_hourly_rate ? (
+              {user ? (
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 border rounded-lg text-center">
+                    <p className="text-sm text-muted-foreground mb-1">Availability</p>
                     <p className="text-2xl font-bold text-primary">
-                      ₹{space.min_hourly_rate}-{space.max_hourly_rate}
+                      {space.available_slots}/{space.total_slots}
                     </p>
-                  ) : (
-                    <p className="text-2xl font-bold text-primary">₹{space.hourly_rate}</p>
-                  )}
-                  <p className="text-xs text-muted-foreground">per hour</p>
+                    <p className="text-xs text-muted-foreground">slots available</p>
+                  </div>
+                  <div className="p-4 border rounded-lg text-center">
+                    <p className="text-sm text-muted-foreground mb-1">Rate</p>
+                    {space.min_hourly_rate && space.max_hourly_rate ? (
+                      <p className="text-2xl font-bold text-primary">
+                        ₹{space.min_hourly_rate}-{space.max_hourly_rate}
+                      </p>
+                    ) : (
+                      <p className="text-2xl font-bold text-primary">₹{space.hourly_rate}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">per hour</p>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="p-4 border rounded-lg text-center bg-muted/30">
+                  <Lock className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+                  <p className="font-medium mb-1">Pricing & Availability</p>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Login to view rates and slot availability
+                  </p>
+                  <Button size="sm" asChild>
+                    <Link to="/login">Login</Link>
+                  </Button>
+                </div>
+              )}
 
               {/* Vehicle Capacity */}
               <div>
@@ -292,15 +320,24 @@ const ParkingDetail = () => {
 
               {/* Operating Hours */}
               {space.operating_hours_start && space.operating_hours_end && (
-                <div>
-                  <h3 className="font-semibold mb-3">Operating Hours</h3>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Clock className="h-5 w-5" />
-                    <span>
-                      {space.operating_hours_start} - {space.operating_hours_end}
-                    </span>
+                user ? (
+                  <div>
+                    <h3 className="font-semibold mb-3">Operating Hours</h3>
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Clock className="h-5 w-5" />
+                      <span>
+                        {space.operating_hours_start} - {space.operating_hours_end}
+                      </span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="p-3 border rounded-lg text-center bg-muted/30">
+                    <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                      <Clock className="h-4 w-4" />
+                      <span className="text-sm">Operating hours available after login</span>
+                    </div>
+                  </div>
+                )
               )}
 
               {/* Amenities */}
@@ -340,22 +377,33 @@ const ParkingDetail = () => {
               {/* Map */}
               <div>
                 <h3 className="font-semibold mb-3">Location</h3>
-                {isLoaded && space.latitude && space.longitude ? (
-                  <GoogleMap
-                    mapContainerStyle={mapContainerStyle}
-                    center={{ lat: space.latitude, lng: space.longitude }}
-                    zoom={16}
-                    options={{
-                      streetViewControl: false,
-                      mapTypeControl: false,
-                      fullscreenControl: false,
-                    }}
-                  >
-                    <Marker position={{ lat: space.latitude, lng: space.longitude }} />
-                  </GoogleMap>
+                {user ? (
+                  isLoaded && space.latitude && space.longitude ? (
+                    <GoogleMap
+                      mapContainerStyle={mapContainerStyle}
+                      center={{ lat: space.latitude, lng: space.longitude }}
+                      zoom={16}
+                      options={{
+                        streetViewControl: false,
+                        mapTypeControl: false,
+                        fullscreenControl: false,
+                      }}
+                    >
+                      <Marker position={{ lat: space.latitude, lng: space.longitude }} />
+                    </GoogleMap>
+                  ) : (
+                    <div className="h-[250px] bg-muted rounded-lg flex items-center justify-center">
+                      <p className="text-muted-foreground">Loading map...</p>
+                    </div>
+                  )
                 ) : (
-                  <div className="h-[250px] bg-muted rounded-lg flex items-center justify-center">
-                    <p className="text-muted-foreground">Loading map...</p>
+                  <div className="h-[250px] bg-muted/50 rounded-lg flex flex-col items-center justify-center border">
+                    <Lock className="h-8 w-8 mb-2 text-muted-foreground" />
+                    <p className="font-medium mb-1">Exact Location</p>
+                    <p className="text-sm text-muted-foreground mb-3">Login to see the exact location on map</p>
+                    <Button size="sm" asChild>
+                      <Link to="/login">Login to View</Link>
+                    </Button>
                   </div>
                 )}
               </div>

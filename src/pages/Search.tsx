@@ -496,68 +496,96 @@ const Search = () => {
 
                                 {/* Price & Availability */}
                                 <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <span className={`inline-flex h-2 w-2 rounded-full ${
-                                      space.available_slots > 0 ? "bg-success" : "bg-destructive"
-                                    }`} />
-                                    <span className="text-sm">
-                                      {space.available_slots}/{space.total_slots} available
-                                    </span>
-                                  </div>
-                                  <div className="text-right">
-                                    {space.min_hourly_rate && space.max_hourly_rate ? (
-                                      <>
-                                        <span className="font-bold text-primary">₹{space.min_hourly_rate}-{space.max_hourly_rate}</span>
-                                        <span className="text-sm text-muted-foreground">/hr</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <span className="font-bold text-primary">₹{space.hourly_rate}</span>
-                                        <span className="text-sm text-muted-foreground">/hr</span>
-                                      </>
-                                    )}
-                                  </div>
+                                  {user ? (
+                                    <>
+                                      <div className="flex items-center gap-2">
+                                        <span className={`inline-flex h-2 w-2 rounded-full ${
+                                          space.available_slots > 0 ? "bg-success" : "bg-destructive"
+                                        }`} />
+                                        <span className="text-sm">
+                                          {space.available_slots}/{space.total_slots} available
+                                        </span>
+                                      </div>
+                                      <div className="text-right">
+                                        {space.min_hourly_rate && space.max_hourly_rate ? (
+                                          <>
+                                            <span className="font-bold text-primary">₹{space.min_hourly_rate}-{space.max_hourly_rate}</span>
+                                            <span className="text-sm text-muted-foreground">/hr</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <span className="font-bold text-primary">₹{space.hourly_rate}</span>
+                                            <span className="text-sm text-muted-foreground">/hr</span>
+                                          </>
+                                        )}
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <div className="w-full text-center">
+                                      <Link 
+                                        to="/login" 
+                                        className="text-sm text-primary hover:underline"
+                                        onClick={(e) => e.stopPropagation()}
+                                      >
+                                        Login to view rates & availability
+                                      </Link>
+                                    </div>
+                                  )}
                                 </div>
 
                                 {/* Action Buttons */}
                                 <div className="flex gap-2 mt-2">
-                                  {/* Contact Button - Call or Chat */}
-                                  {space.owner_phone ? (
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      className="flex-1"
-                                      onClick={(e) => handleCallOwner(space.owner_phone!, e)}
-                                    >
-                                      <Phone className="h-4 w-4 mr-2" />
-                                      Call Owner
-                                    </Button>
+                                  {user ? (
+                                    <>
+                                      {/* Contact Button - Call or Chat */}
+                                      {space.owner_phone ? (
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          className="flex-1"
+                                          onClick={(e) => handleCallOwner(space.owner_phone!, e)}
+                                        >
+                                          <Phone className="h-4 w-4 mr-2" />
+                                          Call Owner
+                                        </Button>
+                                      ) : (
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          className="flex-1"
+                                          onClick={(e) => handleChatOwner(space, e)}
+                                        >
+                                          <MessageCircle className="h-4 w-4 mr-2" />
+                                          Chat Owner
+                                        </Button>
+                                      )}
+                                      
+                                      {/* Navigation Button */}
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        className="flex-1"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          openGoogleMapsNavigation(space.latitude, space.longitude, space.name);
+                                        }}
+                                      >
+                                        <Navigation className="h-4 w-4 mr-2" />
+                                        Navigate
+                                      </Button>
+                                    </>
                                   ) : (
                                     <Button
                                       size="sm"
-                                      variant="outline"
-                                      className="flex-1"
-                                      onClick={(e) => handleChatOwner(space, e)}
+                                      variant="default"
+                                      className="w-full"
+                                      asChild
+                                      onClick={(e) => e.stopPropagation()}
                                     >
-                                      <MessageCircle className="h-4 w-4 mr-2" />
-                                      Chat Owner
+                                      <Link to="/login">Login for Details</Link>
                                     </Button>
                                   )}
-                                  
-                                  {/* Navigation Button */}
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="flex-1"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      openGoogleMapsNavigation(space.latitude, space.longitude, space.name);
-                                    }}
-                                  >
-                                    <Navigation className="h-4 w-4 mr-2" />
-                                    Navigate
-                                  </Button>
                                 </div>
                               </div>
                             </div>
