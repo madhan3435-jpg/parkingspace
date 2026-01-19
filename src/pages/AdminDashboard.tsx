@@ -25,6 +25,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SimpleMap from "@/components/SimpleMap";
+import { LocationPickerMap } from "@/components/LocationPickerMap";
 import {
   Users,
   MapPin,
@@ -147,6 +148,8 @@ const AdminDashboard = () => {
   const [showSpaceDialog, setShowSpaceDialog] = useState(false);
   const [showCityDialog, setShowCityDialog] = useState(false);
   const [newCity, setNewCity] = useState({ name: "", state: "" });
+  const [editLocation, setEditLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
+  const [savingLocation, setSavingLocation] = useState(false);
 
   // Stats
   const [stats, setStats] = useState({
@@ -279,6 +282,34 @@ const AdminDashboard = () => {
       toast({ title: "Success", description: "Ticket updated successfully" });
       fetchAllData();
     }
+  };
+
+  const handleLocationSelect = (lat: number, lng: number, address: string) => {
+    setEditLocation({ lat, lng, address });
+  };
+
+  const saveSpaceLocation = async () => {
+    if (!selectedSpace || !editLocation) return;
+    
+    setSavingLocation(true);
+    const { error } = await supabase
+      .from("parking_spaces")
+      .update({
+        latitude: editLocation.lat,
+        longitude: editLocation.lng,
+        address: editLocation.address || selectedSpace.address,
+      })
+      .eq("id", selectedSpace.id);
+
+    if (error) {
+      toast({ title: "Error", description: "Failed to update location", variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "Location updated successfully" });
+      setShowSpaceDialog(false);
+      setEditLocation(null);
+      fetchAllData();
+    }
+    setSavingLocation(false);
   };
 
   const getUserRole = (userId: string) => {
@@ -757,11 +788,14 @@ const AdminDashboard = () => {
         </Tabs>
 
         {/* Space Details Dialog */}
-        <Dialog open={showSpaceDialog} onOpenChange={setShowSpaceDialog}>
-          <DialogContent className="bg-slate-900 border-slate-800">
+        <Dialog open={showSpaceDialog} onOpenChange={(open) => {
+          setShowSpaceDialog(open);
+          if (!open) setEditLocation(null);
+        }}>
+          <DialogContent className="bg-slate-900 border-slate-800 max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-slate-100">Parking Space Details</DialogTitle>
-              <DialogDescription className="text-slate-400">Review space information</DialogDescription>
+              <DialogDescription className="text-slate-400">Review and edit space information</DialogDescription>
             </DialogHeader>
             {selectedSpace && (
               <div className="space-y-4">
@@ -776,7 +810,7 @@ const AdminDashboard = () => {
                   </div>
                   <div className="col-span-2">
                     <Label className="text-slate-400">Address</Label>
-                    <p className="font-medium text-slate-200">{selectedSpace.address}</p>
+                    <p className="font-medium text-slate-200">{editLocation?.address || selectedSpace.address}</p>
                   </div>
                   <div>
                     <Label className="text-slate-400">Hourly Rate</Label>
@@ -794,6 +828,43 @@ const AdminDashboard = () => {
                     <Label className="text-slate-400">Status</Label>
                     <div className="mt-1">{getStatusBadge(selectedSpace.status)}</div>
                   </div>
+                  <div className="col-span-2">
+                    <Label className="text-slate-400">Coordinates</Label>
+                    <p className="font-medium text-slate-200">
+                      {selectedSpace.latitude === 0 && selectedSpace.longitude === 0 ? (
+                        <span className="text-amber-400">⚠️ No location set - select on map below</span>
+                      ) : (
+                        `${selectedSpace.latitude.toFixed(6)}, ${selectedSpace.longitude.toFixed(6)}`
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Location Picker */}
+                <div className="space-y-2 pt-4 border-t border-slate-800">
+                  <Label className="text-slate-300">Update Location</Label>
+                  <p className="text-xs text-slate-500 mb-2">Click on the map to set the correct parking location</p>
+                  <LocationPickerMap
+                    onLocationSelect={handleLocationSelect}
+                    initialLat={selectedSpace.latitude !== 0 ? selectedSpace.latitude : undefined}
+                    initialLng={selectedSpace.longitude !== 0 ? selectedSpace.longitude : undefined}
+                  />
+                  {editLocation && (
+                    <div className="flex items-center justify-between p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
+                      <div>
+                        <p className="text-sm text-emerald-400">New location selected</p>
+                        <p className="text-xs text-slate-400">{editLocation.address || `${editLocation.lat.toFixed(6)}, ${editLocation.lng.toFixed(6)}`}</p>
+                      </div>
+                      <Button 
+                        size="sm" 
+                        className="bg-emerald-500 hover:bg-emerald-600"
+                        onClick={saveSpaceLocation}
+                        disabled={savingLocation}
+                      >
+                        {savingLocation ? "Saving..." : "Save Location"}
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
