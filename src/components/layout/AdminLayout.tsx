@@ -25,6 +25,8 @@ import {
   ChevronRight,
   Shield,
   Bell,
+  Home,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -68,17 +70,26 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       {/* Sidebar - Desktop */}
       <aside className="hidden lg:flex flex-col w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
         {/* Logo */}
-        <div className="h-16 flex items-center gap-2 px-6 border-b border-sidebar-border">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary">
-            <Car className="h-5 w-5 text-sidebar-primary-foreground" />
-          </div>
-          <div>
-            <span className="text-lg font-bold">ParkingSpace</span>
-            <div className="flex items-center gap-1">
-              <Shield className="h-3 w-3 text-sidebar-primary" />
-              <span className="text-xs text-sidebar-foreground/70">Admin Panel</span>
+        <div className="h-16 flex items-center justify-between px-6 border-b border-sidebar-border">
+          <div className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary">
+              <Car className="h-5 w-5 text-sidebar-primary-foreground" />
+            </div>
+            <div>
+              <span className="text-lg font-bold">ParkingSpace</span>
+              <div className="flex items-center gap-1">
+                <Shield className="h-3 w-3 text-sidebar-primary" />
+                <span className="text-xs text-sidebar-foreground/70">Admin Panel</span>
+              </div>
             </div>
           </div>
+          <Link
+            to="/"
+            className="p-2 rounded-lg hover:bg-sidebar-accent/50 text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors"
+            title="Go to Home"
+          >
+            <Home className="h-4 w-4" />
+          </Link>
         </div>
 
         {/* Nav Links */}
