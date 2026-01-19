@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { 
   Search as SearchIcon, 
   MapPin, 
@@ -20,11 +21,14 @@ import {
   Building2,
   Store,
   Route,
-  UtensilsCrossed
+  UtensilsCrossed,
+  Phone,
+  MessageCircle
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
 import MapView from "@/components/MapView";
+import { ChatDialog } from "@/components/ChatDialog";
 
 interface City {
   id: string;
@@ -51,7 +55,11 @@ interface ParkingSpace {
   images: string[];
   parking_type: string | null;
   parking_category: string | null;
+  owner_id: string;
+  owner_phone: string | null;
+  is_available: boolean;
   cities: City;
+  distance?: number;
 }
 
 const defaultFilters: FilterState = {
@@ -62,6 +70,7 @@ const defaultFilters: FilterState = {
 };
 
 const Search = () => {
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const cityParam = searchParams.get("city");
   
@@ -75,6 +84,13 @@ const Search = () => {
   const [useNearby, setUseNearby] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
+  const [chatDialog, setChatDialog] = useState<{
+    open: boolean;
+    receiverId: string;
+    receiverName: string;
+    parkingSpaceId: string;
+    parkingSpaceName: string;
+  } | null>(null);
 
   useEffect(() => {
     fetchCities();
@@ -173,7 +189,8 @@ const Search = () => {
         *,
         cities (id, name, state)
       `)
-      .eq("status", "approved");
+      .eq("status", "approved")
+      .eq("is_available", true);
 
     if (selectedCity) {
       query = query.eq("city_id", selectedCity);
@@ -282,6 +299,28 @@ const Search = () => {
   const openGoogleMapsNavigation = (lat: number, lng: number, name: string) => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${encodeURIComponent(name)}`;
     window.open(url, "_blank");
+  };
+
+  const handleCallOwner = (phone: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = `tel:${phone}`;
+  };
+
+  const handleChatOwner = (space: ParkingSpace, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
+    setChatDialog({
+      open: true,
+      receiverId: space.owner_id,
+      receiverName: "Owner",
+      parkingSpaceId: space.id,
+      parkingSpaceName: space.name,
+    });
   };
 
   return (
@@ -480,20 +519,46 @@ const Search = () => {
                                   </div>
                                 </div>
 
-                                {/* Navigation Button */}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="w-full mt-2"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    openGoogleMapsNavigation(space.latitude, space.longitude, space.name);
-                                  }}
-                                >
-                                  <Navigation className="h-4 w-4 mr-2" />
-                                  Get Directions
-                                </Button>
+                                {/* Action Buttons */}
+                                <div className="flex gap-2 mt-2">
+                                  {/* Contact Button - Call or Chat */}
+                                  {space.owner_phone ? (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="flex-1"
+                                      onClick={(e) => handleCallOwner(space.owner_phone!, e)}
+                                    >
+                                      <Phone className="h-4 w-4 mr-2" />
+                                      Call Owner
+                                    </Button>
+                                  ) : (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="flex-1"
+                                      onClick={(e) => handleChatOwner(space, e)}
+                                    >
+                                      <MessageCircle className="h-4 w-4 mr-2" />
+                                      Chat Owner
+                                    </Button>
+                                  )}
+                                  
+                                  {/* Navigation Button */}
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="flex-1"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      openGoogleMapsNavigation(space.latitude, space.longitude, space.name);
+                                    }}
+                                  >
+                                    <Navigation className="h-4 w-4 mr-2" />
+                                    Navigate
+                                  </Button>
+                                </div>
                               </div>
                             </div>
                           </CardContent>
@@ -516,6 +581,18 @@ const Search = () => {
           </div>
         </div>
       </div>
+
+      {/* Chat Dialog */}
+      {chatDialog && (
+        <ChatDialog
+          open={chatDialog.open}
+          onOpenChange={(open) => !open && setChatDialog(null)}
+          receiverId={chatDialog.receiverId}
+          receiverName={chatDialog.receiverName}
+          parkingSpaceId={chatDialog.parkingSpaceId}
+          parkingSpaceName={chatDialog.parkingSpaceName}
+        />
+      )}
     </MainLayout>
   );
 };

@@ -7,10 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MapPin, ArrowLeft } from "lucide-react";
+import { Loader2, MapPin, ArrowLeft, Car, Bike } from "lucide-react";
+import { LocationPickerMap } from "@/components/LocationPickerMap";
 
 interface City {
   id: string;
@@ -31,18 +33,21 @@ const AddParkingSpace = () => {
     description: "",
     address: "",
     city_id: "",
-    latitude: "",
-    longitude: "",
+    latitude: 0,
+    longitude: 0,
     hourly_rate: "",
     min_hourly_rate: "",
     max_hourly_rate: "",
     total_slots: "1",
     car_capacity: "",
     bike_capacity: "",
+    vehicle_type: "both" as "car" | "bike" | "both",
     parking_type: "paid" as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant",
     is_covered: false,
     has_cctv: false,
     has_ev_charging: false,
+    is_available: true,
+    owner_phone: "",
     operating_hours_start: "08:00",
     operating_hours_end: "22:00",
   });
@@ -61,40 +66,83 @@ const AddParkingSpace = () => {
     if (data) setCities(data);
   };
 
+  const handleLocationSelect = (lat: number, lng: number, address: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      latitude: lat,
+      longitude: lng,
+      address: address || prev.address,
+    }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!formData.latitude || !formData.longitude) {
+      toast({
+        title: "Location Required",
+        description: "Please select a location on the map.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
+
+    // Set capacities based on vehicle type
+    let carCapacity = 0;
+    let bikeCapacity = 0;
+    const totalSlots = parseInt(formData.total_slots);
+    
+    if (formData.vehicle_type === "car") {
+      carCapacity = totalSlots;
+    } else if (formData.vehicle_type === "bike") {
+      bikeCapacity = totalSlots;
+    } else {
+      carCapacity = formData.car_capacity ? parseInt(formData.car_capacity) : Math.floor(totalSlots / 2);
+      bikeCapacity = formData.bike_capacity ? parseInt(formData.bike_capacity) : totalSlots - carCapacity;
+    }
 
     const { error } = await supabase.from("parking_spaces").insert([{
       owner_id: user?.id,
-      name: formData.name,
+      name: formData.name || "Parking Space",
       description: formData.description,
       address: formData.address,
       city_id: formData.city_id,
-      latitude: parseFloat(formData.latitude) || 0,
-      longitude: parseFloat(formData.longitude) || 0,
-      hourly_rate: parseFloat(formData.hourly_rate),
+      latitude: formData.latitude,
+      longitude: formData.longitude,
+      hourly_rate: parseFloat(formData.hourly_rate) || 0,
       min_hourly_rate: formData.min_hourly_rate ? parseFloat(formData.min_hourly_rate) : null,
       max_hourly_rate: formData.max_hourly_rate ? parseFloat(formData.max_hourly_rate) : null,
-      total_slots: parseInt(formData.total_slots),
-      available_slots: parseInt(formData.total_slots),
-      car_capacity: formData.car_capacity ? parseInt(formData.car_capacity) : 0,
-      bike_capacity: formData.bike_capacity ? parseInt(formData.bike_capacity) : 0,
+      total_slots: totalSlots,
+      available_slots: totalSlots,
+      car_capacity: carCapacity,
+      bike_capacity: bikeCapacity,
       parking_type: formData.parking_type,
       is_covered: formData.is_covered,
       has_cctv: formData.has_cctv,
       has_ev_charging: formData.has_ev_charging,
+      is_available: formData.is_available,
+      owner_phone: formData.owner_phone || null,
       operating_hours_start: formData.operating_hours_start,
       operating_hours_end: formData.operating_hours_end,
       status: "pending",
     }]);
 
     if (error) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
+      if (error.code === "23505") {
+        toast({
+          title: "Duplicate Location",
+          description: "You already have a parking space at this location.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: error.message,
+          variant: "destructive",
+        });
+      }
     } else {
       toast({
         title: "Success!",
@@ -143,29 +191,26 @@ const AddParkingSpace = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Location Picker Map */}
+              <div className="space-y-2">
+                <Label>Select Location on Map *</Label>
+                <LocationPickerMap
+                  onLocationSelect={handleLocationSelect}
+                  initialLat={formData.latitude || undefined}
+                  initialLng={formData.longitude || undefined}
+                />
+              </div>
+
               {/* Basic Info */}
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Parking Space Name *</Label>
+                  <Label htmlFor="name">Parking Space Title (Optional)</Label>
                   <Input
                     id="name"
                     name="name"
                     placeholder="e.g., Downtown Secure Parking"
                     value={formData.name}
                     onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    name="description"
-                    placeholder="Describe your parking space..."
-                    value={formData.description}
-                    onChange={handleChange}
-                    rows={3}
                   />
                 </div>
 
@@ -178,6 +223,21 @@ const AddParkingSpace = () => {
                     value={formData.address}
                     onChange={handleChange}
                     required
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Address is auto-filled from map selection, but you can edit it
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe your parking space..."
+                    value={formData.description}
+                    onChange={handleChange}
+                    rows={3}
                   />
                 </div>
 
@@ -199,33 +259,62 @@ const AddParkingSpace = () => {
                     ))}
                   </select>
                 </div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="latitude">Latitude</Label>
-                    <Input
-                      id="latitude"
-                      name="latitude"
-                      type="number"
-                      step="any"
-                      placeholder="19.0760"
-                      value={formData.latitude}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="longitude">Longitude</Label>
-                    <Input
-                      id="longitude"
-                      name="longitude"
-                      type="number"
-                      step="any"
-                      placeholder="72.8777"
-                      value={formData.longitude}
-                      onChange={handleChange}
-                    />
-                  </div>
+              {/* Vehicle Type */}
+              <div className="space-y-4">
+                <h3 className="font-semibold">Vehicle Type</h3>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { value: "car", label: "Car Only", icon: Car },
+                    { value: "bike", label: "Bike Only", icon: Bike },
+                    { value: "both", label: "Both", icon: null },
+                  ].map((type) => (
+                    <label
+                      key={type.value}
+                      className={`flex flex-col items-center justify-center p-4 border rounded-lg cursor-pointer transition-colors ${
+                        formData.vehicle_type === type.value
+                          ? "border-primary bg-primary/5 text-primary"
+                          : "border-border hover:border-primary/50"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="vehicle_type"
+                        value={type.value}
+                        checked={formData.vehicle_type === type.value}
+                        onChange={handleChange}
+                        className="sr-only"
+                      />
+                      {type.icon ? (
+                        <type.icon className="h-6 w-6 mb-2" />
+                      ) : (
+                        <div className="flex gap-1 mb-2">
+                          <Car className="h-5 w-5" />
+                          <Bike className="h-5 w-5" />
+                        </div>
+                      )}
+                      <span className="text-sm font-medium">{type.label}</span>
+                    </label>
+                  ))}
                 </div>
+              </div>
+
+              {/* Availability Toggle */}
+              <div className="flex items-center justify-between p-4 border rounded-lg">
+                <div>
+                  <Label htmlFor="is_available" className="text-base">Availability</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Toggle off to hide from search results
+                  </p>
+                </div>
+                <Switch
+                  id="is_available"
+                  checked={formData.is_available}
+                  onCheckedChange={(checked) =>
+                    setFormData((prev) => ({ ...prev, is_available: checked }))
+                  }
+                />
               </div>
 
               {/* Parking Type */}
@@ -273,7 +362,7 @@ const AddParkingSpace = () => {
                       id="hourly_rate"
                       name="hourly_rate"
                       type="number"
-                      min="1"
+                      min="0"
                       placeholder="50"
                       value={formData.hourly_rate}
                       onChange={handleChange}
@@ -295,59 +384,34 @@ const AddParkingSpace = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="min_hourly_rate">Min Rate (₹)</Label>
-                    <Input
-                      id="min_hourly_rate"
-                      name="min_hourly_rate"
-                      type="number"
-                      min="1"
-                      placeholder="20"
-                      value={formData.min_hourly_rate}
-                      onChange={handleChange}
-                    />
+                {formData.vehicle_type === "both" && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="car_capacity">Car Capacity</Label>
+                      <Input
+                        id="car_capacity"
+                        name="car_capacity"
+                        type="number"
+                        min="0"
+                        placeholder="10"
+                        value={formData.car_capacity}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="bike_capacity">Bike Capacity</Label>
+                      <Input
+                        id="bike_capacity"
+                        name="bike_capacity"
+                        type="number"
+                        min="0"
+                        placeholder="20"
+                        value={formData.bike_capacity}
+                        onChange={handleChange}
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="max_hourly_rate">Max Rate (₹)</Label>
-                    <Input
-                      id="max_hourly_rate"
-                      name="max_hourly_rate"
-                      type="number"
-                      min="1"
-                      placeholder="100"
-                      value={formData.max_hourly_rate}
-                      onChange={handleChange}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="car_capacity">Car Capacity</Label>
-                    <Input
-                      id="car_capacity"
-                      name="car_capacity"
-                      type="number"
-                      min="0"
-                      placeholder="10"
-                      value={formData.car_capacity}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="bike_capacity">Bike Capacity</Label>
-                    <Input
-                      id="bike_capacity"
-                      name="bike_capacity"
-                      type="number"
-                      min="0"
-                      placeholder="20"
-                      value={formData.bike_capacity}
-                      onChange={handleChange}
-                    />
-                  </div>
-                </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -370,6 +434,25 @@ const AddParkingSpace = () => {
                       onChange={handleChange}
                     />
                   </div>
+                </div>
+              </div>
+
+              {/* Contact */}
+              <div className="space-y-4">
+                <h3 className="font-semibold">Contact (Optional)</h3>
+                <div className="space-y-2">
+                  <Label htmlFor="owner_phone">Phone Number</Label>
+                  <Input
+                    id="owner_phone"
+                    name="owner_phone"
+                    type="tel"
+                    placeholder="+91 9876543210"
+                    value={formData.owner_phone}
+                    onChange={handleChange}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    If provided, users can call you directly. Otherwise, they'll use in-app chat.
+                  </p>
                 </div>
               </div>
 
