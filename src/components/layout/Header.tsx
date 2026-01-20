@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Car, Menu, X, User, LogOut, Shield } from "lucide-react";
+import { Car, Menu, X, User, LogOut, Shield, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import {
   DropdownMenu,
@@ -34,84 +34,101 @@ export const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
+    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-lg border-b border-border/50">
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm group-hover:shadow-md transition-shadow">
             <Car className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="text-xl font-bold text-foreground">ParkingSpace</span>
+          <span className="text-xl font-bold text-foreground tracking-tight">ParkingSpace</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6">
-          <Link to="/search" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+        <nav className="hidden md:flex items-center gap-1">
+          <Link 
+            to="/search" 
+            className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
+          >
             Find Parking
           </Link>
-          <Link to="/how-it-works" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+          <Link 
+            to="/how-it-works" 
+            className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
+          >
             How It Works
           </Link>
           {role === "owner" && (
-            <Link to="/owner/spaces" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link 
+              to="/owner/spaces" 
+              className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
+            >
               My Spaces
             </Link>
           )}
         </nav>
 
         {/* Desktop Auth Buttons */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2">
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2">
-                  {role === 'admin' && <Shield className="h-4 w-4 text-emerald-500" />}
-                  <User className="h-4 w-4" />
-                  <span className="max-w-[100px] truncate">
-                    {user.user_metadata?.full_name || user.email}
+                <Button variant="ghost" size="sm" className="gap-2 h-9 px-3 hover:bg-muted/50">
+                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                    {role === 'admin' ? (
+                      <Shield className="h-4 w-4 text-primary" />
+                    ) : (
+                      <User className="h-4 w-4 text-primary" />
+                    )}
+                  </div>
+                  <span className="max-w-[120px] truncate text-sm font-medium">
+                    {user.user_metadata?.full_name?.split(' ')[0] || 'Account'}
                   </span>
                   {role === 'admin' && (
-                    <Badge className="ml-1 bg-emerald-500/10 text-emerald-500 text-xs py-0">
+                    <Badge className="bg-emerald-500/10 text-emerald-600 text-[10px] px-1.5 py-0 font-medium border-0">
                       Admin
                     </Badge>
                   )}
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-56 p-2">
                 {role === 'admin' && (
                   <>
-                    <DropdownMenuItem asChild>
-                      <Link to="/admin" className="cursor-pointer font-medium text-emerald-600">
-                        <Shield className="mr-2 h-4 w-4" />
+                    <DropdownMenuItem asChild className="rounded-lg">
+                      <Link to="/admin" className="cursor-pointer font-medium text-emerald-600 gap-2">
+                        <Shield className="h-4 w-4" />
                         Admin Dashboard
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
+                    <DropdownMenuSeparator className="my-2" />
                   </>
                 )}
-                <DropdownMenuItem asChild>
-                  <Link to={getDashboardLink()} className="cursor-pointer">
+                <DropdownMenuItem asChild className="rounded-lg">
+                  <Link to={getDashboardLink()} className="cursor-pointer gap-2">
+                    <User className="h-4 w-4" />
                     Dashboard
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/profile" className="cursor-pointer">
+                <DropdownMenuItem asChild className="rounded-lg">
+                  <Link to="/profile" className="cursor-pointer gap-2">
+                    <User className="h-4 w-4" />
                     Profile
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
-                  <LogOut className="mr-2 h-4 w-4" />
+                <DropdownMenuSeparator className="my-2" />
+                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive gap-2 rounded-lg">
+                  <LogOut className="h-4 w-4" />
                   Sign Out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <>
-              <Button variant="ghost" size="sm" asChild>
+              <Button variant="ghost" size="sm" asChild className="h-9 px-4 hover:bg-muted/50">
                 <Link to="/login">Sign In</Link>
               </Button>
-              <Button size="sm" asChild>
+              <Button size="sm" asChild className="h-9 px-4 shadow-sm hover:shadow-md transition-shadow">
                 <Link to="/signup">Get Started</Link>
               </Button>
             </>
@@ -120,62 +137,70 @@ export const Header = () => {
 
         {/* Mobile Menu Button */}
         <button
-          className="md:hidden p-2"
+          className="md:hidden p-2 rounded-lg hover:bg-muted/50 transition-colors"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen ? (
-            <X className="h-6 w-6 text-foreground" />
+            <X className="h-5 w-5 text-foreground" />
           ) : (
-            <Menu className="h-6 w-6 text-foreground" />
+            <Menu className="h-5 w-5 text-foreground" />
           )}
         </button>
       </div>
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t bg-card p-4 animate-fade-in">
-          <nav className="flex flex-col gap-3">
+        <div className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-lg p-4 animate-fade-in">
+          <nav className="flex flex-col gap-1">
             <Link
               to="/search"
-              className="text-sm font-medium p-2 rounded-md hover:bg-muted"
+              className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               Find Parking
             </Link>
             <Link
               to="/how-it-works"
-              className="text-sm font-medium p-2 rounded-md hover:bg-muted"
+              className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               How It Works
             </Link>
             {user ? (
               <>
+                <div className="h-px bg-border/50 my-2" />
                 <Link
                   to={getDashboardLink()}
-                  className="text-sm font-medium p-2 rounded-md hover:bg-muted"
+                  className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Dashboard
+                </Link>
+                <Link
+                  to="/profile"
+                  className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Profile
                 </Link>
                 <button
                   onClick={() => {
                     handleSignOut();
                     setMobileMenuOpen(false);
                   }}
-                  className="text-sm font-medium p-2 rounded-md hover:bg-muted text-left text-destructive"
+                  className="text-sm font-medium p-3 rounded-lg hover:bg-destructive/10 text-left text-destructive transition-colors"
                 >
                   Sign Out
                 </button>
               </>
             ) : (
-              <div className="flex flex-col gap-2 pt-2">
-                <Button variant="outline" size="sm" asChild>
+              <div className="flex flex-col gap-2 pt-4 border-t border-border/50 mt-2">
+                <Button variant="outline" size="sm" asChild className="h-10">
                   <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
                     Sign In
                   </Link>
                 </Button>
-                <Button size="sm" asChild>
+                <Button size="sm" asChild className="h-10">
                   <Link to="/signup" onClick={() => setMobileMenuOpen(false)}>
                     Get Started
                   </Link>
