@@ -104,6 +104,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "bookings_parking_space_id_fkey"
+            columns: ["parking_space_id"]
+            isOneToOne: false
+            referencedRelation: "parking_spaces_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "bookings_vehicle_id_fkey"
             columns: ["vehicle_id"]
             isOneToOne: false
@@ -163,6 +170,13 @@ export type Database = {
             referencedRelation: "parking_spaces"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "favorite_spaces_parking_space_id_fkey"
+            columns: ["parking_space_id"]
+            isOneToOne: false
+            referencedRelation: "parking_spaces_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       messages: {
@@ -199,6 +213,13 @@ export type Database = {
             columns: ["parking_space_id"]
             isOneToOne: false
             referencedRelation: "parking_spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_parking_space_id_fkey"
+            columns: ["parking_space_id"]
+            isOneToOne: false
+            referencedRelation: "parking_spaces_public"
             referencedColumns: ["id"]
           },
         ]
@@ -520,6 +541,13 @@ export type Database = {
             referencedRelation: "parking_spaces"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reviews_parking_space_id_fkey"
+            columns: ["parking_space_id"]
+            isOneToOne: false
+            referencedRelation: "parking_spaces_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       support_tickets: {
@@ -726,6 +754,7 @@ export type Database = {
           end_time: string | null
           hours: number | null
           id: string | null
+          owner_id: string | null
           parking_space_id: string | null
           qr_code: string | null
           start_time: string | null
@@ -743,10 +772,115 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "bookings_parking_space_id_fkey"
+            columns: ["parking_space_id"]
+            isOneToOne: false
+            referencedRelation: "parking_spaces_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "bookings_vehicle_id_fkey"
             columns: ["vehicle_id"]
             isOneToOne: false
             referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      parking_spaces_public: {
+        Row: {
+          address: string | null
+          amenities: string[] | null
+          available_slots: number | null
+          bike_capacity: number | null
+          car_capacity: number | null
+          city_id: string | null
+          created_at: string | null
+          description: string | null
+          has_cctv: boolean | null
+          has_ev_charging: boolean | null
+          hourly_rate: number | null
+          id: string | null
+          images: string[] | null
+          is_available: boolean | null
+          is_covered: boolean | null
+          latitude: number | null
+          longitude: number | null
+          max_hourly_rate: number | null
+          min_hourly_rate: number | null
+          name: string | null
+          operating_hours_end: string | null
+          operating_hours_start: string | null
+          parking_category: string | null
+          parking_type: Database["public"]["Enums"]["parking_type"] | null
+          status: Database["public"]["Enums"]["parking_space_status"] | null
+          total_slots: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          address?: string | null
+          amenities?: string[] | null
+          available_slots?: number | null
+          bike_capacity?: number | null
+          car_capacity?: number | null
+          city_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          has_cctv?: boolean | null
+          has_ev_charging?: boolean | null
+          hourly_rate?: number | null
+          id?: string | null
+          images?: string[] | null
+          is_available?: boolean | null
+          is_covered?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
+          max_hourly_rate?: number | null
+          min_hourly_rate?: number | null
+          name?: string | null
+          operating_hours_end?: string | null
+          operating_hours_start?: string | null
+          parking_category?: string | null
+          parking_type?: Database["public"]["Enums"]["parking_type"] | null
+          status?: Database["public"]["Enums"]["parking_space_status"] | null
+          total_slots?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          address?: string | null
+          amenities?: string[] | null
+          available_slots?: number | null
+          bike_capacity?: number | null
+          car_capacity?: number | null
+          city_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          has_cctv?: boolean | null
+          has_ev_charging?: boolean | null
+          hourly_rate?: number | null
+          id?: string | null
+          images?: string[] | null
+          is_available?: boolean | null
+          is_covered?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
+          max_hourly_rate?: number | null
+          min_hourly_rate?: number | null
+          name?: string | null
+          operating_hours_end?: string | null
+          operating_hours_start?: string | null
+          parking_category?: string | null
+          parking_type?: Database["public"]["Enums"]["parking_type"] | null
+          status?: Database["public"]["Enums"]["parking_space_status"] | null
+          total_slots?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parking_spaces_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
             referencedColumns: ["id"]
           },
         ]
@@ -756,6 +890,27 @@ export type Database = {
       create_phone_verification: {
         Args: { _otp_code: string; _phone: string; _user_id: string }
         Returns: boolean
+      }
+      get_public_parking_spaces: {
+        Args: { _city_id?: string; _search_query?: string }
+        Returns: {
+          address: string
+          amenities: string[]
+          bike_capacity: number
+          car_capacity: number
+          city_id: string
+          description: string
+          has_cctv: boolean
+          has_ev_charging: boolean
+          id: string
+          images: string[]
+          is_covered: boolean
+          latitude: number
+          longitude: number
+          name: string
+          parking_category: string
+          parking_type: Database["public"]["Enums"]["parking_type"]
+        }[]
       }
       get_user_role: {
         Args: { _user_id: string }

@@ -89,13 +89,19 @@ const OwnerVerification = ({
         variant: "destructive",
       });
     } else {
-      // In production, you would send SMS via an SMS gateway
-      // For now, we'll show the OTP in a toast (demo only)
+      // In production, send SMS via an SMS gateway like Twilio, MSG91, etc.
+      // SECURITY: Never display OTP in UI/toast/logs in production
       toast({
         title: "OTP Sent!",
-        description: `Demo: Your OTP is ${generatedOtp}. In production, this would be sent via SMS.`,
+        description: "A verification code has been sent to your phone number.",
       });
       setOtpSent(true);
+      
+      // TODO: Integrate SMS gateway here
+      // For development only - log to console (remove in production)
+      if (import.meta.env.DEV) {
+        console.info("[DEV ONLY] OTP for testing:", generatedOtp);
+      }
     }
 
     setSendingOtp(false);
