@@ -85,10 +85,11 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           </div>
           <Link
             to="/"
-            className="p-2 rounded-lg hover:bg-sidebar-accent/50 text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors"
-            title="Go to Home"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sidebar-accent/50 hover:bg-sidebar-accent text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors text-sm font-medium"
+            title="Back to Home"
           >
             <Home className="h-4 w-4" />
+            <span>Home</span>
           </Link>
         </div>
 
