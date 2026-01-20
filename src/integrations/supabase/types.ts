@@ -885,11 +885,42 @@ export type Database = {
           },
         ]
       }
+      phone_verifications_safe: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          id: string | null
+          phone: string | null
+          user_id: string | null
+          verified: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string | null
+          phone?: string | null
+          user_id?: string | null
+          verified?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string | null
+          phone?: string | null
+          user_id?: string | null
+          verified?: boolean | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       create_phone_verification: {
         Args: { _otp_code: string; _phone: string; _user_id: string }
         Returns: boolean
+      }
+      get_parking_space_details: {
+        Args: { _parking_id: string }
+        Returns: Json
       }
       get_public_parking_spaces: {
         Args: { _city_id?: string; _search_query?: string }
