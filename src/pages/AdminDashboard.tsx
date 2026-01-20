@@ -555,20 +555,38 @@ const AdminDashboard = () => {
     if (!selectedUser) return;
     setProcessingAction(true);
 
-    // Delete user's profile (cascade will handle related data)
-    const {
-      error
-    } = await supabase.from("profiles").delete().eq("user_id", selectedUser.user_id);
-    if (error) {
+    // First delete user's parking locations
+    const { error: locationsError } = await supabase
+      .from("parking_spaces")
+      .delete()
+      .eq("owner_id", selectedUser.user_id);
+
+    if (locationsError) {
       toast({
         title: "Error",
-        description: "Failed to delete user",
+        description: "Failed to delete user's parking locations",
+        variant: "destructive"
+      });
+      setProcessingAction(false);
+      return;
+    }
+
+    // Then delete user's profile
+    const { error: profileError } = await supabase
+      .from("profiles")
+      .delete()
+      .eq("user_id", selectedUser.user_id);
+
+    if (profileError) {
+      toast({
+        title: "Error",
+        description: "Failed to delete user profile",
         variant: "destructive"
       });
     } else {
       toast({
         title: "Success",
-        description: "User deleted successfully"
+        description: "User and their parking locations deleted successfully"
       });
       setShowDeleteDialog(false);
       fetchAllData();
