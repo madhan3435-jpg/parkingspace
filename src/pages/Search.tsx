@@ -304,7 +304,14 @@ const Search = () => {
   const handleCallOwner = (phone: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    window.location.href = `tel:${phone}`;
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
+    // Validate phone before initiating call
+    if (phone && /^(\+91)?[6-9]\d{9}$/.test(phone.replace(/\s/g, ""))) {
+      window.location.href = `tel:${encodeURIComponent(phone)}`;
+    }
   };
 
   const handleChatOwner = (space: ParkingSpace, e: React.MouseEvent) => {

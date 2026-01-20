@@ -3,9 +3,9 @@ import { GoogleMap, useJsApiLoader, Marker, InfoWindow } from "@react-google-map
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation, Loader2 } from "lucide-react";
+import { MapPin, Navigation, Loader2, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
-
+import { useAuth } from "@/contexts/AuthContext";
 interface ParkingSpace {
   id: string;
   name: string;
@@ -40,6 +40,7 @@ const defaultCenter = {
 };
 
 const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapViewProps) => {
+  const { user } = useAuth();
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [selectedMarker, setSelectedMarker] = useState<ParkingSpace | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
@@ -219,50 +220,64 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapV
               <p className="text-xs text-muted-foreground mb-2">
                 {selectedMarker.address}
               </p>
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1">
-                  <span
-                    className={`inline-flex h-2 w-2 rounded-full ${
-                      selectedMarker.available_slots > 0
-                        ? "bg-success"
-                        : "bg-destructive"
-                    }`}
-                  />
-                  <span className="text-xs">
-                    {selectedMarker.available_slots}/{selectedMarker.total_slots}
-                  </span>
+              
+              {/* Show pricing only to authenticated users */}
+              {user ? (
+                <>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-1">
+                      <span
+                        className={`inline-flex h-2 w-2 rounded-full ${
+                          selectedMarker.available_slots > 0
+                            ? "bg-success"
+                            : "bg-destructive"
+                        }`}
+                      />
+                      <span className="text-xs">
+                        {selectedMarker.available_slots}/{selectedMarker.total_slots}
+                      </span>
+                    </div>
+                    <span className="font-bold text-primary text-sm">
+                      ₹{selectedMarker.hourly_rate}/hr
+                    </span>
+                  </div>
+                  <div className="flex gap-1 mb-2">
+                    {selectedMarker.is_covered && (
+                      <Badge variant="secondary" className="text-xs py-0">
+                        Covered
+                      </Badge>
+                    )}
+                    {selectedMarker.parking_type && (
+                      <Badge variant="outline" className="text-xs py-0 capitalize">
+                        {selectedMarker.parking_type}
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" className="flex-1" asChild>
+                      <Link to={`/parking/${selectedMarker.id}`}>View Details</Link>
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => {
+                        const url = `https://www.google.com/maps/dir/?api=1&destination=${selectedMarker.latitude},${selectedMarker.longitude}`;
+                        window.open(url, "_blank");
+                      }}
+                    >
+                      <Navigation className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <div className="text-center py-2">
+                  <Lock className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
+                  <p className="text-xs text-muted-foreground mb-2">Login to view details</p>
+                  <Button size="sm" className="w-full" asChild>
+                    <Link to="/login">Login</Link>
+                  </Button>
                 </div>
-                <span className="font-bold text-primary text-sm">
-                  ₹{selectedMarker.hourly_rate}/hr
-                </span>
-              </div>
-              <div className="flex gap-1 mb-2">
-                {selectedMarker.is_covered && (
-                  <Badge variant="secondary" className="text-xs py-0">
-                    Covered
-                  </Badge>
-                )}
-                {selectedMarker.parking_type && (
-                  <Badge variant="outline" className="text-xs py-0 capitalize">
-                    {selectedMarker.parking_type}
-                  </Badge>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" className="flex-1" asChild>
-                  <Link to={`/parking/${selectedMarker.id}`}>View Details</Link>
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline"
-                  onClick={() => {
-                    const url = `https://www.google.com/maps/dir/?api=1&destination=${selectedMarker.latitude},${selectedMarker.longitude}`;
-                    window.open(url, "_blank");
-                  }}
-                >
-                  <Navigation className="h-4 w-4" />
-                </Button>
-              </div>
+              )}
             </CardContent>
           </Card>
         </InfoWindow>

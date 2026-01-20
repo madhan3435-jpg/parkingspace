@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, MapPin, ArrowLeft, Car, Bike } from "lucide-react";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
+import { parkingSpaceSchema } from "@/lib/validation";
 
 interface City {
   id: string;
@@ -82,6 +83,37 @@ const AddParkingSpace = () => {
       toast({
         title: "Location Required",
         description: "Please select a location on the map.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate form data using zod schema
+    const validationData = {
+      name: formData.name || undefined,
+      description: formData.description || undefined,
+      address: formData.address,
+      city_id: formData.city_id,
+      latitude: formData.latitude,
+      longitude: formData.longitude,
+      hourly_rate: parseFloat(formData.hourly_rate) || 0,
+      min_hourly_rate: formData.min_hourly_rate ? parseFloat(formData.min_hourly_rate) : null,
+      max_hourly_rate: formData.max_hourly_rate ? parseFloat(formData.max_hourly_rate) : null,
+      total_slots: parseInt(formData.total_slots) || 1,
+      car_capacity: formData.car_capacity ? parseInt(formData.car_capacity) : undefined,
+      bike_capacity: formData.bike_capacity ? parseInt(formData.bike_capacity) : undefined,
+      parking_type: formData.parking_type,
+      owner_phone: formData.owner_phone || undefined,
+      operating_hours_start: formData.operating_hours_start || undefined,
+      operating_hours_end: formData.operating_hours_end || undefined,
+    };
+
+    const validation = parkingSpaceSchema.safeParse(validationData);
+    if (!validation.success) {
+      const firstError = validation.error.errors[0];
+      toast({
+        title: "Validation Error",
+        description: firstError.message,
         variant: "destructive",
       });
       return;
