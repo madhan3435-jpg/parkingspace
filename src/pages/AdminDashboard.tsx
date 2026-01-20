@@ -3,22 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -26,52 +12,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SimpleMap from "@/components/SimpleMap";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
-import {
-  Users,
-  MapPin,
-  Calendar,
-  IndianRupee,
-  CheckCircle,
-  XCircle,
-  Clock,
-  Eye,
-  Trash2,
-  TicketIcon,
-  AlertCircle,
-  Shield,
-  Globe,
-  Activity,
-  UserCheck,
-  LogIn,
-  FileText,
-  Plus,
-  Ban,
-  AlertTriangle,
-  UserX,
-  MoreHorizontal,
-} from "lucide-react";
+import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 interface ParkingSpace {
   id: string;
   name: string;
@@ -87,7 +34,6 @@ interface ParkingSpace {
   longitude: number;
   parking_type: string | null;
 }
-
 interface Profile {
   id: string;
   user_id: string;
@@ -99,7 +45,6 @@ interface Profile {
   blocked_at?: string;
   blocked_reason?: string;
 }
-
 interface UserWarning {
   id: string;
   user_id: string;
@@ -109,14 +54,12 @@ interface UserWarning {
   is_read: boolean;
   created_at: string;
 }
-
 interface UserRole {
   id: string;
   user_id: string;
   role: string;
   created_at: string;
 }
-
 interface Booking {
   id: string;
   user_id: string;
@@ -127,7 +70,6 @@ interface Booking {
   total_amount: number;
   created_at: string;
 }
-
 interface City {
   id: string;
   name: string;
@@ -135,7 +77,6 @@ interface City {
   is_active: boolean;
   created_at: string;
 }
-
 interface SupportTicket {
   id: string;
   user_id: string | null;
@@ -145,7 +86,6 @@ interface SupportTicket {
   priority: string | null;
   created_at: string;
 }
-
 interface PageVisit {
   id: string;
   page_path: string;
@@ -155,7 +95,6 @@ interface PageVisit {
   created_at: string;
   referrer: string | null;
 }
-
 interface UserActivity {
   id: string;
   user_id: string | null;
@@ -164,13 +103,16 @@ interface UserActivity {
   resource_id: string | null;
   created_at: string;
 }
-
 const AdminDashboard = () => {
-  const { toast } = useToast();
-  const { user } = useAuth();
+  const {
+    toast
+  } = useToast();
+  const {
+    user
+  } = useAuth();
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("analytics");
-  
+
   // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -181,17 +123,24 @@ const AdminDashboard = () => {
   const [pageVisits, setPageVisits] = useState<PageVisit[]>([]);
   const [userActivity, setUserActivity] = useState<UserActivity[]>([]);
   const [userWarnings, setUserWarnings] = useState<UserWarning[]>([]);
-  
+
   // Dialog states
   const [selectedSpace, setSelectedSpace] = useState<ParkingSpace | null>(null);
   const [showSpaceDialog, setShowSpaceDialog] = useState(false);
   const [showCityDialog, setShowCityDialog] = useState(false);
   const [showAddSpaceDialog, setShowAddSpaceDialog] = useState(false);
-  const [newCity, setNewCity] = useState({ name: "", state: "" });
-  const [editLocation, setEditLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
+  const [newCity, setNewCity] = useState({
+    name: "",
+    state: ""
+  });
+  const [editLocation, setEditLocation] = useState<{
+    lat: number;
+    lng: number;
+    address: string;
+  } | null>(null);
   const [savingLocation, setSavingLocation] = useState(false);
   const [savingSpace, setSavingSpace] = useState(false);
-  
+
   // User management states
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
@@ -202,7 +151,6 @@ const AdminDashboard = () => {
   const [warningMessage, setWarningMessage] = useState("");
   const [warningSeverity, setWarningSeverity] = useState<'low' | 'medium' | 'high'>('low');
   const [processingAction, setProcessingAction] = useState(false);
-
   const [newSpace, setNewSpace] = useState({
     name: "",
     address: "",
@@ -216,7 +164,7 @@ const AdminDashboard = () => {
     has_ev_charging: false,
     owner_phone: "",
     latitude: 0,
-    longitude: 0,
+    longitude: 0
   });
 
   // Stats
@@ -230,38 +178,46 @@ const AdminDashboard = () => {
     totalPageVisits: 0,
     uniqueVisitors: 0,
     loggedInUsers: 0,
-    ownersCount: 0,
+    ownersCount: 0
   });
-
   useEffect(() => {
     fetchAllData();
   }, []);
-
   const fetchAllData = async () => {
     setLoading(true);
-    
-    const [
-      { data: spacesData },
-      { data: profilesData },
-      { data: rolesData },
-      { data: bookingsData },
-      { data: citiesData },
-      { data: ticketsData },
-      { data: pageVisitsData },
-      { data: activityData },
-      { data: warningsData },
-    ] = await Promise.all([
-      supabase.from("parking_spaces").select("*").order("created_at", { ascending: false }),
-      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-      supabase.from("user_roles").select("*"),
-      supabase.from("bookings").select("*").order("created_at", { ascending: false }),
-      supabase.from("cities").select("*").order("name"),
-      supabase.from("support_tickets").select("*").order("created_at", { ascending: false }),
-      supabase.from("page_visits").select("*").order("created_at", { ascending: false }).limit(500),
-      supabase.from("user_activity_log").select("*").order("created_at", { ascending: false }).limit(500),
-      supabase.from("user_warnings").select("*").order("created_at", { ascending: false }),
-    ]);
-
+    const [{
+      data: spacesData
+    }, {
+      data: profilesData
+    }, {
+      data: rolesData
+    }, {
+      data: bookingsData
+    }, {
+      data: citiesData
+    }, {
+      data: ticketsData
+    }, {
+      data: pageVisitsData
+    }, {
+      data: activityData
+    }, {
+      data: warningsData
+    }] = await Promise.all([supabase.from("parking_spaces").select("*").order("created_at", {
+      ascending: false
+    }), supabase.from("profiles").select("*").order("created_at", {
+      ascending: false
+    }), supabase.from("user_roles").select("*"), supabase.from("bookings").select("*").order("created_at", {
+      ascending: false
+    }), supabase.from("cities").select("*").order("name"), supabase.from("support_tickets").select("*").order("created_at", {
+      ascending: false
+    }), supabase.from("page_visits").select("*").order("created_at", {
+      ascending: false
+    }).limit(500), supabase.from("user_activity_log").select("*").order("created_at", {
+      ascending: false
+    }).limit(500), supabase.from("user_warnings").select("*").order("created_at", {
+      ascending: false
+    })]);
     if (spacesData) setParkingSpaces(spacesData);
     if (profilesData) setProfiles(profilesData);
     if (rolesData) setUserRoles(rolesData);
@@ -276,117 +232,156 @@ const AdminDashboard = () => {
     const uniqueIps = new Set(pageVisitsData?.map(v => v.ip_address).filter(Boolean));
     const loggedInVisits = new Set(pageVisitsData?.filter(v => v.user_id).map(v => v.user_id));
     const ownerRoles = rolesData?.filter(r => r.role === 'owner') || [];
-
     setStats({
       totalUsers: profilesData?.length || 0,
       totalSpaces: spacesData?.length || 0,
-      pendingSpaces: spacesData?.filter((s) => s.status === "pending").length || 0,
+      pendingSpaces: spacesData?.filter(s => s.status === "pending").length || 0,
       totalBookings: bookingsData?.length || 0,
       totalRevenue: bookingsData?.reduce((sum, b) => sum + Number(b.total_amount), 0) || 0,
-      openTickets: ticketsData?.filter((t) => t.status === "open").length || 0,
+      openTickets: ticketsData?.filter(t => t.status === "open").length || 0,
       totalPageVisits: pageVisitsData?.length || 0,
       uniqueVisitors: uniqueIps.size,
       loggedInUsers: loggedInVisits.size,
-      ownersCount: ownerRoles.length,
+      ownersCount: ownerRoles.length
     });
-
     setLoading(false);
   };
-
   const updateSpaceStatus = async (spaceId: string, status: "approved" | "rejected") => {
-    const { error } = await supabase
-      .from("parking_spaces")
-      .update({ status })
-      .eq("id", spaceId);
-
+    const {
+      error
+    } = await supabase.from("parking_spaces").update({
+      status
+    }).eq("id", spaceId);
     if (error) {
-      toast({ title: "Error", description: "Failed to update space status", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to update space status",
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: `Space ${status} successfully` });
+      toast({
+        title: "Success",
+        description: `Space ${status} successfully`
+      });
       fetchAllData();
       setShowSpaceDialog(false);
     }
   };
-
   const addCity = async () => {
     if (!newCity.name || !newCity.state) {
-      toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Please fill all fields",
+        variant: "destructive"
+      });
       return;
     }
-
-    const { error } = await supabase.from("cities").insert({
+    const {
+      error
+    } = await supabase.from("cities").insert({
       name: newCity.name,
       state: newCity.state,
-      is_active: true,
+      is_active: true
     });
-
     if (error) {
-      toast({ title: "Error", description: "Failed to add city", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to add city",
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: "City added successfully" });
-      setNewCity({ name: "", state: "" });
+      toast({
+        title: "Success",
+        description: "City added successfully"
+      });
+      setNewCity({
+        name: "",
+        state: ""
+      });
       setShowCityDialog(false);
       fetchAllData();
     }
   };
-
   const deleteCity = async (cityId: string) => {
-    const { error } = await supabase.from("cities").delete().eq("id", cityId);
-
+    const {
+      error
+    } = await supabase.from("cities").delete().eq("id", cityId);
     if (error) {
-      toast({ title: "Error", description: "Failed to delete city. It may have associated parking spaces.", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to delete city. It may have associated parking spaces.",
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: "City deleted successfully" });
+      toast({
+        title: "Success",
+        description: "City deleted successfully"
+      });
       fetchAllData();
     }
   };
-
   const updateTicketStatus = async (ticketId: string, status: string) => {
-    const { error } = await supabase
-      .from("support_tickets")
-      .update({ status })
-      .eq("id", ticketId);
-
+    const {
+      error
+    } = await supabase.from("support_tickets").update({
+      status
+    }).eq("id", ticketId);
     if (error) {
-      toast({ title: "Error", description: "Failed to update ticket status", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to update ticket status",
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: "Ticket updated successfully" });
+      toast({
+        title: "Success",
+        description: "Ticket updated successfully"
+      });
       fetchAllData();
     }
   };
-
   const handleLocationSelect = (lat: number, lng: number, address: string) => {
-    setEditLocation({ lat, lng, address });
+    setEditLocation({
+      lat,
+      lng,
+      address
+    });
   };
-
   const saveSpaceLocation = async () => {
     if (!selectedSpace || !editLocation) return;
-    
     setSavingLocation(true);
-    const { error } = await supabase
-      .from("parking_spaces")
-      .update({
-        latitude: editLocation.lat,
-        longitude: editLocation.lng,
-        address: editLocation.address || selectedSpace.address,
-      })
-      .eq("id", selectedSpace.id);
-
+    const {
+      error
+    } = await supabase.from("parking_spaces").update({
+      latitude: editLocation.lat,
+      longitude: editLocation.lng,
+      address: editLocation.address || selectedSpace.address
+    }).eq("id", selectedSpace.id);
     if (error) {
-      toast({ title: "Error", description: "Failed to update location", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to update location",
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: "Location updated successfully" });
+      toast({
+        title: "Success",
+        description: "Location updated successfully"
+      });
       setShowSpaceDialog(false);
       setEditLocation(null);
       fetchAllData();
     }
     setSavingLocation(false);
   };
-
   const handleNewSpaceLocationSelect = (lat: number, lng: number, address: string) => {
-    setNewSpace((prev) => ({ ...prev, latitude: lat, longitude: lng, address: address || prev.address }));
+    setNewSpace(prev => ({
+      ...prev,
+      latitude: lat,
+      longitude: lng,
+      address: address || prev.address
+    }));
   };
-
   const resetNewSpaceForm = () => {
     setNewSpace({
       name: "",
@@ -401,22 +396,30 @@ const AdminDashboard = () => {
       has_ev_charging: false,
       owner_phone: "",
       latitude: 0,
-      longitude: 0,
+      longitude: 0
     });
   };
-
   const addParkingSpace = async () => {
     if (!newSpace.name || !newSpace.address || !newSpace.city_id) {
-      toast({ title: "Error", description: "Please fill required fields (Name, Address, City)", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Please fill required fields (Name, Address, City)",
+        variant: "destructive"
+      });
       return;
     }
     if (newSpace.latitude === 0 && newSpace.longitude === 0) {
-      toast({ title: "Error", description: "Please select a location on the map", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Please select a location on the map",
+        variant: "destructive"
+      });
       return;
     }
-
     setSavingSpace(true);
-    const { error } = await supabase.from("parking_spaces").insert({
+    const {
+      error
+    } = await supabase.from("parking_spaces").insert({
       name: newSpace.name,
       address: newSpace.address,
       description: newSpace.description || null,
@@ -432,49 +435,61 @@ const AdminDashboard = () => {
       latitude: newSpace.latitude,
       longitude: newSpace.longitude,
       owner_id: user?.id,
-      status: "approved",
+      status: "approved"
     });
-
     if (error) {
       console.error("Error adding space:", error);
-      toast({ title: "Error", description: "Failed to add parking space", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to add parking space",
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: "Parking space added successfully" });
+      toast({
+        title: "Success",
+        description: "Parking space added successfully"
+      });
       setShowAddSpaceDialog(false);
       resetNewSpaceForm();
       fetchAllData();
     }
     setSavingSpace(false);
   };
-
   const getUserRole = (userId: string) => {
-    const role = userRoles.find((r) => r.user_id === userId);
+    const role = userRoles.find(r => r.user_id === userId);
     return role?.role || "driver";
   };
-
   const getUserName = (userId: string | null) => {
     if (!userId) return "Anonymous";
     const profile = profiles.find(p => p.user_id === userId);
     return profile?.full_name || profile?.email || "Unknown User";
   };
-
   const getOwnerName = (ownerId: string) => {
     const profile = profiles.find(p => p.user_id === ownerId);
     return profile?.full_name || profile?.email || "Unknown Owner";
   };
-
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "approved": return <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">Approved</Badge>;
-      case "pending": return <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20">Pending</Badge>;
-      case "rejected": return <Badge className="bg-red-500/10 text-red-500 border-red-500/20">Rejected</Badge>;
-      case "confirmed": return <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">Confirmed</Badge>;
-      case "active": return <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/20">Active</Badge>;
-      case "completed": return <Badge variant="outline">Completed</Badge>;
-      case "cancelled": return <Badge className="bg-red-500/10 text-red-500 border-red-500/20">Cancelled</Badge>;
-      case "open": return <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20">Open</Badge>;
-      case "closed": return <Badge variant="outline">Closed</Badge>;
-      default: return <Badge variant="outline">{status}</Badge>;
+      case "approved":
+        return <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">Approved</Badge>;
+      case "pending":
+        return <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20">Pending</Badge>;
+      case "rejected":
+        return <Badge className="bg-red-500/10 text-red-500 border-red-500/20">Rejected</Badge>;
+      case "confirmed":
+        return <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">Confirmed</Badge>;
+      case "active":
+        return <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/20">Active</Badge>;
+      case "completed":
+        return <Badge variant="outline">Completed</Badge>;
+      case "cancelled":
+        return <Badge className="bg-red-500/10 text-red-500 border-red-500/20">Cancelled</Badge>;
+      case "open":
+        return <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20">Open</Badge>;
+      case "closed":
+        return <Badge variant="outline">Closed</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
     }
   };
 
@@ -482,45 +497,53 @@ const AdminDashboard = () => {
   const handleBlockUser = async () => {
     if (!selectedUser) return;
     setProcessingAction(true);
-    
     const isCurrentlyBlocked = selectedUser.is_blocked;
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        is_blocked: !isCurrentlyBlocked,
-        blocked_at: isCurrentlyBlocked ? null : new Date().toISOString(),
-        blocked_reason: isCurrentlyBlocked ? null : blockReason,
-      })
-      .eq("user_id", selectedUser.user_id);
-
+    const {
+      error
+    } = await supabase.from("profiles").update({
+      is_blocked: !isCurrentlyBlocked,
+      blocked_at: isCurrentlyBlocked ? null : new Date().toISOString(),
+      blocked_reason: isCurrentlyBlocked ? null : blockReason
+    }).eq("user_id", selectedUser.user_id);
     if (error) {
-      toast({ title: "Error", description: `Failed to ${isCurrentlyBlocked ? 'unblock' : 'block'} user`, variant: "destructive" });
+      toast({
+        title: "Error",
+        description: `Failed to ${isCurrentlyBlocked ? 'unblock' : 'block'} user`,
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: `User ${isCurrentlyBlocked ? 'unblocked' : 'blocked'} successfully` });
+      toast({
+        title: "Success",
+        description: `User ${isCurrentlyBlocked ? 'unblocked' : 'blocked'} successfully`
+      });
       setShowBlockDialog(false);
       setBlockReason("");
       fetchAllData();
     }
     setProcessingAction(false);
   };
-
   const handleSendWarning = async () => {
     if (!selectedUser || !warningMessage.trim()) return;
     setProcessingAction(true);
-
-    const { error } = await supabase
-      .from("user_warnings")
-      .insert({
-        user_id: selectedUser.user_id,
-        admin_id: user?.id,
-        warning_message: warningMessage.trim(),
-        severity: warningSeverity,
-      });
-
+    const {
+      error
+    } = await supabase.from("user_warnings").insert({
+      user_id: selectedUser.user_id,
+      admin_id: user?.id,
+      warning_message: warningMessage.trim(),
+      severity: warningSeverity
+    });
     if (error) {
-      toast({ title: "Error", description: "Failed to send warning", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to send warning",
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: "Warning sent to user" });
+      toast({
+        title: "Success",
+        description: "Warning sent to user"
+      });
       setShowWarningDialog(false);
       setWarningMessage("");
       setWarningSeverity("low");
@@ -528,83 +551,95 @@ const AdminDashboard = () => {
     }
     setProcessingAction(false);
   };
-
   const handleDeleteUser = async () => {
     if (!selectedUser) return;
     setProcessingAction(true);
 
     // Delete user's profile (cascade will handle related data)
-    const { error } = await supabase
-      .from("profiles")
-      .delete()
-      .eq("user_id", selectedUser.user_id);
-
+    const {
+      error
+    } = await supabase.from("profiles").delete().eq("user_id", selectedUser.user_id);
     if (error) {
-      toast({ title: "Error", description: "Failed to delete user", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to delete user",
+        variant: "destructive"
+      });
     } else {
-      toast({ title: "Success", description: "User deleted successfully" });
+      toast({
+        title: "Success",
+        description: "User deleted successfully"
+      });
       setShowDeleteDialog(false);
       fetchAllData();
     }
     setProcessingAction(false);
   };
-
   const getUserWarningsCount = (userId: string) => {
     return userWarnings.filter(w => w.user_id === userId).length;
   };
-
   const getUserWarningsList = (userId: string) => {
     return userWarnings.filter(w => w.user_id === userId);
   };
 
   // Prepare chart data
   const getVisitsByDay = () => {
-    const last7Days: { [key: string]: number } = {};
+    const last7Days: {
+      [key: string]: number;
+    } = {};
     const today = new Date();
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
-      const key = date.toLocaleDateString('en-US', { weekday: 'short' });
+      const key = date.toLocaleDateString('en-US', {
+        weekday: 'short'
+      });
       last7Days[key] = 0;
     }
-    
     pageVisits.forEach(visit => {
       const date = new Date(visit.created_at);
-      const key = date.toLocaleDateString('en-US', { weekday: 'short' });
+      const key = date.toLocaleDateString('en-US', {
+        weekday: 'short'
+      });
       if (last7Days[key] !== undefined) {
         last7Days[key]++;
       }
     });
-    
-    return Object.entries(last7Days).map(([day, visits]) => ({ day, visits }));
+    return Object.entries(last7Days).map(([day, visits]) => ({
+      day,
+      visits
+    }));
   };
-
   const getSpacesByType = () => {
-    const types: { [key: string]: number } = { paid: 0, free: 0, government: 0, mall: 0 };
+    const types: {
+      [key: string]: number;
+    } = {
+      paid: 0,
+      free: 0,
+      government: 0,
+      mall: 0
+    };
     parkingSpaces.forEach(space => {
       const type = space.parking_type || 'paid';
       if (types[type] !== undefined) types[type]++;
     });
-    return Object.entries(types).map(([type, count]) => ({ type: type.charAt(0).toUpperCase() + type.slice(1), count }));
+    return Object.entries(types).map(([type, count]) => ({
+      type: type.charAt(0).toUpperCase() + type.slice(1),
+      count
+    }));
   };
-
   const mapLocations = parkingSpaces.map(space => ({
     id: space.id,
     name: space.name,
     latitude: Number(space.latitude),
-    longitude: Number(space.longitude),
+    longitude: Number(space.longitude)
   }));
-
   if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+    return <div className="min-h-screen bg-slate-950 flex items-center justify-center">
         <div className="h-8 w-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+      </div>;
   }
-
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+  return <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* Admin Header */}
       <div className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container flex items-center justify-between h-16">
@@ -630,14 +665,32 @@ const AdminDashboard = () => {
       <div className="container py-6">
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-6">
-          {[
-            { label: "Page Views", value: stats.totalPageVisits, icon: Globe, color: "text-blue-400" },
-            { label: "Unique Visitors", value: stats.uniqueVisitors, icon: Users, color: "text-purple-400" },
-            { label: "Logged In Users", value: stats.loggedInUsers, icon: UserCheck, color: "text-emerald-400" },
-            { label: "Parking Owners", value: stats.ownersCount, icon: MapPin, color: "text-amber-400" },
-            { label: "Total Revenue", value: `₹${stats.totalRevenue.toLocaleString()}`, icon: IndianRupee, color: "text-emerald-400" },
-          ].map((stat) => (
-            <Card key={stat.label} className="bg-slate-900/50 border-slate-800">
+          {[{
+          label: "Page Views",
+          value: stats.totalPageVisits,
+          icon: Globe,
+          color: "text-blue-400"
+        }, {
+          label: "Unique Visitors",
+          value: stats.uniqueVisitors,
+          icon: Users,
+          color: "text-purple-400"
+        }, {
+          label: "Logged In Users",
+          value: stats.loggedInUsers,
+          icon: UserCheck,
+          color: "text-emerald-400"
+        }, {
+          label: "Parking Owners",
+          value: stats.ownersCount,
+          icon: MapPin,
+          color: "text-amber-400"
+        }, {
+          label: "Total Revenue",
+          value: `₹${stats.totalRevenue.toLocaleString()}`,
+          icon: IndianRupee,
+          color: "text-emerald-400"
+        }].map(stat => <Card key={stat.label} className="bg-slate-900/50 border-slate-800">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
                   <div className={`h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center ${stat.color}`}>
@@ -645,12 +698,11 @@ const AdminDashboard = () => {
                   </div>
                   <div>
                     <p className="text-xs text-slate-400">{stat.label}</p>
-                    <p className="text-xl font-bold">{stat.value}</p>
+                    <p className="text-xl font-bold text-primary">{stat.value}</p>
                   </div>
                 </div>
               </CardContent>
-            </Card>
-          ))}
+            </Card>)}
         </div>
 
         {/* Main Tabs */}
@@ -696,10 +748,13 @@ const AdminDashboard = () => {
                         <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
                         <XAxis dataKey="day" stroke="#94a3b8" fontSize={12} />
                         <YAxis stroke="#94a3b8" fontSize={12} />
-                        <Tooltip 
-                          contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
-                          labelStyle={{ color: '#f1f5f9' }}
-                        />
+                        <Tooltip contentStyle={{
+                        backgroundColor: '#1e293b',
+                        border: '1px solid #334155',
+                        borderRadius: '8px'
+                      }} labelStyle={{
+                        color: '#f1f5f9'
+                      }} />
                         <Area type="monotone" dataKey="visits" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.2} />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -722,10 +777,13 @@ const AdminDashboard = () => {
                         <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
                         <XAxis dataKey="type" stroke="#94a3b8" fontSize={12} />
                         <YAxis stroke="#94a3b8" fontSize={12} />
-                        <Tooltip 
-                          contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
-                          labelStyle={{ color: '#f1f5f9' }}
-                        />
+                        <Tooltip contentStyle={{
+                        backgroundColor: '#1e293b',
+                        border: '1px solid #334155',
+                        borderRadius: '8px'
+                      }} labelStyle={{
+                        color: '#f1f5f9'
+                      }} />
                         <Bar dataKey="count" fill="#f59e0b" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -747,8 +805,7 @@ const AdminDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3 max-h-80 overflow-auto">
-                    {pageVisits.slice(0, 10).map((visit) => (
-                      <div key={visit.id} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                    {pageVisits.slice(0, 10).map(visit => <div key={visit.id} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
                         <div className="flex items-center gap-3">
                           <div className={`h-8 w-8 rounded-full flex items-center justify-center ${visit.user_id ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-700 text-slate-400'}`}>
                             {visit.user_id ? <UserCheck className="h-4 w-4" /> : <Globe className="h-4 w-4" />}
@@ -761,8 +818,7 @@ const AdminDashboard = () => {
                         <span className="text-xs text-slate-500">
                           {new Date(visit.created_at).toLocaleTimeString()}
                         </span>
-                      </div>
-                    ))}
+                      </div>)}
                   </div>
                 </CardContent>
               </Card>
@@ -778,8 +834,7 @@ const AdminDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3 max-h-80 overflow-auto">
-                    {userActivity.slice(0, 10).map((activity) => (
-                      <div key={activity.id} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                    {userActivity.slice(0, 10).map(activity => <div key={activity.id} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
                         <div className="flex items-center gap-3">
                           <div className="h-8 w-8 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center">
                             <LogIn className="h-4 w-4" />
@@ -792,11 +847,8 @@ const AdminDashboard = () => {
                         <span className="text-xs text-slate-500">
                           {new Date(activity.created_at).toLocaleTimeString()}
                         </span>
-                      </div>
-                    ))}
-                    {userActivity.length === 0 && (
-                      <p className="text-slate-500 text-center py-8">No activity recorded yet</p>
-                    )}
+                      </div>)}
+                    {userActivity.length === 0 && <p className="text-slate-500 text-center py-8">No activity recorded yet</p>}
                   </div>
                 </CardContent>
               </Card>
@@ -815,10 +867,7 @@ const AdminDashboard = () => {
                   <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20">
                     {stats.pendingSpaces} pending
                   </Badge>
-                  <Button 
-                    className="bg-emerald-500 hover:bg-emerald-600"
-                    onClick={() => setShowAddSpaceDialog(true)}
-                  >
+                  <Button className="bg-emerald-500 hover:bg-emerald-600" onClick={() => setShowAddSpaceDialog(true)}>
                     <Plus className="h-4 w-4 mr-2" />
                     Add New Place
                   </Button>
@@ -838,8 +887,7 @@ const AdminDashboard = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {parkingSpaces.map((space) => (
-                      <TableRow key={space.id} className="border-slate-800 hover:bg-slate-800/50">
+                    {parkingSpaces.map(space => <TableRow key={space.id} className="border-slate-800 hover:bg-slate-800/50">
                         <TableCell className="font-medium text-slate-200">{space.name}</TableCell>
                         <TableCell className="text-slate-300">{getOwnerName(space.owner_id)}</TableCell>
                         <TableCell>
@@ -854,23 +902,23 @@ const AdminDashboard = () => {
                         </TableCell>
                         <TableCell>
                           <div className="flex gap-2">
-                            <Button size="sm" variant="outline" className="border-slate-700" onClick={() => { setSelectedSpace(space); setShowSpaceDialog(true); }}>
+                            <Button size="sm" variant="outline" className="border-slate-700" onClick={() => {
+                          setSelectedSpace(space);
+                          setShowSpaceDialog(true);
+                        }}>
                               <Eye className="h-4 w-4" />
                             </Button>
-                            {space.status === "pending" && (
-                              <>
+                            {space.status === "pending" && <>
                                 <Button size="sm" className="bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20" onClick={() => updateSpaceStatus(space.id, "approved")}>
                                   <CheckCircle className="h-4 w-4" />
                                 </Button>
                                 <Button size="sm" className="bg-red-500/10 text-red-400 hover:bg-red-500/20" onClick={() => updateSpaceStatus(space.id, "rejected")}>
                                   <XCircle className="h-4 w-4" />
                                 </Button>
-                              </>
-                            )}
+                              </>}
                           </div>
                         </TableCell>
-                      </TableRow>
-                    ))}
+                      </TableRow>)}
                   </TableBody>
                 </Table>
               </CardContent>
@@ -899,96 +947,73 @@ const AdminDashboard = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {profiles.map((profile) => {
-                      const warningsCount = getUserWarningsCount(profile.user_id);
-                      const isAdmin = getUserRole(profile.user_id) === 'admin';
-                      
-                      return (
-                        <TableRow key={profile.id} className="border-slate-800 hover:bg-slate-800/50">
+                    {profiles.map(profile => {
+                    const warningsCount = getUserWarningsCount(profile.user_id);
+                    const isAdmin = getUserRole(profile.user_id) === 'admin';
+                    return <TableRow key={profile.id} className="border-slate-800 hover:bg-slate-800/50">
                           <TableCell className="font-medium text-slate-200">{profile.full_name || "N/A"}</TableCell>
                           <TableCell className="text-slate-300">{profile.email || "N/A"}</TableCell>
                           <TableCell className="text-slate-300">{profile.phone || "N/A"}</TableCell>
                           <TableCell>
-                            <Badge 
-                              className={`capitalize ${
-                                isAdmin
-                                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
-                                  : getUserRole(profile.user_id) === 'owner'
-                                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                                  : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                              }`}
-                            >
+                            <Badge className={`capitalize ${isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
                               {getUserRole(profile.user_id)}
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            {profile.is_blocked ? (
-                              <Badge className="bg-red-500/10 text-red-400 border-red-500/20">
+                            {profile.is_blocked ? <Badge className="bg-red-500/10 text-red-400 border-red-500/20">
                                 <Ban className="h-3 w-3 mr-1" />
                                 Blocked
-                              </Badge>
-                            ) : (
-                              <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                              </Badge> : <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
                                 Active
-                              </Badge>
-                            )}
+                              </Badge>}
                           </TableCell>
                           <TableCell>
-                            {warningsCount > 0 ? (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-amber-400 hover:text-amber-300 p-0 h-auto"
-                                onClick={() => { setSelectedUser(profile); setShowUserWarningsDialog(true); }}
-                              >
+                            {warningsCount > 0 ? <Button variant="ghost" size="sm" className="text-amber-400 hover:text-amber-300 p-0 h-auto" onClick={() => {
+                          setSelectedUser(profile);
+                          setShowUserWarningsDialog(true);
+                        }}>
                                 <AlertTriangle className="h-4 w-4 mr-1" />
                                 {warningsCount}
-                              </Button>
-                            ) : (
-                              <span className="text-slate-500">0</span>
-                            )}
+                              </Button> : <span className="text-slate-500">0</span>}
                           </TableCell>
                           <TableCell className="text-slate-400">
                             {new Date(profile.created_at).toLocaleDateString()}
                           </TableCell>
                           <TableCell>
-                            {!isAdmin && (
-                              <DropdownMenu>
+                            {!isAdmin && <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                                     <MoreHorizontal className="h-4 w-4" />
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="bg-slate-900 border-slate-700">
-                                  <DropdownMenuItem
-                                    onClick={() => { setSelectedUser(profile); setShowWarningDialog(true); }}
-                                    className="text-amber-400 focus:text-amber-300"
-                                  >
+                                  <DropdownMenuItem onClick={() => {
+                              setSelectedUser(profile);
+                              setShowWarningDialog(true);
+                            }} className="text-amber-400 focus:text-amber-300">
                                     <AlertTriangle className="mr-2 h-4 w-4" />
                                     Send Warning
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() => { setSelectedUser(profile); setShowBlockDialog(true); }}
-                                    className={profile.is_blocked ? "text-emerald-400 focus:text-emerald-300" : "text-orange-400 focus:text-orange-300"}
-                                  >
+                                  <DropdownMenuItem onClick={() => {
+                              setSelectedUser(profile);
+                              setShowBlockDialog(true);
+                            }} className={profile.is_blocked ? "text-emerald-400 focus:text-emerald-300" : "text-orange-400 focus:text-orange-300"}>
                                     <Ban className="mr-2 h-4 w-4" />
                                     {profile.is_blocked ? "Unblock User" : "Block User"}
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator className="bg-slate-700" />
-                                  <DropdownMenuItem
-                                    onClick={() => { setSelectedUser(profile); setShowDeleteDialog(true); }}
-                                    className="text-red-400 focus:text-red-300"
-                                  >
+                                  <DropdownMenuItem onClick={() => {
+                              setSelectedUser(profile);
+                              setShowDeleteDialog(true);
+                            }} className="text-red-400 focus:text-red-300">
                                     <UserX className="mr-2 h-4 w-4" />
                                     Delete User
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
-                              </DropdownMenu>
-                            )}
+                              </DropdownMenu>}
                           </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                        </TableRow>;
+                  })}
                   </TableBody>
                 </Table>
               </CardContent>
@@ -1003,10 +1028,7 @@ const AdminDashboard = () => {
                 <CardDescription className="text-slate-400">View all parking bookings</CardDescription>
               </CardHeader>
               <CardContent>
-                {bookings.length === 0 ? (
-                  <p className="text-slate-500 text-center py-8">No bookings yet</p>
-                ) : (
-                  <Table>
+                {bookings.length === 0 ? <p className="text-slate-500 text-center py-8">No bookings yet</p> : <Table>
                     <TableHeader>
                       <TableRow className="border-slate-800">
                         <TableHead className="text-slate-400">Booking ID</TableHead>
@@ -1018,8 +1040,7 @@ const AdminDashboard = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {bookings.map((booking) => (
-                        <TableRow key={booking.id} className="border-slate-800 hover:bg-slate-800/50">
+                      {bookings.map(booking => <TableRow key={booking.id} className="border-slate-800 hover:bg-slate-800/50">
                           <TableCell className="font-mono text-sm text-slate-300">
                             {booking.id.slice(0, 8)}...
                           </TableCell>
@@ -1032,11 +1053,9 @@ const AdminDashboard = () => {
                           </TableCell>
                           <TableCell className="text-slate-300">₹{booking.total_amount}</TableCell>
                           <TableCell>{getStatusBadge(booking.status)}</TableCell>
-                        </TableRow>
-                      ))}
+                        </TableRow>)}
                     </TableBody>
-                  </Table>
-                )}
+                  </Table>}
               </CardContent>
             </Card>
           </TabsContent>
@@ -1060,8 +1079,7 @@ const AdminDashboard = () => {
                 <div className="mt-6">
                   <h4 className="font-semibold mb-4 text-slate-200">Locations Added by Owners</h4>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {parkingSpaces.slice(0, 9).map((space) => (
-                      <div key={space.id} className="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+                    {parkingSpaces.slice(0, 9).map(space => <div key={space.id} className="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
                         <div className="flex items-start justify-between mb-2">
                           <h5 className="font-medium text-slate-200">{space.name}</h5>
                           {getStatusBadge(space.status)}
@@ -1071,8 +1089,7 @@ const AdminDashboard = () => {
                           <span className="text-slate-500">By: {getOwnerName(space.owner_id)}</span>
                           <span className="text-emerald-400">₹{space.hourly_rate}/hr</span>
                         </div>
-                      </div>
-                    ))}
+                      </div>)}
                   </div>
                 </div>
               </CardContent>
@@ -1081,17 +1098,16 @@ const AdminDashboard = () => {
         </Tabs>
 
         {/* Space Details Dialog */}
-        <Dialog open={showSpaceDialog} onOpenChange={(open) => {
-          setShowSpaceDialog(open);
-          if (!open) setEditLocation(null);
-        }}>
+        <Dialog open={showSpaceDialog} onOpenChange={open => {
+        setShowSpaceDialog(open);
+        if (!open) setEditLocation(null);
+      }}>
           <DialogContent className="bg-slate-900 border-slate-800 max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-slate-100">Parking Space Details</DialogTitle>
               <DialogDescription className="text-slate-400">Review and edit space information</DialogDescription>
             </DialogHeader>
-            {selectedSpace && (
-              <div className="space-y-4">
+            {selectedSpace && <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label className="text-slate-400">Name</Label>
@@ -1124,11 +1140,7 @@ const AdminDashboard = () => {
                   <div className="col-span-2">
                     <Label className="text-slate-400">Coordinates</Label>
                     <p className="font-medium text-slate-200">
-                      {selectedSpace.latitude === 0 && selectedSpace.longitude === 0 ? (
-                        <span className="text-amber-400">⚠️ No location set - select on map below</span>
-                      ) : (
-                        `${selectedSpace.latitude.toFixed(6)}, ${selectedSpace.longitude.toFixed(6)}`
-                      )}
+                      {selectedSpace.latitude === 0 && selectedSpace.longitude === 0 ? <span className="text-amber-400">⚠️ No location set - select on map below</span> : `${selectedSpace.latitude.toFixed(6)}, ${selectedSpace.longitude.toFixed(6)}`}
                     </p>
                   </div>
                 </div>
@@ -1137,33 +1149,20 @@ const AdminDashboard = () => {
                 <div className="space-y-2 pt-4 border-t border-slate-800">
                   <Label className="text-slate-300">Update Location</Label>
                   <p className="text-xs text-slate-500 mb-2">Click on the map to set the correct parking location</p>
-                  <LocationPickerMap
-                    onLocationSelect={handleLocationSelect}
-                    initialLat={selectedSpace.latitude !== 0 ? selectedSpace.latitude : undefined}
-                    initialLng={selectedSpace.longitude !== 0 ? selectedSpace.longitude : undefined}
-                  />
-                  {editLocation && (
-                    <div className="flex items-center justify-between p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
+                  <LocationPickerMap onLocationSelect={handleLocationSelect} initialLat={selectedSpace.latitude !== 0 ? selectedSpace.latitude : undefined} initialLng={selectedSpace.longitude !== 0 ? selectedSpace.longitude : undefined} />
+                  {editLocation && <div className="flex items-center justify-between p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
                       <div>
                         <p className="text-sm text-emerald-400">New location selected</p>
                         <p className="text-xs text-slate-400">{editLocation.address || `${editLocation.lat.toFixed(6)}, ${editLocation.lng.toFixed(6)}`}</p>
                       </div>
-                      <Button 
-                        size="sm" 
-                        className="bg-emerald-500 hover:bg-emerald-600"
-                        onClick={saveSpaceLocation}
-                        disabled={savingLocation}
-                      >
+                      <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600" onClick={saveSpaceLocation} disabled={savingLocation}>
                         {savingLocation ? "Saving..." : "Save Location"}
                       </Button>
-                    </div>
-                  )}
+                    </div>}
                 </div>
-              </div>
-            )}
+              </div>}
             <DialogFooter>
-              {selectedSpace?.status === "pending" && (
-                <>
+              {selectedSpace?.status === "pending" && <>
                   <Button className="bg-red-500/10 text-red-400 hover:bg-red-500/20" onClick={() => updateSpaceStatus(selectedSpace.id, "rejected")}>
                     <XCircle className="mr-2 h-4 w-4" />
                     Reject
@@ -1172,8 +1171,7 @@ const AdminDashboard = () => {
                     <CheckCircle className="mr-2 h-4 w-4" />
                     Approve
                   </Button>
-                </>
-              )}
+                </>}
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -1188,23 +1186,17 @@ const AdminDashboard = () => {
             <div className="space-y-4">
               <div>
                 <Label htmlFor="cityName" className="text-slate-400">City Name</Label>
-                <Input
-                  id="cityName"
-                  value={newCity.name}
-                  onChange={(e) => setNewCity({ ...newCity, name: e.target.value })}
-                  placeholder="e.g., Mumbai"
-                  className="bg-slate-800 border-slate-700"
-                />
+                <Input id="cityName" value={newCity.name} onChange={e => setNewCity({
+                ...newCity,
+                name: e.target.value
+              })} placeholder="e.g., Mumbai" className="bg-slate-800 border-slate-700" />
               </div>
               <div>
                 <Label htmlFor="stateName" className="text-slate-400">State</Label>
-                <Input
-                  id="stateName"
-                  value={newCity.state}
-                  onChange={(e) => setNewCity({ ...newCity, state: e.target.value })}
-                  placeholder="e.g., Maharashtra"
-                  className="bg-slate-800 border-slate-700"
-                />
+                <Input id="stateName" value={newCity.state} onChange={e => setNewCity({
+                ...newCity,
+                state: e.target.value
+              })} placeholder="e.g., Maharashtra" className="bg-slate-800 border-slate-700" />
               </div>
             </div>
             <DialogFooter>
@@ -1217,10 +1209,10 @@ const AdminDashboard = () => {
         </Dialog>
 
         {/* Add Parking Space Dialog */}
-        <Dialog open={showAddSpaceDialog} onOpenChange={(open) => {
-          setShowAddSpaceDialog(open);
-          if (!open) resetNewSpaceForm();
-        }}>
+        <Dialog open={showAddSpaceDialog} onOpenChange={open => {
+        setShowAddSpaceDialog(open);
+        if (!open) resetNewSpaceForm();
+      }}>
           <DialogContent className="bg-slate-900 border-slate-800 max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-slate-100">Add New Parking Space</DialogTitle>
@@ -1231,67 +1223,58 @@ const AdminDashboard = () => {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="spaceName" className="text-slate-400">Name *</Label>
-                  <Input
-                    id="spaceName"
-                    value={newSpace.name}
-                    onChange={(e) => setNewSpace({ ...newSpace, name: e.target.value })}
-                    placeholder="e.g., Central Mall Parking"
-                    className="bg-slate-800 border-slate-700"
-                  />
+                  <Input id="spaceName" value={newSpace.name} onChange={e => setNewSpace({
+                  ...newSpace,
+                  name: e.target.value
+                })} placeholder="e.g., Central Mall Parking" className="bg-slate-800 border-slate-700" />
                 </div>
                 <div>
                   <Label htmlFor="ownerPhone" className="text-slate-400">Contact Phone</Label>
-                  <Input
-                    id="ownerPhone"
-                    value={newSpace.owner_phone}
-                    onChange={(e) => setNewSpace({ ...newSpace, owner_phone: e.target.value })}
-                    placeholder="e.g., +91 9876543210"
-                    className="bg-slate-800 border-slate-700"
-                  />
+                  <Input id="ownerPhone" value={newSpace.owner_phone} onChange={e => setNewSpace({
+                  ...newSpace,
+                  owner_phone: e.target.value
+                })} placeholder="e.g., +91 9876543210" className="bg-slate-800 border-slate-700" />
                 </div>
               </div>
 
               <div>
                 <Label htmlFor="spaceAddress" className="text-slate-400">Address *</Label>
-                <Input
-                  id="spaceAddress"
-                  value={newSpace.address}
-                  onChange={(e) => setNewSpace({ ...newSpace, address: e.target.value })}
-                  placeholder="e.g., 123 Main Street, Hyderabad"
-                  className="bg-slate-800 border-slate-700"
-                />
+                <Input id="spaceAddress" value={newSpace.address} onChange={e => setNewSpace({
+                ...newSpace,
+                address: e.target.value
+              })} placeholder="e.g., 123 Main Street, Hyderabad" className="bg-slate-800 border-slate-700" />
               </div>
 
               <div>
                 <Label htmlFor="spaceDescription" className="text-slate-400">Description</Label>
-                <Textarea
-                  id="spaceDescription"
-                  value={newSpace.description}
-                  onChange={(e) => setNewSpace({ ...newSpace, description: e.target.value })}
-                  placeholder="Brief description of the parking space..."
-                  className="bg-slate-800 border-slate-700"
-                  rows={3}
-                />
+                <Textarea id="spaceDescription" value={newSpace.description} onChange={e => setNewSpace({
+                ...newSpace,
+                description: e.target.value
+              })} placeholder="Brief description of the parking space..." className="bg-slate-800 border-slate-700" rows={3} />
               </div>
 
               {/* Dropdowns */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <Label className="text-slate-400">City *</Label>
-                  <Select value={newSpace.city_id} onValueChange={(value) => setNewSpace({ ...newSpace, city_id: value })}>
+                  <Select value={newSpace.city_id} onValueChange={value => setNewSpace({
+                  ...newSpace,
+                  city_id: value
+                })}>
                     <SelectTrigger className="bg-slate-800 border-slate-700">
                       <SelectValue placeholder="Select city" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700">
-                      {cities.map((city) => (
-                        <SelectItem key={city.id} value={city.id}>{city.name}, {city.state}</SelectItem>
-                      ))}
+                      {cities.map(city => <SelectItem key={city.id} value={city.id}>{city.name}, {city.state}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label className="text-slate-400">Parking Type</Label>
-                  <Select value={newSpace.parking_type} onValueChange={(value) => setNewSpace({ ...newSpace, parking_type: value })}>
+                  <Select value={newSpace.parking_type} onValueChange={value => setNewSpace({
+                  ...newSpace,
+                  parking_type: value
+                })}>
                     <SelectTrigger className="bg-slate-800 border-slate-700">
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
@@ -1312,25 +1295,17 @@ const AdminDashboard = () => {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="hourlyRate" className="text-slate-400">Hourly Rate (₹)</Label>
-                  <Input
-                    id="hourlyRate"
-                    type="number"
-                    value={newSpace.hourly_rate}
-                    onChange={(e) => setNewSpace({ ...newSpace, hourly_rate: parseFloat(e.target.value) || 0 })}
-                    placeholder="e.g., 50"
-                    className="bg-slate-800 border-slate-700"
-                  />
+                  <Input id="hourlyRate" type="number" value={newSpace.hourly_rate} onChange={e => setNewSpace({
+                  ...newSpace,
+                  hourly_rate: parseFloat(e.target.value) || 0
+                })} placeholder="e.g., 50" className="bg-slate-800 border-slate-700" />
                 </div>
                 <div>
                   <Label htmlFor="totalSlots" className="text-slate-400">Total Slots</Label>
-                  <Input
-                    id="totalSlots"
-                    type="number"
-                    value={newSpace.total_slots}
-                    onChange={(e) => setNewSpace({ ...newSpace, total_slots: parseInt(e.target.value) || 1 })}
-                    placeholder="e.g., 50"
-                    className="bg-slate-800 border-slate-700"
-                  />
+                  <Input id="totalSlots" type="number" value={newSpace.total_slots} onChange={e => setNewSpace({
+                  ...newSpace,
+                  total_slots: parseInt(e.target.value) || 1
+                })} placeholder="e.g., 50" className="bg-slate-800 border-slate-700" />
                 </div>
               </div>
 
@@ -1339,27 +1314,24 @@ const AdminDashboard = () => {
                 <Label className="text-slate-400 mb-3 block">Amenities</Label>
                 <div className="flex flex-wrap gap-6">
                   <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="isCovered"
-                      checked={newSpace.is_covered}
-                      onCheckedChange={(checked) => setNewSpace({ ...newSpace, is_covered: !!checked })}
-                    />
+                    <Checkbox id="isCovered" checked={newSpace.is_covered} onCheckedChange={checked => setNewSpace({
+                    ...newSpace,
+                    is_covered: !!checked
+                  })} />
                     <Label htmlFor="isCovered" className="text-slate-300 cursor-pointer">Covered Parking</Label>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="hasCCTV"
-                      checked={newSpace.has_cctv}
-                      onCheckedChange={(checked) => setNewSpace({ ...newSpace, has_cctv: !!checked })}
-                    />
+                    <Checkbox id="hasCCTV" checked={newSpace.has_cctv} onCheckedChange={checked => setNewSpace({
+                    ...newSpace,
+                    has_cctv: !!checked
+                  })} />
                     <Label htmlFor="hasCCTV" className="text-slate-300 cursor-pointer">CCTV Surveillance</Label>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="hasEV"
-                      checked={newSpace.has_ev_charging}
-                      onCheckedChange={(checked) => setNewSpace({ ...newSpace, has_ev_charging: !!checked })}
-                    />
+                    <Checkbox id="hasEV" checked={newSpace.has_ev_charging} onCheckedChange={checked => setNewSpace({
+                    ...newSpace,
+                    has_ev_charging: !!checked
+                  })} />
                     <Label htmlFor="hasEV" className="text-slate-300 cursor-pointer">EV Charging</Label>
                   </div>
                 </div>
@@ -1369,28 +1341,20 @@ const AdminDashboard = () => {
               <div className="space-y-2 pt-4 border-t border-slate-800">
                 <Label className="text-slate-300">Select Location on Map *</Label>
                 <p className="text-xs text-slate-500 mb-2">Click on the map to set the parking location</p>
-                <LocationPickerMap
-                  onLocationSelect={handleNewSpaceLocationSelect}
-                />
-                {newSpace.latitude !== 0 && newSpace.longitude !== 0 && (
-                  <div className="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
+                <LocationPickerMap onLocationSelect={handleNewSpaceLocationSelect} />
+                {newSpace.latitude !== 0 && newSpace.longitude !== 0 && <div className="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
                     <p className="text-sm text-emerald-400">Location selected</p>
                     <p className="text-xs text-slate-400">
                       {newSpace.latitude.toFixed(6)}, {newSpace.longitude.toFixed(6)}
                     </p>
-                  </div>
-                )}
+                  </div>}
               </div>
             </div>
             <DialogFooter className="mt-6">
               <Button variant="outline" className="border-slate-700" onClick={() => setShowAddSpaceDialog(false)}>
                 Cancel
               </Button>
-              <Button 
-                className="bg-emerald-500 hover:bg-emerald-600" 
-                onClick={addParkingSpace}
-                disabled={savingSpace}
-              >
+              <Button className="bg-emerald-500 hover:bg-emerald-600" onClick={addParkingSpace} disabled={savingSpace}>
                 {savingSpace ? "Adding..." : "Add Parking Space"}
               </Button>
             </DialogFooter>
@@ -1406,35 +1370,18 @@ const AdminDashboard = () => {
                 {selectedUser?.is_blocked ? "Unblock User" : "Block User"}
               </AlertDialogTitle>
               <AlertDialogDescription className="text-slate-400">
-                {selectedUser?.is_blocked 
-                  ? `Are you sure you want to unblock ${selectedUser?.full_name || selectedUser?.email}?`
-                  : `This will prevent ${selectedUser?.full_name || selectedUser?.email} from accessing the platform.`
-                }
+                {selectedUser?.is_blocked ? `Are you sure you want to unblock ${selectedUser?.full_name || selectedUser?.email}?` : `This will prevent ${selectedUser?.full_name || selectedUser?.email} from accessing the platform.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
-            {!selectedUser?.is_blocked && (
-              <div className="py-4">
+            {!selectedUser?.is_blocked && <div className="py-4">
                 <Label className="text-slate-400">Reason for blocking (optional)</Label>
-                <Textarea
-                  value={blockReason}
-                  onChange={(e) => setBlockReason(e.target.value)}
-                  placeholder="Enter reason for blocking this user..."
-                  className="mt-2 bg-slate-800 border-slate-700 text-slate-200"
-                />
-              </div>
-            )}
+                <Textarea value={blockReason} onChange={e => setBlockReason(e.target.value)} placeholder="Enter reason for blocking this user..." className="mt-2 bg-slate-800 border-slate-700 text-slate-200" />
+              </div>}
             <AlertDialogFooter>
               <AlertDialogCancel className="bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">
                 Cancel
               </AlertDialogCancel>
-              <AlertDialogAction
-                onClick={handleBlockUser}
-                disabled={processingAction}
-                className={selectedUser?.is_blocked 
-                  ? "bg-emerald-500 hover:bg-emerald-600" 
-                  : "bg-orange-500 hover:bg-orange-600"
-                }
-              >
+              <AlertDialogAction onClick={handleBlockUser} disabled={processingAction} className={selectedUser?.is_blocked ? "bg-emerald-500 hover:bg-emerald-600" : "bg-orange-500 hover:bg-orange-600"}>
                 {processingAction ? "Processing..." : selectedUser?.is_blocked ? "Unblock" : "Block User"}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -1456,7 +1403,7 @@ const AdminDashboard = () => {
             <div className="space-y-4 py-4">
               <div>
                 <Label className="text-slate-400">Severity</Label>
-                <Select value={warningSeverity} onValueChange={(v) => setWarningSeverity(v as 'low' | 'medium' | 'high')}>
+                <Select value={warningSeverity} onValueChange={v => setWarningSeverity(v as 'low' | 'medium' | 'high')}>
                   <SelectTrigger className="mt-2 bg-slate-800 border-slate-700 text-slate-200">
                     <SelectValue />
                   </SelectTrigger>
@@ -1469,23 +1416,14 @@ const AdminDashboard = () => {
               </div>
               <div>
                 <Label className="text-slate-400">Warning Message *</Label>
-                <Textarea
-                  value={warningMessage}
-                  onChange={(e) => setWarningMessage(e.target.value)}
-                  placeholder="Describe the issue or violation..."
-                  className="mt-2 bg-slate-800 border-slate-700 text-slate-200 min-h-[100px]"
-                />
+                <Textarea value={warningMessage} onChange={e => setWarningMessage(e.target.value)} placeholder="Describe the issue or violation..." className="mt-2 bg-slate-800 border-slate-700 text-slate-200 min-h-[100px]" />
               </div>
             </div>
             <DialogFooter>
               <Button variant="outline" className="border-slate-700" onClick={() => setShowWarningDialog(false)}>
                 Cancel
               </Button>
-              <Button
-                onClick={handleSendWarning}
-                disabled={processingAction || !warningMessage.trim()}
-                className="bg-amber-500 hover:bg-amber-600"
-              >
+              <Button onClick={handleSendWarning} disabled={processingAction || !warningMessage.trim()} className="bg-amber-500 hover:bg-amber-600">
                 {processingAction ? "Sending..." : "Send Warning"}
               </Button>
             </DialogFooter>
@@ -1509,11 +1447,7 @@ const AdminDashboard = () => {
               <AlertDialogCancel className="bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">
                 Cancel
               </AlertDialogCancel>
-              <AlertDialogAction
-                onClick={handleDeleteUser}
-                disabled={processingAction}
-                className="bg-red-500 hover:bg-red-600"
-              >
+              <AlertDialogAction onClick={handleDeleteUser} disabled={processingAction} className="bg-red-500 hover:bg-red-600">
                 {processingAction ? "Deleting..." : "Delete User"}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -1530,16 +1464,9 @@ const AdminDashboard = () => {
               </DialogTitle>
             </DialogHeader>
             <div className="max-h-[400px] overflow-y-auto space-y-3 py-4">
-              {selectedUser && getUserWarningsList(selectedUser.user_id).map((warning) => (
-                <div key={warning.id} className="p-3 rounded-lg bg-slate-800 border border-slate-700">
+              {selectedUser && getUserWarningsList(selectedUser.user_id).map(warning => <div key={warning.id} className="p-3 rounded-lg bg-slate-800 border border-slate-700">
                   <div className="flex items-center justify-between mb-2">
-                    <Badge className={
-                      warning.severity === 'high' 
-                        ? 'bg-red-500/10 text-red-400 border-red-500/20'
-                        : warning.severity === 'medium'
-                        ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                        : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                    }>
+                    <Badge className={warning.severity === 'high' ? 'bg-red-500/10 text-red-400 border-red-500/20' : warning.severity === 'medium' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}>
                       {warning.severity.toUpperCase()}
                     </Badge>
                     <span className="text-xs text-slate-500">
@@ -1547,11 +1474,8 @@ const AdminDashboard = () => {
                     </span>
                   </div>
                   <p className="text-sm text-slate-300">{warning.warning_message}</p>
-                </div>
-              ))}
-              {selectedUser && getUserWarningsList(selectedUser.user_id).length === 0 && (
-                <p className="text-center text-slate-500 py-4">No warnings found</p>
-              )}
+                </div>)}
+              {selectedUser && getUserWarningsList(selectedUser.user_id).length === 0 && <p className="text-center text-slate-500 py-4">No warnings found</p>}
             </div>
             <DialogFooter>
               <Button variant="outline" className="border-slate-700" onClick={() => setShowUserWarningsDialog(false)}>
@@ -1561,8 +1485,6 @@ const AdminDashboard = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default AdminDashboard;
