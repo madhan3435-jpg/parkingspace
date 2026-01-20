@@ -922,27 +922,58 @@ export type Database = {
         Args: { _parking_id: string }
         Returns: Json
       }
-      get_public_parking_spaces: {
-        Args: { _city_id?: string; _search_query?: string }
-        Returns: {
-          address: string
-          amenities: string[]
-          bike_capacity: number
-          car_capacity: number
-          city_id: string
-          description: string
-          has_cctv: boolean
-          has_ev_charging: boolean
-          id: string
-          images: string[]
-          is_covered: boolean
-          latitude: number
-          longitude: number
-          name: string
-          parking_category: string
-          parking_type: Database["public"]["Enums"]["parking_type"]
-        }[]
-      }
+      get_public_parking_spaces:
+        | {
+            Args: { _city_id?: string; _search_query?: string }
+            Returns: {
+              address: string
+              amenities: string[]
+              bike_capacity: number
+              car_capacity: number
+              city_id: string
+              description: string
+              has_cctv: boolean
+              has_ev_charging: boolean
+              id: string
+              images: string[]
+              is_covered: boolean
+              latitude: number
+              longitude: number
+              name: string
+              parking_category: string
+              parking_type: Database["public"]["Enums"]["parking_type"]
+            }[]
+          }
+        | {
+            Args: { _city_id?: string; _limit?: number; _search_query?: string }
+            Returns: {
+              address: string
+              amenities: string[]
+              available_slots: number
+              bike_capacity: number
+              car_capacity: number
+              city_id: string
+              city_name: string
+              city_state: string
+              description: string
+              has_cctv: boolean
+              has_ev_charging: boolean
+              hourly_rate: number
+              id: string
+              images: string[]
+              is_covered: boolean
+              latitude: number
+              longitude: number
+              name: string
+              operating_hours_end: string
+              operating_hours_start: string
+              owner_id: string
+              owner_phone: string
+              parking_category: string
+              parking_type: Database["public"]["Enums"]["parking_type"]
+              total_slots: number
+            }[]
+          }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
