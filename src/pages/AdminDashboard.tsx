@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SimpleMap from "@/components/SimpleMap";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
-import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal } from "lucide-react";
+import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal, Home } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
@@ -867,6 +867,16 @@ const AdminDashboard = () => {
                         </span>
                       </div>)}
                     {userActivity.length === 0 && <p className="text-slate-500 text-center py-8">No activity recorded yet</p>}
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-slate-800">
+                    <Button 
+                      variant="outline" 
+                      className="w-full border-slate-700 hover:bg-slate-800"
+                      onClick={() => window.location.href = '/'}
+                    >
+                      <Home className="h-4 w-4 mr-2" />
+                      Back to Home
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
