@@ -998,37 +998,46 @@ const AdminDashboard = () => {
                             {new Date(profile.created_at).toLocaleDateString()}
                           </TableCell>
                           <TableCell>
-                            {!isAdmin && <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="bg-slate-900 border-slate-700">
-                                  <DropdownMenuItem onClick={() => {
-                              setSelectedUser(profile);
-                              setShowWarningDialog(true);
-                            }} className="text-amber-400 focus:text-amber-300">
-                                    <AlertTriangle className="mr-2 h-4 w-4" />
-                                    Send Warning
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => {
-                              setSelectedUser(profile);
-                              setShowBlockDialog(true);
-                            }} className={profile.is_blocked ? "text-emerald-400 focus:text-emerald-300" : "text-orange-400 focus:text-orange-300"}>
-                                    <Ban className="mr-2 h-4 w-4" />
-                                    {profile.is_blocked ? "Unblock User" : "Block User"}
-                                  </DropdownMenuItem>
-                                  <DropdownMenuSeparator className="bg-slate-700" />
-                                  <DropdownMenuItem onClick={() => {
-                              setSelectedUser(profile);
-                              setShowDeleteDialog(true);
-                            }} className="text-red-400 focus:text-red-300">
-                                    <UserX className="mr-2 h-4 w-4" />
-                                    Delete User
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>}
+                            {!isAdmin && (
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0 text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
+                                  onClick={() => {
+                                    setSelectedUser(profile);
+                                    setShowWarningDialog(true);
+                                  }}
+                                  title="Send Warning"
+                                >
+                                  <AlertTriangle className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className={`h-8 w-8 p-0 ${profile.is_blocked ? "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10" : "text-orange-400 hover:text-orange-300 hover:bg-orange-500/10"}`}
+                                  onClick={() => {
+                                    setSelectedUser(profile);
+                                    setShowBlockDialog(true);
+                                  }}
+                                  title={profile.is_blocked ? "Unblock User" : "Block User"}
+                                >
+                                  <Ban className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                  onClick={() => {
+                                    setSelectedUser(profile);
+                                    setShowDeleteDialog(true);
+                                  }}
+                                  title="Delete User"
+                                >
+                                  <UserX className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            )}
                           </TableCell>
                         </TableRow>;
                   })}
