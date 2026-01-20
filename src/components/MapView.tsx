@@ -49,6 +49,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapV
   const { isLoaded, loadError } = useJsApiLoader({
     id: "google-map-script",
     googleMapsApiKey: apiKey || "",
+    libraries: ["places"],
   });
 
   // Get user location
