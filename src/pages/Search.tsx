@@ -23,7 +23,8 @@ import {
   Route,
   UtensilsCrossed,
   Phone,
-  MessageCircle
+  MessageCircle,
+  MoreHorizontal
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
@@ -291,6 +292,8 @@ const Search = () => {
         return <Badge className="bg-orange-500 text-white"><Route className="h-3 w-3 mr-1" />Highway</Badge>;
       case "restaurant":
         return <Badge className="bg-pink-500 text-white"><UtensilsCrossed className="h-3 w-3 mr-1" />Restaurant</Badge>;
+      case "others":
+        return <Badge variant="outline"><MoreHorizontal className="h-3 w-3 mr-1" />Others</Badge>;
       default:
         return <Badge variant="outline">Paid</Badge>;
     }
