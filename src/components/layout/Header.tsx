@@ -23,14 +23,8 @@ export const Header = () => {
   };
 
   const getDashboardLink = () => {
-    switch (role) {
-      case "admin":
-        return "/admin";
-      case "owner":
-        return "/owner/dashboard";
-      default:
-        return "/dashboard";
-    }
+    if (role === "admin") return "/admin";
+    return "/dashboard";
   };
 
   return (
@@ -58,9 +52,9 @@ export const Header = () => {
           >
             How It Works
           </Link>
-          {role === "owner" && (
+          {user && (
             <Link 
-              to="/owner/spaces" 
+              to="/owner/dashboard" 
               className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
             >
               My Spaces
@@ -169,6 +163,13 @@ export const Header = () => {
             {user ? (
               <>
                 <div className="h-px bg-border/50 my-2" />
+                <Link
+                  to="/owner/dashboard"
+                  className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  My Spaces
+                </Link>
                 <Link
                   to={getDashboardLink()}
                   className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors"
