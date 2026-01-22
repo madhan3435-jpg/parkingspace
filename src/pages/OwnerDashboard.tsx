@@ -6,17 +6,30 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 import {
   Plus,
   MapPin,
   IndianRupee,
   Calendar,
-  TrendingUp,
-  Clock,
   CheckCircle,
   XCircle,
-  AlertCircle
+  Clock,
+  Bell,
+  User,
+  Car,
+  Loader2
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface ParkingSpace {
   id: string;
@@ -28,34 +41,112 @@ interface ParkingSpace {
   total_slots: number;
 }
 
+interface Booking {
+  id: string;
+  user_id: string;
+  parking_space_id: string;
+  start_time: string;
+  end_time: string;
+  hours: number;
+  amount: number;
+  total_amount: number;
+  status: string;
+  created_at: string;
+  parking_spaces: {
+    name: string;
+    address: string;
+  };
+  profiles: {
+    full_name: string | null;
+    phone: string | null;
+  } | null;
+}
+
+interface Notification {
+  id: string;
+  type: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+  data: {
+    booking_id?: string;
+    parking_space_id?: string;
+    amount?: number;
+  };
+}
+
 interface DashboardStats {
   totalSpaces: number;
   activeSpaces: number;
   totalBookings: number;
+  pendingBookings: number;
   totalEarnings: number;
 }
 
 const OwnerDashboard = () => {
   const { user } = useAuth();
   const [spaces, setSpaces] = useState<ParkingSpace[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [stats, setStats] = useState<DashboardStats>({
     totalSpaces: 0,
     activeSpaces: 0,
     totalBookings: 0,
+    pendingBookings: 0,
     totalEarnings: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [updatingBooking, setUpdatingBooking] = useState<string | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    open: boolean;
+    bookingId: string;
+    action: 'confirm' | 'reject';
+  }>({ open: false, bookingId: '', action: 'confirm' });
 
   useEffect(() => {
     if (user) {
       fetchData();
+      subscribeToNotifications();
     }
   }, [user]);
 
+  const subscribeToNotifications = () => {
+    const channel = supabase
+      .channel('owner-notifications')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${user?.id}`,
+        },
+        (payload) => {
+          const newNotification = payload.new as Notification;
+          setNotifications((prev) => [newNotification, ...prev]);
+          toast({
+            title: newNotification.title,
+            description: newNotification.message,
+          });
+          // Refresh bookings when new notification arrives
+          fetchBookings();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  };
+
   const fetchData = async () => {
     setLoading(true);
+    await Promise.all([fetchSpaces(), fetchBookings(), fetchNotifications()]);
+    setLoading(false);
+  };
 
-    // Fetch parking spaces
+  const fetchSpaces = async () => {
     const { data: spacesData } = await supabase
       .from("parking_spaces")
       .select("*")
@@ -64,28 +155,148 @@ const OwnerDashboard = () => {
 
     if (spacesData) {
       setSpaces(spacesData);
-      setStats({
-        totalSpaces: spacesData.length,
-        activeSpaces: spacesData.filter((s) => s.status === "approved").length,
-        totalBookings: 0, // Would fetch from bookings
-        totalEarnings: 0, // Would calculate from transactions
-      });
+    }
+  };
+
+  const fetchBookings = async () => {
+    // Get owner's parking space IDs first
+    const { data: spacesData } = await supabase
+      .from("parking_spaces")
+      .select("id")
+      .eq("owner_id", user?.id);
+
+    if (!spacesData || spacesData.length === 0) {
+      setBookings([]);
+      updateStats([], []);
+      return;
     }
 
-    setLoading(false);
+    const spaceIds = spacesData.map(s => s.id);
+
+    // Fetch bookings for owner's spaces
+    const { data: bookingsData, error } = await supabase
+      .from("bookings")
+      .select(`
+        *,
+        parking_spaces (name, address)
+      `)
+      .in("parking_space_id", spaceIds)
+      .order("created_at", { ascending: false });
+
+    if (bookingsData) {
+      // Fetch user profiles separately
+      const userIds = [...new Set(bookingsData.map(b => b.user_id))];
+      const { data: profilesData } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, phone")
+        .in("user_id", userIds);
+
+      const profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
+
+      const bookingsWithProfiles = bookingsData.map(b => ({
+        ...b,
+        profiles: profilesMap.get(b.user_id) || null
+      }));
+
+      setBookings(bookingsWithProfiles);
+      updateStats(spacesData, bookingsWithProfiles);
+    }
+  };
+
+  const fetchNotifications = async () => {
+    const { data } = await supabase
+      .from("notifications")
+      .select("*")
+      .eq("user_id", user?.id)
+      .eq("is_read", false)
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (data) {
+      setNotifications(data as Notification[]);
+    }
+  };
+
+  const updateStats = (spacesData: any[], bookingsData: Booking[]) => {
+    const confirmedBookings = bookingsData.filter(b => b.status === 'confirmed');
+    const pendingBookings = bookingsData.filter(b => b.status === 'pending');
+    const totalEarnings = confirmedBookings.reduce((sum, b) => sum + Number(b.amount), 0);
+
+    setStats({
+      totalSpaces: spaces.length || spacesData.length,
+      activeSpaces: spaces.filter(s => s.status === "approved").length,
+      totalBookings: bookingsData.length,
+      pendingBookings: pendingBookings.length,
+      totalEarnings,
+    });
+  };
+
+  const handleBookingAction = async (bookingId: string, action: 'confirm' | 'reject') => {
+    setConfirmDialog({ open: true, bookingId, action });
+  };
+
+  const executeBookingAction = async () => {
+    const { bookingId, action } = confirmDialog;
+    setUpdatingBooking(bookingId);
+    setConfirmDialog({ open: false, bookingId: '', action: 'confirm' });
+
+    const newStatus = action === 'confirm' ? 'confirmed' : 'cancelled';
+
+    const { error } = await supabase
+      .from("bookings")
+      .update({ status: newStatus })
+      .eq("id", bookingId);
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: `Failed to ${action} booking`,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Success",
+        description: `Booking ${action === 'confirm' ? 'confirmed' : 'rejected'} successfully`,
+      });
+      fetchBookings();
+    }
+
+    setUpdatingBooking(null);
+  };
+
+  const markNotificationRead = async (notificationId: string) => {
+    await supabase
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("id", notificationId);
+
+    setNotifications(prev => prev.filter(n => n.id !== notificationId));
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "approved":
-        return <Badge className="bg-success text-success-foreground">Approved</Badge>;
+      case "confirmed":
+        return <Badge className="bg-success text-success-foreground">
+          {status === "approved" ? "Approved" : "Confirmed"}
+        </Badge>;
       case "pending":
-        return <Badge variant="secondary">Pending Review</Badge>;
+        return <Badge variant="secondary">Pending</Badge>;
       case "rejected":
-        return <Badge variant="destructive">Rejected</Badge>;
+      case "cancelled":
+        return <Badge variant="destructive">
+          {status === "rejected" ? "Rejected" : "Cancelled"}
+        </Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
+  };
+
+  const formatDateTime = (dateString: string) => {
+    return new Date(dateString).toLocaleString('en-IN', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
   };
 
   const statCards = [
@@ -96,10 +307,10 @@ const OwnerDashboard = () => {
       color: "text-primary",
     },
     {
-      title: "Active Spaces",
-      value: stats.activeSpaces,
-      icon: CheckCircle,
-      color: "text-success",
+      title: "Pending Bookings",
+      value: stats.pendingBookings,
+      icon: Clock,
+      color: "text-orange-500",
     },
     {
       title: "Total Bookings",
@@ -111,7 +322,7 @@ const OwnerDashboard = () => {
       title: "Total Earnings",
       value: `₹${stats.totalEarnings}`,
       icon: IndianRupee,
-      color: "text-primary",
+      color: "text-success",
     },
   ];
 
@@ -123,15 +334,23 @@ const OwnerDashboard = () => {
           <div>
             <h1 className="text-3xl font-bold mb-2">Owner Dashboard</h1>
             <p className="text-muted-foreground">
-              Manage your parking spaces and track earnings
+              Manage your parking spaces and bookings
             </p>
           </div>
-          <Button asChild>
-            <Link to="/owner/spaces/new">
-              <Plus className="mr-2 h-4 w-4" />
-              Add New Space
-            </Link>
-          </Button>
+          <div className="flex gap-3">
+            {notifications.length > 0 && (
+              <Badge variant="destructive" className="gap-1">
+                <Bell className="h-3 w-3" />
+                {notifications.length} new
+              </Badge>
+            )}
+            <Button asChild>
+              <Link to="/owner/spaces/new">
+                <Plus className="mr-2 h-4 w-4" />
+                Add New Space
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {/* Stats Grid */}
@@ -153,6 +372,141 @@ const OwnerDashboard = () => {
           ))}
         </div>
 
+        {/* Notifications */}
+        {notifications.length > 0 && (
+          <Card className="mb-8 border-orange-500/50 bg-orange-500/5">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bell className="h-5 w-5 text-orange-500" />
+                New Notifications
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {notifications.map((notification) => (
+                  <div
+                    key={notification.id}
+                    className="flex items-center justify-between p-3 bg-background rounded-lg border"
+                  >
+                    <div>
+                      <p className="font-medium">{notification.title}</p>
+                      <p className="text-sm text-muted-foreground">{notification.message}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => markNotificationRead(notification.id)}
+                    >
+                      Dismiss
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Pending Bookings */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="h-5 w-5" />
+              Booking Requests
+            </CardTitle>
+            <CardDescription>
+              Review and confirm booking requests from users
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <div className="text-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+                <p className="text-muted-foreground">Loading bookings...</p>
+              </div>
+            ) : bookings.length === 0 ? (
+              <div className="text-center py-12">
+                <Calendar className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+                <h3 className="font-semibold mb-2">No Bookings Yet</h3>
+                <p className="text-muted-foreground text-sm">
+                  When users book your parking spaces, they'll appear here
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {bookings.map((booking) => (
+                  <div
+                    key={booking.id}
+                    className={`p-4 border rounded-lg ${
+                      booking.status === 'pending' ? 'border-orange-500/50 bg-orange-500/5' : ''
+                    }`}
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="flex-1 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Car className="h-4 w-4 text-primary" />
+                          <span className="font-semibold">{booking.parking_spaces?.name}</span>
+                          {getStatusBadge(booking.status)}
+                        </div>
+                        <div className="grid sm:grid-cols-2 gap-2 text-sm">
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <User className="h-4 w-4" />
+                            <span>{booking.profiles?.full_name || 'Unknown User'}</span>
+                            {booking.profiles?.phone && (
+                              <span className="text-xs">({booking.profiles.phone})</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Clock className="h-4 w-4" />
+                            <span>{booking.hours} hours</span>
+                          </div>
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          <span className="font-medium">From:</span> {formatDateTime(booking.start_time)}
+                          <span className="mx-2">→</span>
+                          <span className="font-medium">To:</span> {formatDateTime(booking.end_time)}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <p className="text-lg font-bold text-primary">₹{booking.amount}</p>
+                          <p className="text-xs text-muted-foreground">
+                            Booked: {new Date(booking.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        {booking.status === 'pending' && (
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => handleBookingAction(booking.id, 'confirm')}
+                              disabled={updatingBooking === booking.id}
+                            >
+                              {updatingBooking === booking.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <CheckCircle className="h-4 w-4 mr-1" />
+                              )}
+                              Confirm
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleBookingAction(booking.id, 'reject')}
+                              disabled={updatingBooking === booking.id}
+                            >
+                              <XCircle className="h-4 w-4 mr-1" />
+                              Reject
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Parking Spaces */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
@@ -160,14 +514,11 @@ const OwnerDashboard = () => {
               <CardTitle>My Parking Spaces</CardTitle>
               <CardDescription>Manage your listed parking spaces</CardDescription>
             </div>
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/owner/spaces">View All</Link>
-            </Button>
           </CardHeader>
           <CardContent>
             {loading ? (
               <div className="text-center py-12">
-                <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
                 <p className="text-muted-foreground">Loading spaces...</p>
               </div>
             ) : spaces.length === 0 ? (
@@ -216,6 +567,30 @@ const OwnerDashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Confirmation Dialog */}
+      <AlertDialog open={confirmDialog.open} onOpenChange={(open) => 
+        setConfirmDialog(prev => ({ ...prev, open }))
+      }>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmDialog.action === 'confirm' ? 'Confirm Booking?' : 'Reject Booking?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmDialog.action === 'confirm' 
+                ? 'This will confirm the booking and notify the user. The parking slot will be reserved for them.'
+                : 'This will reject the booking request. The user will be notified that their booking was not accepted.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={executeBookingAction}>
+              {confirmDialog.action === 'confirm' ? 'Confirm Booking' : 'Reject Booking'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </MainLayout>
   );
 };
