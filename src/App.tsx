@@ -55,11 +55,11 @@ const App = () => (
               }
             />
 
-            {/* Owner Routes */}
+            {/* Owner Routes - All users can list spaces */}
             <Route
               path="/owner/dashboard"
               element={
-                <ProtectedRoute allowedRoles={["owner", "admin"]}>
+                <ProtectedRoute>
                   <OwnerDashboard />
                 </ProtectedRoute>
               }
@@ -67,7 +67,7 @@ const App = () => (
             <Route
               path="/owner/spaces/new"
               element={
-                <ProtectedRoute allowedRoles={["owner", "admin"]}>
+                <ProtectedRoute>
                   <AddParkingSpace />
                 </ProtectedRoute>
               }

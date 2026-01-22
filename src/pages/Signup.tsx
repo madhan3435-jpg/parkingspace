@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,19 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Car, User, Building } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-type RoleType = "driver" | "owner";
+import { Loader2, Car } from "lucide-react";
 
 const Signup = () => {
-  const [searchParams] = useSearchParams();
-  const defaultRole = (searchParams.get("role") as RoleType) || "driver";
-  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [selectedRole, setSelectedRole] = useState<RoleType>(defaultRole);
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
   const navigate = useNavigate();
@@ -29,7 +22,7 @@ const Signup = () => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await signUp(email, password, fullName, selectedRole);
+    const { error } = await signUp(email, password, fullName);
 
     if (error) {
       toast({
@@ -42,7 +35,7 @@ const Signup = () => {
         title: "Account Created!",
         description: "Welcome to ParkingSpace. Your account is ready.",
       });
-      navigate(selectedRole === "owner" ? "/owner/dashboard" : "/dashboard");
+      navigate("/dashboard");
     }
 
     setLoading(false);
@@ -60,56 +53,10 @@ const Signup = () => {
             </div>
             <CardTitle className="text-2xl">Create Account</CardTitle>
             <CardDescription>
-              Join ParkingSpace and start parking smarter
+              Join ParkingSpace to find or list parking spaces
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {/* Role Selection */}
-            <div className="grid grid-cols-2 gap-3 mb-6">
-              <button
-                type="button"
-                onClick={() => setSelectedRole("driver")}
-                className={cn(
-                  "flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all",
-                  selectedRole === "driver"
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:border-muted-foreground"
-                )}
-              >
-                <User className={cn(
-                  "h-6 w-6",
-                  selectedRole === "driver" ? "text-primary" : "text-muted-foreground"
-                )} />
-                <span className={cn(
-                  "text-sm font-medium",
-                  selectedRole === "driver" ? "text-primary" : "text-muted-foreground"
-                )}>
-                  I'm a Driver
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedRole("owner")}
-                className={cn(
-                  "flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all",
-                  selectedRole === "owner"
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:border-muted-foreground"
-                )}
-              >
-                <Building className={cn(
-                  "h-6 w-6",
-                  selectedRole === "owner" ? "text-primary" : "text-muted-foreground"
-                )} />
-                <span className={cn(
-                  "text-sm font-medium",
-                  selectedRole === "owner" ? "text-primary" : "text-muted-foreground"
-                )}>
-                  I'm an Owner
-                </span>
-              </button>
-            </div>
-
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="fullName">Full Name</Label>
