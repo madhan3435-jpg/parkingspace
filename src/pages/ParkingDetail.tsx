@@ -81,6 +81,7 @@ const ParkingDetail = () => {
   const { isLoaded } = useJsApiLoader({
     id: "google-map-script",
     googleMapsApiKey: apiKey || "",
+    libraries: ["places"],
   });
 
   useEffect(() => {
