@@ -43,7 +43,7 @@ const AddParkingSpace = () => {
     car_capacity: "",
     bike_capacity: "",
     vehicle_type: "both" as "car" | "bike" | "both",
-    parking_type: "paid" as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant",
+    parking_type: "paid" as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant" | "others",
     is_covered: false,
     has_cctv: false,
     has_ev_charging: false,
@@ -150,7 +150,7 @@ const AddParkingSpace = () => {
       available_slots: totalSlots,
       car_capacity: carCapacity,
       bike_capacity: bikeCapacity,
-      parking_type: formData.parking_type,
+      parking_type: formData.parking_type as any,
       is_covered: formData.is_covered,
       has_cctv: formData.has_cctv,
       has_ev_charging: formData.has_ev_charging,
@@ -361,6 +361,7 @@ const AddParkingSpace = () => {
                     { value: "hotel", label: "Hotel" },
                     { value: "highway", label: "Highway" },
                     { value: "restaurant", label: "Restaurant" },
+                    { value: "others", label: "Others" },
                   ].map((type) => (
                     <label
                       key={type.value}

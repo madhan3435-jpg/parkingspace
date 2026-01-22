@@ -427,7 +427,7 @@ const AdminDashboard = () => {
       hourly_rate: newSpace.hourly_rate,
       total_slots: newSpace.total_slots,
       available_slots: newSpace.total_slots,
-      parking_type: newSpace.parking_type as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant",
+      parking_type: newSpace.parking_type as any,
       is_covered: newSpace.is_covered,
       has_cctv: newSpace.has_cctv,
       has_ev_charging: newSpace.has_ev_charging,
@@ -1323,6 +1323,7 @@ const AdminDashboard = () => {
                       <SelectItem value="hotel">Hotel</SelectItem>
                       <SelectItem value="highway">Highway</SelectItem>
                       <SelectItem value="restaurant">Restaurant</SelectItem>
+                      <SelectItem value="others">Others</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

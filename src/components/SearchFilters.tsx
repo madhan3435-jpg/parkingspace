@@ -36,6 +36,7 @@ const parkingTypeOptions = [
   { value: "hotel", label: "Hotel", icon: Hotel },
   { value: "highway", label: "Highway", icon: Route },
   { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed },
+  { value: "others", label: "Others", icon: Car },
 ];
 
 const amenityOptions = [
