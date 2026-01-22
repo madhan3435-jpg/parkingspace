@@ -241,8 +241,8 @@ export const BookingForm = ({
             <span>₹{totalAmount}</span>
           </div>
           <div className="flex justify-between text-muted-foreground">
-            <span>Platform fee (5%)</span>
-            <span>₹{platformFee}</span>
+            <span>Platform fee (0%)</span>
+            <span>₹0</span>
           </div>
           <div className="flex justify-between font-semibold text-base pt-2 border-t">
             <span>Total</span>
