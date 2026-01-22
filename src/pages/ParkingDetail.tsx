@@ -456,7 +456,8 @@ const ParkingDetail = () => {
               <div>
                 <h3 className="font-semibold mb-3">Location</h3>
                 {user ? (
-                  isLoaded && space.latitude && space.longitude ? (
+                  isLoaded && space.latitude !== null && space.longitude !== null && 
+                  (space.latitude !== 0 || space.longitude !== 0) ? (
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
                       center={{ lat: space.latitude, lng: space.longitude }}
@@ -470,8 +471,10 @@ const ParkingDetail = () => {
                       <Marker position={{ lat: space.latitude, lng: space.longitude }} />
                     </GoogleMap>
                   ) : (
-                    <div className="h-[250px] bg-muted rounded-lg flex items-center justify-center">
-                      <p className="text-muted-foreground">Loading map...</p>
+                    <div className="h-[250px] bg-muted rounded-lg flex flex-col items-center justify-center">
+                      <MapPin className="h-8 w-8 mb-2 text-muted-foreground" />
+                      <p className="text-muted-foreground font-medium">Location not available</p>
+                      <p className="text-sm text-muted-foreground mt-1">Contact owner for exact address</p>
                     </div>
                   )
                 ) : (
