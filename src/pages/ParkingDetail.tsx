@@ -4,11 +4,10 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { ChatDialog } from "@/components/ChatDialog";
-import { LoginRequiredSection } from "@/components/LoginRequiredSection";
+import { BookingForm } from "@/components/BookingForm";
 import { toast } from "@/hooks/use-toast";
 import {
   ArrowLeft,
@@ -75,7 +74,7 @@ const ParkingDetail = () => {
   const [space, setSpace] = useState<ParkingSpace | null>(null);
   const [loading, setLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [bookingComplete, setBookingComplete] = useState(false);
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   const { isLoaded } = useJsApiLoader({
@@ -149,24 +148,10 @@ const ParkingDetail = () => {
     }
   };
 
-  const handleBookNow = () => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-    if (!termsAccepted) {
-      toast({
-        title: "Terms Required",
-        description: "Please accept the terms and conditions before booking.",
-        variant: "destructive",
-      });
-      return;
-    }
-    toast({
-      title: "Booking Initiated",
-      description: "Please verify owner details upon arrival. Safe parking!",
-    });
-    // Future: Navigate to booking confirmation page
+  const handleBookingComplete = () => {
+    setBookingComplete(true);
+    // Optionally refetch the parking space to update availability
+    fetchParkingSpace();
   };
 
   if (loading) {
@@ -327,43 +312,36 @@ const ParkingDetail = () => {
                 </div>
               )}
 
-              {/* Booking Section with Terms & Conditions */}
+              {/* Booking Section */}
               {user ? (
-                <div className="p-4 border rounded-lg bg-primary/5 space-y-4">
-                  <h3 className="font-semibold flex items-center gap-2">
-                    <CalendarCheck className="h-5 w-5 text-primary" />
-                    Book This Parking Space
-                  </h3>
-                  
-                  {/* Terms and Conditions */}
-                  <div className="p-3 bg-muted/50 rounded-lg space-y-2">
-                    <label className="flex items-start gap-3 cursor-pointer">
-                      <Checkbox
-                        checked={termsAccepted}
-                        onCheckedChange={(checked) => setTermsAccepted(checked as boolean)}
-                        className="mt-1"
-                      />
-                      <div className="text-sm">
-                        <span className="font-medium">I agree to the Terms & Conditions</span>
-                        <ul className="mt-2 space-y-1 text-muted-foreground text-xs">
-                          <li>• I will verify the owner/parking details upon arrival</li>
-                          <li>• I understand that the platform is not responsible for disputes after reaching</li>
-                          <li>• I will check the parking spot condition before parking my vehicle</li>
-                          <li>• I accept responsibility for my vehicle during the parking duration</li>
-                        </ul>
-                      </div>
-                    </label>
+                bookingComplete ? (
+                  <div className="p-4 border rounded-lg bg-success/10 text-center">
+                    <CalendarCheck className="h-8 w-8 mx-auto mb-2 text-success" />
+                    <p className="font-semibold text-success">Booking Request Sent!</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      The owner will confirm your booking shortly.
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      className="mt-3"
+                      onClick={() => setBookingComplete(false)}
+                    >
+                      Book Again
+                    </Button>
                   </div>
-
-                  <Button 
-                    onClick={handleBookNow} 
-                    className="w-full"
-                    disabled={!termsAccepted}
-                  >
-                    <CalendarCheck className="h-4 w-4 mr-2" />
-                    Book Now
-                  </Button>
-                </div>
+                ) : (
+                  <BookingForm
+                    parkingSpaceId={space.id}
+                    hourlyRate={space.hourly_rate}
+                    minRate={space.min_hourly_rate}
+                    maxRate={space.max_hourly_rate}
+                    carCapacity={space.car_capacity || space.total_slots}
+                    bikeCapacity={space.bike_capacity || 0}
+                    availableSlots={space.available_slots}
+                    userId={user.id}
+                    onBookingComplete={handleBookingComplete}
+                  />
+                )
               ) : (
                 <div className="p-4 border rounded-lg text-center bg-muted/30">
                   <CalendarCheck className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
