@@ -46,7 +46,7 @@ export const BookingForm = ({
   const totalVehicles = carCount + bikeCount;
   const effectiveRate = minRate && maxRate ? minRate : hourlyRate;
   const totalAmount = effectiveRate * hours * Math.max(totalVehicles, 1);
-  const platformFee = Math.round(totalAmount * 0.05); // 5% platform fee
+  const platformFee = 0; // No platform fee
   const grandTotal = totalAmount + platformFee;
 
   const handleCarCountChange = (delta: number) => {
