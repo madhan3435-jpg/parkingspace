@@ -444,8 +444,10 @@ export type Database = {
           govt_id_verified: boolean | null
           id: string
           is_blocked: boolean | null
+          is_first_login: boolean | null
           phone: string | null
           phone_verified: boolean | null
+          preferred_role: string | null
           updated_at: string
           user_id: string
         }
@@ -461,8 +463,10 @@ export type Database = {
           govt_id_verified?: boolean | null
           id?: string
           is_blocked?: boolean | null
+          is_first_login?: boolean | null
           phone?: string | null
           phone_verified?: boolean | null
+          preferred_role?: string | null
           updated_at?: string
           user_id: string
         }
@@ -478,8 +482,10 @@ export type Database = {
           govt_id_verified?: boolean | null
           id?: string
           is_blocked?: boolean | null
+          is_first_login?: boolean | null
           phone?: string | null
           phone_verified?: boolean | null
+          preferred_role?: string | null
           updated_at?: string
           user_id?: string
         }
