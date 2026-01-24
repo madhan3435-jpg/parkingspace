@@ -10,8 +10,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff } from "lucide-react";
+import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff, Search, ParkingCircle, Check } from "lucide-react";
 import OwnerVerification from "@/components/OwnerVerification";
+import { cn } from "@/lib/utils";
 
 interface ProfileData {
   id: string;
@@ -26,17 +27,19 @@ interface ProfileData {
 }
 
 const Profile = () => {
-  const { user } = useAuth();
+  const { user, role, preferredRole, setPreferredRole } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [switchingRole, setSwitchingRole] = useState(false);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<"driver" | "owner">(preferredRole || "driver");
   
   const [formData, setFormData] = useState({
     full_name: "",
@@ -54,6 +57,35 @@ const Profile = () => {
       fetchProfile();
     }
   }, [user]);
+
+  useEffect(() => {
+    if (preferredRole) {
+      setSelectedRole(preferredRole);
+    }
+  }, [preferredRole]);
+
+  const handleSwitchRole = async (newRole: "driver" | "owner") => {
+    if (newRole === preferredRole) return;
+    
+    setSwitchingRole(true);
+    const { error } = await setPreferredRole(newRole);
+    
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to switch role. Please try again.",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Role Updated",
+        description: `You are now using ParkingSpace as a ${newRole === "owner" ? "Parking Owner" : "Driver"}`,
+      });
+      setSelectedRole(newRole);
+    }
+    
+    setSwitchingRole(false);
+  };
 
   const fetchProfile = async () => {
     setLoading(true);
@@ -219,10 +251,14 @@ const Profile = () => {
         </div>
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="profile" className="flex items-center gap-2">
               <User className="h-4 w-4" />
               Profile
+            </TabsTrigger>
+            <TabsTrigger value="role" className="flex items-center gap-2">
+              <ParkingCircle className="h-4 w-4" />
+              Role
             </TabsTrigger>
             <TabsTrigger value="security" className="flex items-center gap-2">
               <Lock className="h-4 w-4" />
@@ -233,6 +269,88 @@ const Profile = () => {
               Verification
             </TabsTrigger>
           </TabsList>
+
+          {/* Role Switching Tab */}
+          <TabsContent value="role">
+            <Card>
+              <CardHeader>
+                <CardTitle>Switch Role</CardTitle>
+                <CardDescription>Choose how you want to use ParkingSpace</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {/* Driver Option */}
+                  <div 
+                    className={cn(
+                      "cursor-pointer p-4 rounded-lg border-2 transition-all hover:shadow-md",
+                      selectedRole === "driver" 
+                        ? "border-primary bg-primary/5" 
+                        : "border-muted hover:border-muted-foreground/30"
+                    )}
+                    onClick={() => !switchingRole && handleSwitchRole("driver")}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "h-12 w-12 rounded-xl flex items-center justify-center",
+                        selectedRole === "driver" ? "bg-primary text-primary-foreground" : "bg-muted"
+                      )}>
+                        <Search className="h-6 w-6" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold">Find Parking</h3>
+                          {selectedRole === "driver" && (
+                            <Check className="h-4 w-4 text-primary" />
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">Search and book parking spots</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Owner Option */}
+                  <div 
+                    className={cn(
+                      "cursor-pointer p-4 rounded-lg border-2 transition-all hover:shadow-md",
+                      selectedRole === "owner" 
+                        ? "border-primary bg-primary/5" 
+                        : "border-muted hover:border-muted-foreground/30"
+                    )}
+                    onClick={() => !switchingRole && handleSwitchRole("owner")}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "h-12 w-12 rounded-xl flex items-center justify-center",
+                        selectedRole === "owner" ? "bg-primary text-primary-foreground" : "bg-muted"
+                      )}>
+                        <ParkingCircle className="h-6 w-6" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold">List Parking</h3>
+                          {selectedRole === "owner" && (
+                            <Check className="h-4 w-4 text-primary" />
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">Rent out your parking spaces</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {switchingRole && (
+                  <div className="flex items-center justify-center mt-4">
+                    <Loader2 className="h-5 w-5 animate-spin text-primary mr-2" />
+                    <span className="text-sm text-muted-foreground">Switching role...</span>
+                  </div>
+                )}
+
+                <p className="text-xs text-muted-foreground mt-4 text-center">
+                  You can switch between roles anytime. Your data is preserved.
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           <TabsContent value="profile">
             <Card>
