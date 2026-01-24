@@ -14,8 +14,6 @@ interface AuthContextType {
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
-  sendOtp: (phone: string) => Promise<{ error: Error | null; isNew?: boolean }>;
-  verifyOtp: (phone: string, otp: string) => Promise<{ error: Error | null; needsName?: boolean }>;
   updateProfile: (data: { full_name?: string; phone?: string }) => Promise<{ error: Error | null }>;
   setPreferredRole: (role: "driver" | "owner") => Promise<{ error: Error | null }>;
 }
@@ -157,78 +155,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const sendOtp = async (phone: string) => {
-    try {
-      // Check if user exists with this phone
-      const { data: existingProfile } = await supabase
-        .from("profiles")
-        .select("user_id")
-        .eq("phone", phone)
-        .single();
-
-      const isNew = !existingProfile;
-
-      // Use Supabase phone auth
-      const { error } = await supabase.auth.signInWithOtp({
-        phone,
-        options: {
-          channel: 'sms',
-        },
-      });
-
-      if (error) return { error, isNew };
-      return { error: null, isNew };
-    } catch (error) {
-      return { error: error as Error };
-    }
-  };
-
-  const verifyOtp = async (phone: string, otp: string) => {
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        phone,
-        token: otp,
-        type: 'sms',
-      });
-
-      if (error) return { error };
-
-      if (data.user) {
-        // Check if profile exists and has a name
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("full_name, is_first_login")
-          .eq("user_id", data.user.id)
-          .single();
-
-        const needsName = !profile?.full_name;
-        
-        // Create role if doesn't exist
-        const { data: existingRole } = await supabase
-          .from("user_roles")
-          .select("id")
-          .eq("user_id", data.user.id)
-          .single();
-
-        if (!existingRole) {
-          await supabase.from("user_roles").insert({ user_id: data.user.id, role: 'driver' });
-        }
-
-        // Update phone in profile
-        await supabase
-          .from("profiles")
-          .update({ phone, phone_verified: true })
-          .eq("user_id", data.user.id);
-
-        return { error: null, needsName };
-      }
-
-      return { error: null, needsName: false };
-    } catch (error) {
-      return { error: error as Error };
-    }
-  };
-
   const updateProfile = async (data: { full_name?: string; phone?: string }) => {
     try {
       if (!user) return { error: new Error("Not authenticated") };
@@ -298,8 +224,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signUp,
         signIn,
         signOut,
-        sendOtp,
-        verifyOtp,
         updateProfile,
         setPreferredRole,
       }}
