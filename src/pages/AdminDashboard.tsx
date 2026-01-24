@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { AdminLayout } from "@/components/layout/AdminLayout";
 interface ParkingSpace {
   id: string;
   name: string;
@@ -103,7 +104,11 @@ interface UserActivity {
   resource_id: string | null;
   created_at: string;
 }
-const AdminDashboard = () => {
+interface AdminDashboardProps {
+  defaultTab?: string;
+}
+
+const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
   const {
     toast
   } = useToast();
@@ -111,7 +116,7 @@ const AdminDashboard = () => {
     user
   } = useAuth();
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("analytics");
+  const [activeTab, setActiveTab] = useState(defaultTab);
 
   // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
@@ -653,35 +658,19 @@ const AdminDashboard = () => {
     longitude: Number(space.longitude)
   }));
   if (loading) {
-    return <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <div className="h-8 w-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-      </div>;
-  }
-  return <div className="min-h-screen bg-slate-950 text-slate-100">
-      {/* Admin Header */}
-      <div className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container flex items-center justify-between h-16">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-emerald-500/10 rounded-lg flex items-center justify-center">
-              <Shield className="h-5 w-5 text-emerald-500" />
-            </div>
-            <div>
-              <h1 className="font-bold text-lg">Admin Control Center</h1>
-              <p className="text-xs text-slate-400">Full system access</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
-              <Shield className="h-3 w-3 mr-1" />
-              Administrator
-            </Badge>
-            <span className="text-sm text-slate-400">{user?.email}</span>
-          </div>
+    return (
+      <AdminLayout>
+        <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+          <div className="h-8 w-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
         </div>
-      </div>
-
-      <div className="container py-6">
-        {/* Quick Stats */}
+      </AdminLayout>
+    );
+  }
+  return (
+    <AdminLayout>
+      <div className="min-h-screen bg-slate-950 text-slate-100">
+        <div className="p-6">
+          {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-6">
           {[{
           label: "Page Views",
@@ -745,6 +734,14 @@ const AdminDashboard = () => {
             <TabsTrigger value="locations" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
               <Globe className="h-4 w-4 mr-2" />
               Map View
+            </TabsTrigger>
+            <TabsTrigger value="cities" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
+              <Home className="h-4 w-4 mr-2" />
+              Cities
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
+              <Shield className="h-4 w-4 mr-2" />
+              Settings
             </TabsTrigger>
           </TabsList>
 
@@ -1131,6 +1128,192 @@ const AdminDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Cities Tab */}
+          <TabsContent value="cities">
+            <Card className="bg-slate-900/50 border-slate-800">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-slate-100 flex items-center gap-2">
+                    <Home className="h-5 w-5 text-amber-400" />
+                    Cities Management
+                  </CardTitle>
+                  <CardDescription className="text-slate-400">
+                    Manage cities where parking is available
+                  </CardDescription>
+                </div>
+                <Button className="bg-emerald-500 hover:bg-emerald-600" onClick={() => setShowCityDialog(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add City
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-slate-800">
+                      <TableHead className="text-slate-400">City Name</TableHead>
+                      <TableHead className="text-slate-400">State</TableHead>
+                      <TableHead className="text-slate-400">Status</TableHead>
+                      <TableHead className="text-slate-400">Parking Spaces</TableHead>
+                      <TableHead className="text-slate-400">Added On</TableHead>
+                      <TableHead className="text-slate-400">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {cities.map(city => {
+                      const spacesInCity = parkingSpaces.filter(s => s.city_id === city.id).length;
+                      return (
+                        <TableRow key={city.id} className="border-slate-800">
+                          <TableCell className="font-medium text-slate-200">{city.name}</TableCell>
+                          <TableCell className="text-slate-300">{city.state}</TableCell>
+                          <TableCell>
+                            <Badge className={city.is_active 
+                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                              : "bg-slate-500/10 text-slate-400 border-slate-500/20"
+                            }>
+                              {city.is_active ? "Active" : "Inactive"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-slate-300">{spacesInCity}</TableCell>
+                          <TableCell className="text-slate-400">
+                            {new Date(city.created_at).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className={city.is_active 
+                                  ? "text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
+                                  : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
+                                }
+                                onClick={async () => {
+                                  const { error } = await supabase
+                                    .from("cities")
+                                    .update({ is_active: !city.is_active })
+                                    .eq("id", city.id);
+                                  if (error) {
+                                    toast({ title: "Error", description: "Failed to update city status", variant: "destructive" });
+                                  } else {
+                                    toast({ title: "Success", description: `City ${city.is_active ? "deactivated" : "activated"}` });
+                                    fetchAllData();
+                                  }
+                                }}
+                              >
+                                {city.is_active ? "Deactivate" : "Activate"}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                onClick={() => deleteCity(city.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+                {cities.length === 0 && (
+                  <div className="text-center py-8 text-slate-500">
+                    No cities added yet. Click "Add City" to get started.
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Settings Tab */}
+          <TabsContent value="settings">
+            <div className="grid gap-6">
+              <Card className="bg-slate-900/50 border-slate-800">
+                <CardHeader>
+                  <CardTitle className="text-slate-100 flex items-center gap-2">
+                    <Shield className="h-5 w-5 text-emerald-400" />
+                    Platform Settings
+                  </CardTitle>
+                  <CardDescription className="text-slate-400">
+                    Configure platform-wide settings
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold text-slate-200">General Settings</h3>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                          <div>
+                            <p className="font-medium text-slate-200">Auto-approve spaces</p>
+                            <p className="text-xs text-slate-400">Automatically approve new parking listings</p>
+                          </div>
+                          <Checkbox className="border-slate-600" />
+                        </div>
+                        <div className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                          <div>
+                            <p className="font-medium text-slate-200">Require phone verification</p>
+                            <p className="text-xs text-slate-400">Users must verify phone before booking</p>
+                          </div>
+                          <Checkbox className="border-slate-600" defaultChecked />
+                        </div>
+                        <div className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                          <div>
+                            <p className="font-medium text-slate-200">Enable notifications</p>
+                            <p className="text-xs text-slate-400">Send email notifications for bookings</p>
+                          </div>
+                          <Checkbox className="border-slate-600" defaultChecked />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold text-slate-200">Platform Statistics</h3>
+                      <div className="space-y-3">
+                        <div className="p-3 bg-slate-800/50 rounded-lg">
+                          <p className="text-sm text-slate-400">Total Users</p>
+                          <p className="text-2xl font-bold text-emerald-400">{stats.totalUsers}</p>
+                        </div>
+                        <div className="p-3 bg-slate-800/50 rounded-lg">
+                          <p className="text-sm text-slate-400">Active Parking Spaces</p>
+                          <p className="text-2xl font-bold text-blue-400">{parkingSpaces.filter(s => s.status === "approved").length}</p>
+                        </div>
+                        <div className="p-3 bg-slate-800/50 rounded-lg">
+                          <p className="text-sm text-slate-400">Total Bookings</p>
+                          <p className="text-2xl font-bold text-amber-400">{stats.totalBookings}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-slate-900/50 border-slate-800">
+                <CardHeader>
+                  <CardTitle className="text-slate-100 flex items-center gap-2">
+                    <AlertTriangle className="h-5 w-5 text-amber-400" />
+                    Danger Zone
+                  </CardTitle>
+                  <CardDescription className="text-slate-400">
+                    Critical administrative actions
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-4 bg-red-500/5 rounded-lg border border-red-500/20">
+                      <div>
+                        <p className="font-medium text-red-400">Clear all pending spaces</p>
+                        <p className="text-sm text-slate-400">Reject all pending parking space requests</p>
+                      </div>
+                      <Button variant="destructive" size="sm" disabled={parkingSpaces.filter(s => s.status === "pending").length === 0}>
+                        Clear Pending ({parkingSpaces.filter(s => s.status === "pending").length})
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
 
@@ -1522,7 +1705,9 @@ const AdminDashboard = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
-    </div>;
+    </AdminLayout>
+  );
 };
 export default AdminDashboard;
