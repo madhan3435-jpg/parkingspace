@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,134 +7,84 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Car, Phone, ArrowRight, CheckCircle } from "lucide-react";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-
-type AuthStep = "phone" | "otp" | "name";
+import { Loader2, Car, Mail, Lock, User, ArrowRight } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Auth = () => {
-  const [step, setStep] = useState<AuthStep>("phone");
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isNewUser, setIsNewUser] = useState(false);
+  const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
   
-  const { user, sendOtp, verifyOtp, updateProfile } = useAuth();
+  const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
     if (user) {
-      // Check if user needs role selection
-      checkUserProfile();
+      navigate("/select-role");
     }
-  }, [user]);
+  }, [user, navigate]);
 
-  const checkUserProfile = async () => {
-    // This will be handled by AuthContext - redirect happens there
-  };
-
-  const formatPhoneNumber = (value: string) => {
-    // Remove all non-digits
-    const digits = value.replace(/\D/g, "");
-    // Add +91 prefix if not present and valid Indian number
-    if (digits.length === 10) {
-      return `+91${digits}`;
-    }
-    return `+${digits}`;
-  };
-
-  const handleSendOtp = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const cleanPhone = phone.replace(/\D/g, "");
-    if (cleanPhone.length < 10) {
+    if (!email || !password) {
       toast({
-        title: "Invalid Phone",
-        description: "Please enter a valid 10-digit phone number",
+        title: "Missing Fields",
+        description: "Please enter both email and password",
         variant: "destructive",
       });
       return;
     }
 
     setLoading(true);
-    const formattedPhone = formatPhoneNumber(phone);
-    
-    const { error, isNew } = await sendOtp(formattedPhone);
+    const { error } = await signIn(email, password);
     
     if (error) {
       toast({
-        title: "Error",
+        title: "Login Failed",
         description: error.message,
         variant: "destructive",
       });
-    } else {
-      setIsNewUser(isNew || false);
-      setStep("otp");
-      toast({
-        title: "OTP Sent",
-        description: "Please enter the 6-digit code sent to your phone",
-      });
-    }
-    
-    setLoading(false);
-  };
-
-  const handleVerifyOtp = async () => {
-    if (otp.length !== 6) {
-      toast({
-        title: "Invalid OTP",
-        description: "Please enter a valid 6-digit OTP",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setLoading(true);
-    const formattedPhone = formatPhoneNumber(phone);
-    
-    const { error, needsName } = await verifyOtp(formattedPhone, otp);
-    
-    if (error) {
-      toast({
-        title: "Verification Failed",
-        description: error.message,
-        variant: "destructive",
-      });
-      setOtp("");
-    } else if (needsName) {
-      setStep("name");
     } else {
       toast({
         title: "Welcome back!",
         description: "You have successfully signed in.",
       });
-      navigate("/select-role");
     }
     
     setLoading(false);
   };
 
-  const handleSaveName = async (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!fullName.trim()) {
+    if (!email || !password || !fullName) {
       toast({
-        title: "Name Required",
-        description: "Please enter your full name",
+        title: "Missing Fields",
+        description: "Please fill in all fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (password.length < 6) {
+      toast({
+        title: "Weak Password",
+        description: "Password must be at least 6 characters",
         variant: "destructive",
       });
       return;
     }
 
     setLoading(true);
-    
-    const { error } = await updateProfile({ full_name: fullName });
+    const { error } = await signUp(email, password, fullName);
     
     if (error) {
       toast({
-        title: "Error",
+        title: "Signup Failed",
         description: error.message,
         variant: "destructive",
       });
@@ -143,7 +93,6 @@ const Auth = () => {
         title: "Welcome to ParkingSpace!",
         description: "Your account has been created.",
       });
-      navigate("/select-role");
     }
     
     setLoading(false);
@@ -159,123 +108,117 @@ const Auth = () => {
                 <Car className="h-6 w-6 text-primary-foreground" />
               </div>
             </div>
-            <CardTitle className="text-2xl">
-              {step === "phone" && "Welcome to ParkingSpace"}
-              {step === "otp" && "Verify Your Phone"}
-              {step === "name" && "Complete Your Profile"}
-            </CardTitle>
+            <CardTitle className="text-2xl">Welcome to ParkingSpace</CardTitle>
             <CardDescription>
-              {step === "phone" && "Enter your phone number to continue"}
-              {step === "otp" && `Enter the OTP sent to ${phone}`}
-              {step === "name" && "Tell us your name to get started"}
+              Sign in to your account or create a new one
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {step === "phone" && (
-              <form onSubmit={handleSendOtp} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="flex items-center gap-2">
-                    <Phone className="h-4 w-4" />
-                    Phone Number
-                  </Label>
-                  <div className="flex gap-2">
-                    <div className="flex items-center px-3 bg-muted rounded-md border text-sm font-medium">
-                      +91
-                    </div>
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "login" | "signup")}>
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="login">Login</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="login">
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="login-email" className="flex items-center gap-2">
+                      <Mail className="h-4 w-4" />
+                      Email
+                    </Label>
                     <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="98765 43210"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                      className="flex-1"
+                      id="login-email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       required
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    We'll send you a one-time verification code
-                  </p>
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <ArrowRight className="mr-2 h-4 w-4" />
-                  )}
-                  Continue
-                </Button>
-              </form>
-            )}
-
-            {step === "otp" && (
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-center block">Enter OTP</Label>
-                  <div className="flex justify-center">
-                    <InputOTP
-                      maxLength={6}
-                      value={otp}
-                      onChange={(value) => setOtp(value)}
-                    >
-                      <InputOTPGroup>
-                        <InputOTPSlot index={0} />
-                        <InputOTPSlot index={1} />
-                        <InputOTPSlot index={2} />
-                        <InputOTPSlot index={3} />
-                        <InputOTPSlot index={4} />
-                        <InputOTPSlot index={5} />
-                      </InputOTPGroup>
-                    </InputOTP>
+                  <div className="space-y-2">
+                    <Label htmlFor="login-password" className="flex items-center gap-2">
+                      <Lock className="h-4 w-4" />
+                      Password
+                    </Label>
+                    <Input
+                      id="login-password"
+                      type="password"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
                   </div>
-                </div>
-                <Button 
-                  className="w-full" 
-                  disabled={loading || otp.length !== 6}
-                  onClick={handleVerifyOtp}
-                >
-                  {loading ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                  )}
-                  Verify OTP
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="w-full"
-                  onClick={() => {
-                    setStep("phone");
-                    setOtp("");
-                  }}
-                >
-                  Change Phone Number
-                </Button>
-              </div>
-            )}
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <ArrowRight className="mr-2 h-4 w-4" />
+                    )}
+                    Sign In
+                  </Button>
+                </form>
+              </TabsContent>
 
-            {step === "name" && (
-              <form onSubmit={handleSaveName} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="fullName">Full Name</Label>
-                  <Input
-                    id="fullName"
-                    type="text"
-                    placeholder="John Doe"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    required
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <ArrowRight className="mr-2 h-4 w-4" />
-                  )}
-                  Continue
-                </Button>
-              </form>
-            )}
+              <TabsContent value="signup">
+                <form onSubmit={handleSignup} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-name" className="flex items-center gap-2">
+                      <User className="h-4 w-4" />
+                      Full Name
+                    </Label>
+                    <Input
+                      id="signup-name"
+                      type="text"
+                      placeholder="John Doe"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-email" className="flex items-center gap-2">
+                      <Mail className="h-4 w-4" />
+                      Email
+                    </Label>
+                    <Input
+                      id="signup-email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-password" className="flex items-center gap-2">
+                      <Lock className="h-4 w-4" />
+                      Password
+                    </Label>
+                    <Input
+                      id="signup-password"
+                      type="password"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Password must be at least 6 characters
+                    </p>
+                  </div>
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <ArrowRight className="mr-2 h-4 w-4" />
+                    )}
+                    Create Account
+                  </Button>
+                </form>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       </div>
