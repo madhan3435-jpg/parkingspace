@@ -78,7 +78,55 @@ const App = () => (
               path="/admin"
               element={
                 <ProtectedRoute allowedRoles={["admin"]}>
-                  <AdminDashboard />
+                  <AdminDashboard defaultTab="analytics" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/analytics"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboard defaultTab="analytics" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/spaces"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboard defaultTab="spaces" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboard defaultTab="users" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/bookings"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboard defaultTab="bookings" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/cities"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboard defaultTab="cities" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/settings"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboard defaultTab="settings" />
                 </ProtectedRoute>
               }
             />
