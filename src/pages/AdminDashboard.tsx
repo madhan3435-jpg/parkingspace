@@ -20,6 +20,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { AdminLayout } from "@/components/layout/AdminLayout";
+import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
 interface ParkingSpace {
   id: string;
   name: string;
@@ -1112,18 +1113,24 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                 {/* Location List */}
                 <div className="mt-6">
                   <h4 className="font-semibold mb-4 text-slate-200">Locations Added by Owners</h4>
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {parkingSpaces.slice(0, 9).map(space => <div key={space.id} className="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
-                        <div className="flex items-start justify-between mb-2">
-                          <h5 className="font-medium text-slate-200">{space.name}</h5>
-                          {getStatusBadge(space.status)}
-                        </div>
-                        <p className="text-sm text-slate-400 mb-2">{space.address}</p>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500">By: {getOwnerName(space.owner_id)}</span>
-                          <span className="text-emerald-400">₹{space.hourly_rate}/hr</span>
-                        </div>
-                      </div>)}
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {parkingSpaces.slice(0, 9).map(space => (
+                      <ParkingSpaceCard
+                        key={space.id}
+                        space={{
+                          ...space,
+                          car_capacity: space.total_slots,
+                          bike_capacity: 0,
+                          is_covered: false,
+                          has_cctv: false,
+                          has_ev_charging: false,
+                          images: null
+                        }}
+                        isLoggedIn={true}
+                        variant="admin"
+                        showActions={false}
+                      />
+                    ))}
                   </div>
                 </div>
               </CardContent>
