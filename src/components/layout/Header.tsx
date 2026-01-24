@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export const Header = () => {
-  const { user, role, signOut } = useAuth();
+  const { user, role, preferredRole, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -24,6 +24,7 @@ export const Header = () => {
 
   const getDashboardLink = () => {
     if (role === "admin") return "/admin";
+    if (preferredRole === "owner" || role === "owner") return "/owner/dashboard";
     return "/dashboard";
   };
 
@@ -52,12 +53,20 @@ export const Header = () => {
           >
             How It Works
           </Link>
-          {user && (
+          {user && (preferredRole === "owner" || role === "owner") && (
             <Link 
               to="/owner/dashboard" 
               className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
             >
               My Spaces
+            </Link>
+          )}
+          {user && (preferredRole === "driver" || role === "driver") && (
+            <Link 
+              to="/dashboard" 
+              className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
+            >
+              My Bookings
             </Link>
           )}
         </nav>

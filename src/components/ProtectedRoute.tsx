@@ -7,7 +7,7 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
-  const { user, role, loading } = useAuth();
+  const { user, role, loading, isFirstLogin } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -19,7 +19,12 @@ export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/auth" state={{ from: location }} replace />;
+  }
+
+  // Redirect to role selection if first login (except for the select-role page itself)
+  if (isFirstLogin && location.pathname !== "/select-role" && role !== "admin") {
+    return <Navigate to="/select-role" replace />;
   }
 
   if (allowedRoles && role && !allowedRoles.includes(role)) {

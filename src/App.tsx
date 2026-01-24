@@ -8,8 +8,8 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 
 // Pages
 import Index from "./pages/Index";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import Auth from "./pages/Auth";
+import SelectRole from "./pages/SelectRole";
 import Dashboard from "./pages/Dashboard";
 import Search from "./pages/Search";
 import OwnerDashboard from "./pages/OwnerDashboard";
@@ -32,11 +32,22 @@ const App = () => (
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Index />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/login" element={<Auth />} />
+            <Route path="/signup" element={<Auth />} />
             <Route path="/search" element={<Search />} />
             <Route path="/parking/:id" element={<ParkingDetail />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
+
+            {/* Role Selection - after first login */}
+            <Route
+              path="/select-role"
+              element={
+                <ProtectedRoute>
+                  <SelectRole />
+                </ProtectedRoute>
+              }
+            />
 
             <Route
               path="/dashboard"
