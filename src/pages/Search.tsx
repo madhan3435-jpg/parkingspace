@@ -3,33 +3,15 @@ import { useSearchParams } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { 
-  Search as SearchIcon, 
-  MapPin, 
-  Clock, 
-  Star,
-  Car,
-  Bike,
-  Shield,
-  Zap,
-  ChevronRight,
-  Navigation,
-  Building2,
-  Store,
-  Route,
-  UtensilsCrossed,
-  Phone,
-  MessageCircle,
-  MoreHorizontal
-} from "lucide-react";
+import { Search as SearchIcon, MapPin, Car, Navigation } from "lucide-react";
 import { Link } from "react-router-dom";
 import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
+import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
 
 interface City {
   id: string;
@@ -278,27 +260,6 @@ const Search = () => {
     setFilters(newFilters);
   };
 
-  const getParkingTypeBadge = (type: string | null) => {
-    switch (type) {
-      case "free":
-        return <Badge className="bg-success text-success-foreground">Free</Badge>;
-      case "government":
-        return <Badge variant="secondary">Govt</Badge>;
-      case "mall":
-        return <Badge className="bg-accent text-accent-foreground"><Building2 className="h-3 w-3 mr-1" />Mall</Badge>;
-      case "hotel":
-        return <Badge className="bg-blue-500 text-white"><Store className="h-3 w-3 mr-1" />Hotel</Badge>;
-      case "highway":
-        return <Badge className="bg-orange-500 text-white"><Route className="h-3 w-3 mr-1" />Highway</Badge>;
-      case "restaurant":
-        return <Badge className="bg-pink-500 text-white"><UtensilsCrossed className="h-3 w-3 mr-1" />Restaurant</Badge>;
-      case "others":
-        return <Badge variant="outline"><MoreHorizontal className="h-3 w-3 mr-1" />Others</Badge>;
-      default:
-        return <Badge variant="outline">Paid</Badge>;
-    }
-  };
-
   const openGoogleMapsNavigation = (lat: number, lng: number, name: string) => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${encodeURIComponent(name)}`;
     window.open(url, "_blank");
@@ -429,180 +390,21 @@ const Search = () => {
                     Found {parkingSpaces.length} parking spot{parkingSpaces.length !== 1 ? "s" : ""}
                   </p>
                   {parkingSpaces.map((space) => (
-                    <div
+                    <ParkingSpaceCard
                       key={space.id}
+                      space={space}
+                      isLoggedIn={!!user}
+                      isSelected={selectedSpaceId === space.id}
                       onMouseEnter={() => setSelectedSpaceId(space.id)}
                       onMouseLeave={() => setSelectedSpaceId(null)}
-                    >
-                      <Link to={`/parking/${space.id}`}>
-                        <Card className={`hover:shadow-card transition-shadow cursor-pointer group ${
-                          selectedSpaceId === space.id ? "ring-2 ring-primary" : ""
-                        }`}>
-                          <CardContent className="p-4">
-                            <div className="flex gap-4">
-                              {/* Thumbnail */}
-                              <div className="h-24 w-24 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
-                                {space.images && space.images.length > 0 ? (
-                                  <img
-                                    src={space.images[0]}
-                                    alt={space.name}
-                                    className="h-full w-full object-cover rounded-lg"
-                                  />
-                                ) : (
-                                  <Car className="h-8 w-8 text-muted-foreground" />
-                                )}
-                              </div>
-
-                              {/* Details */}
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="flex items-center gap-2">
-                                    <h3 className="font-semibold truncate group-hover:text-primary transition-colors">
-                                      {space.name}
-                                    </h3>
-                                    {getParkingTypeBadge(space.parking_type)}
-                                  </div>
-                                  <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-                                </div>
-                                <p className="text-sm text-muted-foreground truncate mb-2">
-                                  <MapPin className="inline h-3 w-3 mr-1" />
-                                  {space.address}
-                                </p>
-
-                                {/* Vehicle Capacity */}
-                                <div className="flex gap-3 mb-2">
-                                  {(space.car_capacity > 0 || space.total_slots > 0) && (
-                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                      <Car className="h-3 w-3" />
-                                      {space.car_capacity || space.total_slots} cars
-                                    </span>
-                                  )}
-                                  {space.bike_capacity > 0 && (
-                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                      <Bike className="h-3 w-3" />
-                                      {space.bike_capacity} bikes
-                                    </span>
-                                  )}
-                                </div>
-
-                                {/* Amenities */}
-                                <div className="flex gap-2 mb-2 flex-wrap">
-                                  {space.is_covered && (
-                                    <Badge variant="secondary" className="text-xs">Covered</Badge>
-                                  )}
-                                  {space.has_cctv && (
-                                    <Badge variant="secondary" className="text-xs">
-                                      <Shield className="h-3 w-3 mr-1" />
-                                      CCTV
-                                    </Badge>
-                                  )}
-                                  {space.has_ev_charging && (
-                                    <Badge variant="secondary" className="text-xs">
-                                      <Zap className="h-3 w-3 mr-1" />
-                                      EV
-                                    </Badge>
-                                  )}
-                                </div>
-
-                                {/* Price & Availability */}
-                                <div className="flex items-center justify-between">
-                                  {user ? (
-                                    <>
-                                      <div className="flex items-center gap-2">
-                                        <span className={`inline-flex h-2 w-2 rounded-full ${
-                                          space.available_slots > 0 ? "bg-success" : "bg-destructive"
-                                        }`} />
-                                        <span className="text-sm">
-                                          {space.available_slots}/{space.total_slots} available
-                                        </span>
-                                      </div>
-                                      <div className="text-right">
-                                        {space.min_hourly_rate && space.max_hourly_rate ? (
-                                          <>
-                                            <span className="font-bold text-primary">₹{space.min_hourly_rate}-{space.max_hourly_rate}</span>
-                                            <span className="text-sm text-muted-foreground">/hr</span>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <span className="font-bold text-primary">₹{space.hourly_rate}</span>
-                                            <span className="text-sm text-muted-foreground">/hr</span>
-                                          </>
-                                        )}
-                                      </div>
-                                    </>
-                                  ) : (
-                                    <div className="w-full text-center">
-                                      <Link 
-                                        to="/login" 
-                                        className="text-sm text-primary hover:underline"
-                                        onClick={(e) => e.stopPropagation()}
-                                      >
-                                        Login to view rates & availability
-                                      </Link>
-                                    </div>
-                                  )}
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div className="flex gap-2 mt-2">
-                                  {user ? (
-                                    <>
-                                      {/* Contact Button - Call or Chat */}
-                                      {space.owner_phone ? (
-                                        <Button
-                                          size="sm"
-                                          variant="outline"
-                                          className="flex-1"
-                                          onClick={(e) => handleCallOwner(space.owner_phone!, e)}
-                                        >
-                                          <Phone className="h-4 w-4 mr-2" />
-                                          Call Owner
-                                        </Button>
-                                      ) : (
-                                        <Button
-                                          size="sm"
-                                          variant="outline"
-                                          className="flex-1"
-                                          onClick={(e) => handleChatOwner(space, e)}
-                                        >
-                                          <MessageCircle className="h-4 w-4 mr-2" />
-                                          Chat Owner
-                                        </Button>
-                                      )}
-                                      
-                                      {/* Navigation Button */}
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        className="flex-1"
-                                        onClick={(e) => {
-                                          e.preventDefault();
-                                          e.stopPropagation();
-                                          openGoogleMapsNavigation(space.latitude, space.longitude, space.name);
-                                        }}
-                                      >
-                                        <Navigation className="h-4 w-4 mr-2" />
-                                        Navigate
-                                      </Button>
-                                    </>
-                                  ) : (
-                                    <Button
-                                      size="sm"
-                                      variant="default"
-                                      className="w-full"
-                                      asChild
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      <Link to="/login">Login for Details</Link>
-                                    </Button>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </Link>
-                    </div>
+                      onCallOwner={(phone, e) => handleCallOwner(phone, e)}
+                      onChatOwner={(e) => handleChatOwner(space, e)}
+                      onNavigate={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openGoogleMapsNavigation(space.latitude, space.longitude, space.name);
+                      }}
+                    />
                   ))}
                 </>
               )}
