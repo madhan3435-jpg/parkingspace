@@ -402,84 +402,73 @@ const AddParkingSpace = () => {
                 {/* Vehicle-specific rates */}
                 <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
                   <p className="text-sm text-muted-foreground">Set hourly rates for each vehicle type</p>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="bike_rate" className="flex items-center gap-2">
-                        <Bike className="h-4 w-4" />
-                        Bike Rate (₹/hr)
-                      </Label>
-                      <Input
-                        id="bike_rate"
-                        name="bike_rate"
-                        type="number"
-                        min="0"
-                        placeholder="20"
-                        value={formData.bike_rate}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="car_rate" className="flex items-center gap-2">
-                        <Car className="h-4 w-4" />
-                        Car Rate (₹/hr)
-                      </Label>
-                      <Input
-                        id="car_rate"
-                        name="car_rate"
-                        type="number"
-                        min="0"
-                        placeholder="50"
-                        value={formData.car_rate}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="heavy_vehicle_rate" className="flex items-center gap-2">
-                        <Truck className="h-4 w-4" />
-                        Heavy Vehicle (₹/hr)
-                      </Label>
-                      <Input
-                        id="heavy_vehicle_rate"
-                        name="heavy_vehicle_rate"
-                        type="number"
-                        min="0"
-                        placeholder="100"
-                        value={formData.heavy_vehicle_rate}
-                        onChange={handleChange}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Base rate (kept for backward compatibility) */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="hourly_rate">Base Hourly Rate (₹) *</Label>
+                  
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="bike_rate" className="flex items-center gap-2 min-w-fit">
+                      <Bike className="h-4 w-4" />
+                      Bike (₹/hr)
+                    </Label>
                     <Input
-                      id="hourly_rate"
-                      name="hourly_rate"
+                      id="bike_rate"
+                      name="bike_rate"
+                      type="number"
+                      min="0"
+                      placeholder="20"
+                      value={formData.bike_rate}
+                      onChange={handleChange}
+                      className="max-w-[120px]"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="car_rate" className="flex items-center gap-2 min-w-fit">
+                      <Car className="h-4 w-4" />
+                      Car (₹/hr)
+                    </Label>
+                    <Input
+                      id="car_rate"
+                      name="car_rate"
                       type="number"
                       min="0"
                       placeholder="50"
-                      value={formData.hourly_rate}
+                      value={formData.car_rate}
                       onChange={handleChange}
-                      required
+                      className="max-w-[120px]"
                     />
-                    <p className="text-xs text-muted-foreground">Default rate if specific vehicle rate is not set</p>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="total_slots">Total Slots *</Label>
+
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="heavy_vehicle_rate" className="flex items-center gap-2 min-w-fit">
+                      <Truck className="h-4 w-4" />
+                      Heavy Vehicle (₹/hr)
+                    </Label>
                     <Input
-                      id="total_slots"
-                      name="total_slots"
+                      id="heavy_vehicle_rate"
+                      name="heavy_vehicle_rate"
                       type="number"
-                      min="1"
-                      placeholder="10"
-                      value={formData.total_slots}
+                      min="0"
+                      placeholder="100"
+                      value={formData.heavy_vehicle_rate}
                       onChange={handleChange}
-                      required
+                      className="max-w-[120px]"
                     />
                   </div>
+                </div>
+
+                {/* Total Slots */}
+                <div className="flex items-center justify-between gap-4">
+                  <Label htmlFor="total_slots">Total Slots *</Label>
+                  <Input
+                    id="total_slots"
+                    name="total_slots"
+                    type="number"
+                    min="1"
+                    placeholder="10"
+                    value={formData.total_slots}
+                    onChange={handleChange}
+                    required
+                    className="max-w-[120px]"
+                  />
                 </div>
 
                 {/* Vehicle Capacities */}
