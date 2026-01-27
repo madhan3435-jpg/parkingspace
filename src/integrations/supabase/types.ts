@@ -294,12 +294,16 @@ export type Database = {
           area_id: string | null
           available_slots: number
           bike_capacity: number | null
+          bike_rate: number | null
           car_capacity: number | null
+          car_rate: number | null
           city_id: string
           created_at: string
           description: string | null
           has_cctv: boolean | null
           has_ev_charging: boolean | null
+          heavy_vehicle_capacity: number | null
+          heavy_vehicle_rate: number | null
           hourly_rate: number
           id: string
           images: string[] | null
@@ -326,12 +330,16 @@ export type Database = {
           area_id?: string | null
           available_slots?: number
           bike_capacity?: number | null
+          bike_rate?: number | null
           car_capacity?: number | null
+          car_rate?: number | null
           city_id: string
           created_at?: string
           description?: string | null
           has_cctv?: boolean | null
           has_ev_charging?: boolean | null
+          heavy_vehicle_capacity?: number | null
+          heavy_vehicle_rate?: number | null
           hourly_rate: number
           id?: string
           images?: string[] | null
@@ -358,12 +366,16 @@ export type Database = {
           area_id?: string | null
           available_slots?: number
           bike_capacity?: number | null
+          bike_rate?: number | null
           car_capacity?: number | null
+          car_rate?: number | null
           city_id?: string
           created_at?: string
           description?: string | null
           has_cctv?: boolean | null
           has_ev_charging?: boolean | null
+          heavy_vehicle_capacity?: number | null
+          heavy_vehicle_rate?: number | null
           hourly_rate?: number
           id?: string
           images?: string[] | null
