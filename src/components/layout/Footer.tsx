@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Car, Mail, Phone, MapPin } from "lucide-react";
+import { Car, MapPin } from "lucide-react";
 
 export const Footer = () => {
   return (
@@ -77,18 +77,6 @@ export const Footer = () => {
           <div>
             <h4 className="font-semibold mb-5 text-background">Contact Us</h4>
             <ul className="space-y-4 text-sm">
-              <li className="flex items-center gap-3 text-background/60">
-                <div className="h-8 w-8 rounded-lg bg-background/10 flex items-center justify-center flex-shrink-0">
-                  <Mail className="h-4 w-4" />
-                </div>
-                <span>madhan3435@gmail.com</span>
-              </li>
-              <li className="flex items-center gap-3 text-background/60">
-                <div className="h-8 w-8 rounded-lg bg-background/10 flex items-center justify-center flex-shrink-0">
-                  <Phone className="h-4 w-4" />
-                </div>
-                <span>+91 8142223435</span>
-              </li>
               <li className="flex items-center gap-3 text-background/60">
                 <div className="h-8 w-8 rounded-lg bg-background/10 flex items-center justify-center flex-shrink-0">
                   <MapPin className="h-4 w-4" />
