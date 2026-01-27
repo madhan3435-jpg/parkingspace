@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -12,15 +11,19 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { CalendarCheck, Car, Bike, Clock, Loader2, Minus, Plus } from "lucide-react";
+import { CalendarCheck, Car, Bike, Truck, Clock, Loader2, Minus, Plus } from "lucide-react";
 
 interface BookingFormProps {
   parkingSpaceId: string;
   hourlyRate: number;
+  bikeRate?: number | null;
+  carRate?: number | null;
+  heavyVehicleRate?: number | null;
   minRate?: number | null;
   maxRate?: number | null;
   carCapacity: number;
   bikeCapacity: number;
+  heavyVehicleCapacity?: number;
   availableSlots: number;
   userId: string;
   onBookingComplete?: () => void;
@@ -29,10 +32,14 @@ interface BookingFormProps {
 export const BookingForm = ({
   parkingSpaceId,
   hourlyRate,
+  bikeRate,
+  carRate,
+  heavyVehicleRate,
   minRate,
   maxRate,
   carCapacity,
   bikeCapacity,
+  heavyVehicleCapacity = 0,
   availableSlots,
   userId,
   onBookingComplete,
@@ -41,22 +48,37 @@ export const BookingForm = ({
   const [hours, setHours] = useState(1);
   const [carCount, setCarCount] = useState(0);
   const [bikeCount, setBikeCount] = useState(0);
+  const [heavyVehicleCount, setHeavyVehicleCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
-  const totalVehicles = carCount + bikeCount;
-  const effectiveRate = minRate && maxRate ? minRate : hourlyRate;
-  const totalAmount = effectiveRate * hours * Math.max(totalVehicles, 1);
+  const totalVehicles = carCount + bikeCount + heavyVehicleCount;
+  
+  // Use specific rates if available, otherwise fall back to hourly rate
+  const effectiveBikeRate = bikeRate || hourlyRate;
+  const effectiveCarRate = carRate || hourlyRate;
+  const effectiveHeavyRate = heavyVehicleRate || hourlyRate;
+  
+  // Calculate total based on individual vehicle rates
+  const bikeTotal = bikeCount * effectiveBikeRate * hours;
+  const carTotal = carCount * effectiveCarRate * hours;
+  const heavyTotal = heavyVehicleCount * effectiveHeavyRate * hours;
+  const totalAmount = bikeTotal + carTotal + heavyTotal;
   const platformFee = 0; // No platform fee
   const grandTotal = totalAmount + platformFee;
 
   const handleCarCountChange = (delta: number) => {
-    const newCount = Math.max(0, Math.min(carCount + delta, carCapacity, availableSlots - bikeCount));
+    const newCount = Math.max(0, Math.min(carCount + delta, carCapacity, availableSlots - bikeCount - heavyVehicleCount));
     setCarCount(newCount);
   };
 
   const handleBikeCountChange = (delta: number) => {
-    const newCount = Math.max(0, Math.min(bikeCount + delta, bikeCapacity, availableSlots - carCount));
+    const newCount = Math.max(0, Math.min(bikeCount + delta, bikeCapacity, availableSlots - carCount - heavyVehicleCount));
     setBikeCount(newCount);
+  };
+
+  const handleHeavyVehicleCountChange = (delta: number) => {
+    const newCount = Math.max(0, Math.min(heavyVehicleCount + delta, heavyVehicleCapacity, availableSlots - carCount - bikeCount));
+    setHeavyVehicleCount(newCount);
   };
 
   const handleBookNow = async () => {
@@ -72,7 +94,7 @@ export const BookingForm = ({
     if (totalVehicles === 0) {
       toast({
         title: "Select Vehicles",
-        description: "Please select at least one car or bike to book.",
+        description: "Please select at least one vehicle to book.",
         variant: "destructive",
       });
       return;
@@ -144,11 +166,50 @@ export const BookingForm = ({
       <div className="space-y-3">
         <Label className="text-sm font-medium">How many vehicles?</Label>
         
+        {bikeCapacity > 0 && (
+          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+            <div className="flex items-center gap-2">
+              <Bike className="h-5 w-5 text-primary" />
+              <div>
+                <span>Bikes</span>
+                <span className="text-xs text-muted-foreground ml-2">₹{effectiveBikeRate}/hr</span>
+              </div>
+              <span className="text-xs text-muted-foreground">(max {bikeCapacity})</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => handleBikeCountChange(-1)}
+                disabled={bikeCount === 0}
+              >
+                <Minus className="h-4 w-4" />
+              </Button>
+              <span className="w-8 text-center font-semibold">{bikeCount}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => handleBikeCountChange(1)}
+                disabled={bikeCount >= bikeCapacity || totalVehicles >= availableSlots}
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
         {carCapacity > 0 && (
           <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
             <div className="flex items-center gap-2">
               <Car className="h-5 w-5 text-primary" />
-              <span>Cars</span>
+              <div>
+                <span>Cars</span>
+                <span className="text-xs text-muted-foreground ml-2">₹{effectiveCarRate}/hr</span>
+              </div>
               <span className="text-xs text-muted-foreground">(max {carCapacity})</span>
             </div>
             <div className="flex items-center gap-2">
@@ -177,12 +238,15 @@ export const BookingForm = ({
           </div>
         )}
 
-        {bikeCapacity > 0 && (
+        {heavyVehicleCapacity > 0 && (
           <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
             <div className="flex items-center gap-2">
-              <Bike className="h-5 w-5 text-primary" />
-              <span>Bikes</span>
-              <span className="text-xs text-muted-foreground">(max {bikeCapacity})</span>
+              <Truck className="h-5 w-5 text-primary" />
+              <div>
+                <span>Heavy Vehicles</span>
+                <span className="text-xs text-muted-foreground ml-2">₹{effectiveHeavyRate}/hr</span>
+              </div>
+              <span className="text-xs text-muted-foreground">(max {heavyVehicleCapacity})</span>
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -190,19 +254,19 @@ export const BookingForm = ({
                 variant="outline"
                 size="icon"
                 className="h-8 w-8"
-                onClick={() => handleBikeCountChange(-1)}
-                disabled={bikeCount === 0}
+                onClick={() => handleHeavyVehicleCountChange(-1)}
+                disabled={heavyVehicleCount === 0}
               >
                 <Minus className="h-4 w-4" />
               </Button>
-              <span className="w-8 text-center font-semibold">{bikeCount}</span>
+              <span className="w-8 text-center font-semibold">{heavyVehicleCount}</span>
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
                 className="h-8 w-8"
-                onClick={() => handleBikeCountChange(1)}
-                disabled={bikeCount >= bikeCapacity || totalVehicles >= availableSlots}
+                onClick={() => handleHeavyVehicleCountChange(1)}
+                disabled={heavyVehicleCount >= heavyVehicleCapacity || totalVehicles >= availableSlots}
               >
                 <Plus className="h-4 w-4" />
               </Button>
@@ -234,12 +298,30 @@ export const BookingForm = ({
       {/* Price Breakdown */}
       {totalVehicles > 0 && (
         <div className="p-3 bg-muted/50 rounded-lg space-y-2 text-sm">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">
-              Rate: ₹{effectiveRate}/hr × {hours}hr × {totalVehicles} vehicle{totalVehicles > 1 ? 's' : ''}
-            </span>
-            <span>₹{totalAmount}</span>
-          </div>
+          {bikeCount > 0 && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">
+                Bikes: {bikeCount} × ₹{effectiveBikeRate}/hr × {hours}hr
+              </span>
+              <span>₹{bikeTotal}</span>
+            </div>
+          )}
+          {carCount > 0 && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">
+                Cars: {carCount} × ₹{effectiveCarRate}/hr × {hours}hr
+              </span>
+              <span>₹{carTotal}</span>
+            </div>
+          )}
+          {heavyVehicleCount > 0 && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">
+                Heavy: {heavyVehicleCount} × ₹{effectiveHeavyRate}/hr × {hours}hr
+              </span>
+              <span>₹{heavyTotal}</span>
+            </div>
+          )}
           <div className="flex justify-between text-muted-foreground">
             <span>Platform fee (0%)</span>
             <span>₹0</span>

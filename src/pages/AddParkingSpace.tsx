@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MapPin, ArrowLeft, Car, Bike } from "lucide-react";
+import { Loader2, MapPin, ArrowLeft, Car, Bike, Truck } from "lucide-react";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
 import { parkingSpaceSchema } from "@/lib/validation";
 
@@ -37,12 +37,16 @@ const AddParkingSpace = () => {
     latitude: 0,
     longitude: 0,
     hourly_rate: "",
+    bike_rate: "",
+    car_rate: "",
+    heavy_vehicle_rate: "",
     min_hourly_rate: "",
     max_hourly_rate: "",
     total_slots: "1",
     car_capacity: "",
     bike_capacity: "",
-    vehicle_type: "both" as "car" | "bike" | "both",
+    heavy_vehicle_capacity: "",
+    vehicle_type: "both" as "car" | "bike" | "both" | "heavy",
     parking_type: "paid" as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant" | "others",
     is_covered: false,
     has_cctv: false,
@@ -135,6 +139,8 @@ const AddParkingSpace = () => {
       bikeCapacity = formData.bike_capacity ? parseInt(formData.bike_capacity) : totalSlots - carCapacity;
     }
 
+    const heavyVehicleCapacity = formData.heavy_vehicle_capacity ? parseInt(formData.heavy_vehicle_capacity) : 0;
+
     const { error } = await supabase.from("parking_spaces").insert([{
       owner_id: user?.id,
       name: formData.name || "Parking Space",
@@ -144,12 +150,16 @@ const AddParkingSpace = () => {
       latitude: formData.latitude,
       longitude: formData.longitude,
       hourly_rate: parseFloat(formData.hourly_rate) || 0,
+      bike_rate: parseFloat(formData.bike_rate) || 0,
+      car_rate: parseFloat(formData.car_rate) || 0,
+      heavy_vehicle_rate: parseFloat(formData.heavy_vehicle_rate) || 0,
       min_hourly_rate: formData.min_hourly_rate ? parseFloat(formData.min_hourly_rate) : null,
       max_hourly_rate: formData.max_hourly_rate ? parseFloat(formData.max_hourly_rate) : null,
       total_slots: totalSlots,
       available_slots: totalSlots,
       car_capacity: carCapacity,
       bike_capacity: bikeCapacity,
+      heavy_vehicle_capacity: heavyVehicleCapacity,
       parking_type: formData.parking_type as any,
       is_covered: formData.is_covered,
       has_cctv: formData.has_cctv,
@@ -388,6 +398,60 @@ const AddParkingSpace = () => {
               {/* Pricing & Capacity */}
               <div className="space-y-4">
                 <h3 className="font-semibold">Pricing & Capacity</h3>
+                
+                {/* Vehicle-specific rates */}
+                <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+                  <p className="text-sm text-muted-foreground">Set hourly rates for each vehicle type</p>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="bike_rate" className="flex items-center gap-2">
+                        <Bike className="h-4 w-4" />
+                        Bike Rate (₹/hr)
+                      </Label>
+                      <Input
+                        id="bike_rate"
+                        name="bike_rate"
+                        type="number"
+                        min="0"
+                        placeholder="20"
+                        value={formData.bike_rate}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="car_rate" className="flex items-center gap-2">
+                        <Car className="h-4 w-4" />
+                        Car Rate (₹/hr)
+                      </Label>
+                      <Input
+                        id="car_rate"
+                        name="car_rate"
+                        type="number"
+                        min="0"
+                        placeholder="50"
+                        value={formData.car_rate}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="heavy_vehicle_rate" className="flex items-center gap-2">
+                        <Truck className="h-4 w-4" />
+                        Heavy Vehicle (₹/hr)
+                      </Label>
+                      <Input
+                        id="heavy_vehicle_rate"
+                        name="heavy_vehicle_rate"
+                        type="number"
+                        min="0"
+                        placeholder="100"
+                        value={formData.heavy_vehicle_rate}
+                        onChange={handleChange}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Base rate (kept for backward compatibility) */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="hourly_rate">Base Hourly Rate (₹) *</Label>
@@ -401,6 +465,7 @@ const AddParkingSpace = () => {
                       onChange={handleChange}
                       required
                     />
+                    <p className="text-xs text-muted-foreground">Default rate if specific vehicle rate is not set</p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="total_slots">Total Slots *</Label>
@@ -417,34 +482,54 @@ const AddParkingSpace = () => {
                   </div>
                 </div>
 
-                {formData.vehicle_type === "both" && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="car_capacity">Car Capacity</Label>
-                      <Input
-                        id="car_capacity"
-                        name="car_capacity"
-                        type="number"
-                        min="0"
-                        placeholder="10"
-                        value={formData.car_capacity}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="bike_capacity">Bike Capacity</Label>
-                      <Input
-                        id="bike_capacity"
-                        name="bike_capacity"
-                        type="number"
-                        min="0"
-                        placeholder="20"
-                        value={formData.bike_capacity}
-                        onChange={handleChange}
-                      />
-                    </div>
+                {/* Vehicle Capacities */}
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="bike_capacity" className="flex items-center gap-2">
+                      <Bike className="h-4 w-4" />
+                      Bike Capacity
+                    </Label>
+                    <Input
+                      id="bike_capacity"
+                      name="bike_capacity"
+                      type="number"
+                      min="0"
+                      placeholder="20"
+                      value={formData.bike_capacity}
+                      onChange={handleChange}
+                    />
                   </div>
-                )}
+                  <div className="space-y-2">
+                    <Label htmlFor="car_capacity" className="flex items-center gap-2">
+                      <Car className="h-4 w-4" />
+                      Car Capacity
+                    </Label>
+                    <Input
+                      id="car_capacity"
+                      name="car_capacity"
+                      type="number"
+                      min="0"
+                      placeholder="10"
+                      value={formData.car_capacity}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="heavy_vehicle_capacity" className="flex items-center gap-2">
+                      <Truck className="h-4 w-4" />
+                      Heavy Vehicle Capacity
+                    </Label>
+                    <Input
+                      id="heavy_vehicle_capacity"
+                      name="heavy_vehicle_capacity"
+                      type="number"
+                      min="0"
+                      placeholder="5"
+                      value={formData.heavy_vehicle_capacity}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
