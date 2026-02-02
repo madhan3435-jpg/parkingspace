@@ -472,9 +472,11 @@ const AddParkingSpace = () => {
                 </div>
 
                 {/* Vehicle Capacities */}
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="bike_capacity" className="flex items-center gap-2">
+                <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+                  <p className="text-sm text-muted-foreground">Set capacity for each vehicle type</p>
+                  
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="bike_capacity" className="flex items-center gap-2 min-w-fit">
                       <Bike className="h-4 w-4" />
                       Bike Capacity
                     </Label>
@@ -486,10 +488,12 @@ const AddParkingSpace = () => {
                       placeholder="20"
                       value={formData.bike_capacity}
                       onChange={handleChange}
+                      className="max-w-[120px]"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="car_capacity" className="flex items-center gap-2">
+
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="car_capacity" className="flex items-center gap-2 min-w-fit">
                       <Car className="h-4 w-4" />
                       Car Capacity
                     </Label>
@@ -501,10 +505,12 @@ const AddParkingSpace = () => {
                       placeholder="10"
                       value={formData.car_capacity}
                       onChange={handleChange}
+                      className="max-w-[120px]"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="heavy_vehicle_capacity" className="flex items-center gap-2">
+
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="heavy_vehicle_capacity" className="flex items-center gap-2 min-w-fit">
                       <Truck className="h-4 w-4" />
                       Heavy Vehicle Capacity
                     </Label>
@@ -516,6 +522,7 @@ const AddParkingSpace = () => {
                       placeholder="5"
                       value={formData.heavy_vehicle_capacity}
                       onChange={handleChange}
+                      className="max-w-[120px]"
                     />
                   </div>
                 </div>
