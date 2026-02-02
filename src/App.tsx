@@ -17,6 +17,7 @@ import AddParkingSpace from "./pages/AddParkingSpace";
 import AdminDashboard from "./pages/AdminDashboard";
 import Profile from "./pages/Profile";
 import HowItWorks from "./pages/HowItWorks";
+import About from "./pages/About";
 import ParkingDetail from "./pages/ParkingDetail";
 import NotFound from "./pages/NotFound";
 
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/search" element={<Search />} />
             <Route path="/parking/:id" element={<ParkingDetail />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
+            <Route path="/about" element={<About />} />
 
             {/* Role Selection - after first login */}
             <Route
