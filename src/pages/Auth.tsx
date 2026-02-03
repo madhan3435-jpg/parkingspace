@@ -100,31 +100,41 @@ const Auth = () => {
 
   return (
     <MainLayout hideFooter>
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-muted/30">
-        <Card className="w-full max-w-md shadow-card">
-          <CardHeader className="text-center">
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-gradient-to-b from-primary/5 to-background">
+        <Card className="w-full max-w-md shadow-lg border-border/50">
+          <CardHeader className="text-center pb-2">
             <div className="flex justify-center mb-4">
-              <div className="h-12 w-12 bg-primary rounded-xl flex items-center justify-center">
-                <Car className="h-6 w-6 text-primary-foreground" />
+              <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center shadow-md">
+                <Car className="h-7 w-7 text-primary-foreground" />
               </div>
             </div>
-            <CardTitle className="text-2xl">Welcome to ParkingSpace</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl font-bold text-foreground">Welcome to ParkingSpace</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Sign in to your account or create a new one
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "login" | "signup")}>
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="login">Login</TabsTrigger>
-                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted/30 p-1">
+                <TabsTrigger 
+                  value="login" 
+                  className="data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg font-medium"
+                >
+                  Login
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="signup"
+                  className="data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg font-medium"
+                >
+                  Sign Up
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="login">
-                <form onSubmit={handleLogin} className="space-y-4">
+                <form onSubmit={handleLogin} className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email" className="flex items-center gap-2">
-                      <Mail className="h-4 w-4" />
+                    <Label htmlFor="login-email" className="flex items-center gap-2 text-foreground font-medium">
+                      <Mail className="h-4 w-4 text-primary" />
                       Email
                     </Label>
                     <Input
@@ -134,11 +144,12 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
+                      className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="login-password" className="flex items-center gap-2">
-                      <Lock className="h-4 w-4" />
+                    <Label htmlFor="login-password" className="flex items-center gap-2 text-foreground font-medium">
+                      <Lock className="h-4 w-4 text-primary" />
                       Password
                     </Label>
                     <Input
@@ -148,9 +159,10 @@ const Auth = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
+                      className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
+                  <Button type="submit" className="w-full h-11 font-semibold text-base shadow-sm" disabled={loading}>
                     {loading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
@@ -162,10 +174,10 @@ const Auth = () => {
               </TabsContent>
 
               <TabsContent value="signup">
-                <form onSubmit={handleSignup} className="space-y-4">
+                <form onSubmit={handleSignup} className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-name" className="flex items-center gap-2">
-                      <User className="h-4 w-4" />
+                    <Label htmlFor="signup-name" className="flex items-center gap-2 text-foreground font-medium">
+                      <User className="h-4 w-4 text-primary" />
                       Full Name
                     </Label>
                     <Input
@@ -175,11 +187,12 @@ const Auth = () => {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       required
+                      className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email" className="flex items-center gap-2">
-                      <Mail className="h-4 w-4" />
+                    <Label htmlFor="signup-email" className="flex items-center gap-2 text-foreground font-medium">
+                      <Mail className="h-4 w-4 text-primary" />
                       Email
                     </Label>
                     <Input
@@ -189,11 +202,12 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
+                      className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password" className="flex items-center gap-2">
-                      <Lock className="h-4 w-4" />
+                    <Label htmlFor="signup-password" className="flex items-center gap-2 text-foreground font-medium">
+                      <Lock className="h-4 w-4 text-primary" />
                       Password
                     </Label>
                     <Input
@@ -203,12 +217,13 @@ const Auth = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
+                      className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                     <p className="text-xs text-muted-foreground">
                       Password must be at least 6 characters
                     </p>
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
+                  <Button type="submit" className="w-full h-11 font-semibold text-base shadow-sm" disabled={loading}>
                     {loading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
@@ -219,6 +234,15 @@ const Auth = () => {
                 </form>
               </TabsContent>
             </Tabs>
+
+            <div className="mt-6 text-center">
+              <p className="text-sm text-muted-foreground">
+                By continuing, you agree to our{" "}
+                <Link to="/terms" className="text-primary hover:underline font-medium">Terms</Link>
+                {" "}and{" "}
+                <Link to="/privacy" className="text-primary hover:underline font-medium">Privacy Policy</Link>
+              </p>
+            </div>
           </CardContent>
         </Card>
       </div>
