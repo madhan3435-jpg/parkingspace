@@ -169,6 +169,38 @@ export const Header = () => {
             >
               About
             </Link>
+            
+            {/* Quick Links */}
+            <div className="h-px bg-border/50 my-2" />
+            <p className="text-xs text-muted-foreground px-3 py-1">Quick Links</p>
+            <Link
+              to="/how-it-works"
+              className="text-sm p-3 rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              How It Works
+            </Link>
+            <Link
+              to="/support"
+              className="text-sm p-3 rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Help & Support
+            </Link>
+            
+            {/* Cities */}
+            <div className="h-px bg-border/50 my-2" />
+            <p className="text-xs text-muted-foreground px-3 py-1">Popular Cities</p>
+            <div className="flex flex-wrap gap-2 px-3 pb-2">
+              <Link to="/search?city=mumbai" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Mumbai</Link>
+              <span className="text-muted-foreground/30">•</span>
+              <Link to="/search?city=delhi" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Delhi</Link>
+              <span className="text-muted-foreground/30">•</span>
+              <Link to="/search?city=bangalore" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Bangalore</Link>
+              <span className="text-muted-foreground/30">•</span>
+              <Link to="/search?city=hyderabad" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Hyderabad</Link>
+            </div>
+
             {user ? (
               <>
                 <div className="h-px bg-border/50 my-2" />
