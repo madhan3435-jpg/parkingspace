@@ -1,17 +1,23 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search as SearchIcon, MapPin, Car, Navigation } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Search as SearchIcon, MapPin, Car, Navigation, LogIn, UserPlus } from "lucide-react";
 import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface City {
   id: string;
@@ -74,6 +80,17 @@ const Search = () => {
     parkingSpaceId: string;
     parkingSpaceName: string;
   } | null>(null);
+  const [showAuthDialog, setShowAuthDialog] = useState(false);
+
+  // Show auth popup for non-logged-in users after a short delay
+  useEffect(() => {
+    if (!user) {
+      const timer = setTimeout(() => {
+        setShowAuthDialog(true);
+      }, 2000); // Show after 2 seconds
+      return () => clearTimeout(timer);
+    }
+  }, [user]);
 
   useEffect(() => {
     fetchCities();
@@ -433,6 +450,45 @@ const Search = () => {
           parkingSpaceName={chatDialog.parkingSpaceName}
         />
       )}
+      {/* Auth Prompt Dialog */}
+      <Dialog open={showAuthDialog && !user} onOpenChange={setShowAuthDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center shadow-md">
+                <Car className="h-7 w-7 text-primary-foreground" />
+              </div>
+            </div>
+            <DialogTitle className="text-xl font-bold text-center">
+              Welcome to ParkingSpace
+            </DialogTitle>
+            <DialogDescription className="text-center pt-2">
+              Sign in to access full details, contact owners, and book parking spots instantly.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3 mt-4">
+            <Button asChild className="h-12 font-semibold">
+              <Link to="/login">
+                <LogIn className="mr-2 h-4 w-4" />
+                Sign In
+              </Link>
+            </Button>
+            <Button variant="outline" asChild className="h-12 font-semibold">
+              <Link to="/signup">
+                <UserPlus className="mr-2 h-4 w-4" />
+                Create Account
+              </Link>
+            </Button>
+            <Button 
+              variant="ghost" 
+              onClick={() => setShowAuthDialog(false)}
+              className="text-muted-foreground"
+            >
+              Continue Browsing
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 };
