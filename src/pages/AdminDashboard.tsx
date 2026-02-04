@@ -670,9 +670,9 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
   return (
     <AdminLayout>
       <div className="min-h-screen bg-slate-950 text-slate-100">
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {/* Quick Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
           {[{
           label: "Page Views",
           value: stats.totalPageVisits,
@@ -684,29 +684,29 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
           icon: Users,
           color: "text-purple-400"
         }, {
-          label: "Logged In Users",
+          label: "Logged In",
           value: stats.loggedInUsers,
           icon: UserCheck,
           color: "text-emerald-400"
         }, {
-          label: "Parking Owners",
+          label: "Owners",
           value: stats.ownersCount,
           icon: MapPin,
           color: "text-amber-400"
         }, {
-          label: "Total Revenue",
+          label: "Revenue",
           value: `₹${stats.totalRevenue.toLocaleString()}`,
           icon: IndianRupee,
           color: "text-emerald-400"
         }].map(stat => <Card key={stat.label} className="bg-slate-900/50 border-slate-800">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className={`h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center ${stat.color}`}>
-                    <stat.icon className="h-5 w-5" />
+              <CardContent className="p-3 sm:p-4">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className={`h-8 w-8 sm:h-10 sm:w-10 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 ${stat.color}`}>
+                    <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
-                  <div>
-                    <p className="text-xs text-slate-400">{stat.label}</p>
-                    <p className="text-xl font-bold text-primary">{stat.value}</p>
+                  <div className="min-w-0">
+                    <p className="text-[10px] sm:text-xs text-slate-400 truncate">{stat.label}</p>
+                    <p className="text-base sm:text-xl font-bold text-primary truncate">{stat.value}</p>
                   </div>
                 </div>
               </CardContent>
@@ -715,36 +715,38 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-slate-900 border border-slate-800 mb-6">
-            <TabsTrigger value="analytics" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
-              <Activity className="h-4 w-4 mr-2" />
-              Analytics
-            </TabsTrigger>
-            <TabsTrigger value="spaces" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
-              <MapPin className="h-4 w-4 mr-2" />
-              Spaces
-            </TabsTrigger>
-            <TabsTrigger value="users" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
-              <Users className="h-4 w-4 mr-2" />
-              Users
-            </TabsTrigger>
-            <TabsTrigger value="bookings" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
-              <Calendar className="h-4 w-4 mr-2" />
-              Bookings
-            </TabsTrigger>
-            <TabsTrigger value="locations" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
-              <Globe className="h-4 w-4 mr-2" />
-              Map View
-            </TabsTrigger>
-            <TabsTrigger value="cities" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
-              <Home className="h-4 w-4 mr-2" />
-              Cities
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400">
-              <Shield className="h-4 w-4 mr-2" />
-              Settings
-            </TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto -mx-6 px-6 pb-2 mb-4">
+            <TabsList className="bg-slate-900 border border-slate-800 inline-flex min-w-max">
+              <TabsTrigger value="analytics" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
+                <Activity className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Analytics</span>
+              </TabsTrigger>
+              <TabsTrigger value="spaces" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
+                <MapPin className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Spaces</span>
+              </TabsTrigger>
+              <TabsTrigger value="users" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
+                <Users className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Users</span>
+              </TabsTrigger>
+              <TabsTrigger value="bookings" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
+                <Calendar className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Bookings</span>
+              </TabsTrigger>
+              <TabsTrigger value="locations" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
+                <Globe className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Map</span>
+              </TabsTrigger>
+              <TabsTrigger value="cities" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
+                <Home className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Cities</span>
+              </TabsTrigger>
+              <TabsTrigger value="settings" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
+                <Shield className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Settings</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
@@ -884,69 +886,71 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
           {/* Spaces Tab */}
           <TabsContent value="spaces">
             <Card className="bg-slate-900/50 border-slate-800">
-              <CardHeader className="flex flex-row items-center justify-between">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
                 <div>
-                  <CardTitle className="text-slate-100">All Parking Spaces</CardTitle>
-                  <CardDescription className="text-slate-400">Manage and approve parking listings</CardDescription>
+                  <CardTitle className="text-slate-100 text-base sm:text-lg">All Parking Spaces</CardTitle>
+                  <CardDescription className="text-slate-400 text-sm">Manage and approve listings</CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20">
+                  <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 text-xs">
                     {stats.pendingSpaces} pending
                   </Badge>
-                  <Button className="bg-emerald-500 hover:bg-emerald-600" onClick={() => setShowAddSpaceDialog(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add New Place
+                  <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600" onClick={() => setShowAddSpaceDialog(true)}>
+                    <Plus className="h-4 w-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Add New Place</span>
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-slate-800">
-                      <TableHead className="text-slate-400">Name</TableHead>
-                      <TableHead className="text-slate-400">Owner</TableHead>
-                      <TableHead className="text-slate-400">Type</TableHead>
-                      <TableHead className="text-slate-400">Rate/hr</TableHead>
-                      <TableHead className="text-slate-400">Status</TableHead>
-                      <TableHead className="text-slate-400">Created</TableHead>
-                      <TableHead className="text-slate-400">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {parkingSpaces.map(space => <TableRow key={space.id} className="border-slate-800 hover:bg-slate-800/50">
-                        <TableCell className="font-medium text-slate-200">{space.name}</TableCell>
-                        <TableCell className="text-slate-300">{getOwnerName(space.owner_id)}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="capitalize text-slate-300">
-                            {space.parking_type || 'paid'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-slate-300">₹{space.hourly_rate}</TableCell>
-                        <TableCell>{getStatusBadge(space.status)}</TableCell>
-                        <TableCell className="text-slate-400">
-                          {new Date(space.created_at).toLocaleDateString()}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-2">
-                            <Button size="sm" variant="outline" className="border-slate-700" onClick={() => {
-                          setSelectedSpace(space);
-                          setShowSpaceDialog(true);
-                        }}>
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                            {space.status === "pending" && <>
-                                <Button size="sm" className="bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20" onClick={() => updateSpaceStatus(space.id, "approved")}>
-                                  <CheckCircle className="h-4 w-4" />
-                                </Button>
-                                <Button size="sm" className="bg-red-500/10 text-red-400 hover:bg-red-500/20" onClick={() => updateSpaceStatus(space.id, "rejected")}>
-                                  <XCircle className="h-4 w-4" />
-                                </Button>
-                              </>}
-                          </div>
-                        </TableCell>
-                      </TableRow>)}
-                  </TableBody>
-                </Table>
+              <CardContent className="p-0 sm:p-6">
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-slate-800">
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Name</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden md:table-cell">Owner</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Type</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Rate</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Status</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">Created</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {parkingSpaces.map(space => <TableRow key={space.id} className="border-slate-800 hover:bg-slate-800/50">
+                          <TableCell className="font-medium text-slate-200 text-xs sm:text-sm max-w-[120px] truncate">{space.name}</TableCell>
+                          <TableCell className="text-slate-300 text-xs sm:text-sm hidden md:table-cell">{getOwnerName(space.owner_id)}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="capitalize text-slate-300 text-[10px] sm:text-xs">
+                              {space.parking_type || 'paid'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-slate-300 text-xs sm:text-sm">₹{space.hourly_rate}</TableCell>
+                          <TableCell>{getStatusBadge(space.status)}</TableCell>
+                          <TableCell className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">
+                            {new Date(space.created_at).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-1 sm:gap-2">
+                              <Button size="sm" variant="outline" className="border-slate-700 h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => {
+                            setSelectedSpace(space);
+                            setShowSpaceDialog(true);
+                          }}>
+                                <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
+                              </Button>
+                              {space.status === "pending" && <>
+                                  <Button size="sm" className="bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => updateSpaceStatus(space.id, "approved")}>
+                                    <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                                  </Button>
+                                  <Button size="sm" className="bg-red-500/10 text-red-400 hover:bg-red-500/20 h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => updateSpaceStatus(space.id, "rejected")}>
+                                    <XCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                                  </Button>
+                                </>}
+                            </div>
+                          </TableCell>
+                        </TableRow>)}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -955,102 +959,105 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
           <TabsContent value="users">
             <Card className="bg-slate-900/50 border-slate-800">
               <CardHeader>
-                <CardTitle className="text-slate-100">All Users</CardTitle>
-                <CardDescription className="text-slate-400">Manage users - block, warn, or delete accounts</CardDescription>
+                <CardTitle className="text-slate-100 text-base sm:text-lg">All Users</CardTitle>
+                <CardDescription className="text-slate-400 text-sm">Manage users - block, warn, or delete</CardDescription>
               </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-slate-800">
-                      <TableHead className="text-slate-400">Name</TableHead>
-                      <TableHead className="text-slate-400">Email</TableHead>
-                      <TableHead className="text-slate-400">Phone</TableHead>
-                      <TableHead className="text-slate-400">Role</TableHead>
-                      <TableHead className="text-slate-400">Status</TableHead>
-                      <TableHead className="text-slate-400">Warnings</TableHead>
-                      <TableHead className="text-slate-400">Joined</TableHead>
-                      <TableHead className="text-slate-400">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {profiles.map(profile => {
-                    const warningsCount = getUserWarningsCount(profile.user_id);
-                    const isAdmin = getUserRole(profile.user_id) === 'admin';
-                    return <TableRow key={profile.id} className="border-slate-800 hover:bg-slate-800/50">
-                          <TableCell className="font-medium text-slate-200">{profile.full_name || "N/A"}</TableCell>
-                          <TableCell className="text-slate-300">{profile.email || "N/A"}</TableCell>
-                          <TableCell className="text-slate-300">{profile.phone || "N/A"}</TableCell>
-                          <TableCell>
-                            <Badge className={`capitalize ${isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
-                              {getUserRole(profile.user_id)}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            {profile.is_blocked ? <Badge className="bg-red-500/10 text-red-400 border-red-500/20">
-                                <Ban className="h-3 w-3 mr-1" />
-                                Blocked
-                              </Badge> : <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
-                                Active
-                              </Badge>}
-                          </TableCell>
-                          <TableCell>
-                            {warningsCount > 0 ? <Button variant="ghost" size="sm" className="text-amber-400 hover:text-amber-300 p-0 h-auto" onClick={() => {
-                          setSelectedUser(profile);
-                          setShowUserWarningsDialog(true);
-                        }}>
-                                <AlertTriangle className="h-4 w-4 mr-1" />
-                                {warningsCount}
-                              </Button> : <span className="text-slate-500">0</span>}
-                          </TableCell>
-                          <TableCell className="text-slate-400">
-                            {new Date(profile.created_at).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell>
-                            {!isAdmin && (
-                              <div className="flex items-center gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-8 w-8 p-0 text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
-                                  onClick={() => {
-                                    setSelectedUser(profile);
-                                    setShowWarningDialog(true);
-                                  }}
-                                  title="Send Warning"
-                                >
-                                  <AlertTriangle className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className={`h-8 w-8 p-0 ${profile.is_blocked ? "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10" : "text-orange-400 hover:text-orange-300 hover:bg-orange-500/10"}`}
-                                  onClick={() => {
-                                    setSelectedUser(profile);
-                                    setShowBlockDialog(true);
-                                  }}
-                                  title={profile.is_blocked ? "Unblock User" : "Block User"}
-                                >
-                                  <Ban className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-8 w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                                  onClick={() => {
-                                    setSelectedUser(profile);
-                                    setShowDeleteDialog(true);
-                                  }}
-                                  title="Delete User"
-                                >
-                                  <UserX className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            )}
-                          </TableCell>
-                        </TableRow>;
-                  })}
-                  </TableBody>
-                </Table>
+              <CardContent className="p-0 sm:p-6">
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-slate-800">
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Name</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden sm:table-cell">Email</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">Phone</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Role</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Status</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden md:table-cell">Warns</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">Joined</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {profiles.map(profile => {
+                      const warningsCount = getUserWarningsCount(profile.user_id);
+                      const isAdmin = getUserRole(profile.user_id) === 'admin';
+                      return <TableRow key={profile.id} className="border-slate-800 hover:bg-slate-800/50">
+                            <TableCell className="font-medium text-slate-200 text-xs sm:text-sm max-w-[100px] truncate">{profile.full_name || "N/A"}</TableCell>
+                            <TableCell className="text-slate-300 text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
+                            <TableCell className="text-slate-300 text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
+                            <TableCell>
+                              <Badge className={`capitalize text-[10px] sm:text-xs ${isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
+                                {getUserRole(profile.user_id)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              {profile.is_blocked ? <Badge className="bg-red-500/10 text-red-400 border-red-500/20 text-[10px] sm:text-xs">
+                                  <Ban className="h-2.5 w-2.5 sm:h-3 sm:w-3 mr-0.5 sm:mr-1" />
+                                  <span className="hidden sm:inline">Blocked</span>
+                                </Badge> : <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[10px] sm:text-xs">
+                                  <span className="hidden sm:inline">Active</span>
+                                  <span className="sm:hidden">✓</span>
+                                </Badge>}
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              {warningsCount > 0 ? <Button variant="ghost" size="sm" className="text-amber-400 hover:text-amber-300 p-0 h-auto text-xs" onClick={() => {
+                            setSelectedUser(profile);
+                            setShowUserWarningsDialog(true);
+                          }}>
+                                  <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                                  {warningsCount}
+                                </Button> : <span className="text-slate-500 text-xs">0</span>}
+                            </TableCell>
+                            <TableCell className="text-slate-400 text-xs hidden lg:table-cell">
+                              {new Date(profile.created_at).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell>
+                              {!isAdmin && (
+                                <div className="flex items-center gap-0.5 sm:gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
+                                    onClick={() => {
+                                      setSelectedUser(profile);
+                                      setShowWarningDialog(true);
+                                    }}
+                                    title="Send Warning"
+                                  >
+                                    <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className={`h-6 w-6 sm:h-8 sm:w-8 p-0 ${profile.is_blocked ? "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10" : "text-orange-400 hover:text-orange-300 hover:bg-orange-500/10"}`}
+                                    onClick={() => {
+                                      setSelectedUser(profile);
+                                      setShowBlockDialog(true);
+                                    }}
+                                    title={profile.is_blocked ? "Unblock User" : "Block User"}
+                                  >
+                                    <Ban className="h-3 w-3 sm:h-4 sm:w-4" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                    onClick={() => {
+                                      setSelectedUser(profile);
+                                      setShowDeleteDialog(true);
+                                    }}
+                                    title="Delete User"
+                                  >
+                                    <UserX className="h-3 w-3 sm:h-4 sm:w-4" />
+                                  </Button>
+                                </div>
+                              )}
+                            </TableCell>
+                          </TableRow>;
+                    })}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -1059,38 +1066,41 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
           <TabsContent value="bookings">
             <Card className="bg-slate-900/50 border-slate-800">
               <CardHeader>
-                <CardTitle className="text-slate-100">All Bookings</CardTitle>
-                <CardDescription className="text-slate-400">View all parking bookings</CardDescription>
+                <CardTitle className="text-slate-100 text-base sm:text-lg">All Bookings</CardTitle>
+                <CardDescription className="text-slate-400 text-sm">View all parking bookings</CardDescription>
               </CardHeader>
-              <CardContent>
-                {bookings.length === 0 ? <p className="text-slate-500 text-center py-8">No bookings yet</p> : <Table>
+              <CardContent className="p-0 sm:p-6">
+                {bookings.length === 0 ? <p className="text-slate-500 text-center py-8">No bookings yet</p> : 
+                <div className="overflow-x-auto">
+                  <Table>
                     <TableHeader>
                       <TableRow className="border-slate-800">
-                        <TableHead className="text-slate-400">Booking ID</TableHead>
-                        <TableHead className="text-slate-400">User</TableHead>
-                        <TableHead className="text-slate-400">Start Time</TableHead>
-                        <TableHead className="text-slate-400">End Time</TableHead>
-                        <TableHead className="text-slate-400">Amount</TableHead>
-                        <TableHead className="text-slate-400">Status</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">ID</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden sm:table-cell">User</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Start</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden md:table-cell">End</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Amt</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {bookings.map(booking => <TableRow key={booking.id} className="border-slate-800 hover:bg-slate-800/50">
-                          <TableCell className="font-mono text-sm text-slate-300">
-                            {booking.id.slice(0, 8)}...
+                          <TableCell className="font-mono text-[10px] sm:text-xs text-slate-300">
+                            {booking.id.slice(0, 6)}..
                           </TableCell>
-                          <TableCell className="text-slate-300">{getUserName(booking.user_id)}</TableCell>
-                          <TableCell className="text-slate-300">
-                            {new Date(booking.start_time).toLocaleString()}
+                          <TableCell className="text-slate-300 text-xs sm:text-sm hidden sm:table-cell max-w-[120px] truncate">{getUserName(booking.user_id)}</TableCell>
+                          <TableCell className="text-slate-300 text-[10px] sm:text-xs">
+                            {new Date(booking.start_time).toLocaleDateString()}
                           </TableCell>
-                          <TableCell className="text-slate-300">
-                            {new Date(booking.end_time).toLocaleString()}
+                          <TableCell className="text-slate-300 text-[10px] sm:text-xs hidden md:table-cell">
+                            {new Date(booking.end_time).toLocaleDateString()}
                           </TableCell>
-                          <TableCell className="text-slate-300">₹{booking.total_amount}</TableCell>
+                          <TableCell className="text-slate-300 text-xs sm:text-sm">₹{booking.total_amount}</TableCell>
                           <TableCell>{getStatusBadge(booking.status)}</TableCell>
                         </TableRow>)}
                     </TableBody>
-                  </Table>}
+                  </Table>
+                </div>}
               </CardContent>
             </Card>
           </TabsContent>
@@ -1140,93 +1150,101 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
           {/* Cities Tab */}
           <TabsContent value="cities">
             <Card className="bg-slate-900/50 border-slate-800">
-              <CardHeader className="flex flex-row items-center justify-between">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
                 <div>
-                  <CardTitle className="text-slate-100 flex items-center gap-2">
-                    <Home className="h-5 w-5 text-amber-400" />
+                  <CardTitle className="text-slate-100 flex items-center gap-2 text-base sm:text-lg">
+                    <Home className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400" />
                     Cities Management
                   </CardTitle>
-                  <CardDescription className="text-slate-400">
-                    Manage cities where parking is available
+                  <CardDescription className="text-slate-400 text-sm">
+                    Manage available cities
                   </CardDescription>
                 </div>
-                <Button className="bg-emerald-500 hover:bg-emerald-600" onClick={() => setShowCityDialog(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add City
+                <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600 w-full sm:w-auto" onClick={() => setShowCityDialog(true)}>
+                  <Plus className="h-4 w-4 sm:mr-2" />
+                  <span className="sm:inline">Add City</span>
                 </Button>
               </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-slate-800">
-                      <TableHead className="text-slate-400">City Name</TableHead>
-                      <TableHead className="text-slate-400">State</TableHead>
-                      <TableHead className="text-slate-400">Status</TableHead>
-                      <TableHead className="text-slate-400">Parking Spaces</TableHead>
-                      <TableHead className="text-slate-400">Added On</TableHead>
-                      <TableHead className="text-slate-400">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {cities.map(city => {
-                      const spacesInCity = parkingSpaces.filter(s => s.city_id === city.id).length;
-                      return (
-                        <TableRow key={city.id} className="border-slate-800">
-                          <TableCell className="font-medium text-slate-200">{city.name}</TableCell>
-                          <TableCell className="text-slate-300">{city.state}</TableCell>
-                          <TableCell>
-                            <Badge className={city.is_active 
-                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                              : "bg-slate-500/10 text-slate-400 border-slate-500/20"
-                            }>
-                              {city.is_active ? "Active" : "Inactive"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-slate-300">{spacesInCity}</TableCell>
-                          <TableCell className="text-slate-400">
-                            {new Date(city.created_at).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className={city.is_active 
-                                  ? "text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
-                                  : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
-                                }
-                                onClick={async () => {
-                                  const { error } = await supabase
-                                    .from("cities")
-                                    .update({ is_active: !city.is_active })
-                                    .eq("id", city.id);
-                                  if (error) {
-                                    toast({ title: "Error", description: "Failed to update city status", variant: "destructive" });
-                                  } else {
-                                    toast({ title: "Success", description: `City ${city.is_active ? "deactivated" : "activated"}` });
-                                    fetchAllData();
-                                  }
-                                }}
-                              >
-                                {city.is_active ? "Deactivate" : "Activate"}
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                                onClick={() => deleteCity(city.id)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
+              <CardContent className="p-0 sm:p-6">
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-slate-800">
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">City</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden sm:table-cell">State</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Status</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden md:table-cell">Spaces</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">Added</TableHead>
+                        <TableHead className="text-slate-400 text-xs sm:text-sm">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {cities.map(city => {
+                        const spacesInCity = parkingSpaces.filter(s => s.city_id === city.id).length;
+                        return (
+                          <TableRow key={city.id} className="border-slate-800">
+                            <TableCell className="font-medium text-slate-200 text-xs sm:text-sm">
+                              <div>
+                                {city.name}
+                                <span className="sm:hidden text-slate-400 text-[10px] block">{city.state}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-slate-300 text-xs sm:text-sm hidden sm:table-cell">{city.state}</TableCell>
+                            <TableCell>
+                              <Badge className={`text-[10px] sm:text-xs ${city.is_active 
+                                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                                : "bg-slate-500/10 text-slate-400 border-slate-500/20"
+                              }`}>
+                                {city.is_active ? "Active" : "Off"}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-slate-300 text-xs hidden md:table-cell">{spacesInCity}</TableCell>
+                            <TableCell className="text-slate-400 text-xs hidden lg:table-cell">
+                              {new Date(city.created_at).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className={`h-6 w-6 sm:h-8 sm:w-auto p-0 sm:px-2 text-[10px] sm:text-xs ${city.is_active 
+                                    ? "text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
+                                    : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
+                                  }`}
+                                  onClick={async () => {
+                                    const { error } = await supabase
+                                      .from("cities")
+                                      .update({ is_active: !city.is_active })
+                                      .eq("id", city.id);
+                                    if (error) {
+                                      toast({ title: "Error", description: "Failed to update city status", variant: "destructive" });
+                                    } else {
+                                      toast({ title: "Success", description: `City ${city.is_active ? "deactivated" : "activated"}` });
+                                      fetchAllData();
+                                    }
+                                  }}
+                                >
+                                  <span className="hidden sm:inline">{city.is_active ? "Off" : "On"}</span>
+                                  <span className="sm:hidden">{city.is_active ? "○" : "●"}</span>
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                  onClick={() => deleteCity(city.id)}
+                                >
+                                  <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
                 {cities.length === 0 && (
-                  <div className="text-center py-8 text-slate-500">
+                  <div className="text-center py-8 text-slate-500 text-sm">
                     No cities added yet. Click "Add City" to get started.
                   </div>
                 )}
@@ -1236,59 +1254,59 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
           {/* Settings Tab */}
           <TabsContent value="settings">
-            <div className="grid gap-6">
+            <div className="grid gap-4 sm:gap-6">
               <Card className="bg-slate-900/50 border-slate-800">
                 <CardHeader>
-                  <CardTitle className="text-slate-100 flex items-center gap-2">
-                    <Shield className="h-5 w-5 text-emerald-400" />
+                  <CardTitle className="text-slate-100 flex items-center gap-2 text-base sm:text-lg">
+                    <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-400" />
                     Platform Settings
                   </CardTitle>
-                  <CardDescription className="text-slate-400">
+                  <CardDescription className="text-slate-400 text-sm">
                     Configure platform-wide settings
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-6">
+                  <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
                     <div className="space-y-4">
-                      <h3 className="text-lg font-semibold text-slate-200">General Settings</h3>
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
-                          <div>
-                            <p className="font-medium text-slate-200">Auto-approve spaces</p>
-                            <p className="text-xs text-slate-400">Automatically approve new parking listings</p>
+                      <h3 className="text-sm sm:text-lg font-semibold text-slate-200">General Settings</h3>
+                      <div className="space-y-2 sm:space-y-3">
+                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                          <div className="min-w-0 pr-2">
+                            <p className="font-medium text-slate-200 text-xs sm:text-sm">Auto-approve spaces</p>
+                            <p className="text-[10px] sm:text-xs text-slate-400 truncate">Auto approve new listings</p>
                           </div>
-                          <Checkbox className="border-slate-600" />
+                          <Checkbox className="border-slate-600 shrink-0" />
                         </div>
-                        <div className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
-                          <div>
-                            <p className="font-medium text-slate-200">Require phone verification</p>
-                            <p className="text-xs text-slate-400">Users must verify phone before booking</p>
+                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                          <div className="min-w-0 pr-2">
+                            <p className="font-medium text-slate-200 text-xs sm:text-sm">Phone verification</p>
+                            <p className="text-[10px] sm:text-xs text-slate-400 truncate">Verify before booking</p>
                           </div>
-                          <Checkbox className="border-slate-600" defaultChecked />
+                          <Checkbox className="border-slate-600 shrink-0" defaultChecked />
                         </div>
-                        <div className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
-                          <div>
-                            <p className="font-medium text-slate-200">Enable notifications</p>
-                            <p className="text-xs text-slate-400">Send email notifications for bookings</p>
+                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                          <div className="min-w-0 pr-2">
+                            <p className="font-medium text-slate-200 text-xs sm:text-sm">Email notifications</p>
+                            <p className="text-[10px] sm:text-xs text-slate-400 truncate">Send booking emails</p>
                           </div>
-                          <Checkbox className="border-slate-600" defaultChecked />
+                          <Checkbox className="border-slate-600 shrink-0" defaultChecked />
                         </div>
                       </div>
                     </div>
                     <div className="space-y-4">
-                      <h3 className="text-lg font-semibold text-slate-200">Platform Statistics</h3>
-                      <div className="space-y-3">
-                        <div className="p-3 bg-slate-800/50 rounded-lg">
-                          <p className="text-sm text-slate-400">Total Users</p>
-                          <p className="text-2xl font-bold text-emerald-400">{stats.totalUsers}</p>
+                      <h3 className="text-sm sm:text-lg font-semibold text-slate-200">Platform Statistics</h3>
+                      <div className="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:gap-3">
+                        <div className="p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                          <p className="text-[10px] sm:text-sm text-slate-400">Users</p>
+                          <p className="text-lg sm:text-2xl font-bold text-emerald-400">{stats.totalUsers}</p>
                         </div>
-                        <div className="p-3 bg-slate-800/50 rounded-lg">
-                          <p className="text-sm text-slate-400">Active Parking Spaces</p>
-                          <p className="text-2xl font-bold text-blue-400">{parkingSpaces.filter(s => s.status === "approved").length}</p>
+                        <div className="p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                          <p className="text-[10px] sm:text-sm text-slate-400">Spaces</p>
+                          <p className="text-lg sm:text-2xl font-bold text-blue-400">{parkingSpaces.filter(s => s.status === "approved").length}</p>
                         </div>
-                        <div className="p-3 bg-slate-800/50 rounded-lg">
-                          <p className="text-sm text-slate-400">Total Bookings</p>
-                          <p className="text-2xl font-bold text-amber-400">{stats.totalBookings}</p>
+                        <div className="p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                          <p className="text-[10px] sm:text-sm text-slate-400">Bookings</p>
+                          <p className="text-lg sm:text-2xl font-bold text-amber-400">{stats.totalBookings}</p>
                         </div>
                       </div>
                     </div>
@@ -1298,23 +1316,23 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
               <Card className="bg-slate-900/50 border-slate-800">
                 <CardHeader>
-                  <CardTitle className="text-slate-100 flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-amber-400" />
+                  <CardTitle className="text-slate-100 flex items-center gap-2 text-base sm:text-lg">
+                    <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400" />
                     Danger Zone
                   </CardTitle>
-                  <CardDescription className="text-slate-400">
+                  <CardDescription className="text-slate-400 text-sm">
                     Critical administrative actions
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between p-4 bg-red-500/5 rounded-lg border border-red-500/20">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 bg-red-500/5 rounded-lg border border-red-500/20">
                       <div>
-                        <p className="font-medium text-red-400">Clear all pending spaces</p>
-                        <p className="text-sm text-slate-400">Reject all pending parking space requests</p>
+                        <p className="font-medium text-red-400 text-sm">Clear all pending spaces</p>
+                        <p className="text-xs sm:text-sm text-slate-400">Reject all pending requests</p>
                       </div>
-                      <Button variant="destructive" size="sm" disabled={parkingSpaces.filter(s => s.status === "pending").length === 0}>
-                        Clear Pending ({parkingSpaces.filter(s => s.status === "pending").length})
+                      <Button variant="destructive" size="sm" className="w-full sm:w-auto" disabled={parkingSpaces.filter(s => s.status === "pending").length === 0}>
+                        Clear ({parkingSpaces.filter(s => s.status === "pending").length})
                       </Button>
                     </div>
                   </div>
