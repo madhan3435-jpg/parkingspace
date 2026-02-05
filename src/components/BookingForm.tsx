@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { CalendarCheck, Car, Bike, Truck, Clock, Loader2, Minus, Plus } from "lucide-react";
+import { CalendarCheck, Car, Bike, Truck, Clock, Loader2, Minus, Plus, IndianRupee } from "lucide-react";
 
 interface BookingFormProps {
   parkingSpaceId: string;
@@ -156,119 +156,116 @@ export const BookingForm = ({
   };
 
   return (
-    <div className="p-4 border rounded-lg bg-primary/5 space-y-4">
-      <h3 className="font-semibold flex items-center gap-2">
+    <div className="p-3 sm:p-4 border rounded-lg bg-primary/5 space-y-3 sm:space-y-4">
+      <h3 className="font-semibold flex items-center gap-2 text-sm sm:text-base">
         <CalendarCheck className="h-5 w-5 text-primary" />
         Book This Parking Space
       </h3>
 
       {/* Vehicle Selection */}
-      <div className="space-y-3">
-        <Label className="text-sm font-medium">How many vehicles?</Label>
+      <div className="space-y-2 sm:space-y-3">
+        <Label className="text-xs sm:text-sm font-medium">Select Vehicles</Label>
         
         {bikeCapacity > 0 && (
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-            <div className="flex items-center gap-2">
-              <Bike className="h-5 w-5 text-primary" />
-              <div>
-                <span>Bikes</span>
-                <span className="text-xs text-muted-foreground ml-2">₹{effectiveBikeRate}/hr</span>
+          <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+              <Bike className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
+              <div className="min-w-0">
+                <span className="text-sm sm:text-base">Bike</span>
+                <span className="text-[10px] sm:text-xs text-muted-foreground ml-1">₹{effectiveBikeRate}/hr</span>
               </div>
-              <span className="text-xs text-muted-foreground">(max {bikeCapacity})</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-7 w-7 sm:h-8 sm:w-8"
                 onClick={() => handleBikeCountChange(-1)}
                 disabled={bikeCount === 0}
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
-              <span className="w-8 text-center font-semibold">{bikeCount}</span>
+              <span className="w-6 sm:w-8 text-center font-semibold text-sm sm:text-base">{bikeCount}</span>
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-7 w-7 sm:h-8 sm:w-8"
                 onClick={() => handleBikeCountChange(1)}
                 disabled={bikeCount >= bikeCapacity || totalVehicles >= availableSlots}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
             </div>
           </div>
         )}
 
         {carCapacity > 0 && (
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-            <div className="flex items-center gap-2">
-              <Car className="h-5 w-5 text-primary" />
-              <div>
-                <span>Cars</span>
-                <span className="text-xs text-muted-foreground ml-2">₹{effectiveCarRate}/hr</span>
+          <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+              <Car className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
+              <div className="min-w-0">
+                <span className="text-sm sm:text-base">Car</span>
+                <span className="text-[10px] sm:text-xs text-muted-foreground ml-1">₹{effectiveCarRate}/hr</span>
               </div>
-              <span className="text-xs text-muted-foreground">(max {carCapacity})</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-7 w-7 sm:h-8 sm:w-8"
                 onClick={() => handleCarCountChange(-1)}
                 disabled={carCount === 0}
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
-              <span className="w-8 text-center font-semibold">{carCount}</span>
+              <span className="w-6 sm:w-8 text-center font-semibold text-sm sm:text-base">{carCount}</span>
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-7 w-7 sm:h-8 sm:w-8"
                 onClick={() => handleCarCountChange(1)}
                 disabled={carCount >= carCapacity || totalVehicles >= availableSlots}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
             </div>
           </div>
         )}
 
         {heavyVehicleCapacity > 0 && (
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-            <div className="flex items-center gap-2">
-              <Truck className="h-5 w-5 text-primary" />
-              <div>
-                <span>Heavy Vehicles</span>
-                <span className="text-xs text-muted-foreground ml-2">₹{effectiveHeavyRate}/hr</span>
+          <div className="flex items-center justify-between p-2 sm:p-3 bg-muted/50 rounded-lg gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+              <Truck className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
+              <div className="min-w-0">
+                <span className="text-sm sm:text-base">Heavy</span>
+                <span className="text-[10px] sm:text-xs text-muted-foreground ml-1">₹{effectiveHeavyRate}/hr</span>
               </div>
-              <span className="text-xs text-muted-foreground">(max {heavyVehicleCapacity})</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-7 w-7 sm:h-8 sm:w-8"
                 onClick={() => handleHeavyVehicleCountChange(-1)}
                 disabled={heavyVehicleCount === 0}
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
-              <span className="w-8 text-center font-semibold">{heavyVehicleCount}</span>
+              <span className="w-6 sm:w-8 text-center font-semibold text-sm sm:text-base">{heavyVehicleCount}</span>
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-7 w-7 sm:h-8 sm:w-8"
                 onClick={() => handleHeavyVehicleCountChange(1)}
                 disabled={heavyVehicleCount >= heavyVehicleCapacity || totalVehicles >= availableSlots}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
             </div>
           </div>
@@ -277,12 +274,12 @@ export const BookingForm = ({
 
       {/* Duration Selection */}
       <div className="space-y-2">
-        <Label className="text-sm font-medium flex items-center gap-2">
-          <Clock className="h-4 w-4" />
-          Duration (hours)
+        <Label className="text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          Duration
         </Label>
         <Select value={hours.toString()} onValueChange={(v) => setHours(parseInt(v))}>
-          <SelectTrigger>
+          <SelectTrigger className="h-9 sm:h-10 text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -297,57 +294,49 @@ export const BookingForm = ({
 
       {/* Price Breakdown */}
       {totalVehicles > 0 && (
-        <div className="p-3 bg-muted/50 rounded-lg space-y-2 text-sm">
+        <div className="p-2.5 sm:p-3 bg-muted/50 rounded-lg space-y-1.5 sm:space-y-2">
           {bikeCount > 0 && (
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">
-                Bikes: {bikeCount} × ₹{effectiveBikeRate}/hr × {hours}hr
-              </span>
-              <span>₹{bikeTotal}</span>
+            <div className="flex justify-between items-center text-xs sm:text-sm">
+              <span className="text-muted-foreground">{bikeCount} Bike × {hours}hr</span>
+              <span className="font-medium">₹{bikeTotal}</span>
             </div>
           )}
           {carCount > 0 && (
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">
-                Cars: {carCount} × ₹{effectiveCarRate}/hr × {hours}hr
-              </span>
-              <span>₹{carTotal}</span>
+            <div className="flex justify-between items-center text-xs sm:text-sm">
+              <span className="text-muted-foreground">{carCount} Car × {hours}hr</span>
+              <span className="font-medium">₹{carTotal}</span>
             </div>
           )}
           {heavyVehicleCount > 0 && (
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">
-                Heavy: {heavyVehicleCount} × ₹{effectiveHeavyRate}/hr × {hours}hr
-              </span>
-              <span>₹{heavyTotal}</span>
+            <div className="flex justify-between items-center text-xs sm:text-sm">
+              <span className="text-muted-foreground">{heavyVehicleCount} Heavy × {hours}hr</span>
+              <span className="font-medium">₹{heavyTotal}</span>
             </div>
           )}
-          <div className="flex justify-between text-muted-foreground">
-            <span>Platform fee (0%)</span>
-            <span>₹0</span>
-          </div>
-          <div className="flex justify-between font-semibold text-base pt-2 border-t">
+          <div className="flex justify-between items-center font-semibold text-sm sm:text-base pt-1.5 sm:pt-2 border-t border-border/50 mt-1.5">
             <span>Total</span>
-            <span className="text-primary">₹{grandTotal}</span>
+            <span className="text-primary flex items-center">
+              <IndianRupee className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              {grandTotal}
+            </span>
           </div>
         </div>
       )}
 
       {/* Terms and Conditions */}
-      <div className="p-3 bg-muted/50 rounded-lg space-y-2">
-        <label className="flex items-start gap-3 cursor-pointer">
+      <div className="p-2.5 sm:p-3 bg-muted/50 rounded-lg">
+        <label className="flex items-start gap-2 sm:gap-3 cursor-pointer">
           <Checkbox
             checked={termsAccepted}
             onCheckedChange={(checked) => setTermsAccepted(checked as boolean)}
-            className="mt-1"
+            className="mt-0.5 h-4 w-4"
           />
-          <div className="text-sm">
-            <span className="font-medium">I agree to the Terms & Conditions</span>
-            <ul className="mt-2 space-y-1 text-muted-foreground text-xs">
-              <li>• I will verify the owner/parking details upon arrival</li>
-              <li>• I understand that the platform is not responsible for disputes after reaching</li>
-              <li>• I will check the parking spot condition before parking my vehicle</li>
-              <li>• I accept responsibility for my vehicle during the parking duration</li>
+          <div className="text-xs sm:text-sm">
+            <span className="font-medium">I agree to Terms</span>
+            <ul className="mt-1 sm:mt-2 space-y-0.5 text-muted-foreground text-[10px] sm:text-xs">
+              <li>• Verify details on arrival</li>
+              <li>• Check spot condition before parking</li>
+              <li>• I'm responsible for my vehicle</li>
             </ul>
           </div>
         </label>
@@ -355,18 +344,18 @@ export const BookingForm = ({
 
       <Button
         onClick={handleBookNow}
-        className="w-full"
+        className="w-full h-10 sm:h-11 text-sm sm:text-base"
         disabled={!termsAccepted || totalVehicles === 0 || submitting}
       >
         {submitting ? (
           <>
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            Sending Request...
+            <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+            Booking...
           </>
         ) : (
           <>
-            <CalendarCheck className="h-4 w-4 mr-2" />
-            Book Now {totalVehicles > 0 && `- ₹${grandTotal}`}
+            <CalendarCheck className="h-4 w-4 mr-1.5" />
+            Book Now {totalVehicles > 0 && <span className="ml-1">• ₹{grandTotal}</span>}
           </>
         )}
       </Button>
