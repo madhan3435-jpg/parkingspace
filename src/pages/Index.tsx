@@ -5,7 +5,7 @@ import { Search, Car } from "lucide-react";
 
 const Index = () => {
   return (
-    <MainLayout>
+    <MainLayout hideFooter>
       <div className="min-h-[70vh] flex items-center justify-center px-4">
         <div className="text-center space-y-8 max-w-lg">
           {/* Logo / Icon */}
