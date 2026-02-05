@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -18,7 +19,9 @@ import {
   Bell,
   User,
   Car,
-  Loader2
+  Loader2,
+  History,
+  Phone
 } from "lucide-react";
 import {
   AlertDialog,
@@ -354,17 +357,17 @@ const OwnerDashboard = () => {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
           {statCards.map((stat) => (
             <Card key={stat.title}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
+              <CardContent className="p-3 sm:p-6">
+                <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">{stat.title}</p>
-                    <p className="text-2xl font-bold">{stat.value}</p>
+                    <p className="text-[10px] sm:text-sm text-muted-foreground mb-0.5 sm:mb-1">{stat.title}</p>
+                    <p className="text-lg sm:text-2xl font-bold">{stat.value}</p>
                   </div>
-                  <div className={`h-10 w-10 rounded-lg bg-muted flex items-center justify-center ${stat.color}`}>
-                    <stat.icon className="h-5 w-5" />
+                  <div className={`h-8 w-8 sm:h-10 sm:w-10 rounded-lg bg-muted flex items-center justify-center shrink-0 ${stat.color}`}>
+                    <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                 </div>
               </CardContent>
@@ -374,27 +377,28 @@ const OwnerDashboard = () => {
 
         {/* Notifications */}
         {notifications.length > 0 && (
-          <Card className="mb-8 border-orange-500/50 bg-orange-500/5">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Bell className="h-5 w-5 text-orange-500" />
+          <Card className="mb-6 sm:mb-8 border-orange-500/50 bg-orange-500/5">
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <Bell className="h-4 w-4 sm:h-5 sm:w-5 text-orange-500" />
                 New Notifications
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
+            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="space-y-2 sm:space-y-3">
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className="flex items-center justify-between p-3 bg-background rounded-lg border"
+                    className="flex items-start sm:items-center justify-between gap-2 p-2 sm:p-3 bg-background rounded-lg border"
                   >
-                    <div>
-                      <p className="font-medium">{notification.title}</p>
-                      <p className="text-sm text-muted-foreground">{notification.message}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-sm sm:text-base">{notification.title}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground truncate">{notification.message}</p>
                     </div>
                     <Button
                       variant="ghost"
                       size="sm"
+                      className="shrink-0 text-xs h-7 px-2"
                       onClick={() => markNotificationRead(notification.id)}
                     >
                       Dismiss
@@ -406,155 +410,163 @@ const OwnerDashboard = () => {
           </Card>
         )}
 
-        {/* Pending Bookings */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Clock className="h-5 w-5" />
-              Booking Requests
-            </CardTitle>
-            <CardDescription>
-              Review and confirm booking requests from users
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="text-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-                <p className="text-muted-foreground">Loading bookings...</p>
-              </div>
-            ) : bookings.length === 0 ? (
-              <div className="text-center py-12">
-                <Calendar className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
-                <h3 className="font-semibold mb-2">No Bookings Yet</h3>
-                <p className="text-muted-foreground text-sm">
-                  When users book your parking spaces, they'll appear here
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {bookings.map((booking) => (
-                  <div
-                    key={booking.id}
-                    className={`p-4 border rounded-lg ${
-                      booking.status === 'pending' ? 'border-orange-500/50 bg-orange-500/5' : ''
-                    }`}
-                  >
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                      <div className="flex-1 space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Car className="h-4 w-4 text-primary" />
-                          <span className="font-semibold">{booking.parking_spaces?.name}</span>
-                          {getStatusBadge(booking.status)}
-                        </div>
-                        <div className="grid sm:grid-cols-2 gap-2 text-sm">
-                          <div className="flex items-center gap-2 text-muted-foreground">
-                            <User className="h-4 w-4" />
-                            <span>{booking.profiles?.full_name || 'Unknown User'}</span>
-                            {booking.profiles?.phone && (
-                              <span className="text-xs">({booking.profiles.phone})</span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 text-muted-foreground">
-                            <Clock className="h-4 w-4" />
-                            <span>{booking.hours} hours</span>
-                          </div>
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          <span className="font-medium">From:</span> {formatDateTime(booking.start_time)}
-                          <span className="mx-2">→</span>
-                          <span className="font-medium">To:</span> {formatDateTime(booking.end_time)}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <div className="text-right">
-                          <p className="text-lg font-bold text-primary">₹{booking.amount}</p>
-                          <p className="text-xs text-muted-foreground">
-                            Booked: {new Date(booking.created_at).toLocaleDateString()}
-                          </p>
-                        </div>
-                        {booking.status === 'pending' && (
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => handleBookingAction(booking.id, 'confirm')}
-                              disabled={updatingBooking === booking.id}
-                            >
-                              {updatingBooking === booking.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <CheckCircle className="h-4 w-4 mr-1" />
-                              )}
-                              Confirm
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleBookingAction(booking.id, 'reject')}
-                              disabled={updatingBooking === booking.id}
-                            >
-                              <XCircle className="h-4 w-4 mr-1" />
-                              Reject
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+        {/* Bookings Tabs */}
+        <Tabs defaultValue="pending" className="mb-6 sm:mb-8">
+          <TabsList className="w-full grid grid-cols-2 h-9 sm:h-10">
+            <TabsTrigger value="pending" className="text-xs sm:text-sm gap-1 sm:gap-2">
+              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>Requests</span>
+              {stats.pendingBookings > 0 && (
+                <Badge variant="destructive" className="ml-1 h-5 px-1.5 text-[10px]">
+                  {stats.pendingBookings}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="history" className="text-xs sm:text-sm gap-1 sm:gap-2">
+              <History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>History</span>
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Pending Bookings */}
+          <TabsContent value="pending">
+            <Card>
+              <CardHeader className="p-4 sm:p-6">
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
+                  Pending Requests
+                </CardTitle>
+                <CardDescription className="text-xs sm:text-sm">
+                  Review and confirm booking requests
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+                {loading ? (
+                  <div className="text-center py-8 sm:py-12">
+                    <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin mx-auto mb-3 sm:mb-4 text-primary" />
+                    <p className="text-muted-foreground text-sm">Loading...</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                ) : bookings.filter(b => b.status === 'pending').length === 0 ? (
+                  <div className="text-center py-8 sm:py-12">
+                    <CheckCircle className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 text-success opacity-50" />
+                    <h3 className="font-semibold mb-1 sm:mb-2 text-sm sm:text-base">All Caught Up!</h3>
+                    <p className="text-muted-foreground text-xs sm:text-sm">
+                      No pending booking requests
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {bookings.filter(b => b.status === 'pending').map((booking) => (
+                      <BookingCard
+                        key={booking.id}
+                        booking={booking}
+                        formatDateTime={formatDateTime}
+                        getStatusBadge={getStatusBadge}
+                        updatingBooking={updatingBooking}
+                        handleBookingAction={handleBookingAction}
+                        showActions
+                      />
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Booking History */}
+          <TabsContent value="history">
+            <Card>
+              <CardHeader className="p-4 sm:p-6">
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <History className="h-4 w-4 sm:h-5 sm:w-5" />
+                  Booking History
+                </CardTitle>
+                <CardDescription className="text-xs sm:text-sm">
+                  Past bookings on your spaces
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+                {loading ? (
+                  <div className="text-center py-8 sm:py-12">
+                    <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin mx-auto mb-3 sm:mb-4 text-primary" />
+                    <p className="text-muted-foreground text-sm">Loading...</p>
+                  </div>
+                ) : bookings.filter(b => b.status !== 'pending').length === 0 ? (
+                  <div className="text-center py-8 sm:py-12">
+                    <Calendar className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 text-muted-foreground opacity-50" />
+                    <h3 className="font-semibold mb-1 sm:mb-2 text-sm sm:text-base">No History Yet</h3>
+                    <p className="text-muted-foreground text-xs sm:text-sm">
+                      Confirmed/completed bookings will appear here
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {bookings.filter(b => b.status !== 'pending').map((booking) => (
+                      <BookingCard
+                        key={booking.id}
+                        booking={booking}
+                        formatDateTime={formatDateTime}
+                        getStatusBadge={getStatusBadge}
+                        updatingBooking={updatingBooking}
+                        handleBookingAction={handleBookingAction}
+                        showActions={false}
+                      />
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
 
         {/* Parking Spaces */}
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
             <div>
-              <CardTitle>My Parking Spaces</CardTitle>
-              <CardDescription>Manage your listed parking spaces</CardDescription>
+              <CardTitle className="text-base sm:text-lg">My Spaces</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Your listed parking spaces</CardDescription>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
             {loading ? (
-              <div className="text-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-                <p className="text-muted-foreground">Loading spaces...</p>
+              <div className="text-center py-8 sm:py-12">
+                <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin mx-auto mb-3 sm:mb-4 text-primary" />
+                <p className="text-muted-foreground text-sm">Loading...</p>
               </div>
             ) : spaces.length === 0 ? (
-              <div className="text-center py-12">
-                <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
-                <h3 className="font-semibold mb-2">No Parking Spaces Yet</h3>
-                <p className="text-muted-foreground text-sm mb-4">
+              <div className="text-center py-8 sm:py-12">
+                <MapPin className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 text-muted-foreground opacity-50" />
+                <h3 className="font-semibold mb-1 sm:mb-2 text-sm sm:text-base">No Spaces Yet</h3>
+                <p className="text-muted-foreground text-xs sm:text-sm mb-3 sm:mb-4">
                   Start earning by listing your first parking space
                 </p>
-                <Button asChild>
+                <Button asChild size="sm">
                   <Link to="/owner/spaces/new">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Your First Space
+                    <Plus className="mr-1.5 h-4 w-4" />
+                    Add Space
                   </Link>
                 </Button>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-3">
                 {spaces.slice(0, 5).map((space) => (
                   <div
                     key={space.id}
-                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                    className="flex items-center justify-between gap-2 p-2.5 sm:p-4 border rounded-lg hover:bg-muted/50 transition-colors"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center">
-                        <MapPin className="h-6 w-6 text-muted-foreground" />
+                    <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
+                      <div className="h-9 w-9 sm:h-12 sm:w-12 bg-muted rounded-lg flex items-center justify-center shrink-0">
+                        <MapPin className="h-4 w-4 sm:h-6 sm:w-6 text-muted-foreground" />
                       </div>
-                      <div>
-                        <h4 className="font-semibold">{space.name}</h4>
-                        <p className="text-sm text-muted-foreground">{space.address}</p>
+                      <div className="min-w-0">
+                        <h4 className="font-semibold text-sm sm:text-base truncate">{space.name}</h4>
+                        <p className="text-xs sm:text-sm text-muted-foreground truncate">{space.address}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
-                        <p className="font-medium">₹{space.hourly_rate}/hr</p>
-                        <p className="text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+                      <div className="text-right hidden sm:block">
+                        <p className="font-medium text-sm">₹{space.hourly_rate}/hr</p>
+                        <p className="text-xs text-muted-foreground">
                           {space.available_slots}/{space.total_slots} slots
                         </p>
                       </div>
@@ -592,6 +604,106 @@ const OwnerDashboard = () => {
         </AlertDialogContent>
       </AlertDialog>
     </MainLayout>
+  );
+};
+
+// Booking Card Component for mobile-optimized display
+interface BookingCardProps {
+  booking: Booking;
+  formatDateTime: (date: string) => string;
+  getStatusBadge: (status: string) => JSX.Element;
+  updatingBooking: string | null;
+  handleBookingAction: (id: string, action: 'confirm' | 'reject') => void;
+  showActions: boolean;
+}
+
+const BookingCard = ({
+  booking,
+  formatDateTime,
+  getStatusBadge,
+  updatingBooking,
+  handleBookingAction,
+  showActions
+}: BookingCardProps) => {
+  return (
+    <div
+      className={`p-3 sm:p-4 border rounded-lg ${
+        booking.status === 'pending' ? 'border-orange-500/50 bg-orange-500/5' : ''
+      }`}
+    >
+      {/* Header: Space name + Status + Amount */}
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <Car className="h-4 w-4 text-primary shrink-0" />
+          <span className="font-semibold text-sm sm:text-base truncate">{booking.parking_spaces?.name}</span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {getStatusBadge(booking.status)}
+          <span className="font-bold text-primary text-sm sm:text-base">₹{booking.amount}</span>
+        </div>
+      </div>
+
+      {/* User Info */}
+      <div className="flex items-center gap-3 mb-2 text-xs sm:text-sm">
+        <div className="flex items-center gap-1.5 text-muted-foreground">
+          <User className="h-3.5 w-3.5" />
+          <span className="font-medium">{booking.profiles?.full_name || 'Unknown'}</span>
+        </div>
+        {booking.profiles?.phone && (
+          <a
+            href={`tel:${booking.profiles.phone}`}
+            className="flex items-center gap-1 hover:underline"
+          >
+            <Phone className="h-3 w-3" />
+            <span className="text-xs">{booking.profiles.phone}</span>
+          </a>
+        )}
+      </div>
+
+      {/* Time Info - Compact on mobile */}
+      <div className="text-xs text-muted-foreground mb-2 space-y-0.5">
+        <div className="flex items-center gap-1">
+          <Clock className="h-3 w-3" />
+          <span>{booking.hours}hr • {new Date(booking.created_at).toLocaleDateString()}</span>
+        </div>
+        <div className="pl-4 text-[10px] sm:text-xs">
+          {new Date(booking.start_time).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+          <span className="mx-1">→</span>
+          {new Date(booking.end_time).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+        </div>
+      </div>
+
+      {/* Actions */}
+      {showActions && booking.status === 'pending' && (
+        <div className="flex gap-2 pt-2 border-t">
+          <Button
+            size="sm"
+            className="flex-1 h-8 text-xs sm:text-sm"
+            onClick={() => handleBookingAction(booking.id, 'confirm')}
+            disabled={updatingBooking === booking.id}
+          >
+            {updatingBooking === booking.id ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <>
+                <CheckCircle className="h-3.5 w-3.5 mr-1" />
+                Confirm
+              </>
+            )}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="flex-1 h-8 text-xs sm:text-sm"
+            onClick={() => handleBookingAction(booking.id, 'reject')}
+            disabled={updatingBooking === booking.id}
+          >
+            <XCircle className="h-3.5 w-3.5 mr-1" />
+            Reject
+          </Button>
+        </div>
+      )}
+    </div>
   );
 };
 
