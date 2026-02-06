@@ -334,23 +334,23 @@ const OwnerDashboard = () => {
       <div className="container py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">Owner Dashboard</h1>
-            <p className="text-muted-foreground">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Owner Dashboard</h1>
+            <p className="text-muted-foreground text-sm sm:text-base">
               Manage your parking spaces and bookings
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
             {notifications.length > 0 && (
-              <Badge variant="destructive" className="gap-1">
+              <Badge variant="destructive" className="gap-1 text-xs">
                 <Bell className="h-3 w-3" />
-                {notifications.length} new
+                {notifications.length}
               </Badge>
             )}
-            <Button asChild>
+            <Button asChild size="sm" className="flex-1 sm:flex-none">
               <Link to="/owner/spaces/new">
-                <Plus className="mr-2 h-4 w-4" />
-                Add New Space
+                <Plus className="mr-1.5 h-4 w-4" />
+                <span className="sm:inline">Add Space</span>
               </Link>
             </Button>
           </div>
