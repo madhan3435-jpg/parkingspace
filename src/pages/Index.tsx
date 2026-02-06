@@ -24,16 +24,16 @@ const Index = () => {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-col gap-3 pt-4">
-            <Button size="lg" asChild className="gap-2 h-14 text-lg">
+          <div className="flex flex-col gap-3 pt-4 w-full">
+            <Button size="lg" asChild className="gap-2 h-12 sm:h-14 text-base sm:text-lg w-full">
               <Link to="/search">
-                <Search className="h-5 w-5" />
+                <Search className="h-4 w-4 sm:h-5 sm:w-5" />
                 Find Parking
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild className="gap-2 h-14 text-lg">
+            <Button size="lg" variant="outline" asChild className="gap-2 h-12 sm:h-14 text-base sm:text-lg w-full">
               <Link to="/owner/spaces/new">
-                <Car className="h-5 w-5" />
+                <Car className="h-4 w-4 sm:h-5 sm:w-5" />
                 List Your Space
               </Link>
             </Button>

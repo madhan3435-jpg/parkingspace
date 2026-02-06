@@ -52,29 +52,29 @@ const Dashboard = () => {
     <MainLayout>
       <div className="container py-8">
         {/* Welcome Section */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">
             Welcome back, {user?.user_metadata?.full_name?.split(" ")[0] || "Driver"}!
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground text-sm sm:text-base">
             Find and book your perfect parking spot today.
           </p>
         </div>
 
         {/* Quick Actions */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
           {quickActions.map((action) => (
             <Link key={action.title} to={action.link}>
               <Card className="h-full hover:shadow-card transition-shadow cursor-pointer group">
-                <CardContent className="p-6">
+                <CardContent className="p-3 sm:p-6">
                   <div className="flex items-start justify-between">
-                    <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                      <action.icon className="h-5 w-5 text-primary" />
+                    <div className="h-8 w-8 sm:h-10 sm:w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-2 sm:mb-4">
+                      <action.icon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
                     </div>
-                    <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                    <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                   </div>
-                  <h3 className="font-semibold mb-1">{action.title}</h3>
-                  <p className="text-sm text-muted-foreground">{action.description}</p>
+                  <h3 className="font-semibold text-sm sm:text-base mb-0.5 sm:mb-1 truncate">{action.title}</h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{action.description}</p>
                 </CardContent>
               </Card>
             </Link>
@@ -82,22 +82,22 @@ const Dashboard = () => {
         </div>
 
         {/* Active Bookings Section */}
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
               <div>
-                <CardTitle className="text-lg">Active Bookings</CardTitle>
-                <CardDescription>Your ongoing parking sessions</CardDescription>
+                <CardTitle className="text-base sm:text-lg">Active Bookings</CardTitle>
+                <CardDescription className="text-xs sm:text-sm">Your ongoing parking sessions</CardDescription>
               </div>
-              <Button variant="ghost" size="sm" asChild>
+              <Button variant="ghost" size="sm" asChild className="text-xs sm:text-sm">
                 <Link to="/bookings">View All</Link>
               </Button>
             </CardHeader>
-            <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                <Clock className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p className="mb-4">No active bookings</p>
-                <Button asChild>
+            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="text-center py-6 sm:py-8 text-muted-foreground">
+                <Clock className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
+                <p className="mb-3 sm:mb-4 text-sm sm:text-base">No active bookings</p>
+                <Button asChild size="sm" className="h-9">
                   <Link to="/search">
                     <Search className="mr-2 h-4 w-4" />
                     Find Parking
@@ -108,20 +108,20 @@ const Dashboard = () => {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
               <div>
-                <CardTitle className="text-lg">My Vehicles</CardTitle>
-                <CardDescription>Quick booking with saved vehicles</CardDescription>
+                <CardTitle className="text-base sm:text-lg">My Vehicles</CardTitle>
+                <CardDescription className="text-xs sm:text-sm">Quick booking with saved vehicles</CardDescription>
               </div>
-              <Button variant="ghost" size="sm" asChild>
+              <Button variant="ghost" size="sm" asChild className="text-xs sm:text-sm">
                 <Link to="/vehicles">Manage</Link>
               </Button>
             </CardHeader>
-            <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                <Car className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p className="mb-4">No vehicles added yet</p>
-                <Button variant="outline" asChild>
+            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="text-center py-6 sm:py-8 text-muted-foreground">
+                <Car className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
+                <p className="mb-3 sm:mb-4 text-sm sm:text-base">No vehicles added yet</p>
+                <Button variant="outline" asChild size="sm" className="h-9">
                   <Link to="/vehicles">
                     <Plus className="mr-2 h-4 w-4" />
                     Add Vehicle
@@ -133,21 +133,21 @@ const Dashboard = () => {
         </div>
 
         {/* Recent Favorites */}
-        <Card className="mt-6">
-          <CardHeader className="flex flex-row items-center justify-between">
+        <Card className="mt-4 sm:mt-6">
+          <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
             <div>
-              <CardTitle className="text-lg">Favorite Spots</CardTitle>
-              <CardDescription>Quick access to your saved parking locations</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Favorite Spots</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Quick access to your saved parking locations</CardDescription>
             </div>
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" size="sm" asChild className="text-xs sm:text-sm">
               <Link to="/favorites">View All</Link>
             </Button>
           </CardHeader>
-          <CardContent>
-            <div className="text-center py-8 text-muted-foreground">
-              <Heart className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p className="mb-4">No favorites yet. Save spots you love for quick access!</p>
-              <Button variant="outline" asChild>
+          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+            <div className="text-center py-6 sm:py-8 text-muted-foreground">
+              <Heart className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
+              <p className="mb-3 sm:mb-4 text-sm sm:text-base">No favorites yet. Save spots you love for quick access!</p>
+              <Button variant="outline" asChild size="sm" className="h-9">
                 <Link to="/search">
                   <MapPin className="mr-2 h-4 w-4" />
                   Explore Parking
