@@ -115,17 +115,11 @@ const Auth = () => {
           </CardHeader>
           <CardContent className="pt-4">
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "login" | "signup")}>
-              <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted/30 p-1">
-                <TabsTrigger 
-                  value="login" 
-                  className="data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg font-medium"
-                >
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="login">
                   Login
                 </TabsTrigger>
-                <TabsTrigger 
-                  value="signup"
-                  className="data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg font-medium"
-                >
+                <TabsTrigger value="signup">
                   Sign Up
                 </TabsTrigger>
               </TabsList>

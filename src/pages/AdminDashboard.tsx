@@ -661,15 +661,15 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
   if (loading) {
     return (
       <AdminLayout>
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-          <div className="h-8 w-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       </AdminLayout>
     );
   }
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-slate-950 text-slate-100">
+      <div className="min-h-screen bg-background text-foreground">
         <div className="p-4 sm:p-6">
           {/* Quick Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
@@ -677,36 +677,36 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
           label: "Page Views",
           value: stats.totalPageVisits,
           icon: Globe,
-          color: "text-blue-400"
+          color: "text-primary"
         }, {
           label: "Unique Visitors",
           value: stats.uniqueVisitors,
           icon: Users,
-          color: "text-purple-400"
+          color: "text-primary"
         }, {
           label: "Logged In",
           value: stats.loggedInUsers,
           icon: UserCheck,
-          color: "text-emerald-400"
+          color: "text-primary"
         }, {
           label: "Owners",
           value: stats.ownersCount,
           icon: MapPin,
-          color: "text-amber-400"
+          color: "text-primary"
         }, {
           label: "Revenue",
           value: `₹${stats.totalRevenue.toLocaleString()}`,
           icon: IndianRupee,
-          color: "text-emerald-400"
-        }].map(stat => <Card key={stat.label} className="bg-slate-900/50 border-slate-800">
+          color: "text-primary"
+        }].map(stat => <Card key={stat.label} className="bg-card border-border shadow-sm">
               <CardContent className="p-3 sm:p-4">
                 <div className="flex items-center gap-2 sm:gap-3">
-                  <div className={`h-8 w-8 sm:h-10 sm:w-10 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 ${stat.color}`}>
+                  <div className={`h-8 w-8 sm:h-10 sm:w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 ${stat.color}`}>
                     <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] sm:text-xs text-slate-400 truncate">{stat.label}</p>
-                    <p className="text-base sm:text-xl font-bold text-primary truncate">{stat.value}</p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{stat.label}</p>
+                    <p className="text-base sm:text-xl font-bold text-foreground truncate">{stat.value}</p>
                   </div>
                 </div>
               </CardContent>
@@ -715,47 +715,46 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="overflow-x-auto -mx-6 px-6 pb-2 mb-4">
-            <TabsList className="bg-slate-900 border border-slate-800 inline-flex min-w-max">
-              <TabsTrigger value="analytics" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
-                <Activity className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Analytics</span>
-              </TabsTrigger>
-              <TabsTrigger value="spaces" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
-                <MapPin className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Spaces</span>
-              </TabsTrigger>
-              <TabsTrigger value="users" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
-                <Users className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Users</span>
-              </TabsTrigger>
-              <TabsTrigger value="bookings" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
-                <Calendar className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Bookings</span>
-              </TabsTrigger>
-              <TabsTrigger value="locations" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
-                <Globe className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Map</span>
-              </TabsTrigger>
-              <TabsTrigger value="cities" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
-                <Home className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Cities</span>
-              </TabsTrigger>
-              <TabsTrigger value="settings" className="data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 text-xs sm:text-sm px-2 sm:px-3">
-                <Shield className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Settings</span>
-              </TabsTrigger>
-            </TabsList>
-          </div>
+          <TabsList className="bg-muted border border-border w-full justify-start mb-4">
+            <TabsTrigger value="analytics" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <Activity className="h-4 w-4" />
+              <span className="hidden sm:inline">Analytics</span>
+            </TabsTrigger>
+            <TabsTrigger value="spaces" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <MapPin className="h-4 w-4" />
+              <span className="hidden sm:inline">Spaces</span>
+            </TabsTrigger>
+            <TabsTrigger value="users" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Users</span>
+            </TabsTrigger>
+            <TabsTrigger value="bookings" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <Calendar className="h-4 w-4" />
+              <span className="hidden sm:inline">Bookings</span>
+            </TabsTrigger>
+            <TabsTrigger value="locations" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <Globe className="h-4 w-4" />
+              <span className="hidden sm:inline">Map</span>
+            </TabsTrigger>
+            <TabsTrigger value="cities" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <Home className="h-4 w-4" />
+              <span className="hidden sm:inline">Cities</span>
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <Shield className="h-4 w-4" />
+              <span className="hidden sm:inline">Settings</span>
+            </TabsTrigger>
+          </TabsList>
+
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
             <div className="grid lg:grid-cols-2 gap-6">
               {/* Visits Chart */}
-              <Card className="bg-slate-900/50 border-slate-800">
+              <Card className="bg-card border-border">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-slate-100">
-                    <Globe className="h-5 w-5 text-blue-400" />
+                  <CardTitle className="flex items-center gap-2 text-foreground">
+                    <Globe className="h-5 w-5 text-primary" />
                     Page Visits (Last 7 Days)
                   </CardTitle>
                 </CardHeader>
@@ -763,17 +762,18 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={getVisitsByDay()}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                        <XAxis dataKey="day" stroke="#94a3b8" fontSize={12} />
-                        <YAxis stroke="#94a3b8" fontSize={12} />
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                        <XAxis dataKey="day" className="text-muted-foreground" fontSize={12} />
+                        <YAxis className="text-muted-foreground" fontSize={12} />
                         <Tooltip contentStyle={{
-                        backgroundColor: '#1e293b',
-                        border: '1px solid #334155',
-                        borderRadius: '8px'
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px',
+                        color: 'hsl(var(--foreground))'
                       }} labelStyle={{
-                        color: '#f1f5f9'
+                        color: 'hsl(var(--foreground))'
                       }} />
-                        <Area type="monotone" dataKey="visits" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.2} />
+                        <Area type="monotone" dataKey="visits" stroke="hsl(217, 91%, 50%)" fill="hsl(217, 91%, 50%)" fillOpacity={0.2} />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -781,10 +781,10 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
               </Card>
 
               {/* Spaces by Type */}
-              <Card className="bg-slate-900/50 border-slate-800">
+              <Card className="bg-card border-border">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-slate-100">
-                    <MapPin className="h-5 w-5 text-amber-400" />
+                  <CardTitle className="flex items-center gap-2 text-foreground">
+                    <MapPin className="h-5 w-5 text-primary" />
                     Parking Spaces by Type
                   </CardTitle>
                 </CardHeader>
@@ -792,17 +792,18 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={getSpacesByType()}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                        <XAxis dataKey="type" stroke="#94a3b8" fontSize={12} />
-                        <YAxis stroke="#94a3b8" fontSize={12} />
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                        <XAxis dataKey="type" className="text-muted-foreground" fontSize={12} />
+                        <YAxis className="text-muted-foreground" fontSize={12} />
                         <Tooltip contentStyle={{
-                        backgroundColor: '#1e293b',
-                        border: '1px solid #334155',
-                        borderRadius: '8px'
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px',
+                        color: 'hsl(var(--foreground))'
                       }} labelStyle={{
-                        color: '#f1f5f9'
+                        color: 'hsl(var(--foreground))'
                       }} />
-                        <Bar dataKey="count" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="count" fill="hsl(217, 91%, 50%)" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -813,27 +814,27 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
             {/* Recent Activity */}
             <div className="grid lg:grid-cols-2 gap-6">
               {/* Recent Page Visits */}
-              <Card className="bg-slate-900/50 border-slate-800">
+              <Card className="bg-card border-border">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-slate-100">
-                    <Eye className="h-5 w-5 text-purple-400" />
+                  <CardTitle className="flex items-center gap-2 text-foreground">
+                    <Eye className="h-5 w-5 text-primary" />
                     Recent Page Visits
                   </CardTitle>
-                  <CardDescription className="text-slate-400">Who viewed the website</CardDescription>
+                  <CardDescription className="text-muted-foreground">Who viewed the website</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3 max-h-80 overflow-auto">
-                    {pageVisits.slice(0, 10).map(visit => <div key={visit.id} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                    {pageVisits.slice(0, 10).map(visit => <div key={visit.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                         <div className="flex items-center gap-3">
-                          <div className={`h-8 w-8 rounded-full flex items-center justify-center ${visit.user_id ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-700 text-slate-400'}`}>
+                          <div className={`h-8 w-8 rounded-full flex items-center justify-center ${visit.user_id ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
                             {visit.user_id ? <UserCheck className="h-4 w-4" /> : <Globe className="h-4 w-4" />}
                           </div>
                           <div>
-                            <p className="font-medium text-sm text-slate-200">{getUserName(visit.user_id)}</p>
-                            <p className="text-xs text-slate-400">{visit.page_path}</p>
+                            <p className="font-medium text-sm text-foreground">{getUserName(visit.user_id)}</p>
+                            <p className="text-xs text-muted-foreground">{visit.page_path}</p>
                           </div>
                         </div>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted-foreground">
                           {new Date(visit.created_at).toLocaleTimeString()}
                         </span>
                       </div>)}
@@ -842,36 +843,36 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
               </Card>
 
               {/* Recent User Activity */}
-              <Card className="bg-slate-900/50 border-slate-800">
+              <Card className="bg-card border-border">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-slate-100">
-                    <Activity className="h-5 w-5 text-emerald-400" />
+                  <CardTitle className="flex items-center gap-2 text-foreground">
+                    <Activity className="h-5 w-5 text-primary" />
                     Recent User Activity
                   </CardTitle>
-                  <CardDescription className="text-slate-400">Logins, signups, and actions</CardDescription>
+                  <CardDescription className="text-muted-foreground">Logins, signups, and actions</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3 max-h-80 overflow-auto">
-                    {userActivity.slice(0, 10).map(activity => <div key={activity.id} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                    {userActivity.slice(0, 10).map(activity => <div key={activity.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                         <div className="flex items-center gap-3">
-                          <div className="h-8 w-8 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                          <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
                             <LogIn className="h-4 w-4" />
                           </div>
                           <div>
-                            <p className="font-medium text-sm text-slate-200">{getUserName(activity.user_id)}</p>
-                            <p className="text-xs text-slate-400">{activity.action}</p>
+                            <p className="font-medium text-sm text-foreground">{getUserName(activity.user_id)}</p>
+                            <p className="text-xs text-muted-foreground">{activity.action}</p>
                           </div>
                         </div>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted-foreground">
                           {new Date(activity.created_at).toLocaleTimeString()}
                         </span>
                       </div>)}
-                    {userActivity.length === 0 && <p className="text-slate-500 text-center py-8">No activity recorded yet</p>}
+                    {userActivity.length === 0 && <p className="text-muted-foreground text-center py-8">No activity recorded yet</p>}
                   </div>
-                  <div className="mt-4 pt-4 border-t border-slate-800">
+                  <div className="mt-4 pt-4 border-t border-border">
                     <Button 
                       variant="outline" 
-                      className="w-full border-slate-700 hover:bg-slate-800"
+                      className="w-full"
                       onClick={() => window.location.href = '/'}
                     >
                       <Home className="h-4 w-4 mr-2" />
@@ -885,17 +886,17 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
           {/* Spaces Tab */}
           <TabsContent value="spaces">
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-card border-border">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
                 <div>
-                  <CardTitle className="text-slate-100 text-base sm:text-lg">All Parking Spaces</CardTitle>
-                  <CardDescription className="text-slate-400 text-sm">Manage and approve listings</CardDescription>
+                  <CardTitle className="text-foreground text-base sm:text-lg">All Parking Spaces</CardTitle>
+                  <CardDescription className="text-muted-foreground text-sm">Manage and approve listings</CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 text-xs">
+                  <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">
                     {stats.pendingSpaces} pending
                   </Badge>
-                  <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600" onClick={() => setShowAddSpaceDialog(true)}>
+                  <Button size="sm" onClick={() => setShowAddSpaceDialog(true)}>
                     <Plus className="h-4 w-4 sm:mr-2" />
                     <span className="hidden sm:inline">Add New Place</span>
                   </Button>

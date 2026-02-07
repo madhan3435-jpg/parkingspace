@@ -88,7 +88,7 @@ export const Header = () => {
                     {user.user_metadata?.full_name?.split(' ')[0] || 'Account'}
                   </span>
                   {role === 'admin' && (
-                    <Badge className="bg-emerald-500/10 text-emerald-600 text-[10px] px-1.5 py-0 font-medium border-0">
+                    <Badge className="bg-primary/10 text-primary text-[10px] px-1.5 py-0 font-medium border-0">
                       Admin
                     </Badge>
                   )}
@@ -99,7 +99,7 @@ export const Header = () => {
                 {role === 'admin' && (
                   <>
                     <DropdownMenuItem asChild className="rounded-lg">
-                      <Link to="/admin" className="cursor-pointer font-medium text-emerald-600 gap-2">
+                      <Link to="/admin" className="cursor-pointer font-medium text-primary gap-2">
                         <Shield className="h-4 w-4" />
                         Admin Dashboard
                       </Link>
