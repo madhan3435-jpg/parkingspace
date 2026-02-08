@@ -16,8 +16,6 @@ import {
   MessageCircle,
   Navigation,
   Car,
-  Bike,
-  Truck,
   Shield,
   Zap,
   Clock,
@@ -294,35 +292,16 @@ const ParkingDetail = () => {
                       <p className="text-xs text-muted-foreground">slots available</p>
                     </div>
                     <div className="p-4 border rounded-lg text-center">
-                      <p className="text-sm text-muted-foreground mb-1">Base Rate</p>
-                      <p className="text-2xl font-bold text-primary">₹{space.hourly_rate}</p>
+                      <p className="text-sm text-muted-foreground mb-1">Rate</p>
+                      <p className="text-2xl font-bold text-primary">₹{space.car_rate || space.hourly_rate}</p>
                       <p className="text-xs text-muted-foreground">per hour</p>
                     </div>
                   </div>
                   
-                  {/* Vehicle-specific rates */}
-                  <div className="grid grid-cols-3 gap-3">
-                    {(space.bike_rate || space.bike_capacity > 0) && (
-                      <div className="p-3 border rounded-lg text-center bg-muted/30">
-                        <Bike className="h-5 w-5 mx-auto mb-1 text-primary" />
-                        <p className="text-lg font-bold">₹{space.bike_rate || space.hourly_rate}</p>
-                        <p className="text-xs text-muted-foreground">Bike/hr</p>
-                      </div>
-                    )}
-                    {(space.car_rate || space.car_capacity > 0) && (
-                      <div className="p-3 border rounded-lg text-center bg-muted/30">
-                        <Car className="h-5 w-5 mx-auto mb-1 text-primary" />
-                        <p className="text-lg font-bold">₹{space.car_rate || space.hourly_rate}</p>
-                        <p className="text-xs text-muted-foreground">Car/hr</p>
-                      </div>
-                    )}
-                    {(space.heavy_vehicle_rate || (space.heavy_vehicle_capacity && space.heavy_vehicle_capacity > 0)) && (
-                      <div className="p-3 border rounded-lg text-center bg-muted/30">
-                        <Truck className="h-5 w-5 mx-auto mb-1 text-primary" />
-                        <p className="text-lg font-bold">₹{space.heavy_vehicle_rate || space.hourly_rate}</p>
-                        <p className="text-xs text-muted-foreground">Heavy/hr</p>
-                      </div>
-                    )}
+                  {/* Car capacity info */}
+                  <div className="p-3 border rounded-lg flex items-center justify-center gap-3 bg-muted/30">
+                    <Car className="h-5 w-5 text-primary" />
+                    <span className="font-medium">{space.car_capacity || space.total_slots} Car Spots Available</span>
                   </div>
                 </div>
               ) : (
@@ -359,14 +338,8 @@ const ParkingDetail = () => {
                   <BookingForm
                     parkingSpaceId={space.id}
                     hourlyRate={space.hourly_rate}
-                    bikeRate={space.bike_rate}
                     carRate={space.car_rate}
-                    heavyVehicleRate={space.heavy_vehicle_rate}
-                    minRate={space.min_hourly_rate}
-                    maxRate={space.max_hourly_rate}
                     carCapacity={space.car_capacity || space.total_slots}
-                    bikeCapacity={space.bike_capacity || 0}
-                    heavyVehicleCapacity={space.heavy_vehicle_capacity || 0}
                     availableSlots={space.available_slots}
                     userId={user.id}
                     onBookingComplete={handleBookingComplete}
@@ -387,26 +360,10 @@ const ParkingDetail = () => {
 
               {/* Vehicle Capacity */}
               <div>
-                <h3 className="font-semibold mb-3">Vehicle Capacity</h3>
-                <div className="flex flex-wrap gap-4">
-                  {space.bike_capacity > 0 && (
-                    <div className="flex items-center gap-2 p-3 border rounded-lg">
-                      <Bike className="h-5 w-5 text-primary" />
-                      <span>{space.bike_capacity} Bikes</span>
-                    </div>
-                  )}
-                  {(space.car_capacity > 0 || space.total_slots > 0) && (
-                    <div className="flex items-center gap-2 p-3 border rounded-lg">
-                      <Car className="h-5 w-5 text-primary" />
-                      <span>{space.car_capacity || space.total_slots} Cars</span>
-                    </div>
-                  )}
-                  {space.heavy_vehicle_capacity && space.heavy_vehicle_capacity > 0 && (
-                    <div className="flex items-center gap-2 p-3 border rounded-lg">
-                      <Truck className="h-5 w-5 text-primary" />
-                      <span>{space.heavy_vehicle_capacity} Heavy Vehicles</span>
-                    </div>
-                  )}
+                <h3 className="font-semibold mb-3">Parking Capacity</h3>
+                <div className="flex items-center gap-2 p-3 border rounded-lg w-fit">
+                  <Car className="h-5 w-5 text-primary" />
+                  <span>{space.car_capacity || space.total_slots} Car Spots</span>
                 </div>
               </div>
 

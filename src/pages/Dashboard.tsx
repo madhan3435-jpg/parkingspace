@@ -1,8 +1,11 @@
+import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   MapPin, 
   Calendar, 
@@ -11,11 +14,97 @@ import {
   Clock, 
   Search,
   ChevronRight,
-  Plus
+  Plus,
+  Bell,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Loader2
 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  type: string;
+  is_read: boolean;
+  created_at: string;
+}
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [loadingNotifications, setLoadingNotifications] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      fetchNotifications();
+      
+      // Subscribe to realtime notifications
+      const channel = supabase
+        .channel('user-notifications')
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'notifications',
+            filter: `user_id=eq.${user.id}`,
+          },
+          (payload) => {
+            setNotifications((prev) => [payload.new as Notification, ...prev].slice(0, 5));
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    }
+  }, [user]);
+
+  const fetchNotifications = async () => {
+    if (!user) return;
+    
+    setLoadingNotifications(true);
+    const { data, error } = await supabase
+      .from("notifications")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(5);
+
+    if (!error && data) {
+      setNotifications(data);
+    }
+    setLoadingNotifications(false);
+  };
+
+  const markAsRead = async (notificationId: string) => {
+    await supabase
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("id", notificationId);
+    
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === notificationId ? { ...n, is_read: true } : n))
+    );
+  };
+
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case "booking_confirmed":
+        return <CheckCircle className="h-5 w-5 text-green-500" />;
+      case "booking_rejected":
+      case "booking_cancelled":
+        return <XCircle className="h-5 w-5 text-red-500" />;
+      case "booking_update":
+        return <AlertCircle className="h-5 w-5 text-amber-500" />;
+      default:
+        return <Bell className="h-5 w-5 text-primary" />;
+    }
+  };
 
   const quickActions = [
     {
@@ -60,6 +149,65 @@ const Dashboard = () => {
             Find and book your perfect parking spot today.
           </p>
         </div>
+
+        {/* Notifications Section */}
+        <Card className="mb-6">
+          <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
+            <div className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-primary" />
+              <div>
+                <CardTitle className="text-base sm:text-lg">Notifications</CardTitle>
+                <CardDescription className="text-xs sm:text-sm">Latest updates on your bookings</CardDescription>
+              </div>
+            </div>
+            {notifications.filter(n => !n.is_read).length > 0 && (
+              <Badge variant="default" className="text-xs">
+                {notifications.filter(n => !n.is_read).length} new
+              </Badge>
+            )}
+          </CardHeader>
+          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+            {loadingNotifications ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              </div>
+            ) : notifications.length > 0 ? (
+              <div className="space-y-3">
+                {notifications.map((notification) => (
+                  <div
+                    key={notification.id}
+                    className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                      notification.is_read ? "bg-background" : "bg-primary/5 border-primary/20"
+                    }`}
+                    onClick={() => markAsRead(notification.id)}
+                  >
+                    {getNotificationIcon(notification.type)}
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm ${!notification.is_read ? "font-medium" : ""}`}>
+                        {notification.title}
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {notification.message}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
+                      </p>
+                    </div>
+                    {!notification.is_read && (
+                      <div className="h-2 w-2 rounded-full bg-primary shrink-0 mt-2" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-6 text-muted-foreground">
+                <Bell className="h-10 w-10 mx-auto mb-3 opacity-50" />
+                <p className="text-sm">No notifications yet</p>
+                <p className="text-xs mt-1">You'll see booking updates here</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
