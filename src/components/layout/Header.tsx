@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Car, Menu, X, User, LogOut, Shield, ChevronDown } from "lucide-react";
+import { Car, Menu, X, User, LogOut, Shield, ChevronDown, RotateCw } from "lucide-react";
 import { useState } from "react";
 import {
   DropdownMenu,
