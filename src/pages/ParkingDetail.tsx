@@ -339,7 +339,11 @@ const ParkingDetail = () => {
                     parkingSpaceId={space.id}
                     hourlyRate={space.hourly_rate}
                     carRate={space.car_rate}
+                    bikeRate={space.bike_rate}
+                    heavyVehicleRate={space.heavy_vehicle_rate}
                     carCapacity={space.car_capacity || space.total_slots}
+                    bikeCapacity={space.bike_capacity}
+                    heavyVehicleCapacity={space.heavy_vehicle_capacity}
                     availableSlots={space.available_slots}
                     userId={user.id}
                     onBookingComplete={handleBookingComplete}
