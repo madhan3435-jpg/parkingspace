@@ -192,7 +192,7 @@ const OwnerDashboard = () => {
       const userIds = [...new Set(bookingsData.map(b => b.user_id))];
       const { data: profilesData } = await supabase
         .from("profiles")
-        .select("user_id, full_name, phone")
+        .select("user_id, full_name, phone, email")
         .in("user_id", userIds);
 
       const profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
