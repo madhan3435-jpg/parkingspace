@@ -21,7 +21,8 @@ import {
   Car,
   Loader2,
   History,
-  Phone
+  Phone,
+  Mail
 } from "lucide-react";
 import {
   AlertDialog,
