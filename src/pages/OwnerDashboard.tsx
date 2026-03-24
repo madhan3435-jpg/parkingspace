@@ -110,6 +110,7 @@ const OwnerDashboard = () => {
     bookingId: string;
     action: 'confirm' | 'reject';
   }>({ open: false, bookingId: '', action: 'confirm' });
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
 
   useEffect(() => {
     if (user) {
