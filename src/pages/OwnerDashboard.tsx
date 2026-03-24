@@ -489,6 +489,7 @@ const OwnerDashboard = () => {
                         updatingBooking={updatingBooking}
                         handleBookingAction={handleBookingAction}
                         showActions
+                        onViewDetails={setSelectedBooking}
                       />
                     ))}
                   </div>
