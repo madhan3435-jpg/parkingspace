@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -108,6 +110,7 @@ const OwnerDashboard = () => {
     bookingId: string;
     action: 'confirm' | 'reject';
   }>({ open: false, bookingId: '', action: 'confirm' });
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -486,6 +489,7 @@ const OwnerDashboard = () => {
                         updatingBooking={updatingBooking}
                         handleBookingAction={handleBookingAction}
                         showActions
+                        onViewDetails={setSelectedBooking}
                       />
                     ))}
                   </div>
@@ -531,6 +535,7 @@ const OwnerDashboard = () => {
                         updatingBooking={updatingBooking}
                         handleBookingAction={handleBookingAction}
                         showActions={false}
+                        onViewDetails={setSelectedBooking}
                       />
                     ))}
                   </div>
@@ -624,7 +629,148 @@ const OwnerDashboard = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Booking Detail Dialog */}
+      <BookingDetailDialog
+        booking={selectedBooking}
+        open={!!selectedBooking}
+        onClose={() => setSelectedBooking(null)}
+        getStatusBadge={getStatusBadge}
+      />
     </MainLayout>
+  );
+};
+
+// Booking Detail Dialog
+const BookingDetailDialog = ({
+  booking,
+  open,
+  onClose,
+  getStatusBadge,
+}: {
+  booking: Booking | null;
+  open: boolean;
+  onClose: () => void;
+  getStatusBadge: (status: string) => JSX.Element;
+}) => {
+  if (!booking) return null;
+
+  const formatFull = (d: string) =>
+    new Date(d).toLocaleString("en-IN", {
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-base">
+            <Car className="h-5 w-5 text-primary" />
+            Booking Details
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Status & Amount */}
+          <div className="flex items-center justify-between">
+            {getStatusBadge(booking.status)}
+            <span className="text-xl font-bold text-primary">₹{booking.amount}</span>
+          </div>
+
+          <Separator />
+
+          {/* Parking Space */}
+          <div>
+            <p className="text-xs text-muted-foreground mb-1">Parking Space</p>
+            <p className="font-semibold text-sm">{booking.parking_spaces?.name}</p>
+            <p className="text-xs text-muted-foreground">{booking.parking_spaces?.address}</p>
+          </div>
+
+          <Separator />
+
+          {/* Customer Info */}
+          <div>
+            <p className="text-xs text-muted-foreground mb-2">Customer Details</p>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-sm">
+                <User className="h-4 w-4 text-muted-foreground" />
+                <span>{booking.profiles?.full_name || "Unknown"}</span>
+              </div>
+              {booking.profiles?.phone && (
+                <a
+                  href={`tel:${booking.profiles.phone}`}
+                  className="flex items-center gap-2 text-sm text-primary hover:underline"
+                >
+                  <Phone className="h-4 w-4" />
+                  <span>{booking.profiles.phone}</span>
+                </a>
+              )}
+              {booking.profiles?.email && (
+                <a
+                  href={`mailto:${booking.profiles.email}`}
+                  className="flex items-center gap-2 text-sm text-primary hover:underline"
+                >
+                  <Mail className="h-4 w-4" />
+                  <span>{booking.profiles.email}</span>
+                </a>
+              )}
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Timing */}
+          <div>
+            <p className="text-xs text-muted-foreground mb-2">Schedule</p>
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <p className="text-xs text-muted-foreground">Start</p>
+                <p className="font-medium">{formatFull(booking.start_time)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">End</p>
+                <p className="font-medium">{formatFull(booking.end_time)}</p>
+              </div>
+            </div>
+            <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+              <Clock className="h-3 w-3" />
+              <span>Duration: {booking.hours} hour{booking.hours > 1 ? "s" : ""}</span>
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Payment */}
+          <div>
+            <p className="text-xs text-muted-foreground mb-2">Payment Summary</p>
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Amount</span>
+                <span>₹{booking.amount}</span>
+              </div>
+              {booking.total_amount !== booking.amount && (
+                <div className="flex justify-between font-semibold">
+                  <span>Total</span>
+                  <span>₹{booking.total_amount}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Booking meta */}
+          <div className="text-[10px] text-muted-foreground text-right">
+            Booked on {new Date(booking.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}
+            <br />
+            ID: {booking.id.slice(0, 8)}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 
@@ -634,8 +780,9 @@ interface BookingCardProps {
   formatDateTime: (date: string) => string;
   getStatusBadge: (status: string) => JSX.Element;
   updatingBooking: string | null;
-  handleBookingAction: (id: string, action: 'confirm' | 'reject') => void;
+  handleBookingAction: (id: string, action: "confirm" | "reject") => void;
   showActions: boolean;
+  onViewDetails?: (booking: Booking) => void;
 }
 
 const BookingCard = ({
@@ -644,19 +791,23 @@ const BookingCard = ({
   getStatusBadge,
   updatingBooking,
   handleBookingAction,
-  showActions
+  showActions,
+  onViewDetails,
 }: BookingCardProps) => {
   return (
     <div
-      className={`p-3 sm:p-4 border rounded-lg ${
-        booking.status === 'pending' ? 'border-orange-500/50 bg-orange-500/5' : ''
+      className={`p-3 sm:p-4 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors ${
+        booking.status === "pending" ? "border-orange-500/50 bg-orange-500/5" : ""
       }`}
+      onClick={() => onViewDetails?.(booking)}
     >
       {/* Header: Space name + Status + Amount */}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <Car className="h-4 w-4 text-primary shrink-0" />
-          <span className="font-semibold text-sm sm:text-base truncate">{booking.parking_spaces?.name}</span>
+          <span className="font-semibold text-sm sm:text-base truncate">
+            {booking.parking_spaces?.name}
+          </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {getStatusBadge(booking.status)}
@@ -668,45 +819,44 @@ const BookingCard = ({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-xs sm:text-sm">
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <User className="h-3.5 w-3.5" />
-          <span className="font-medium">{booking.profiles?.full_name || 'Unknown'}</span>
+          <span className="font-medium">{booking.profiles?.full_name || "Unknown"}</span>
         </div>
         {booking.profiles?.phone && (
-          <a
-            href={`tel:${booking.profiles.phone}`}
-            className="flex items-center gap-1 text-primary hover:underline"
-          >
+          <span className="flex items-center gap-1 text-muted-foreground">
             <Phone className="h-3 w-3" />
             <span className="text-xs">{booking.profiles.phone}</span>
-          </a>
-        )}
-        {booking.profiles?.email && !showActions && (
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Mail className="h-3 w-3" />
-            <span className="text-xs">{booking.profiles.email}</span>
-          </div>
+          </span>
         )}
       </div>
 
-      {/* Time Info - Compact on mobile */}
+      {/* Time Info */}
       <div className="text-xs text-muted-foreground mb-2 space-y-0.5">
         <div className="flex items-center gap-1">
           <Clock className="h-3 w-3" />
-          <span>{booking.hours}hr • {new Date(booking.created_at).toLocaleDateString()}</span>
+          <span>
+            {booking.hours}hr • {new Date(booking.created_at).toLocaleDateString()}
+          </span>
         </div>
         <div className="pl-4 text-[10px] sm:text-xs">
-          {new Date(booking.start_time).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+          {new Date(booking.start_time).toLocaleString("en-IN", {
+            dateStyle: "short",
+            timeStyle: "short",
+          })}
           <span className="mx-1">→</span>
-          {new Date(booking.end_time).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}
+          {new Date(booking.end_time).toLocaleString("en-IN", {
+            dateStyle: "short",
+            timeStyle: "short",
+          })}
         </div>
       </div>
 
       {/* Actions */}
-      {showActions && booking.status === 'pending' && (
-        <div className="flex gap-2 pt-2 border-t">
+      {showActions && booking.status === "pending" && (
+        <div className="flex gap-2 pt-2 border-t" onClick={(e) => e.stopPropagation()}>
           <Button
             size="sm"
             className="flex-1 h-8 text-xs sm:text-sm"
-            onClick={() => handleBookingAction(booking.id, 'confirm')}
+            onClick={() => handleBookingAction(booking.id, "confirm")}
             disabled={updatingBooking === booking.id}
           >
             {updatingBooking === booking.id ? (
@@ -722,7 +872,7 @@ const BookingCard = ({
             size="sm"
             variant="outline"
             className="flex-1 h-8 text-xs sm:text-sm"
-            onClick={() => handleBookingAction(booking.id, 'reject')}
+            onClick={() => handleBookingAction(booking.id, "reject")}
             disabled={updatingBooking === booking.id}
           >
             <XCircle className="h-3.5 w-3.5 mr-1" />
