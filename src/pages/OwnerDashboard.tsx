@@ -629,6 +629,14 @@ const OwnerDashboard = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Booking Detail Dialog */}
+      <BookingDetailDialog
+        booking={selectedBooking}
+        open={!!selectedBooking}
+        onClose={() => setSelectedBooking(null)}
+        getStatusBadge={getStatusBadge}
+      />
     </MainLayout>
   );
 };
