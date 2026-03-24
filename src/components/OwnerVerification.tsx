@@ -319,7 +319,7 @@ const OwnerVerification = ({
         <CardContent>
           {govtIdVerified ? (
             <p className="text-sm text-muted-foreground">
-              Your {GOVT_ID_TYPES.find(t => t.value === govtIdType)?.label || "ID"} is verified.
+              Your government ID is verified.
             </p>
           ) : (
             <div className="space-y-4">
@@ -365,7 +365,7 @@ const OwnerVerification = ({
 
               {govtIdType && govtIdNumber && !govtIdVerified && (
                 <p className="text-xs text-muted-foreground text-center">
-                  Your {GOVT_ID_TYPES.find(t => t.value === govtIdType)?.label} ending in ...{govtIdNumber.slice(-4)} is pending admin review.
+                  Your government ID has been submitted and is pending admin review.
                 </p>
               )}
             </div>
