@@ -319,7 +319,7 @@ const OwnerVerification = ({
         <CardContent>
           {govtIdVerified ? (
             <p className="text-sm text-muted-foreground">
-              Your {GOVT_ID_TYPES.find(t => t.value === govtIdType)?.label || "ID"} is verified.
+              Your government ID is verified.
             </p>
           ) : (
             <div className="space-y-4">
