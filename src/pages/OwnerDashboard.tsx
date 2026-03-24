@@ -665,7 +665,7 @@ const BookingCard = ({
       </div>
 
       {/* User Info */}
-      <div className="flex items-center gap-3 mb-2 text-xs sm:text-sm">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-xs sm:text-sm">
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <User className="h-3.5 w-3.5" />
           <span className="font-medium">{booking.profiles?.full_name || 'Unknown'}</span>
@@ -673,11 +673,17 @@ const BookingCard = ({
         {booking.profiles?.phone && (
           <a
             href={`tel:${booking.profiles.phone}`}
-            className="flex items-center gap-1 hover:underline"
+            className="flex items-center gap-1 text-primary hover:underline"
           >
             <Phone className="h-3 w-3" />
             <span className="text-xs">{booking.profiles.phone}</span>
           </a>
+        )}
+        {booking.profiles?.email && !showActions && (
+          <div className="flex items-center gap-1 text-muted-foreground">
+            <Mail className="h-3 w-3" />
+            <span className="text-xs">{booking.profiles.email}</span>
+          </div>
         )}
       </div>
 
