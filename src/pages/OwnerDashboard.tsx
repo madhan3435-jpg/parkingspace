@@ -21,7 +21,8 @@ import {
   Car,
   Loader2,
   History,
-  Phone
+  Phone,
+  Mail
 } from "lucide-react";
 import {
   AlertDialog,
@@ -62,6 +63,7 @@ interface Booking {
   profiles: {
     full_name: string | null;
     phone: string | null;
+    email: string | null;
   } | null;
 }
 
@@ -191,7 +193,7 @@ const OwnerDashboard = () => {
       const userIds = [...new Set(bookingsData.map(b => b.user_id))];
       const { data: profilesData } = await supabase
         .from("profiles")
-        .select("user_id, full_name, phone")
+        .select("user_id, full_name, phone, email")
         .in("user_id", userIds);
 
       const profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
@@ -257,6 +259,25 @@ const OwnerDashboard = () => {
         variant: "destructive",
       });
     } else {
+      // Send notification to the booking user (driver)
+      const booking = bookings.find(b => b.id === bookingId);
+      if (booking) {
+        const spaceName = booking.parking_spaces?.name || "a parking space";
+        await supabase.from("notifications").insert({
+          user_id: booking.user_id,
+          type: action === 'confirm' ? 'booking_confirmed' : 'booking_rejected',
+          title: action === 'confirm' ? 'Booking Confirmed! ✅' : 'Booking Rejected ❌',
+          message: action === 'confirm'
+            ? `Your booking at ${spaceName} has been confirmed. Amount: ₹${booking.amount}`
+            : `Your booking at ${spaceName} has been rejected by the owner.`,
+          data: {
+            booking_id: bookingId,
+            parking_space_id: booking.parking_space_id,
+            amount: booking.amount,
+          },
+        });
+      }
+
       toast({
         title: "Success",
         description: `Booking ${action === 'confirm' ? 'confirmed' : 'rejected'} successfully`,
@@ -644,7 +665,7 @@ const BookingCard = ({
       </div>
 
       {/* User Info */}
-      <div className="flex items-center gap-3 mb-2 text-xs sm:text-sm">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-xs sm:text-sm">
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <User className="h-3.5 w-3.5" />
           <span className="font-medium">{booking.profiles?.full_name || 'Unknown'}</span>
@@ -652,11 +673,17 @@ const BookingCard = ({
         {booking.profiles?.phone && (
           <a
             href={`tel:${booking.profiles.phone}`}
-            className="flex items-center gap-1 hover:underline"
+            className="flex items-center gap-1 text-primary hover:underline"
           >
             <Phone className="h-3 w-3" />
             <span className="text-xs">{booking.profiles.phone}</span>
           </a>
+        )}
+        {booking.profiles?.email && !showActions && (
+          <div className="flex items-center gap-1 text-muted-foreground">
+            <Mail className="h-3 w-3" />
+            <span className="text-xs">{booking.profiles.email}</span>
+          </div>
         )}
       </div>
 
