@@ -262,24 +262,7 @@ const OwnerDashboard = () => {
         variant: "destructive",
       });
     } else {
-      // Send notification to the booking user (driver)
-      const booking = bookings.find(b => b.id === bookingId);
-      if (booking) {
-        const spaceName = booking.parking_spaces?.name || "a parking space";
-        await supabase.from("notifications").insert({
-          user_id: booking.user_id,
-          type: action === 'confirm' ? 'booking_confirmed' : 'booking_rejected',
-          title: action === 'confirm' ? 'Booking Confirmed! ✅' : 'Booking Rejected ❌',
-          message: action === 'confirm'
-            ? `Your booking at ${spaceName} has been confirmed. Amount: ₹${booking.amount}`
-            : `Your booking at ${spaceName} has been rejected by the owner.`,
-          data: {
-            booking_id: bookingId,
-            parking_space_id: booking.parking_space_id,
-            amount: booking.amount,
-          },
-        });
-      }
+      // Notifications are now handled by server-side trigger (notify_user_on_booking_status_change)
 
       toast({
         title: "Success",
