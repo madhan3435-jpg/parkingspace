@@ -804,11 +804,11 @@ const BookingCard = ({
           <User className="h-3.5 w-3.5" />
           <span className="font-medium">{booking.profiles?.full_name || "Unknown"}</span>
         </div>
-        {booking.profiles?.phone && (
-          <span className="flex items-center gap-1 text-muted-foreground">
+        {booking.profiles?.phone && booking.status === 'confirmed' && (
+          <a href={`tel:${booking.profiles.phone}`} className="flex items-center gap-1 text-primary hover:underline">
             <Phone className="h-3 w-3" />
             <span className="text-xs">{booking.profiles.phone}</span>
-          </span>
+          </a>
         )}
       </div>
 
