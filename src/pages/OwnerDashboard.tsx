@@ -684,7 +684,7 @@ const BookingDetailDialog = ({
                 <User className="h-4 w-4 text-muted-foreground" />
                 <span>{booking.profiles?.full_name || "Unknown"}</span>
               </div>
-              {booking.profiles?.phone && (
+              {booking.profiles?.phone && booking.status === 'confirmed' ? (
                 <a
                   href={`tel:${booking.profiles.phone}`}
                   className="flex items-center gap-2 text-sm text-primary hover:underline"
@@ -692,7 +692,12 @@ const BookingDetailDialog = ({
                   <Phone className="h-4 w-4" />
                   <span>{booking.profiles.phone}</span>
                 </a>
-              )}
+              ) : booking.profiles?.phone ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Phone className="h-4 w-4" />
+                  <span>{booking.profiles.phone.slice(0, -4).replace(/./g, '•') + booking.profiles.phone.slice(-4)}</span>
+                </div>
+              ) : null}
               {booking.profiles?.email && (
                 <a
                   href={`mailto:${booking.profiles.email}`}

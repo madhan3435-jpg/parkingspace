@@ -319,8 +319,18 @@ const OwnerVerification = ({
         <CardContent>
           {govtIdVerified ? (
             <p className="text-sm text-muted-foreground">
-              Your government ID is verified.
+              Your government ID is verified. ✅
             </p>
+          ) : govtIdType && govtIdNumber ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Your government ID has been submitted and is pending admin review. You cannot edit it once submitted.
+              </p>
+              <div className="p-3 bg-muted rounded-lg text-sm space-y-1">
+                <p><span className="text-muted-foreground">ID Type:</span> {GOVT_ID_TYPES.find(t => t.value === govtIdType)?.label || govtIdType}</p>
+                <p><span className="text-muted-foreground">Status:</span> <Badge className="bg-yellow-500 text-white text-xs">Pending Admin Approval</Badge></p>
+              </div>
+            </div>
           ) : (
             <div className="space-y-4">
               <div className="space-y-2">
@@ -362,12 +372,6 @@ const OwnerVerification = ({
                 ) : null}
                 Submit for Verification
               </Button>
-
-              {govtIdType && govtIdNumber && !govtIdVerified && (
-                <p className="text-xs text-muted-foreground text-center">
-                  Your government ID has been submitted and is pending admin review.
-                </p>
-              )}
             </div>
           )}
         </CardContent>

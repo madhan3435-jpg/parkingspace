@@ -241,7 +241,9 @@ const ParkingDetail = () => {
                   {space.owner_phone ? (
                     <div className="flex items-center gap-3">
                       <Phone className="h-5 w-5 text-primary" />
-                      <span className="font-medium">{space.owner_phone}</span>
+                      <span className="font-medium">
+                        {space.owner_phone.slice(0, -4).replace(/./g, '•') + space.owner_phone.slice(-4)}
+                      </span>
                     </div>
                   ) : (
                     <p className="text-sm text-muted-foreground">
