@@ -174,6 +174,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       if (!user) return { error: new Error("Not authenticated") };
 
+      // Prevent setting admin role from client - admin is backend-only
+      if ((newRole as string) === "admin") {
+        return { error: new Error("Cannot assign admin role") };
+      }
+
       // Update preferred role in profile
       const { error: profileError } = await supabase
         .from("profiles")

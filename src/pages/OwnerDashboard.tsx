@@ -262,24 +262,7 @@ const OwnerDashboard = () => {
         variant: "destructive",
       });
     } else {
-      // Send notification to the booking user (driver)
-      const booking = bookings.find(b => b.id === bookingId);
-      if (booking) {
-        const spaceName = booking.parking_spaces?.name || "a parking space";
-        await supabase.from("notifications").insert({
-          user_id: booking.user_id,
-          type: action === 'confirm' ? 'booking_confirmed' : 'booking_rejected',
-          title: action === 'confirm' ? 'Booking Confirmed! ✅' : 'Booking Rejected ❌',
-          message: action === 'confirm'
-            ? `Your booking at ${spaceName} has been confirmed. Amount: ₹${booking.amount}`
-            : `Your booking at ${spaceName} has been rejected by the owner.`,
-          data: {
-            booking_id: bookingId,
-            parking_space_id: booking.parking_space_id,
-            amount: booking.amount,
-          },
-        });
-      }
+      // Notifications are now handled by server-side trigger (notify_user_on_booking_status_change)
 
       toast({
         title: "Success",
@@ -701,7 +684,7 @@ const BookingDetailDialog = ({
                 <User className="h-4 w-4 text-muted-foreground" />
                 <span>{booking.profiles?.full_name || "Unknown"}</span>
               </div>
-              {booking.profiles?.phone && (
+              {booking.profiles?.phone && booking.status === 'confirmed' ? (
                 <a
                   href={`tel:${booking.profiles.phone}`}
                   className="flex items-center gap-2 text-sm text-primary hover:underline"
@@ -709,7 +692,12 @@ const BookingDetailDialog = ({
                   <Phone className="h-4 w-4" />
                   <span>{booking.profiles.phone}</span>
                 </a>
-              )}
+              ) : booking.profiles?.phone ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Phone className="h-4 w-4" />
+                  <span>{booking.profiles.phone.slice(0, -4).replace(/./g, '•') + booking.profiles.phone.slice(-4)}</span>
+                </div>
+              ) : null}
               {booking.profiles?.email && (
                 <a
                   href={`mailto:${booking.profiles.email}`}
@@ -821,11 +809,11 @@ const BookingCard = ({
           <User className="h-3.5 w-3.5" />
           <span className="font-medium">{booking.profiles?.full_name || "Unknown"}</span>
         </div>
-        {booking.profiles?.phone && (
-          <span className="flex items-center gap-1 text-muted-foreground">
+        {booking.profiles?.phone && booking.status === 'confirmed' && (
+          <a href={`tel:${booking.profiles.phone}`} className="flex items-center gap-1 text-primary hover:underline">
             <Phone className="h-3 w-3" />
             <span className="text-xs">{booking.profiles.phone}</span>
-          </span>
+          </a>
         )}
       </div>
 
