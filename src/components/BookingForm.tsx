@@ -111,19 +111,14 @@ export const BookingForm = ({
       } else {
         startTime = new Date();
       }
-      const endTime = new Date(startTime.getTime() + hours * 60 * 60 * 1000);
 
-      const { error } = await supabase.from("bookings").insert({
-        user_id: userId,
-        parking_space_id: parkingSpaceId,
-        start_time: startTime.toISOString(),
-        end_time: endTime.toISOString(),
-        hours,
-        amount: totalAmount,
-        platform_fee: platformFee,
-        total_amount: grandTotal,
-        status: "pending",
-      }).select().single();
+      const { data, error } = await supabase.rpc("create_booking", {
+        _parking_space_id: parkingSpaceId,
+        _hours: hours,
+        _vehicle_type: vehicleType,
+        _vehicle_count: vehicleCount,
+        _start_time: startTime.toISOString(),
+      });
 
       if (error) {
         toast({ title: "Booking Failed", description: error.message || "Failed to create booking.", variant: "destructive" });

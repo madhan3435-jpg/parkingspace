@@ -211,7 +211,7 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
       data: warningsData
     }] = await Promise.all([supabase.from("parking_spaces").select("*").order("created_at", {
       ascending: false
-    }), supabase.from("profiles").select("*").order("created_at", {
+    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, created_at, updated_at, is_blocked, blocked_at, blocked_reason, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url").order("created_at", {
       ascending: false
     }), supabase.from("user_roles").select("*"), supabase.from("bookings").select("*").order("created_at", {
       ascending: false
