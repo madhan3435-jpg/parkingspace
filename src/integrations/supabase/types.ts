@@ -965,6 +965,16 @@ export type Database = {
       }
     }
     Functions: {
+      create_booking: {
+        Args: {
+          _hours: number
+          _parking_space_id: string
+          _start_time?: string
+          _vehicle_count?: number
+          _vehicle_type?: string
+        }
+        Returns: string
+      }
       create_phone_verification: {
         Args: { _otp_code: string; _phone: string; _user_id: string }
         Returns: boolean
