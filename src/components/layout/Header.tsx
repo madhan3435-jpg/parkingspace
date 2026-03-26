@@ -344,3 +344,58 @@ export const Header = () => {
     </header>
   );
 };
+
+/* ─── Notification Bell ─── */
+const NotificationBell = ({
+  notifRef, notifOpen, toggleNotif, unreadCount, notifications, notifLoading,
+}: {
+  notifRef: React.RefObject<HTMLDivElement>;
+  notifOpen: boolean;
+  toggleNotif: () => void;
+  unreadCount: number;
+  notifications: Notification[];
+  notifLoading: boolean;
+}) => (
+  <div ref={notifRef} className="relative">
+    <Button variant="ghost" size="icon" className="h-9 w-9 relative" onClick={toggleNotif}>
+      <Bell className="h-4 w-4" />
+      {unreadCount > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+          {unreadCount > 9 ? "9+" : unreadCount}
+        </span>
+      )}
+    </Button>
+    {notifOpen && (
+      <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover shadow-lg z-50 animate-fade-in">
+        <div className="flex items-center justify-between p-3 border-b border-border">
+          <h4 className="text-sm font-semibold">Notifications</h4>
+          {unreadCount > 0 && (
+            <span className="text-xs text-muted-foreground">Marked as read</span>
+          )}
+        </div>
+        <ScrollArea className="max-h-72">
+          {notifLoading ? (
+            <p className="p-4 text-center text-sm text-muted-foreground">Loading…</p>
+          ) : notifications.length === 0 ? (
+            <div className="p-6 text-center">
+              <Bell className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
+              <p className="text-sm text-muted-foreground">No notifications yet</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {notifications.map((n) => (
+                <div key={n.id} className={`p-3 text-left hover:bg-muted/50 transition-colors ${!n.is_read ? "bg-primary/5" : ""}`}>
+                  <p className="text-sm font-medium leading-tight">{n.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
+                  <p className="text-[10px] text-muted-foreground/60 mt-1">
+                    {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </ScrollArea>
+      </div>
+    )}
+  </div>
+);
