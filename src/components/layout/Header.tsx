@@ -348,7 +348,7 @@ export const Header = () => {
 
 /* ─── Notification Bell ─── */
 const NotificationBell = ({
-  notifRef, notifOpen, toggleNotif, unreadCount, notifications, notifLoading,
+  notifRef, notifOpen, toggleNotif, unreadCount, notifications, notifLoading, onClearAll,
 }: {
   notifRef: React.RefObject<HTMLDivElement>;
   notifOpen: boolean;
@@ -356,6 +356,7 @@ const NotificationBell = ({
   unreadCount: number;
   notifications: Notification[];
   notifLoading: boolean;
+  onClearAll: () => void;
 }) => (
   <div ref={notifRef} className="relative">
     <Button variant="ghost" size="icon" className="h-9 w-9 relative" onClick={toggleNotif}>
@@ -367,11 +368,13 @@ const NotificationBell = ({
       )}
     </Button>
     {notifOpen && (
-      <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover shadow-lg z-50 animate-fade-in">
+      <div className="fixed inset-x-0 top-16 mx-auto w-[calc(100vw-1rem)] max-w-xs sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:mx-0 rounded-xl border border-border bg-popover shadow-xl z-[60] animate-fade-in">
         <div className="flex items-center justify-between p-3 border-b border-border">
           <h4 className="text-sm font-semibold">Notifications</h4>
-          {unreadCount > 0 && (
-            <span className="text-xs text-muted-foreground">Marked as read</span>
+          {notifications.length > 0 && (
+            <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground px-2" onClick={onClearAll}>
+              Clear all
+            </Button>
           )}
         </div>
         <ScrollArea className="max-h-72">
