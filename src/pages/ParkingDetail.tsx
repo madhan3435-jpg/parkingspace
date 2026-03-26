@@ -129,6 +129,17 @@ const ParkingDetail = () => {
     fetchParkingSpace();
   };
 
+  const handleShare = async () => {
+    const url = window.location.href;
+    const title = space?.name || "Parking Space";
+    if (navigator.share) {
+      try { await navigator.share({ title, url }); } catch {}
+    } else {
+      await navigator.clipboard.writeText(url);
+      alert("Link copied to clipboard!");
+    }
+  };
+
   const maskPhone = (phone: string) =>
     phone.slice(0, -4).replace(/./g, "•") + phone.slice(-4);
 
