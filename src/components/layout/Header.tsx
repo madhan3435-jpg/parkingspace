@@ -289,7 +289,7 @@ export const Header = () => {
               <Link to="/search?city=hyderabad" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Hyderabad</Link>
             </div>
 
-            {user ? (
+          {user ? (
               <>
                 <div className="h-px bg-border/50 my-2" />
                 <Link
