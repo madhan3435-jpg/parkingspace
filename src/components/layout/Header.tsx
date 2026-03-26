@@ -165,7 +165,7 @@ export const Header = () => {
         {/* Desktop Auth Buttons */}
         <div className="hidden md:flex items-center gap-2">
           <ThemeToggle />
-          {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} />}
+          {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} onClearAll={clearAllNotifs} />}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
