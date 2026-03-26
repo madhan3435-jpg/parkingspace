@@ -32,6 +32,9 @@ import {
   IndianRupee,
   Umbrella,
   Star,
+  Share2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 
