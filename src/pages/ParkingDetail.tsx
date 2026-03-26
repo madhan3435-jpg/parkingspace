@@ -177,26 +177,25 @@ const ParkingDetail = () => {
           <ArrowLeft className="mr-1.5 h-4 w-4" /> Back
         </Button>
 
-        {/* Hero Image */}
-        <div className="relative rounded-xl overflow-hidden bg-muted aspect-[16/9]">
-          {space.images?.length > 0 ? (
-            <img src={space.images[0]} alt={space.name} className="h-full w-full object-cover" />
-          ) : (
-            <div className="h-full w-full flex items-center justify-center">
-              <Car className="h-16 w-16 text-muted-foreground/30" />
-            </div>
-          )}
-          {/* Type badge overlay */}
-          <div className="absolute top-3 left-3">
+        {/* Image Gallery */}
+        <ImageGallery images={space.images} name={space.name}>
+          <div className="absolute top-3 left-3 z-10">
             <ParkingTypeBadge type={space.parking_type} />
           </div>
-          {/* Availability overlay */}
-          <div className="absolute top-3 right-3">
+          <div className="absolute top-3 right-3 z-10 flex gap-2">
+            <Button
+              size="icon"
+              variant="secondary"
+              className="h-8 w-8 rounded-full shadow-lg bg-background/80 backdrop-blur-sm"
+              onClick={(e) => { e.stopPropagation(); handleShare(); }}
+            >
+              <Share2 className="h-4 w-4" />
+            </Button>
             <Badge className={`${isAvailable ? "bg-emerald-500" : "bg-destructive"} text-white border-0 shadow-lg`}>
               {isAvailable ? `${space.available_slots} Available` : "Full"}
             </Badge>
           </div>
-        </div>
+        </ImageGallery>
 
         {/* Title & Location */}
         <div className="space-y-1.5">
