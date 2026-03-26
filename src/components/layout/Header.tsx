@@ -233,7 +233,7 @@ export const Header = () => {
 
         {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center gap-1">
-          {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} />}
+          {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} onClearAll={clearAllNotifs} />}
           <ThemeToggle />
           <button
             className="p-2 rounded-lg hover:bg-muted/50 transition-colors"
