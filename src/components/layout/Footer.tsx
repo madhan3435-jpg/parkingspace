@@ -15,7 +15,7 @@ export const Footer = () => {
           </Link>
 
           <p className="text-sm text-background/50">
-            © 2025 ParkingSpace. All rights reserved.
+            © 2026 ParkingSpace. All rights reserved.
           </p>
 
           <div className="flex gap-6 text-sm">
