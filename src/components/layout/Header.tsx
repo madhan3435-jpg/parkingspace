@@ -85,6 +85,13 @@ export const Header = () => {
     setUnreadCount(0);
   };
 
+  const clearAllNotifs = async () => {
+    if (!user) return;
+    await supabase.from("notifications").delete().eq("user_id", user.id);
+    setNotifications([]);
+    setUnreadCount(0);
+  };
+
   const toggleNotif = () => {
     setNotifOpen((o) => !o);
     if (!notifOpen && unreadCount > 0) markAllRead();
