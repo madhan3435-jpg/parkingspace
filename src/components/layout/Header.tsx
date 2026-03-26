@@ -2,8 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Car, Menu, X, User, LogOut, Shield, ChevronDown, RotateCw } from "lucide-react";
-import { useState } from "react";
+import { Car, Menu, X, User, LogOut, Shield, ChevronDown, RotateCw, Bell } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,11 +12,83 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { supabase } from "@/integrations/supabase/client";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { formatDistanceToNow } from "date-fns";
+
+interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+  type: string;
+}
 
 export const Header = () => {
   const { user, role, preferredRole, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  // Fetch notifications
+  useEffect(() => {
+    if (!user) { setNotifications([]); setUnreadCount(0); return; }
+    const fetchNotifs = async () => {
+      setNotifLoading(true);
+      const { data } = await supabase
+        .from("notifications")
+        .select("id, title, message, is_read, created_at, type")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (data) {
+        setNotifications(data);
+        setUnreadCount(data.filter((n) => !n.is_read).length);
+      }
+      setNotifLoading(false);
+    };
+    fetchNotifs();
+
+    // Realtime subscription
+    const channel = supabase
+      .channel("notif-header")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, (payload) => {
+        const n = payload.new as Notification;
+        setNotifications((prev) => [n, ...prev].slice(0, 20));
+        setUnreadCount((c) => c + 1);
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [user]);
+
+  const markAllRead = async () => {
+    if (!user || unreadCount === 0) return;
+    await supabase.from("notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    setUnreadCount(0);
+  };
+
+  const toggleNotif = () => {
+    setNotifOpen((o) => !o);
+    if (!notifOpen && unreadCount > 0) markAllRead();
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -86,6 +158,7 @@ export const Header = () => {
         {/* Desktop Auth Buttons */}
         <div className="hidden md:flex items-center gap-2">
           <ThemeToggle />
+          {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} />}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -153,6 +226,7 @@ export const Header = () => {
 
         {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center gap-1">
+          {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} />}
           <ThemeToggle />
           <button
             className="p-2 rounded-lg hover:bg-muted/50 transition-colors"
@@ -217,7 +291,7 @@ export const Header = () => {
               <Link to="/search?city=hyderabad" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Hyderabad</Link>
             </div>
 
-            {user ? (
+          {user ? (
               <>
                 <div className="h-px bg-border/50 my-2" />
                 <Link
@@ -271,3 +345,58 @@ export const Header = () => {
     </header>
   );
 };
+
+/* ─── Notification Bell ─── */
+const NotificationBell = ({
+  notifRef, notifOpen, toggleNotif, unreadCount, notifications, notifLoading,
+}: {
+  notifRef: React.RefObject<HTMLDivElement>;
+  notifOpen: boolean;
+  toggleNotif: () => void;
+  unreadCount: number;
+  notifications: Notification[];
+  notifLoading: boolean;
+}) => (
+  <div ref={notifRef} className="relative">
+    <Button variant="ghost" size="icon" className="h-9 w-9 relative" onClick={toggleNotif}>
+      <Bell className="h-4 w-4" />
+      {unreadCount > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+          {unreadCount > 9 ? "9+" : unreadCount}
+        </span>
+      )}
+    </Button>
+    {notifOpen && (
+      <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover shadow-lg z-50 animate-fade-in">
+        <div className="flex items-center justify-between p-3 border-b border-border">
+          <h4 className="text-sm font-semibold">Notifications</h4>
+          {unreadCount > 0 && (
+            <span className="text-xs text-muted-foreground">Marked as read</span>
+          )}
+        </div>
+        <ScrollArea className="max-h-72">
+          {notifLoading ? (
+            <p className="p-4 text-center text-sm text-muted-foreground">Loading…</p>
+          ) : notifications.length === 0 ? (
+            <div className="p-6 text-center">
+              <Bell className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
+              <p className="text-sm text-muted-foreground">No notifications yet</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {notifications.map((n) => (
+                <div key={n.id} className={`p-3 text-left hover:bg-muted/50 transition-colors ${!n.is_read ? "bg-primary/5" : ""}`}>
+                  <p className="text-sm font-medium leading-tight">{n.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
+                  <p className="text-[10px] text-muted-foreground/60 mt-1">
+                    {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </ScrollArea>
+      </div>
+    )}
+  </div>
+);
