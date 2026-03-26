@@ -32,6 +32,9 @@ import {
   IndianRupee,
   Umbrella,
   Star,
+  Share2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 
@@ -126,6 +129,17 @@ const ParkingDetail = () => {
     fetchParkingSpace();
   };
 
+  const handleShare = async () => {
+    const url = window.location.href;
+    const title = space?.name || "Parking Space";
+    if (navigator.share) {
+      try { await navigator.share({ title, url }); } catch {}
+    } else {
+      await navigator.clipboard.writeText(url);
+      alert("Link copied to clipboard!");
+    }
+  };
+
   const maskPhone = (phone: string) =>
     phone.slice(0, -4).replace(/./g, "•") + phone.slice(-4);
 
@@ -174,26 +188,25 @@ const ParkingDetail = () => {
           <ArrowLeft className="mr-1.5 h-4 w-4" /> Back
         </Button>
 
-        {/* Hero Image */}
-        <div className="relative rounded-xl overflow-hidden bg-muted aspect-[16/9]">
-          {space.images?.length > 0 ? (
-            <img src={space.images[0]} alt={space.name} className="h-full w-full object-cover" />
-          ) : (
-            <div className="h-full w-full flex items-center justify-center">
-              <Car className="h-16 w-16 text-muted-foreground/30" />
-            </div>
-          )}
-          {/* Type badge overlay */}
-          <div className="absolute top-3 left-3">
+        {/* Image Gallery */}
+        <ImageGallery images={space.images} name={space.name}>
+          <div className="absolute top-3 left-3 z-10">
             <ParkingTypeBadge type={space.parking_type} />
           </div>
-          {/* Availability overlay */}
-          <div className="absolute top-3 right-3">
+          <div className="absolute top-3 right-3 z-10 flex gap-2">
+            <Button
+              size="icon"
+              variant="secondary"
+              className="h-8 w-8 rounded-full shadow-lg bg-background/80 backdrop-blur-sm"
+              onClick={(e) => { e.stopPropagation(); handleShare(); }}
+            >
+              <Share2 className="h-4 w-4" />
+            </Button>
             <Badge className={`${isAvailable ? "bg-emerald-500" : "bg-destructive"} text-white border-0 shadow-lg`}>
               {isAvailable ? `${space.available_slots} Available` : "Full"}
             </Badge>
           </div>
-        </div>
+        </ImageGallery>
 
         {/* Title & Location */}
         <div className="space-y-1.5">
@@ -407,6 +420,53 @@ const ParkingDetail = () => {
 };
 
 /* ─── Sub-components ─── */
+
+const ImageGallery = ({ images, name, children }: { images: string[]; name: string; children: React.ReactNode }) => {
+  const [idx, setIdx] = useState(0);
+  const hasMultiple = images?.length > 1;
+
+  return (
+    <div className="relative rounded-xl overflow-hidden bg-muted aspect-[16/9]">
+      {images?.length > 0 ? (
+        <img src={images[idx]} alt={`${name} ${idx + 1}`} className="h-full w-full object-cover transition-opacity duration-300" />
+      ) : (
+        <div className="h-full w-full flex items-center justify-center">
+          <Car className="h-16 w-16 text-muted-foreground/30" />
+        </div>
+      )}
+      {children}
+      {hasMultiple && (
+        <>
+          <Button
+            size="icon"
+            variant="secondary"
+            className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background/80 backdrop-blur-sm shadow z-10"
+            onClick={() => setIdx((i) => (i - 1 + images.length) % images.length)}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <Button
+            size="icon"
+            variant="secondary"
+            className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background/80 backdrop-blur-sm shadow z-10"
+            onClick={() => setIdx((i) => (i + 1) % images.length)}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+            {images.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setIdx(i)}
+                className={`h-1.5 rounded-full transition-all ${i === idx ? "w-4 bg-white" : "w-1.5 bg-white/50"}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
 
 const ParkingTypeBadge = ({ type }: { type: string | null }) => {
   const config: Record<string, { label: string; icon?: typeof Car; className: string }> = {
