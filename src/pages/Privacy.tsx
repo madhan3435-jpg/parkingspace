@@ -48,7 +48,7 @@ const sections = [
   {
     icon: Mail,
     title: "7. Contact Us",
-    description: "For privacy-related queries, reach us at support@parkingspace.in",
+    description: "For privacy-related queries, reach us at support@parkingspace.com",
   },
 ];
 
