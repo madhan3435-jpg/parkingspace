@@ -19,11 +19,14 @@ export const Footer = () => {
           </p>
 
           <div className="flex gap-6 text-sm">
-            <Link to="/privacy" className="text-background/60 hover:text-background transition-colors">
+            <Link to="/privacy" className="text-muted-foreground hover:text-foreground transition-colors">
               Privacy
             </Link>
-            <Link to="/terms" className="text-background/60 hover:text-background transition-colors">
+            <Link to="/terms" className="text-muted-foreground hover:text-foreground transition-colors">
               Terms
+            </Link>
+            <Link to="/help" className="text-muted-foreground hover:text-foreground transition-colors">
+              Help
             </Link>
           </div>
         </div>

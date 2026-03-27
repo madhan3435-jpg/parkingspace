@@ -21,6 +21,9 @@ import HowItWorks from "./pages/HowItWorks";
 import About from "./pages/About";
 import ParkingDetail from "./pages/ParkingDetail";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import Help from "./pages/Help";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +45,9 @@ const App = () => (
             <Route path="/parking/:id" element={<ParkingDetail />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/about" element={<About />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/help" element={<Help />} />
 
             {/* Role Selection - after first login */}
             <Route
