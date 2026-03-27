@@ -68,6 +68,7 @@ const App = () => (
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/help" element={<Help />} />
+                <Route path="/support" element={<Help />} />
 
                 {/* Protected Routes */}
                 <Route path="/select-role" element={<ProtectedRoute><SelectRole /></ProtectedRoute>} />
