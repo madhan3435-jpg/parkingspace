@@ -45,6 +45,9 @@ const App = () => (
             <Route path="/parking/:id" element={<ParkingDetail />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/about" element={<About />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/help" element={<Help />} />
 
             {/* Role Selection - after first login */}
             <Route
