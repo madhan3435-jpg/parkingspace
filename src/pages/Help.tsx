@@ -3,11 +3,52 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { HelpCircle, CheckCircle, Mail, Clock, Phone, MessageSquare, Send } from "lucide-react";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+
+const faqs = [
+  {
+    q: "How do I book a parking space?",
+    a: "Search for parking spaces near your location, select one, choose your vehicle type and duration, then confirm the booking. You'll receive a confirmation notification.",
+  },
+  {
+    q: "How do I cancel a booking?",
+    a: "Go to your Dashboard → Active Bookings → click on the booking → Cancel. Cancellation policies depend on the parking space owner's settings.",
+  },
+  {
+    q: "Is my payment secure?",
+    a: "Yes, all payments are processed through secure payment gateways. We never store your card details on our servers.",
+  },
+  {
+    q: "How do I list my parking space?",
+    a: "Sign up as an owner, go to Owner Dashboard → Add New Space. Fill in the details including location, rates, and photos. Your space will be reviewed before going live.",
+  },
+  {
+    q: "Why is my location not showing correctly?",
+    a: "Make sure GPS/Location services are enabled on your device. Try refreshing the page or using a different browser. If the issue persists, contact support.",
+  },
+  {
+    q: "How do I contact a parking space owner?",
+    a: "On the parking detail page, use the 'Chat with Owner' button. You need to be logged in to use this feature.",
+  },
+  {
+    q: "What if I face an issue during parking?",
+    a: "Contact the parking space owner via chat. If unresolved, submit a support ticket from this page and we'll assist you within 24 hours.",
+  },
+  {
+    q: "Can I get a refund?",
+    a: "Refunds depend on the cancellation policy. If you cancelled within the allowed window, the refund will be processed automatically. For disputes, contact support.",
+  },
+];
 
 const issues = [
   "Unable to book a parking space",
@@ -33,7 +74,7 @@ const Help = () => {
   const [description, setDescription] = useState("");
   const [sending, setSending] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
       toast({ title: "Please log in to submit a support ticket", variant: "destructive" });
@@ -59,7 +100,7 @@ const Help = () => {
       setSubject("");
       setDescription("");
     }
-  };
+  }, [user, subject, description]);
 
   return (
     <MainLayout>
@@ -68,31 +109,52 @@ const Help = () => {
         <p className="text-muted-foreground mb-6 text-sm">Need help? We're here for you.</p>
 
         <div className="space-y-4">
-          {/* Common Issues */}
+          {/* FAQ Accordion */}
           <Card>
             <CardHeader className="pb-2 flex flex-row items-center gap-3">
               <HelpCircle className="h-5 w-5 text-primary shrink-0" />
-              <CardTitle className="text-base">Common Issues</CardTitle>
+              <CardTitle className="text-base">Frequently Asked Questions</CardTitle>
             </CardHeader>
-            <CardContent className="pt-0 text-sm text-muted-foreground">
-              <ul className="list-disc pl-5 space-y-0.5">
-                {issues.map((i) => <li key={i}>{i}</li>)}
-              </ul>
+            <CardContent className="pt-0">
+              <Accordion type="single" collapsible className="w-full">
+                {faqs.map((faq, i) => (
+                  <AccordionItem key={i} value={`faq-${i}`}>
+                    <AccordionTrigger className="text-sm text-left">{faq.q}</AccordionTrigger>
+                    <AccordionContent className="text-sm text-muted-foreground">
+                      {faq.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
             </CardContent>
           </Card>
 
-          {/* Solutions */}
-          <Card>
-            <CardHeader className="pb-2 flex flex-row items-center gap-3">
-              <CheckCircle className="h-5 w-5 text-primary shrink-0" />
-              <CardTitle className="text-base">Quick Solutions</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0 text-sm text-muted-foreground">
-              <ul className="list-disc pl-5 space-y-0.5">
-                {solutions.map((s) => <li key={s}>{s}</li>)}
-              </ul>
-            </CardContent>
-          </Card>
+          {/* Common Issues & Solutions side by side on desktop */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center gap-3">
+                <HelpCircle className="h-5 w-5 text-destructive shrink-0" />
+                <CardTitle className="text-base">Common Issues</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 text-sm text-muted-foreground">
+                <ul className="list-disc pl-5 space-y-0.5">
+                  {issues.map((i) => <li key={i}>{i}</li>)}
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center gap-3">
+                <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400 shrink-0" />
+                <CardTitle className="text-base">Quick Solutions</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 text-sm text-muted-foreground">
+                <ul className="list-disc pl-5 space-y-0.5">
+                  {solutions.map((s) => <li key={s}>{s}</li>)}
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
 
           {/* Submit Ticket */}
           <Card>
@@ -121,30 +183,31 @@ const Help = () => {
             </CardContent>
           </Card>
 
-          {/* Contact */}
-          <Card>
-            <CardHeader className="pb-2 flex flex-row items-center gap-3">
-              <Mail className="h-5 w-5 text-primary shrink-0" />
-              <CardTitle className="text-base">Contact Us</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0 text-sm text-muted-foreground space-y-1">
-              <p>Email: <a href="mailto:support@parkingspace.com" className="text-primary underline">support@parkingspace.com</a></p>
-              <p className="flex items-center gap-1">
-                <Phone className="h-3.5 w-3.5" /> +91 XXXXX XXXXX
-              </p>
-            </CardContent>
-          </Card>
+          {/* Contact & Response Time */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center gap-3">
+                <Mail className="h-5 w-5 text-primary shrink-0" />
+                <CardTitle className="text-base">Contact Us</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 text-sm text-muted-foreground space-y-1">
+                <p>Email: <a href="mailto:support@parkingspace.com" className="text-primary underline">support@parkingspace.com</a></p>
+                <p className="flex items-center gap-1">
+                  <Phone className="h-3.5 w-3.5" /> +91 XXXXX XXXXX
+                </p>
+              </CardContent>
+            </Card>
 
-          {/* Response Time */}
-          <Card>
-            <CardHeader className="pb-2 flex flex-row items-center gap-3">
-              <Clock className="h-5 w-5 text-primary shrink-0" />
-              <CardTitle className="text-base">Response Time</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0 text-sm text-muted-foreground">
-              <p>We typically reply within 24 hours.</p>
-            </CardContent>
-          </Card>
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center gap-3">
+                <Clock className="h-5 w-5 text-primary shrink-0" />
+                <CardTitle className="text-base">Response Time</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 text-sm text-muted-foreground">
+                <p>We typically reply within 24 hours.</p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         <p className="text-xs text-muted-foreground mt-6 text-center">
