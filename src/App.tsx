@@ -21,6 +21,9 @@ import HowItWorks from "./pages/HowItWorks";
 import About from "./pages/About";
 import ParkingDetail from "./pages/ParkingDetail";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import Help from "./pages/Help";
 
 const queryClient = new QueryClient();
 
