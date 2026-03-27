@@ -38,7 +38,7 @@ export const LocationPickerMap = ({
   const { isLoaded, loadError } = useJsApiLoader({
     id: "google-map-script",
     googleMapsApiKey: apiKey || "",
-    libraries: ["places"],
+    libraries: GOOGLE_MAPS_LIBRARIES,
   });
 
   const onLoad = useCallback((map: google.maps.Map) => {
