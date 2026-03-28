@@ -157,6 +157,7 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
   const [warningMessage, setWarningMessage] = useState("");
   const [warningSeverity, setWarningSeverity] = useState<'low' | 'medium' | 'high'>('low');
   const [processingAction, setProcessingAction] = useState(false);
+  const [clearingPending, setClearingPending] = useState(false);
   const [newSpace, setNewSpace] = useState({
     name: "",
     address: "",
