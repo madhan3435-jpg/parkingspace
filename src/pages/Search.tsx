@@ -1,12 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search as SearchIcon, MapPin, Car, Navigation, LogIn, UserPlus } from "lucide-react";
+import { Search as SearchIcon, MapPin, Car, Navigation, LogIn, UserPlus, SlidersHorizontal } from "lucide-react";
 import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
@@ -62,7 +61,7 @@ const Search = () => {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const cityParam = searchParams.get("city");
-  
+
   const [searchQuery, setSearchQuery] = useState("");
   const [cities, setCities] = useState<City[]>([]);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
@@ -82,331 +81,195 @@ const Search = () => {
   } | null>(null);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
 
-  // Show auth popup for non-logged-in users after a short delay
   useEffect(() => {
     if (!user) {
-      const timer = setTimeout(() => {
-        setShowAuthDialog(true);
-      }, 2000); // Show after 2 seconds
+      const timer = setTimeout(() => setShowAuthDialog(true), 2000);
       return () => clearTimeout(timer);
     }
   }, [user]);
 
-  useEffect(() => {
-    fetchCities();
-  }, []);
+  useEffect(() => { fetchCities(); }, []);
 
-  // Default to Hyderabad or use URL param
   useEffect(() => {
     if (cities.length > 0) {
       if (cityParam) {
-        const matchingCity = cities.find(
-          (c) => c.name.toLowerCase() === cityParam.toLowerCase()
-        );
-        if (matchingCity) {
-          setSelectedCity(matchingCity.id);
-          return;
-        }
+        const match = cities.find(c => c.name.toLowerCase() === cityParam.toLowerCase());
+        if (match) { setSelectedCity(match.id); return; }
       }
-      // Default to Hyderabad
-      const hyderabad = cities.find(
-        (c) => c.name.toLowerCase() === "hyderabad"
-      );
-      if (hyderabad && !selectedCity) {
-        setSelectedCity(hyderabad.id);
-      }
+      const hyd = cities.find(c => c.name.toLowerCase() === "hyderabad");
+      if (hyd && !selectedCity) setSelectedCity(hyd.id);
     }
   }, [cityParam, cities]);
 
-  useEffect(() => {
-    fetchParkingSpaces();
-  }, [selectedCity, filters, useNearby, userLocation]);
+  useEffect(() => { fetchParkingSpaces(); }, [selectedCity, filters, useNearby, userLocation]);
 
-  const handleNearbyClick = () => {
-    if (useNearby) {
-      // Turn off nearby mode
-      setUseNearby(false);
-      setUserLocation(null);
-      return;
-    }
-
+  const handleNearbyClick = useCallback(() => {
+    if (useNearby) { setUseNearby(false); setUserLocation(null); return; }
     setLocationLoading(true);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          });
-          setUseNearby(true);
-          setSelectedCity(null); // Clear city selection when using nearby
-          setLocationLoading(false);
-        },
-        (error) => {
-          console.error("Error getting location:", error);
-          setLocationLoading(false);
-          alert("Unable to get your location. Please enable location access.");
-        },
+        (pos) => { setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setUseNearby(true); setSelectedCity(null); setLocationLoading(false); },
+        () => { setLocationLoading(false); alert("Unable to get your location."); },
         { enableHighAccuracy: true, timeout: 10000 }
       );
-    } else {
-      setLocationLoading(false);
-      alert("Geolocation is not supported by your browser.");
-    }
-  };
+    } else { setLocationLoading(false); }
+  }, [useNearby]);
 
   const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
-    const R = 6371; // Radius of the earth in km
+    const R = 6371;
     const dLat = (lat2 - lat1) * (Math.PI / 180);
     const dLon = (lon2 - lon1) * (Math.PI / 180);
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * (Math.PI / 180)) *
-        Math.cos(lat2 * (Math.PI / 180)) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; // Distance in km
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   };
 
   const fetchCities = async () => {
-    const { data, error } = await supabase
-      .from("cities")
-      .select("*")
-      .eq("is_active", true)
-      .order("name");
-
-    if (!error && data) {
-      setCities(data);
-    }
+    const { data } = await supabase.from("cities").select("*").eq("is_active", true).order("name");
+    if (data) setCities(data);
   };
 
   const fetchParkingSpaces = async () => {
     setLoading(true);
-    let query = supabase
-      .from("parking_spaces")
-      .select(`
-        *,
-        cities (id, name, state)
-      `)
-      .eq("status", "approved")
-      .eq("is_available", true);
-
-    if (selectedCity) {
-      query = query.eq("city_id", selectedCity);
-    }
-
-    if (searchQuery) {
-      query = query.or(`name.ilike.%${searchQuery}%,address.ilike.%${searchQuery}%`);
-    }
-
-    // Apply parking type filters
-    if (filters.parkingTypes.length > 0) {
-      query = query.in("parking_type", filters.parkingTypes as ("paid" | "free" | "government" | "mall")[]);
-    }
-
-    // Apply price range filter
-    query = query.gte("hourly_rate", filters.priceRange[0]);
-    query = query.lte("hourly_rate", filters.priceRange[1]);
-
-    // Apply availability filter
-    if (filters.onlyAvailable) {
-      query = query.gt("available_slots", 0);
-    }
-
-    // Apply amenity filters
-    if (filters.amenities.includes("covered")) {
-      query = query.eq("is_covered", true);
-    }
-    if (filters.amenities.includes("cctv")) {
-      query = query.eq("has_cctv", true);
-    }
-    if (filters.amenities.includes("ev_charging")) {
-      query = query.eq("has_ev_charging", true);
-    }
-
-    const { data, error } = await query.order("available_slots", { ascending: false });
-
-    if (!error && data) {
+    let query = supabase.from("parking_spaces").select(`*, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
+    if (selectedCity) query = query.eq("city_id", selectedCity);
+    if (searchQuery) query = query.or(`name.ilike.%${searchQuery}%,address.ilike.%${searchQuery}%`);
+    if (filters.parkingTypes.length > 0) query = query.in("parking_type", filters.parkingTypes as any);
+    query = query.gte("hourly_rate", filters.priceRange[0]).lte("hourly_rate", filters.priceRange[1]);
+    if (filters.onlyAvailable) query = query.gt("available_slots", 0);
+    if (filters.amenities.includes("covered")) query = query.eq("is_covered", true);
+    if (filters.amenities.includes("cctv")) query = query.eq("has_cctv", true);
+    if (filters.amenities.includes("ev_charging")) query = query.eq("has_ev_charging", true);
+    const { data } = await query.order("available_slots", { ascending: false });
+    if (data) {
       let spaces = data as ParkingSpace[];
-      
-      // If using nearby, sort by distance and filter within 10km
       if (useNearby && userLocation) {
-        spaces = spaces
-          .map((space) => ({
-            ...space,
-            distance: calculateDistance(
-              userLocation.lat,
-              userLocation.lng,
-              space.latitude,
-              space.longitude
-            ),
-          }))
-          .filter((space) => space.latitude !== 0 && space.longitude !== 0) // Filter out spaces without valid coordinates
+        spaces = spaces.map(s => ({ ...s, distance: calculateDistance(userLocation.lat, userLocation.lng, s.latitude, s.longitude) }))
+          .filter(s => s.latitude !== 0 && s.longitude !== 0)
           .sort((a, b) => (a.distance || 0) - (b.distance || 0));
       }
-      
       setParkingSpaces(spaces);
     }
     setLoading(false);
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchParkingSpaces();
-  };
+  const handleSearch = (e: React.FormEvent) => { e.preventDefault(); fetchParkingSpaces(); };
 
   const handleRemoveFilter = (type: string, value?: string) => {
-    const newFilters = { ...filters };
-    
-    switch (type) {
-      case "parkingType":
-        newFilters.parkingTypes = newFilters.parkingTypes.filter((t) => t !== value);
-        break;
-      case "amenity":
-        newFilters.amenities = newFilters.amenities.filter((a) => a !== value);
-        break;
-      case "available":
-        newFilters.onlyAvailable = false;
-        break;
-      case "price":
-        newFilters.priceRange = [0, 500];
-        break;
-    }
-    
-    setFilters(newFilters);
+    const nf = { ...filters };
+    if (type === "parkingType") nf.parkingTypes = nf.parkingTypes.filter(t => t !== value);
+    else if (type === "amenity") nf.amenities = nf.amenities.filter(a => a !== value);
+    else if (type === "available") nf.onlyAvailable = false;
+    else if (type === "price") nf.priceRange = [0, 500];
+    setFilters(nf);
   };
 
   const openGoogleMapsNavigation = (lat: number, lng: number, name: string) => {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${encodeURIComponent(name)}`;
-    window.open(url, "_blank");
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${encodeURIComponent(name)}`, "_blank");
   };
 
   const handleCallOwner = (phone: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!user) {
-      window.location.href = "/login";
-      return;
-    }
-    // Validate phone before initiating call
-    if (phone && /^(\+91)?[6-9]\d{9}$/.test(phone.replace(/\s/g, ""))) {
-      window.location.href = `tel:${encodeURIComponent(phone)}`;
-    }
+    e.preventDefault(); e.stopPropagation();
+    if (!user) { window.location.href = "/login"; return; }
+    if (phone && /^(\+91)?[6-9]\d{9}$/.test(phone.replace(/\s/g, ""))) window.location.href = `tel:${encodeURIComponent(phone)}`;
   };
 
   const handleChatOwner = (space: ParkingSpace, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!user) {
-      window.location.href = "/login";
-      return;
-    }
-    setChatDialog({
-      open: true,
-      receiverId: space.owner_id,
-      receiverName: "Owner",
-      parkingSpaceId: space.id,
-      parkingSpaceName: space.name,
-    });
+    e.preventDefault(); e.stopPropagation();
+    if (!user) { window.location.href = "/login"; return; }
+    setChatDialog({ open: true, receiverId: space.owner_id, receiverName: "Owner", parkingSpaceId: space.id, parkingSpaceName: space.name });
   };
+
+  const selectedCityName = cities.find(c => c.id === selectedCity)?.name || "Location";
 
   return (
     <MainLayout hideFooter>
-      <div className="flex flex-col h-[calc(100vh-4rem)]">
-        {/* Search Header */}
-        <div className="bg-card border-b p-4">
-          <form onSubmit={handleSearch} className="container">
-            <div className="flex flex-col sm:flex-row gap-3">
-              {/* Nearby Button */}
+      <div className="flex flex-col h-[calc(100vh-4rem)] bg-muted/30">
+        {/* Unified Search Bar — Google Maps style */}
+        <div className="bg-background shadow-sm z-10">
+          <form onSubmit={handleSearch} className="container py-3 px-4">
+            <div className="flex items-center gap-2">
+              {/* Nearby pill */}
               <Button
                 type="button"
                 variant={useNearby ? "default" : "outline"}
+                size="sm"
                 onClick={handleNearbyClick}
                 disabled={locationLoading}
-                className="flex-shrink-0"
+                className="rounded-full h-9 px-3 flex-shrink-0 text-xs font-medium"
               >
                 {locationLoading ? (
-                  <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
+                  <div className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  <Navigation className="h-4 w-4 mr-2" />
+                  <Navigation className="h-3.5 w-3.5" />
                 )}
-                Nearby
+                <span className="ml-1.5 hidden sm:inline">Nearby</span>
               </Button>
 
-              {/* City Selector */}
+              {/* City selector pill */}
               <select
                 value={useNearby ? "" : (selectedCity || "")}
-                onChange={(e) => {
-                  setUseNearby(false);
-                  setUserLocation(null);
-                  setSelectedCity(e.target.value || null);
-                }}
-                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                onChange={(e) => { setUseNearby(false); setUserLocation(null); setSelectedCity(e.target.value || null); }}
+                className="h-9 rounded-full border border-input bg-background px-3 text-xs font-medium ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring appearance-none cursor-pointer max-w-[120px]"
                 disabled={useNearby}
               >
                 <option value="">All Cities</option>
-                {cities.map((city) => (
-                  <option key={city.id} value={city.id}>
-                    {city.name}
-                  </option>
-                ))}
+                {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
 
-              {/* Search Input */}
-              <div className="relative flex-1">
+              {/* Search input */}
+              <div className="relative flex-1 min-w-0">
                 <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by location, landmark, or area..."
+                  placeholder={`Search in ${useNearby ? "nearby" : selectedCityName}...`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-9 h-9 rounded-full border-input text-sm"
                 />
               </div>
 
-              <Button type="submit" disabled={loading}>
-                <SearchIcon className="mr-2 h-4 w-4" />
-                Search
+              {/* Search button */}
+              <Button type="submit" size="sm" disabled={loading} className="rounded-full h-9 px-4 flex-shrink-0">
+                <SearchIcon className="h-4 w-4" />
               </Button>
 
+              {/* Filter button */}
               <SearchFilters
                 filters={filters}
                 onFiltersChange={setFilters}
                 onClearFilters={() => setFilters(defaultFilters)}
               />
             </div>
-            
-            {/* Active Filters */}
+
             <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} />
           </form>
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 grid lg:grid-cols-2">
-          {/* Results List */}
-          <div className="overflow-y-auto p-4 border-r">
-            <div className="space-y-4">
+        <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
+          {/* Results — scrollable */}
+          <div className="overflow-y-auto overscroll-contain">
+            <div className="p-4 space-y-3">
               {loading ? (
-                <div className="text-center py-12">
-                  <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                  <p className="text-muted-foreground">Searching parking spots...</p>
+                <div className="flex flex-col items-center justify-center py-16">
+                  <div className="h-8 w-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-3" />
+                  <p className="text-sm text-muted-foreground">Finding spots...</p>
                 </div>
               ) : parkingSpaces.length === 0 ? (
-                <div className="text-center py-12">
-                  <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
-                  <h3 className="font-semibold mb-2">No Parking Spots Found</h3>
-                  <p className="text-muted-foreground text-sm mb-4">
-                    {selectedCity
-                      ? "Try searching a different area or adjusting filters"
-                      : "Select a city to see available parking spots"}
+                <div className="flex flex-col items-center justify-center py-16">
+                  <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
+                    <MapPin className="h-7 w-7 text-muted-foreground/50" />
+                  </div>
+                  <h3 className="font-semibold text-base mb-1">No spots found</h3>
+                  <p className="text-sm text-muted-foreground text-center max-w-[240px]">
+                    {selectedCity ? "Try a different area or adjust filters" : "Select a city to see parking spots"}
                   </p>
                 </div>
               ) : (
                 <>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Found {parkingSpaces.length} parking spot{parkingSpaces.length !== 1 ? "s" : ""}
+                  <p className="text-xs text-muted-foreground font-medium px-1">
+                    {parkingSpaces.length} spot{parkingSpaces.length !== 1 ? "s" : ""} found
                   </p>
-                  {parkingSpaces.map((space) => (
+                  {parkingSpaces.map(space => (
                     <ParkingSpaceCard
                       key={space.id}
                       space={space}
@@ -416,11 +279,7 @@ const Search = () => {
                       onMouseLeave={() => setSelectedSpaceId(null)}
                       onCallOwner={(phone, e) => handleCallOwner(phone, e)}
                       onChatOwner={(e) => handleChatOwner(space, e)}
-                      onNavigate={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        openGoogleMapsNavigation(space.latitude, space.longitude, space.name);
-                      }}
+                      onNavigate={(e) => { e.preventDefault(); e.stopPropagation(); openGoogleMapsNavigation(space.latitude, space.longitude, space.name); }}
                     />
                   ))}
                 </>
@@ -428,62 +287,36 @@ const Search = () => {
             </div>
           </div>
 
-          {/* Map View */}
+          {/* Map — fixed */}
           <div className="hidden lg:block">
-            <MapView
-              parkingSpaces={parkingSpaces}
-              selectedSpaceId={selectedSpaceId}
-              onMarkerClick={setSelectedSpaceId}
-            />
+            <MapView parkingSpaces={parkingSpaces} selectedSpaceId={selectedSpaceId} onMarkerClick={setSelectedSpaceId} />
           </div>
         </div>
       </div>
 
-      {/* Chat Dialog */}
       {chatDialog && (
-        <ChatDialog
-          open={chatDialog.open}
-          onOpenChange={(open) => !open && setChatDialog(null)}
-          receiverId={chatDialog.receiverId}
-          receiverName={chatDialog.receiverName}
-          parkingSpaceId={chatDialog.parkingSpaceId}
-          parkingSpaceName={chatDialog.parkingSpaceName}
-        />
+        <ChatDialog open={chatDialog.open} onOpenChange={(open) => !open && setChatDialog(null)} receiverId={chatDialog.receiverId} receiverName={chatDialog.receiverName} parkingSpaceId={chatDialog.parkingSpaceId} parkingSpaceName={chatDialog.parkingSpaceName} />
       )}
-      {/* Auth Prompt Dialog */}
+
       <Dialog open={showAuthDialog && !user} onOpenChange={setShowAuthDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-sm rounded-2xl">
           <DialogHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center shadow-md">
-                <Car className="h-7 w-7 text-primary-foreground" />
+            <div className="flex justify-center mb-3">
+              <div className="h-12 w-12 bg-primary rounded-2xl flex items-center justify-center">
+                <Car className="h-6 w-6 text-primary-foreground" />
               </div>
             </div>
-            <DialogTitle className="text-xl font-bold text-center">
-              Welcome to ParkingSpace
-            </DialogTitle>
-            <DialogDescription className="text-center pt-2">
-              Sign in to access full details, contact owners, and book parking spots instantly.
-            </DialogDescription>
+            <DialogTitle className="text-lg font-bold text-center">Welcome to ParkingSpace</DialogTitle>
+            <DialogDescription className="text-center text-sm">Sign in to book spots and contact owners.</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-3 mt-4">
-            <Button asChild className="h-12 font-semibold">
-              <Link to="/login">
-                <LogIn className="mr-2 h-4 w-4" />
-                Sign In
-              </Link>
+          <div className="flex flex-col gap-2.5 mt-3">
+            <Button asChild className="h-11 font-semibold rounded-xl">
+              <Link to="/login"><LogIn className="mr-2 h-4 w-4" />Sign In</Link>
             </Button>
-            <Button variant="outline" asChild className="h-12 font-semibold">
-              <Link to="/signup">
-                <UserPlus className="mr-2 h-4 w-4" />
-                Create Account
-              </Link>
+            <Button variant="outline" asChild className="h-11 font-semibold rounded-xl">
+              <Link to="/signup"><UserPlus className="mr-2 h-4 w-4" />Create Account</Link>
             </Button>
-            <Button 
-              variant="ghost" 
-              onClick={() => setShowAuthDialog(false)}
-              className="text-muted-foreground"
-            >
+            <Button variant="ghost" onClick={() => setShowAuthDialog(false)} className="text-muted-foreground text-sm">
               Continue Browsing
             </Button>
           </div>
