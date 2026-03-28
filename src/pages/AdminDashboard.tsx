@@ -901,10 +901,15 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                   <CardTitle className="text-foreground text-base sm:text-lg">All Parking Spaces</CardTitle>
                   <CardDescription className="text-muted-foreground text-sm">Manage and approve listings</CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">
                     {stats.pendingSpaces} pending
                   </Badge>
+                  {stats.pendingSpaces > 0 && (
+                    <Button size="sm" variant="destructive" onClick={clearAllPendingSpaces} disabled={clearingPending}>
+                      {clearingPending ? "Clearing..." : "Reject All Pending"}
+                    </Button>
+                  )}
                   <Button size="sm" onClick={() => setShowAddSpaceDialog(true)}>
                     <Plus className="h-4 w-4 sm:mr-2" />
                     <span className="hidden sm:inline">Add New Place</span>
