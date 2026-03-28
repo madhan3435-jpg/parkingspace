@@ -157,6 +157,7 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
   const [warningMessage, setWarningMessage] = useState("");
   const [warningSeverity, setWarningSeverity] = useState<'low' | 'medium' | 'high'>('low');
   const [processingAction, setProcessingAction] = useState(false);
+  const [clearingPending, setClearingPending] = useState(false);
   const [newSpace, setNewSpace] = useState({
     name: "",
     address: "",
@@ -253,24 +254,32 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
     setLoading(false);
   };
   const updateSpaceStatus = async (spaceId: string, status: "approved" | "rejected") => {
-    const {
-      error
-    } = await supabase.from("parking_spaces").update({
-      status
-    }).eq("id", spaceId);
+    setProcessingAction(true);
+    const { error } = await supabase.from("parking_spaces").update({ status }).eq("id", spaceId);
+    setProcessingAction(false);
     if (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update space status",
-        variant: "destructive"
-      });
+      console.error("updateSpaceStatus error:", error);
+      toast({ title: "Error", description: "Failed to update space status", variant: "destructive" });
     } else {
-      toast({
-        title: "Success",
-        description: `Space ${status} successfully`
-      });
+      toast({ title: "Success", description: `Space ${status} successfully` });
       fetchAllData();
       setShowSpaceDialog(false);
+    }
+  };
+
+  const clearAllPendingSpaces = async () => {
+    setClearingPending(true);
+    const { error } = await supabase
+      .from("parking_spaces")
+      .update({ status: "rejected" as any })
+      .eq("status", "pending");
+    setClearingPending(false);
+    if (error) {
+      console.error("clearAllPending error:", error);
+      toast({ title: "Error", description: "Failed to clear pending spaces", variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "All pending spaces rejected" });
+      fetchAllData();
     }
   };
   const addCity = async () => {
@@ -892,10 +901,15 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                   <CardTitle className="text-foreground text-base sm:text-lg">All Parking Spaces</CardTitle>
                   <CardDescription className="text-muted-foreground text-sm">Manage and approve listings</CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">
                     {stats.pendingSpaces} pending
                   </Badge>
+                  {stats.pendingSpaces > 0 && (
+                    <Button size="sm" variant="destructive" onClick={clearAllPendingSpaces} disabled={clearingPending}>
+                      {clearingPending ? "Clearing..." : "Reject All Pending"}
+                    </Button>
+                  )}
                   <Button size="sm" onClick={() => setShowAddSpaceDialog(true)}>
                     <Plus className="h-4 w-4 sm:mr-2" />
                     <span className="hidden sm:inline">Add New Place</span>
@@ -906,33 +920,33 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-slate-800">
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Name</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden md:table-cell">Owner</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Type</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Rate</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Status</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">Created</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Actions</TableHead>
+                      <TableRow className="border-border">
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Name</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Owner</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Type</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Rate</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Created</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {parkingSpaces.map(space => <TableRow key={space.id} className="border-slate-800 hover:bg-slate-800/50">
-                          <TableCell className="font-medium text-slate-200 text-xs sm:text-sm max-w-[120px] truncate">{space.name}</TableCell>
-                          <TableCell className="text-slate-300 text-xs sm:text-sm hidden md:table-cell">{getOwnerName(space.owner_id)}</TableCell>
+                      {parkingSpaces.map(space => <TableRow key={space.id} className="border-border hover:bg-muted/50">
+                          <TableCell className="font-medium text-foreground text-xs sm:text-sm max-w-[120px] truncate">{space.name}</TableCell>
+                          <TableCell className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">{getOwnerName(space.owner_id)}</TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="capitalize text-slate-300 text-[10px] sm:text-xs">
+                            <Badge variant="outline" className="capitalize text-muted-foreground text-[10px] sm:text-xs">
                               {space.parking_type || 'paid'}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-slate-300 text-xs sm:text-sm">₹{space.hourly_rate}</TableCell>
+                          <TableCell className="text-muted-foreground text-xs sm:text-sm">₹{space.hourly_rate}</TableCell>
                           <TableCell>{getStatusBadge(space.status)}</TableCell>
-                          <TableCell className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">
+                          <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">
                             {new Date(space.created_at).toLocaleDateString()}
                           </TableCell>
                           <TableCell>
                             <div className="flex gap-1 sm:gap-2">
-                              <Button size="sm" variant="outline" className="border-slate-700 h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => {
+                              <Button size="sm" variant="outline" className="border-border h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => {
                             setSelectedSpace(space);
                             setShowSpaceDialog(true);
                           }}>
@@ -958,34 +972,34 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
           {/* Users Tab */}
           <TabsContent value="users">
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-card border-border">
               <CardHeader>
-                <CardTitle className="text-slate-100 text-base sm:text-lg">All Users</CardTitle>
-                <CardDescription className="text-slate-400 text-sm">Manage users - block, warn, or delete</CardDescription>
+                <CardTitle className="text-foreground text-base sm:text-lg">All Users</CardTitle>
+                <CardDescription className="text-muted-foreground text-sm">Manage users - block, warn, or delete</CardDescription>
               </CardHeader>
               <CardContent className="p-0 sm:p-6">
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-slate-800">
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Name</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden sm:table-cell">Email</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">Phone</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Role</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Status</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden md:table-cell">Warns</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">Joined</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Actions</TableHead>
+                      <TableRow className="border-border">
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Name</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell">Email</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Phone</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Role</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Warns</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Joined</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {profiles.map(profile => {
                       const warningsCount = getUserWarningsCount(profile.user_id);
                       const isAdmin = getUserRole(profile.user_id) === 'admin';
-                      return <TableRow key={profile.id} className="border-slate-800 hover:bg-slate-800/50">
-                            <TableCell className="font-medium text-slate-200 text-xs sm:text-sm max-w-[100px] truncate">{profile.full_name || "N/A"}</TableCell>
-                            <TableCell className="text-slate-300 text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
-                            <TableCell className="text-slate-300 text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
+                      return <TableRow key={profile.id} className="border-border hover:bg-muted/50">
+                            <TableCell className="font-medium text-foreground text-xs sm:text-sm max-w-[100px] truncate">{profile.full_name || "N/A"}</TableCell>
+                            <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
+                            <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
                             <TableCell>
                               <Badge className={`capitalize text-[10px] sm:text-xs ${isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
                                 {getUserRole(profile.user_id)}
@@ -1007,9 +1021,9 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                           }}>
                                   <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                                   {warningsCount}
-                                </Button> : <span className="text-slate-500 text-xs">0</span>}
+                                </Button> : <span className="text-muted-foreground text-xs">0</span>}
                             </TableCell>
-                            <TableCell className="text-slate-400 text-xs hidden lg:table-cell">
+                            <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">
                               {new Date(profile.created_at).toLocaleDateString()}
                             </TableCell>
                             <TableCell>
@@ -1065,38 +1079,38 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
           {/* Bookings Tab */}
           <TabsContent value="bookings">
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-card border-border">
               <CardHeader>
-                <CardTitle className="text-slate-100 text-base sm:text-lg">All Bookings</CardTitle>
-                <CardDescription className="text-slate-400 text-sm">View all parking bookings</CardDescription>
+                <CardTitle className="text-foreground text-base sm:text-lg">All Bookings</CardTitle>
+                <CardDescription className="text-muted-foreground text-sm">View all parking bookings</CardDescription>
               </CardHeader>
               <CardContent className="p-0 sm:p-6">
-                {bookings.length === 0 ? <p className="text-slate-500 text-center py-8">No bookings yet</p> : 
+                {bookings.length === 0 ? <p className="text-muted-foreground text-center py-8">No bookings yet</p> : 
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-slate-800">
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">ID</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden sm:table-cell">User</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Start</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden md:table-cell">End</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Amt</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Status</TableHead>
+                      <TableRow className="border-border">
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">ID</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell">User</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Start</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">End</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Amt</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {bookings.map(booking => <TableRow key={booking.id} className="border-slate-800 hover:bg-slate-800/50">
-                          <TableCell className="font-mono text-[10px] sm:text-xs text-slate-300">
+                      {bookings.map(booking => <TableRow key={booking.id} className="border-border hover:bg-muted/50">
+                          <TableCell className="font-mono text-[10px] sm:text-xs text-muted-foreground">
                             {booking.id.slice(0, 6)}..
                           </TableCell>
-                          <TableCell className="text-slate-300 text-xs sm:text-sm hidden sm:table-cell max-w-[120px] truncate">{getUserName(booking.user_id)}</TableCell>
-                          <TableCell className="text-slate-300 text-[10px] sm:text-xs">
+                          <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[120px] truncate">{getUserName(booking.user_id)}</TableCell>
+                          <TableCell className="text-muted-foreground text-[10px] sm:text-xs">
                             {new Date(booking.start_time).toLocaleDateString()}
                           </TableCell>
-                          <TableCell className="text-slate-300 text-[10px] sm:text-xs hidden md:table-cell">
+                          <TableCell className="text-muted-foreground text-[10px] sm:text-xs hidden md:table-cell">
                             {new Date(booking.end_time).toLocaleDateString()}
                           </TableCell>
-                          <TableCell className="text-slate-300 text-xs sm:text-sm">₹{booking.total_amount}</TableCell>
+                          <TableCell className="text-muted-foreground text-xs sm:text-sm">₹{booking.total_amount}</TableCell>
                           <TableCell>{getStatusBadge(booking.status)}</TableCell>
                         </TableRow>)}
                     </TableBody>
@@ -1108,13 +1122,13 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
           {/* Map View Tab */}
           <TabsContent value="locations">
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-card border-border">
               <CardHeader>
-                <CardTitle className="text-slate-100 flex items-center gap-2">
+                <CardTitle className="text-foreground flex items-center gap-2">
                   <MapPin className="h-5 w-5 text-emerald-400" />
                   All Parking Locations
                 </CardTitle>
-                <CardDescription className="text-slate-400">
+                <CardDescription className="text-muted-foreground">
                   {parkingSpaces.length} locations registered by owners
                 </CardDescription>
               </CardHeader>
@@ -1123,7 +1137,7 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                 
                 {/* Location List */}
                 <div className="mt-6">
-                  <h4 className="font-semibold mb-4 text-slate-200">Locations Added by Owners</h4>
+                  <h4 className="font-semibold mb-4 text-foreground">Locations Added by Owners</h4>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {parkingSpaces.slice(0, 9).map(space => (
                       <ParkingSpaceCard
@@ -1150,14 +1164,14 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
           {/* Cities Tab */}
           <TabsContent value="cities">
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-card border-border">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
                 <div>
-                  <CardTitle className="text-slate-100 flex items-center gap-2 text-base sm:text-lg">
+                  <CardTitle className="text-foreground flex items-center gap-2 text-base sm:text-lg">
                     <Home className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400" />
                     Cities Management
                   </CardTitle>
-                  <CardDescription className="text-slate-400 text-sm">
+                  <CardDescription className="text-muted-foreground text-sm">
                     Manage available cities
                   </CardDescription>
                 </div>
@@ -1170,37 +1184,37 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-slate-800">
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">City</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden sm:table-cell">State</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Status</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden md:table-cell">Spaces</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm hidden lg:table-cell">Added</TableHead>
-                        <TableHead className="text-slate-400 text-xs sm:text-sm">Actions</TableHead>
+                      <TableRow className="border-border">
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">City</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell">State</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Spaces</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Added</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {cities.map(city => {
                         const spacesInCity = parkingSpaces.filter(s => s.city_id === city.id).length;
                         return (
-                          <TableRow key={city.id} className="border-slate-800">
-                            <TableCell className="font-medium text-slate-200 text-xs sm:text-sm">
+                          <TableRow key={city.id} className="border-border">
+                            <TableCell className="font-medium text-foreground text-xs sm:text-sm">
                               <div>
                                 {city.name}
-                                <span className="sm:hidden text-slate-400 text-[10px] block">{city.state}</span>
+                                <span className="sm:hidden text-muted-foreground text-[10px] block">{city.state}</span>
                               </div>
                             </TableCell>
-                            <TableCell className="text-slate-300 text-xs sm:text-sm hidden sm:table-cell">{city.state}</TableCell>
+                            <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell">{city.state}</TableCell>
                             <TableCell>
                               <Badge className={`text-[10px] sm:text-xs ${city.is_active 
                                 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                                : "bg-slate-500/10 text-slate-400 border-slate-500/20"
+                                : "bg-slate-500/10 text-muted-foreground border-slate-500/20"
                               }`}>
                                 {city.is_active ? "Active" : "Off"}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-slate-300 text-xs hidden md:table-cell">{spacesInCity}</TableCell>
-                            <TableCell className="text-slate-400 text-xs hidden lg:table-cell">
+                            <TableCell className="text-muted-foreground text-xs hidden md:table-cell">{spacesInCity}</TableCell>
+                            <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">
                               {new Date(city.created_at).toLocaleDateString()}
                             </TableCell>
                             <TableCell>
@@ -1245,7 +1259,7 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                   </Table>
                 </div>
                 {cities.length === 0 && (
-                  <div className="text-center py-8 text-slate-500 text-sm">
+                  <div className="text-center py-8 text-muted-foreground text-sm">
                     No cities added yet. Click "Add City" to get started.
                   </div>
                 )}
@@ -1256,57 +1270,57 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
           {/* Settings Tab */}
           <TabsContent value="settings">
             <div className="grid gap-4 sm:gap-6">
-              <Card className="bg-slate-900/50 border-slate-800">
+              <Card className="bg-card border-border">
                 <CardHeader>
-                  <CardTitle className="text-slate-100 flex items-center gap-2 text-base sm:text-lg">
+                  <CardTitle className="text-foreground flex items-center gap-2 text-base sm:text-lg">
                     <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-400" />
                     Platform Settings
                   </CardTitle>
-                  <CardDescription className="text-slate-400 text-sm">
+                  <CardDescription className="text-muted-foreground text-sm">
                     Configure platform-wide settings
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
                     <div className="space-y-4">
-                      <h3 className="text-sm sm:text-lg font-semibold text-slate-200">General Settings</h3>
+                      <h3 className="text-sm sm:text-lg font-semibold text-foreground">General Settings</h3>
                       <div className="space-y-2 sm:space-y-3">
-                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-muted/50 rounded-lg">
                           <div className="min-w-0 pr-2">
-                            <p className="font-medium text-slate-200 text-xs sm:text-sm">Auto-approve spaces</p>
-                            <p className="text-[10px] sm:text-xs text-slate-400 truncate">Auto approve new listings</p>
+                            <p className="font-medium text-foreground text-xs sm:text-sm">Auto-approve spaces</p>
+                            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Auto approve new listings</p>
                           </div>
-                          <Checkbox className="border-slate-600 shrink-0" />
+                          <Checkbox className="border-border shrink-0" />
                         </div>
-                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-muted/50 rounded-lg">
                           <div className="min-w-0 pr-2">
-                            <p className="font-medium text-slate-200 text-xs sm:text-sm">Phone verification</p>
-                            <p className="text-[10px] sm:text-xs text-slate-400 truncate">Verify before booking</p>
+                            <p className="font-medium text-foreground text-xs sm:text-sm">Phone verification</p>
+                            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Verify before booking</p>
                           </div>
-                          <Checkbox className="border-slate-600 shrink-0" defaultChecked />
+                          <Checkbox className="border-border shrink-0" defaultChecked />
                         </div>
-                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
+                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-muted/50 rounded-lg">
                           <div className="min-w-0 pr-2">
-                            <p className="font-medium text-slate-200 text-xs sm:text-sm">Email notifications</p>
-                            <p className="text-[10px] sm:text-xs text-slate-400 truncate">Send booking emails</p>
+                            <p className="font-medium text-foreground text-xs sm:text-sm">Email notifications</p>
+                            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Send booking emails</p>
                           </div>
-                          <Checkbox className="border-slate-600 shrink-0" defaultChecked />
+                          <Checkbox className="border-border shrink-0" defaultChecked />
                         </div>
                       </div>
                     </div>
                     <div className="space-y-4">
-                      <h3 className="text-sm sm:text-lg font-semibold text-slate-200">Platform Statistics</h3>
+                      <h3 className="text-sm sm:text-lg font-semibold text-foreground">Platform Statistics</h3>
                       <div className="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:gap-3">
-                        <div className="p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
-                          <p className="text-[10px] sm:text-sm text-slate-400">Users</p>
+                        <div className="p-2.5 sm:p-3 bg-muted/50 rounded-lg">
+                          <p className="text-[10px] sm:text-sm text-muted-foreground">Users</p>
                           <p className="text-lg sm:text-2xl font-bold text-emerald-400">{stats.totalUsers}</p>
                         </div>
-                        <div className="p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
-                          <p className="text-[10px] sm:text-sm text-slate-400">Spaces</p>
+                        <div className="p-2.5 sm:p-3 bg-muted/50 rounded-lg">
+                          <p className="text-[10px] sm:text-sm text-muted-foreground">Spaces</p>
                           <p className="text-lg sm:text-2xl font-bold text-blue-400">{parkingSpaces.filter(s => s.status === "approved").length}</p>
                         </div>
-                        <div className="p-2.5 sm:p-3 bg-slate-800/50 rounded-lg">
-                          <p className="text-[10px] sm:text-sm text-slate-400">Bookings</p>
+                        <div className="p-2.5 sm:p-3 bg-muted/50 rounded-lg">
+                          <p className="text-[10px] sm:text-sm text-muted-foreground">Bookings</p>
                           <p className="text-lg sm:text-2xl font-bold text-amber-400">{stats.totalBookings}</p>
                         </div>
                       </div>
@@ -1315,13 +1329,13 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                 </CardContent>
               </Card>
 
-              <Card className="bg-slate-900/50 border-slate-800">
+              <Card className="bg-card border-border">
                 <CardHeader>
-                  <CardTitle className="text-slate-100 flex items-center gap-2 text-base sm:text-lg">
+                  <CardTitle className="text-foreground flex items-center gap-2 text-base sm:text-lg">
                     <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400" />
                     Danger Zone
                   </CardTitle>
-                  <CardDescription className="text-slate-400 text-sm">
+                  <CardDescription className="text-muted-foreground text-sm">
                     Critical administrative actions
                   </CardDescription>
                 </CardHeader>
@@ -1330,7 +1344,7 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 bg-red-500/5 rounded-lg border border-red-500/20">
                       <div>
                         <p className="font-medium text-red-400 text-sm">Clear all pending spaces</p>
-                        <p className="text-xs sm:text-sm text-slate-400">Reject all pending requests</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground">Reject all pending requests</p>
                       </div>
                       <Button variant="destructive" size="sm" className="w-full sm:w-auto" disabled={parkingSpaces.filter(s => s.status === "pending").length === 0}>
                         Clear ({parkingSpaces.filter(s => s.status === "pending").length})
@@ -1348,58 +1362,58 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
         setShowSpaceDialog(open);
         if (!open) setEditLocation(null);
       }}>
-          <DialogContent className="bg-slate-900 border-slate-800 max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="bg-slate-900 border-border max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-slate-100">Parking Space Details</DialogTitle>
-              <DialogDescription className="text-slate-400">Review and edit space information</DialogDescription>
+              <DialogTitle className="text-foreground">Parking Space Details</DialogTitle>
+              <DialogDescription className="text-muted-foreground">Review and edit space information</DialogDescription>
             </DialogHeader>
             {selectedSpace && <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-slate-400">Name</Label>
-                    <p className="font-medium text-slate-200">{selectedSpace.name}</p>
+                    <Label className="text-muted-foreground">Name</Label>
+                    <p className="font-medium text-foreground">{selectedSpace.name}</p>
                   </div>
                   <div>
-                    <Label className="text-slate-400">Owner</Label>
-                    <p className="font-medium text-slate-200">{getOwnerName(selectedSpace.owner_id)}</p>
+                    <Label className="text-muted-foreground">Owner</Label>
+                    <p className="font-medium text-foreground">{getOwnerName(selectedSpace.owner_id)}</p>
                   </div>
                   <div className="col-span-2">
-                    <Label className="text-slate-400">Address</Label>
-                    <p className="font-medium text-slate-200">{editLocation?.address || selectedSpace.address}</p>
+                    <Label className="text-muted-foreground">Address</Label>
+                    <p className="font-medium text-foreground">{editLocation?.address || selectedSpace.address}</p>
                   </div>
                   <div>
-                    <Label className="text-slate-400">Hourly Rate</Label>
-                    <p className="font-medium text-slate-200">₹{selectedSpace.hourly_rate}</p>
+                    <Label className="text-muted-foreground">Hourly Rate</Label>
+                    <p className="font-medium text-foreground">₹{selectedSpace.hourly_rate}</p>
                   </div>
                   <div>
-                    <Label className="text-slate-400">Total Slots</Label>
-                    <p className="font-medium text-slate-200">{selectedSpace.total_slots}</p>
+                    <Label className="text-muted-foreground">Total Slots</Label>
+                    <p className="font-medium text-foreground">{selectedSpace.total_slots}</p>
                   </div>
                   <div>
-                    <Label className="text-slate-400">Type</Label>
-                    <p className="font-medium text-slate-200 capitalize">{selectedSpace.parking_type || 'Paid'}</p>
+                    <Label className="text-muted-foreground">Type</Label>
+                    <p className="font-medium text-foreground capitalize">{selectedSpace.parking_type || 'Paid'}</p>
                   </div>
                   <div>
-                    <Label className="text-slate-400">Status</Label>
+                    <Label className="text-muted-foreground">Status</Label>
                     <div className="mt-1">{getStatusBadge(selectedSpace.status)}</div>
                   </div>
                   <div className="col-span-2">
-                    <Label className="text-slate-400">Coordinates</Label>
-                    <p className="font-medium text-slate-200">
+                    <Label className="text-muted-foreground">Coordinates</Label>
+                    <p className="font-medium text-foreground">
                       {selectedSpace.latitude === 0 && selectedSpace.longitude === 0 ? <span className="text-amber-400">⚠️ No location set - select on map below</span> : `${selectedSpace.latitude.toFixed(6)}, ${selectedSpace.longitude.toFixed(6)}`}
                     </p>
                   </div>
                 </div>
 
                 {/* Location Picker */}
-                <div className="space-y-2 pt-4 border-t border-slate-800">
-                  <Label className="text-slate-300">Update Location</Label>
-                  <p className="text-xs text-slate-500 mb-2">Click on the map to set the correct parking location</p>
+                <div className="space-y-2 pt-4 border-t border-border">
+                  <Label className="text-muted-foreground">Update Location</Label>
+                  <p className="text-xs text-muted-foreground mb-2">Click on the map to set the correct parking location</p>
                   <LocationPickerMap onLocationSelect={handleLocationSelect} initialLat={selectedSpace.latitude !== 0 ? selectedSpace.latitude : undefined} initialLng={selectedSpace.longitude !== 0 ? selectedSpace.longitude : undefined} />
                   {editLocation && <div className="flex items-center justify-between p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
                       <div>
                         <p className="text-sm text-emerald-400">New location selected</p>
-                        <p className="text-xs text-slate-400">{editLocation.address || `${editLocation.lat.toFixed(6)}, ${editLocation.lng.toFixed(6)}`}</p>
+                        <p className="text-xs text-muted-foreground">{editLocation.address || `${editLocation.lat.toFixed(6)}, ${editLocation.lng.toFixed(6)}`}</p>
                       </div>
                       <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600" onClick={saveSpaceLocation} disabled={savingLocation}>
                         {savingLocation ? "Saving..." : "Save Location"}
@@ -1424,29 +1438,29 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
         {/* Add City Dialog */}
         <Dialog open={showCityDialog} onOpenChange={setShowCityDialog}>
-          <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogContent className="bg-slate-900 border-border">
             <DialogHeader>
-              <DialogTitle className="text-slate-100">Add New City</DialogTitle>
-              <DialogDescription className="text-slate-400">Add a new city to the platform</DialogDescription>
+              <DialogTitle className="text-foreground">Add New City</DialogTitle>
+              <DialogDescription className="text-muted-foreground">Add a new city to the platform</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="cityName" className="text-slate-400">City Name</Label>
+                <Label htmlFor="cityName" className="text-muted-foreground">City Name</Label>
                 <Input id="cityName" value={newCity.name} onChange={e => setNewCity({
                 ...newCity,
                 name: e.target.value
-              })} placeholder="e.g., Mumbai" className="bg-slate-800 border-slate-700" />
+              })} placeholder="e.g., Mumbai" className="bg-muted border-border" />
               </div>
               <div>
-                <Label htmlFor="stateName" className="text-slate-400">State</Label>
+                <Label htmlFor="stateName" className="text-muted-foreground">State</Label>
                 <Input id="stateName" value={newCity.state} onChange={e => setNewCity({
                 ...newCity,
                 state: e.target.value
-              })} placeholder="e.g., Maharashtra" className="bg-slate-800 border-slate-700" />
+              })} placeholder="e.g., Maharashtra" className="bg-muted border-border" />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" className="border-slate-700" onClick={() => setShowCityDialog(false)}>
+              <Button variant="outline" className="border-border" onClick={() => setShowCityDialog(false)}>
                 Cancel
               </Button>
               <Button className="bg-emerald-500 hover:bg-emerald-600" onClick={addCity}>Add City</Button>
@@ -1459,72 +1473,72 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
         setShowAddSpaceDialog(open);
         if (!open) resetNewSpaceForm();
       }}>
-          <DialogContent className="bg-slate-900 border-slate-800 max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="bg-slate-900 border-border max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-slate-100">Add New Parking Space</DialogTitle>
-              <DialogDescription className="text-slate-400">Add a new parking location to the platform</DialogDescription>
+              <DialogTitle className="text-foreground">Add New Parking Space</DialogTitle>
+              <DialogDescription className="text-muted-foreground">Add a new parking location to the platform</DialogDescription>
             </DialogHeader>
             <div className="space-y-6">
               {/* Basic Info */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="spaceName" className="text-slate-400">Name *</Label>
+                  <Label htmlFor="spaceName" className="text-muted-foreground">Name *</Label>
                   <Input id="spaceName" value={newSpace.name} onChange={e => setNewSpace({
                   ...newSpace,
                   name: e.target.value
-                })} placeholder="e.g., Central Mall Parking" className="bg-slate-800 border-slate-700" />
+                })} placeholder="e.g., Central Mall Parking" className="bg-muted border-border" />
                 </div>
                 <div>
-                  <Label htmlFor="ownerPhone" className="text-slate-400">Contact Phone</Label>
+                  <Label htmlFor="ownerPhone" className="text-muted-foreground">Contact Phone</Label>
                   <Input id="ownerPhone" value={newSpace.owner_phone} onChange={e => setNewSpace({
                   ...newSpace,
                   owner_phone: e.target.value
-                })} placeholder="e.g., +91 9876543210" className="bg-slate-800 border-slate-700" />
+                })} placeholder="e.g., +91 9876543210" className="bg-muted border-border" />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="spaceAddress" className="text-slate-400">Address *</Label>
+                <Label htmlFor="spaceAddress" className="text-muted-foreground">Address *</Label>
                 <Input id="spaceAddress" value={newSpace.address} onChange={e => setNewSpace({
                 ...newSpace,
                 address: e.target.value
-              })} placeholder="e.g., 123 Main Street, Hyderabad" className="bg-slate-800 border-slate-700" />
+              })} placeholder="e.g., 123 Main Street, Hyderabad" className="bg-muted border-border" />
               </div>
 
               <div>
-                <Label htmlFor="spaceDescription" className="text-slate-400">Description</Label>
+                <Label htmlFor="spaceDescription" className="text-muted-foreground">Description</Label>
                 <Textarea id="spaceDescription" value={newSpace.description} onChange={e => setNewSpace({
                 ...newSpace,
                 description: e.target.value
-              })} placeholder="Brief description of the parking space..." className="bg-slate-800 border-slate-700" rows={3} />
+              })} placeholder="Brief description of the parking space..." className="bg-muted border-border" rows={3} />
               </div>
 
               {/* Dropdowns */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-slate-400">City *</Label>
+                  <Label className="text-muted-foreground">City *</Label>
                   <Select value={newSpace.city_id} onValueChange={value => setNewSpace({
                   ...newSpace,
                   city_id: value
                 })}>
-                    <SelectTrigger className="bg-slate-800 border-slate-700">
+                    <SelectTrigger className="bg-muted border-border">
                       <SelectValue placeholder="Select city" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectContent className="bg-muted border-border">
                       {cities.map(city => <SelectItem key={city.id} value={city.id}>{city.name}, {city.state}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-slate-400">Parking Type</Label>
+                  <Label className="text-muted-foreground">Parking Type</Label>
                   <Select value={newSpace.parking_type} onValueChange={value => setNewSpace({
                   ...newSpace,
                   parking_type: value
                 })}>
-                    <SelectTrigger className="bg-slate-800 border-slate-700">
+                    <SelectTrigger className="bg-muted border-border">
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectContent className="bg-muted border-border">
                       <SelectItem value="paid">Paid</SelectItem>
                       <SelectItem value="free">Free</SelectItem>
                       <SelectItem value="government">Government</SelectItem>
@@ -1541,64 +1555,64 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
               {/* Numbers */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="hourlyRate" className="text-slate-400">Hourly Rate (₹)</Label>
+                  <Label htmlFor="hourlyRate" className="text-muted-foreground">Hourly Rate (₹)</Label>
                   <Input id="hourlyRate" type="number" value={newSpace.hourly_rate} onChange={e => setNewSpace({
                   ...newSpace,
                   hourly_rate: parseFloat(e.target.value) || 0
-                })} placeholder="e.g., 50" className="bg-slate-800 border-slate-700" />
+                })} placeholder="e.g., 50" className="bg-muted border-border" />
                 </div>
                 <div>
-                  <Label htmlFor="totalSlots" className="text-slate-400">Total Slots</Label>
+                  <Label htmlFor="totalSlots" className="text-muted-foreground">Total Slots</Label>
                   <Input id="totalSlots" type="number" value={newSpace.total_slots} onChange={e => setNewSpace({
                   ...newSpace,
                   total_slots: parseInt(e.target.value) || 1
-                })} placeholder="e.g., 50" className="bg-slate-800 border-slate-700" />
+                })} placeholder="e.g., 50" className="bg-muted border-border" />
                 </div>
               </div>
 
               {/* Amenities */}
               <div>
-                <Label className="text-slate-400 mb-3 block">Amenities</Label>
+                <Label className="text-muted-foreground mb-3 block">Amenities</Label>
                 <div className="flex flex-wrap gap-6">
                   <div className="flex items-center gap-2">
                     <Checkbox id="isCovered" checked={newSpace.is_covered} onCheckedChange={checked => setNewSpace({
                     ...newSpace,
                     is_covered: !!checked
                   })} />
-                    <Label htmlFor="isCovered" className="text-slate-300 cursor-pointer">Covered Parking</Label>
+                    <Label htmlFor="isCovered" className="text-muted-foreground cursor-pointer">Covered Parking</Label>
                   </div>
                   <div className="flex items-center gap-2">
                     <Checkbox id="hasCCTV" checked={newSpace.has_cctv} onCheckedChange={checked => setNewSpace({
                     ...newSpace,
                     has_cctv: !!checked
                   })} />
-                    <Label htmlFor="hasCCTV" className="text-slate-300 cursor-pointer">CCTV Surveillance</Label>
+                    <Label htmlFor="hasCCTV" className="text-muted-foreground cursor-pointer">CCTV Surveillance</Label>
                   </div>
                   <div className="flex items-center gap-2">
                     <Checkbox id="hasEV" checked={newSpace.has_ev_charging} onCheckedChange={checked => setNewSpace({
                     ...newSpace,
                     has_ev_charging: !!checked
                   })} />
-                    <Label htmlFor="hasEV" className="text-slate-300 cursor-pointer">EV Charging</Label>
+                    <Label htmlFor="hasEV" className="text-muted-foreground cursor-pointer">EV Charging</Label>
                   </div>
                 </div>
               </div>
 
               {/* Location Picker */}
-              <div className="space-y-2 pt-4 border-t border-slate-800">
-                <Label className="text-slate-300">Select Location on Map *</Label>
-                <p className="text-xs text-slate-500 mb-2">Click on the map to set the parking location</p>
+              <div className="space-y-2 pt-4 border-t border-border">
+                <Label className="text-muted-foreground">Select Location on Map *</Label>
+                <p className="text-xs text-muted-foreground mb-2">Click on the map to set the parking location</p>
                 <LocationPickerMap onLocationSelect={handleNewSpaceLocationSelect} />
                 {newSpace.latitude !== 0 && newSpace.longitude !== 0 && <div className="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
                     <p className="text-sm text-emerald-400">Location selected</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-muted-foreground">
                       {newSpace.latitude.toFixed(6)}, {newSpace.longitude.toFixed(6)}
                     </p>
                   </div>}
               </div>
             </div>
             <DialogFooter className="mt-6">
-              <Button variant="outline" className="border-slate-700" onClick={() => setShowAddSpaceDialog(false)}>
+              <Button variant="outline" className="border-border" onClick={() => setShowAddSpaceDialog(false)}>
                 Cancel
               </Button>
               <Button className="bg-emerald-500 hover:bg-emerald-600" onClick={addParkingSpace} disabled={savingSpace}>
@@ -1610,22 +1624,22 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
         {/* Block User Dialog */}
         <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
-          <AlertDialogContent className="bg-slate-900 border-slate-700">
+          <AlertDialogContent className="bg-slate-900 border-border">
             <AlertDialogHeader>
-              <AlertDialogTitle className="text-slate-100 flex items-center gap-2">
+              <AlertDialogTitle className="text-foreground flex items-center gap-2">
                 <Ban className="h-5 w-5 text-orange-400" />
                 {selectedUser?.is_blocked ? "Unblock User" : "Block User"}
               </AlertDialogTitle>
-              <AlertDialogDescription className="text-slate-400">
+              <AlertDialogDescription className="text-muted-foreground">
                 {selectedUser?.is_blocked ? `Are you sure you want to unblock ${selectedUser?.full_name || selectedUser?.email}?` : `This will prevent ${selectedUser?.full_name || selectedUser?.email} from accessing the platform.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
             {!selectedUser?.is_blocked && <div className="py-4">
-                <Label className="text-slate-400">Reason for blocking (optional)</Label>
-                <Textarea value={blockReason} onChange={e => setBlockReason(e.target.value)} placeholder="Enter reason for blocking this user..." className="mt-2 bg-slate-800 border-slate-700 text-slate-200" />
+                <Label className="text-muted-foreground">Reason for blocking (optional)</Label>
+                <Textarea value={blockReason} onChange={e => setBlockReason(e.target.value)} placeholder="Enter reason for blocking this user..." className="mt-2 bg-muted border-border text-foreground" />
               </div>}
             <AlertDialogFooter>
-              <AlertDialogCancel className="bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">
+              <AlertDialogCancel className="bg-muted border-border text-muted-foreground hover:bg-muted">
                 Cancel
               </AlertDialogCancel>
               <AlertDialogAction onClick={handleBlockUser} disabled={processingAction} className={selectedUser?.is_blocked ? "bg-emerald-500 hover:bg-emerald-600" : "bg-orange-500 hover:bg-orange-600"}>
@@ -1637,24 +1651,24 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
         {/* Warning Dialog */}
         <Dialog open={showWarningDialog} onOpenChange={setShowWarningDialog}>
-          <DialogContent className="bg-slate-900 border-slate-700">
+          <DialogContent className="bg-slate-900 border-border">
             <DialogHeader>
-              <DialogTitle className="text-slate-100 flex items-center gap-2">
+              <DialogTitle className="text-foreground flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-amber-400" />
                 Send Warning to {selectedUser?.full_name || selectedUser?.email}
               </DialogTitle>
-              <DialogDescription className="text-slate-400">
+              <DialogDescription className="text-muted-foreground">
                 This warning will be recorded and visible to the user.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <Label className="text-slate-400">Severity</Label>
+                <Label className="text-muted-foreground">Severity</Label>
                 <Select value={warningSeverity} onValueChange={v => setWarningSeverity(v as 'low' | 'medium' | 'high')}>
-                  <SelectTrigger className="mt-2 bg-slate-800 border-slate-700 text-slate-200">
+                  <SelectTrigger className="mt-2 bg-muted border-border text-foreground">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-muted border-border">
                     <SelectItem value="low">Low - Minor Issue</SelectItem>
                     <SelectItem value="medium">Medium - Needs Attention</SelectItem>
                     <SelectItem value="high">High - Serious Violation</SelectItem>
@@ -1662,12 +1676,12 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
                 </Select>
               </div>
               <div>
-                <Label className="text-slate-400">Warning Message *</Label>
-                <Textarea value={warningMessage} onChange={e => setWarningMessage(e.target.value)} placeholder="Describe the issue or violation..." className="mt-2 bg-slate-800 border-slate-700 text-slate-200 min-h-[100px]" />
+                <Label className="text-muted-foreground">Warning Message *</Label>
+                <Textarea value={warningMessage} onChange={e => setWarningMessage(e.target.value)} placeholder="Describe the issue or violation..." className="mt-2 bg-muted border-border text-foreground min-h-[100px]" />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" className="border-slate-700" onClick={() => setShowWarningDialog(false)}>
+              <Button variant="outline" className="border-border" onClick={() => setShowWarningDialog(false)}>
                 Cancel
               </Button>
               <Button onClick={handleSendWarning} disabled={processingAction || !warningMessage.trim()} className="bg-amber-500 hover:bg-amber-600">
@@ -1679,19 +1693,19 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
         {/* Delete User Dialog */}
         <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <AlertDialogContent className="bg-slate-900 border-slate-700">
+          <AlertDialogContent className="bg-slate-900 border-border">
             <AlertDialogHeader>
-              <AlertDialogTitle className="text-slate-100 flex items-center gap-2">
+              <AlertDialogTitle className="text-foreground flex items-center gap-2">
                 <UserX className="h-5 w-5 text-red-400" />
                 Delete User
               </AlertDialogTitle>
-              <AlertDialogDescription className="text-slate-400">
+              <AlertDialogDescription className="text-muted-foreground">
                 Are you sure you want to permanently delete {selectedUser?.full_name || selectedUser?.email}? 
                 This action cannot be undone and will remove all associated data.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">
+              <AlertDialogCancel className="bg-muted border-border text-muted-foreground hover:bg-muted">
                 Cancel
               </AlertDialogCancel>
               <AlertDialogAction onClick={handleDeleteUser} disabled={processingAction} className="bg-red-500 hover:bg-red-600">
@@ -1703,29 +1717,29 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
         {/* View User Warnings Dialog */}
         <Dialog open={showUserWarningsDialog} onOpenChange={setShowUserWarningsDialog}>
-          <DialogContent className="bg-slate-900 border-slate-700 max-w-lg">
+          <DialogContent className="bg-slate-900 border-border max-w-lg">
             <DialogHeader>
-              <DialogTitle className="text-slate-100 flex items-center gap-2">
+              <DialogTitle className="text-foreground flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-amber-400" />
                 Warnings for {selectedUser?.full_name || selectedUser?.email}
               </DialogTitle>
             </DialogHeader>
             <div className="max-h-[400px] overflow-y-auto space-y-3 py-4">
-              {selectedUser && getUserWarningsList(selectedUser.user_id).map(warning => <div key={warning.id} className="p-3 rounded-lg bg-slate-800 border border-slate-700">
+              {selectedUser && getUserWarningsList(selectedUser.user_id).map(warning => <div key={warning.id} className="p-3 rounded-lg bg-muted border border-border">
                   <div className="flex items-center justify-between mb-2">
                     <Badge className={warning.severity === 'high' ? 'bg-red-500/10 text-red-400 border-red-500/20' : warning.severity === 'medium' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}>
                       {warning.severity.toUpperCase()}
                     </Badge>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-muted-foreground">
                       {new Date(warning.created_at).toLocaleDateString()}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-300">{warning.warning_message}</p>
+                  <p className="text-sm text-muted-foreground">{warning.warning_message}</p>
                 </div>)}
-              {selectedUser && getUserWarningsList(selectedUser.user_id).length === 0 && <p className="text-center text-slate-500 py-4">No warnings found</p>}
+              {selectedUser && getUserWarningsList(selectedUser.user_id).length === 0 && <p className="text-center text-muted-foreground py-4">No warnings found</p>}
             </div>
             <DialogFooter>
-              <Button variant="outline" className="border-slate-700" onClick={() => setShowUserWarningsDialog(false)}>
+              <Button variant="outline" className="border-border" onClick={() => setShowUserWarningsDialog(false)}>
                 Close
               </Button>
             </DialogFooter>
