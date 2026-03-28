@@ -254,24 +254,32 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
     setLoading(false);
   };
   const updateSpaceStatus = async (spaceId: string, status: "approved" | "rejected") => {
-    const {
-      error
-    } = await supabase.from("parking_spaces").update({
-      status
-    }).eq("id", spaceId);
+    setProcessingAction(true);
+    const { error } = await supabase.from("parking_spaces").update({ status }).eq("id", spaceId);
+    setProcessingAction(false);
     if (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update space status",
-        variant: "destructive"
-      });
+      console.error("updateSpaceStatus error:", error);
+      toast({ title: "Error", description: "Failed to update space status", variant: "destructive" });
     } else {
-      toast({
-        title: "Success",
-        description: `Space ${status} successfully`
-      });
+      toast({ title: "Success", description: `Space ${status} successfully` });
       fetchAllData();
       setShowSpaceDialog(false);
+    }
+  };
+
+  const clearAllPendingSpaces = async () => {
+    setClearingPending(true);
+    const { error } = await supabase
+      .from("parking_spaces")
+      .update({ status: "rejected" as any })
+      .eq("status", "pending");
+    setClearingPending(false);
+    if (error) {
+      console.error("clearAllPending error:", error);
+      toast({ title: "Error", description: "Failed to clear pending spaces", variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "All pending spaces rejected" });
+      fetchAllData();
     }
   };
   const addCity = async () => {
