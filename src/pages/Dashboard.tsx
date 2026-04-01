@@ -1,11 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { 
   MapPin, 
   Calendar, 
@@ -21,7 +27,7 @@ import {
   AlertCircle,
   Loader2
 } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
 
 interface Notification {
   id: string;
@@ -30,6 +36,18 @@ interface Notification {
   type: string;
   is_read: boolean;
   created_at: string;
+}
+
+interface BookingDetail {
+  id: string;
+  start_time: string;
+  end_time: string;
+  hours: number;
+  amount: number;
+  total_amount: number;
+  status: string;
+  created_at: string;
+  parking_spaces: { name: string; address: string } | null;
 }
 
 const Dashboard = () => {
