@@ -107,6 +107,7 @@ const Dashboard = () => {
     setBookingLoading(false);
   }, []);
 
+  const fetchNotifications = async () => {
     if (!user) return;
     
     setLoadingNotifications(true);
