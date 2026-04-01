@@ -248,35 +248,40 @@ export const Header = () => {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-lg p-4 animate-fade-in">
-          <nav className="flex flex-col gap-1">
-            <Link to="/search" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Find Parking</Link>
-            <Link to="/about" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>About</Link>
-            <div className="h-px bg-border/50 my-2" />
-            <Link to="/how-it-works" className="text-sm p-3 rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>How It Works</Link>
-            <Link to="/support" className="text-sm p-3 rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>Help & Support</Link>
-            {user ? (
-              <>
-                <div className="h-px bg-border/50 my-2" />
-                <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
-                <Link to={getDashboardLink()} className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link>
-                <Link to="/profile" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
-                <button onClick={() => { handleSignOut(); setMobileMenuOpen(false); }} className="text-sm font-medium p-3 rounded-lg hover:bg-destructive/10 text-left text-destructive transition-colors">
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <div className="flex flex-col gap-2 pt-4 border-t border-border/50 mt-2">
-                <Button variant="outline" size="sm" asChild className="h-10">
-                  <Link to="/login" onClick={() => setMobileMenuOpen(false)}>Sign In</Link>
-                </Button>
-                <Button size="sm" asChild className="h-10 rounded-full">
-                  <Link to="/signup" onClick={() => setMobileMenuOpen(false)}>Get Started</Link>
-                </Button>
-              </div>
-            )}
-          </nav>
-        </div>
+        <>
+          {/* Backdrop */}
+          <div className="md:hidden fixed inset-0 top-16 bg-black/20 z-40" onClick={() => setMobileMenuOpen(false)} />
+          {/* Menu panel — scrolls independently */}
+          <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-50 bg-background/95 backdrop-blur-lg border-t border-border/50 overflow-y-auto overscroll-contain animate-fade-in">
+            <nav className="flex flex-col gap-1 p-4">
+              <Link to="/search" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Find Parking</Link>
+              <Link to="/about" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>About</Link>
+              <div className="h-px bg-border/50 my-2" />
+              <Link to="/how-it-works" className="text-sm p-3 rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>How It Works</Link>
+              <Link to="/support" className="text-sm p-3 rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>Help & Support</Link>
+              {user ? (
+                <>
+                  <div className="h-px bg-border/50 my-2" />
+                  <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
+                  <Link to={getDashboardLink()} className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link>
+                  <Link to="/profile" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
+                  <button onClick={() => { handleSignOut(); setMobileMenuOpen(false); }} className="text-sm font-medium p-3 rounded-lg hover:bg-destructive/10 text-left text-destructive transition-colors">
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <div className="flex flex-col gap-2 pt-4 border-t border-border/50 mt-2">
+                  <Button variant="outline" size="sm" asChild className="h-10">
+                    <Link to="/login" onClick={() => setMobileMenuOpen(false)}>Sign In</Link>
+                  </Button>
+                  <Button size="sm" asChild className="h-10 rounded-full">
+                    <Link to="/signup" onClick={() => setMobileMenuOpen(false)}>Get Started</Link>
+                  </Button>
+                </div>
+              )}
+            </nav>
+          </div>
+        </>
       )}
     </header>
   );
