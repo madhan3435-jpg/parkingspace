@@ -325,6 +325,7 @@ const Search = () => {
         </DialogContent>
       </Dialog>
     </MainLayout>
+    </>
   );
 };
 
