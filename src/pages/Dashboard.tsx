@@ -347,6 +347,57 @@ const Dashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Booking Detail Modal */}
+      <Dialog open={bookingModalOpen} onOpenChange={setBookingModalOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-lg">Booking Details</DialogTitle>
+          </DialogHeader>
+          {bookingLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : selectedBooking ? (
+            <div className="space-y-4">
+              <div className="p-3 rounded-xl bg-muted/50">
+                <p className="font-semibold text-sm">{selectedBooking.parking_spaces?.name || "Parking Space"}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{selectedBooking.parking_spaces?.address}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Status</p>
+                  <Badge variant={selectedBooking.status === "confirmed" ? "default" : selectedBooking.status === "cancelled" ? "destructive" : "secondary"} className="mt-1 text-xs">
+                    {selectedBooking.status}
+                  </Badge>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Amount</p>
+                  <p className="font-bold text-sm mt-1">₹{selectedBooking.total_amount}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Start</p>
+                  <p className="text-xs font-medium mt-1">{format(new Date(selectedBooking.start_time), "dd MMM, hh:mm a")}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">End</p>
+                  <p className="text-xs font-medium mt-1">{format(new Date(selectedBooking.end_time), "dd MMM, hh:mm a")}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Duration</p>
+                  <p className="text-sm font-medium mt-1">{selectedBooking.hours} hr{selectedBooking.hours > 1 ? "s" : ""}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Booked</p>
+                  <p className="text-xs font-medium mt-1">{format(new Date(selectedBooking.created_at), "dd MMM yyyy")}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">Booking not found</p>
+          )}
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 };
