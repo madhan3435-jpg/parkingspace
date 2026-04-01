@@ -86,7 +86,27 @@ const Dashboard = () => {
     }
   }, [user]);
 
-  const fetchNotifications = async () => {
+  // Auto-open booking detail from URL param (e.g., from notification click)
+  useEffect(() => {
+    const bookingId = searchParams.get("booking");
+    if (bookingId && user) {
+      openBookingDetail(bookingId);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, user]);
+
+  const openBookingDetail = useCallback(async (bookingId: string) => {
+    setBookingLoading(true);
+    setBookingModalOpen(true);
+    const { data } = await supabase
+      .from("bookings")
+      .select("id, start_time, end_time, hours, amount, total_amount, status, created_at, parking_spaces(name, address)")
+      .eq("id", bookingId)
+      .single();
+    if (data) setSelectedBooking(data as unknown as BookingDetail);
+    setBookingLoading(false);
+  }, []);
+
     if (!user) return;
     
     setLoadingNotifications(true);
