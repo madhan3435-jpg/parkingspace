@@ -52,8 +52,12 @@ interface BookingDetail {
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(true);
+  const [selectedBooking, setSelectedBooking] = useState<BookingDetail | null>(null);
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [bookingLoading, setBookingLoading] = useState(false);
 
   useEffect(() => {
     if (user) {
