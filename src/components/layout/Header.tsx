@@ -120,13 +120,11 @@ export const Header = () => {
     const parkingSpaceId = data?.parking_space_id;
 
     if (notif.type === "new_booking" && bookingId) {
-      // Owner got a new booking → go to owner dashboard
-      navigate("/owner/dashboard");
+      navigate(`/owner/dashboard?booking=${bookingId}`);
     } else if ((notif.type === "booking_confirmed" || notif.type === "booking_rejected") && bookingId) {
-      // Driver got booking update → go to dashboard
-      navigate("/dashboard");
-    } else if (notif.type === "booking_status_update") {
-      navigate("/owner/dashboard");
+      navigate(`/dashboard?booking=${bookingId}`);
+    } else if (notif.type === "booking_status_update" && bookingId) {
+      navigate(`/owner/dashboard?booking=${bookingId}`);
     } else if (parkingSpaceId) {
       navigate(`/parking/${parkingSpaceId}`);
     } else {
