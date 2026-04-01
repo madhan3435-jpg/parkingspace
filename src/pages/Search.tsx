@@ -182,8 +182,10 @@ const Search = () => {
   const selectedCityName = cities.find(c => c.id === selectedCity)?.name || "Location";
 
   return (
+    <>
+    <div className="fixed inset-0 bg-muted/30 -z-10" />
     <MainLayout hideFooter>
-      <div className="flex flex-col h-[calc(100vh-4rem)] bg-muted/30">
+      <div className="relative flex flex-col h-[calc(100vh-4rem)]">
         {/* Unified Search Bar — Google Maps style */}
         <div className="bg-background shadow-sm z-10">
           <form onSubmit={handleSearch} className="container py-3 px-4">
@@ -247,8 +249,8 @@ const Search = () => {
         {/* Main Content */}
         <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
           {/* Results — scrollable */}
-          <div className="overflow-y-auto overscroll-contain">
-            <div className="p-4 space-y-3">
+          <div className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide">
+            <div className="p-4 space-y-3 pb-8">
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-16">
                   <div className="h-8 w-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-3" />
@@ -323,6 +325,7 @@ const Search = () => {
         </DialogContent>
       </Dialog>
     </MainLayout>
+    </>
   );
 };
 

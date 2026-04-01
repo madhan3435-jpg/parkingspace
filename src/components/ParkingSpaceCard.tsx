@@ -74,9 +74,9 @@ export const ParkingSpaceCard = ({
       <Link to={`/parking/${space.id}`}>
         <div
           className={`
-            rounded-2xl bg-card p-4 transition-all duration-200 cursor-pointer
-            ${isSelected ? "ring-2 ring-primary shadow-lg scale-[1.01]" : "shadow-sm hover:shadow-md"}
-            ${isAdmin ? "bg-slate-800/50 border border-slate-700" : "border border-border/40"}
+            rounded-2xl bg-card p-4 transition-shadow duration-150 cursor-pointer will-change-[transform,box-shadow]
+            ${isSelected ? "ring-2 ring-primary shadow-lg" : "shadow-sm hover:shadow-md"}
+            ${isAdmin ? "bg-muted/50 border border-border" : "border border-border/20"}
           `}
         >
           {/* Top row: Image + Info + Price */}
