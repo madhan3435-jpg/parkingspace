@@ -248,8 +248,8 @@ const Search = () => {
         {/* Main Content */}
         <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
           {/* Results — scrollable */}
-          <div className="overflow-y-auto overscroll-contain">
-            <div className="p-4 space-y-3">
+          <div className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide">
+            <div className="p-4 space-y-3 pb-8">
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-16">
                   <div className="h-8 w-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-3" />
