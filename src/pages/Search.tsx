@@ -182,8 +182,9 @@ const Search = () => {
   const selectedCityName = cities.find(c => c.id === selectedCity)?.name || "Location";
 
   return (
+    <div className="fixed inset-0 bg-muted/30" />
     <MainLayout hideFooter>
-      <div className="flex flex-col h-[calc(100vh-4rem)] bg-muted/30">
+      <div className="relative flex flex-col h-[calc(100vh-4rem)]">
         {/* Unified Search Bar — Google Maps style */}
         <div className="bg-background shadow-sm z-10">
           <form onSubmit={handleSearch} className="container py-3 px-4">
