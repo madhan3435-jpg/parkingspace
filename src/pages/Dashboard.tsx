@@ -1,11 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { 
   MapPin, 
   Calendar, 
@@ -21,7 +27,7 @@ import {
   AlertCircle,
   Loader2
 } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
 
 interface Notification {
   id: string;
@@ -32,10 +38,26 @@ interface Notification {
   created_at: string;
 }
 
+interface BookingDetail {
+  id: string;
+  start_time: string;
+  end_time: string;
+  hours: number;
+  amount: number;
+  total_amount: number;
+  status: string;
+  created_at: string;
+  parking_spaces: { name: string; address: string } | null;
+}
+
 const Dashboard = () => {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(true);
+  const [selectedBooking, setSelectedBooking] = useState<BookingDetail | null>(null);
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [bookingLoading, setBookingLoading] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -64,7 +86,27 @@ const Dashboard = () => {
     }
   }, [user]);
 
-  const fetchNotifications = async () => {
+  // Auto-open booking detail from URL param (e.g., from notification click)
+  useEffect(() => {
+    const bookingId = searchParams.get("booking");
+    if (bookingId && user) {
+      openBookingDetail(bookingId);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, user]);
+
+  const openBookingDetail = useCallback(async (bookingId: string) => {
+    setBookingLoading(true);
+    setBookingModalOpen(true);
+    const { data } = await supabase
+      .from("bookings")
+      .select("id, start_time, end_time, hours, amount, total_amount, status, created_at, parking_spaces(name, address)")
+      .eq("id", bookingId)
+      .single();
+    if (data) setSelectedBooking(data as unknown as BookingDetail);
+    setBookingLoading(false);
+  }, []);
+
     if (!user) return;
     
     setLoadingNotifications(true);
@@ -305,6 +347,57 @@ const Dashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Booking Detail Modal */}
+      <Dialog open={bookingModalOpen} onOpenChange={setBookingModalOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-lg">Booking Details</DialogTitle>
+          </DialogHeader>
+          {bookingLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : selectedBooking ? (
+            <div className="space-y-4">
+              <div className="p-3 rounded-xl bg-muted/50">
+                <p className="font-semibold text-sm">{selectedBooking.parking_spaces?.name || "Parking Space"}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{selectedBooking.parking_spaces?.address}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Status</p>
+                  <Badge variant={selectedBooking.status === "confirmed" ? "default" : selectedBooking.status === "cancelled" ? "destructive" : "secondary"} className="mt-1 text-xs">
+                    {selectedBooking.status}
+                  </Badge>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Amount</p>
+                  <p className="font-bold text-sm mt-1">₹{selectedBooking.total_amount}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Start</p>
+                  <p className="text-xs font-medium mt-1">{format(new Date(selectedBooking.start_time), "dd MMM, hh:mm a")}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">End</p>
+                  <p className="text-xs font-medium mt-1">{format(new Date(selectedBooking.end_time), "dd MMM, hh:mm a")}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Duration</p>
+                  <p className="text-sm font-medium mt-1">{selectedBooking.hours} hr{selectedBooking.hours > 1 ? "s" : ""}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/30">
+                  <p className="text-xs text-muted-foreground">Booked</p>
+                  <p className="text-xs font-medium mt-1">{format(new Date(selectedBooking.created_at), "dd MMM yyyy")}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">Booking not found</p>
+          )}
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 };
