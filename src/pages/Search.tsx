@@ -250,8 +250,9 @@ const Search = () => {
 
         {/* Main Content */}
         <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
-          {/* Results — scrollable */}
-          <div className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide">
+          {/* Results — scrollable with pull-to-refresh */}
+          <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide">
+            <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
             <div className="p-4 space-y-3 pb-8">
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-16">
