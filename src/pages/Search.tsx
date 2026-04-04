@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import PullToRefreshIndicator from "@/components/PullToRefreshIndicator";
 import { useSearchParams, Link } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Input } from "@/components/ui/input";
@@ -80,6 +82,10 @@ const Search = () => {
     parkingSpaceName: string;
   } | null>(null);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
+
+  const { containerRef, indicatorStyle, progress, refreshing } = usePullToRefresh({
+    onRefresh: async () => { await fetchCities(); await fetchParkingSpaces(); },
+  });
 
   useEffect(() => {
     if (!user) {
@@ -248,8 +254,9 @@ const Search = () => {
 
         {/* Main Content */}
         <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
-          {/* Results — scrollable */}
-          <div className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide">
+          {/* Results — scrollable with pull-to-refresh */}
+          <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide">
+            <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
             <div className="p-4 space-y-3 pb-8">
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-16">

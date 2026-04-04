@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Car, Menu, X, User, LogOut, Shield, ChevronDown, RotateCw, Bell } from "lucide-react";
+import { Car, Menu, X, User, LogOut, Shield, ChevronDown, Bell } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   DropdownMenu,
@@ -145,15 +145,6 @@ export const Header = () => {
           <span className="text-xl font-bold text-foreground tracking-tight">ParkingSpace</span>
         </Link>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => window.location.reload()}
-          className="h-9 w-9 text-muted-foreground hover:text-foreground"
-          title="Refresh"
-        >
-          <RotateCw className="h-4 w-4" />
-        </Button>
 
         <nav className="hidden md:flex items-center gap-1">
           <Link to="/search" className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
