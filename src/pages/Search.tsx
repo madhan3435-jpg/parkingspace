@@ -83,6 +83,10 @@ const Search = () => {
   } | null>(null);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
 
+  const { containerRef, indicatorStyle, progress, refreshing } = usePullToRefresh({
+    onRefresh: async () => { await fetchCities(); await fetchParkingSpaces(); },
+  });
+
   useEffect(() => {
     if (!user) {
       const timer = setTimeout(() => setShowAuthDialog(true), 2000);
