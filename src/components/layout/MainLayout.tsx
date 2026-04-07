@@ -1,17 +1,20 @@
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { BottomNav } from "./BottomNav";
 
 interface MainLayoutProps {
   children: React.ReactNode;
   hideFooter?: boolean;
+  hideBottomNav?: boolean;
 }
 
-export const MainLayout = ({ children, hideFooter = false }: MainLayoutProps) => {
+export const MainLayout = ({ children, hideFooter = false, hideBottomNav = false }: MainLayoutProps) => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 pb-16 md:pb-0">{children}</main>
       {!hideFooter && <Footer />}
+      {!hideBottomNav && <BottomNav />}
     </div>
   );
 };
