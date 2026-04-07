@@ -255,18 +255,31 @@ const Search = () => {
         {/* Main Content */}
         <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
           {/* Results — scrollable with pull-to-refresh */}
-          <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide">
+          <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide pb-16 md:pb-0">
             <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
-            <div className="p-4 space-y-3 pb-8">
+            <div className="p-4 space-y-3">
               {loading ? (
-                <div className="flex flex-col items-center justify-center py-16">
-                  <div className="h-8 w-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-3" />
-                  <p className="text-sm text-muted-foreground">Finding spots...</p>
+                <div className="space-y-3">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="rounded-2xl bg-card border border-border/30 p-4 animate-pulse">
+                      <div className="flex gap-4">
+                        <div className="h-20 w-20 rounded-xl bg-muted" />
+                        <div className="flex-1 space-y-2.5 py-1">
+                          <div className="h-4 bg-muted rounded-lg w-3/4" />
+                          <div className="h-3 bg-muted rounded-lg w-1/2" />
+                          <div className="flex gap-2 mt-2">
+                            <div className="h-5 bg-muted rounded-full w-12" />
+                            <div className="h-5 bg-muted rounded-full w-8" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ) : parkingSpaces.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16">
+                <div className="flex flex-col items-center justify-center py-20">
                   <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
-                    <MapPin className="h-7 w-7 text-muted-foreground/50" />
+                    <MapPin className="h-7 w-7 text-muted-foreground/40" />
                   </div>
                   <h3 className="font-semibold text-base mb-1">No spots found</h3>
                   <p className="text-sm text-muted-foreground text-center max-w-[240px]">
