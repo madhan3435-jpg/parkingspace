@@ -13,51 +13,21 @@ import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 
-interface City {
-  id: string;
-  name: string;
-  state: string;
-}
+interface City { id: string; name: string; state: string; }
 
 interface ParkingSpace {
-  id: string;
-  name: string;
-  address: string;
-  latitude: number;
-  longitude: number;
-  hourly_rate: number;
-  min_hourly_rate: number | null;
-  max_hourly_rate: number | null;
-  available_slots: number;
-  total_slots: number;
-  car_capacity: number;
-  bike_capacity: number;
-  is_covered: boolean;
-  has_cctv: boolean;
-  has_ev_charging: boolean;
-  images: string[];
-  parking_type: string | null;
-  parking_category: string | null;
-  owner_id: string;
-  owner_phone: string | null;
-  is_available: boolean;
-  cities: City;
-  distance?: number;
+  id: string; name: string; address: string; latitude: number; longitude: number;
+  hourly_rate: number; min_hourly_rate: number | null; max_hourly_rate: number | null;
+  available_slots: number; total_slots: number; car_capacity: number; bike_capacity: number;
+  is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[];
+  parking_type: string | null; parking_category: string | null; owner_id: string;
+  owner_phone: string | null; is_available: boolean; cities: City; distance?: number;
 }
 
-const defaultFilters: FilterState = {
-  parkingTypes: [],
-  amenities: [],
-  priceRange: [0, 500],
-  onlyAvailable: false,
-};
+const defaultFilters: FilterState = { parkingTypes: [], amenities: [], priceRange: [0, 500], onlyAvailable: false };
 
 const Search = () => {
   const { user } = useAuth();
@@ -75,11 +45,7 @@ const Search = () => {
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [chatDialog, setChatDialog] = useState<{
-    open: boolean;
-    receiverId: string;
-    receiverName: string;
-    parkingSpaceId: string;
-    parkingSpaceName: string;
+    open: boolean; receiverId: string; receiverName: string; parkingSpaceId: string; parkingSpaceName: string;
   } | null>(null);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
 
@@ -88,10 +54,7 @@ const Search = () => {
   });
 
   useEffect(() => {
-    if (!user) {
-      const timer = setTimeout(() => setShowAuthDialog(true), 2000);
-      return () => clearTimeout(timer);
-    }
+    if (!user) { const timer = setTimeout(() => setShowAuthDialog(true), 2000); return () => clearTimeout(timer); }
   }, [user]);
 
   useEffect(() => { fetchCities(); }, []);
@@ -189,162 +152,150 @@ const Search = () => {
 
   return (
     <>
-    <div className="fixed inset-0 bg-muted/30 -z-10" />
-    <MainLayout hideFooter>
-      <div className="relative flex flex-col h-[calc(100vh-4rem)]">
-        {/* Unified Search Bar — Google Maps style */}
-        <div className="bg-background shadow-sm z-10">
-          <form onSubmit={handleSearch} className="container py-3 px-4">
-            <div className="flex items-center gap-2">
-              {/* Nearby pill */}
-              <Button
-                type="button"
-                variant={useNearby ? "default" : "outline"}
-                size="sm"
-                onClick={handleNearbyClick}
-                disabled={locationLoading}
-                className="rounded-full h-9 px-3 flex-shrink-0 text-xs font-medium"
-              >
-                {locationLoading ? (
-                  <div className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Navigation className="h-3.5 w-3.5" />
-                )}
-                <span className="ml-1.5 hidden sm:inline">Nearby</span>
-              </Button>
+      <div className="fixed inset-0 bg-background -z-10" />
+      <MainLayout hideFooter>
+        <div className="relative flex flex-col h-[calc(100vh-3.5rem)]">
+          {/* Search Bar */}
+          <div className="bg-background border-b border-border/40 z-10">
+            <form onSubmit={handleSearch} className="container py-3 px-5">
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant={useNearby ? "default" : "outline"}
+                  size="sm"
+                  onClick={handleNearbyClick}
+                  disabled={locationLoading}
+                  className="rounded-full h-9 px-3 flex-shrink-0 text-xs font-medium"
+                >
+                  {locationLoading ? (
+                    <div className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Navigation className="h-3.5 w-3.5" />
+                  )}
+                  <span className="ml-1.5 hidden sm:inline">Nearby</span>
+                </Button>
 
-              {/* City selector pill */}
-              <select
-                value={useNearby ? "" : (selectedCity || "")}
-                onChange={(e) => { setUseNearby(false); setUserLocation(null); setSelectedCity(e.target.value || null); }}
-                className="h-9 rounded-full border border-input bg-background px-3 text-xs font-medium ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring appearance-none cursor-pointer max-w-[120px]"
-                disabled={useNearby}
-              >
-                <option value="">All Cities</option>
-                {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+                <select
+                  value={useNearby ? "" : (selectedCity || "")}
+                  onChange={(e) => { setUseNearby(false); setUserLocation(null); setSelectedCity(e.target.value || null); }}
+                  className="h-9 rounded-full border border-input bg-background px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring appearance-none cursor-pointer max-w-[120px]"
+                  disabled={useNearby}
+                >
+                  <option value="">All Cities</option>
+                  {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
 
-              {/* Search input */}
-              <div className="relative flex-1 min-w-0">
-                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder={`Search in ${useNearby ? "nearby" : selectedCityName}...`}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 h-9 rounded-full border-input text-sm"
-                />
+                <div className="relative flex-1 min-w-0">
+                  <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder={`Search in ${useNearby ? "nearby" : selectedCityName}...`}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-9 h-9 rounded-full border-input text-sm"
+                  />
+                </div>
+
+                <Button type="submit" size="sm" disabled={loading} className="rounded-full h-9 px-4 flex-shrink-0">
+                  <SearchIcon className="h-4 w-4" />
+                </Button>
+
+                <SearchFilters filters={filters} onFiltersChange={setFilters} onClearFilters={() => setFilters(defaultFilters)} />
               </div>
+              <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} />
+            </form>
+          </div>
 
-              {/* Search button */}
-              <Button type="submit" size="sm" disabled={loading} className="rounded-full h-9 px-4 flex-shrink-0">
-                <SearchIcon className="h-4 w-4" />
-              </Button>
-
-              {/* Filter button */}
-              <SearchFilters
-                filters={filters}
-                onFiltersChange={setFilters}
-                onClearFilters={() => setFilters(defaultFilters)}
-              />
-            </div>
-
-            <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} />
-          </form>
-        </div>
-
-        {/* Main Content */}
-        <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
-          {/* Results — scrollable with pull-to-refresh */}
-          <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide pb-16 md:pb-0">
-            <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
-            <div className="p-4 space-y-3">
-              {loading ? (
-                <div className="space-y-3">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="rounded-2xl bg-card border border-border/30 p-4 animate-pulse">
-                      <div className="flex gap-4">
-                        <div className="h-20 w-20 rounded-xl bg-muted" />
-                        <div className="flex-1 space-y-2.5 py-1">
-                          <div className="h-4 bg-muted rounded-lg w-3/4" />
-                          <div className="h-3 bg-muted rounded-lg w-1/2" />
-                          <div className="flex gap-2 mt-2">
-                            <div className="h-5 bg-muted rounded-full w-12" />
-                            <div className="h-5 bg-muted rounded-full w-8" />
+          {/* Content */}
+          <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
+            <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide pb-20 md:pb-0">
+              <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
+              <div className="p-5 space-y-3">
+                {loading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="rounded-2xl bg-card border border-border/40 p-4 animate-pulse">
+                        <div className="flex gap-4">
+                          <div className="h-[72px] w-[72px] rounded-xl bg-muted" />
+                          <div className="flex-1 space-y-3 py-1">
+                            <div className="h-4 bg-muted rounded-lg w-3/4" />
+                            <div className="h-3 bg-muted rounded-lg w-1/2" />
+                            <div className="flex gap-2">
+                              <div className="h-5 bg-muted rounded-full w-12" />
+                              <div className="h-5 bg-muted rounded-full w-8" />
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              ) : parkingSpaces.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20">
-                  <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
-                    <MapPin className="h-7 w-7 text-muted-foreground/40" />
+                    ))}
                   </div>
-                  <h3 className="font-semibold text-base mb-1">No spots found</h3>
-                  <p className="text-sm text-muted-foreground text-center max-w-[240px]">
-                    {selectedCity ? "Try a different area or adjust filters" : "Select a city to see parking spots"}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <p className="text-xs text-muted-foreground font-medium px-1">
-                    {parkingSpaces.length} spot{parkingSpaces.length !== 1 ? "s" : ""} found
-                  </p>
-                  {parkingSpaces.map(space => (
-                    <ParkingSpaceCard
-                      key={space.id}
-                      space={space}
-                      isLoggedIn={!!user}
-                      isSelected={selectedSpaceId === space.id}
-                      onMouseEnter={() => setSelectedSpaceId(space.id)}
-                      onMouseLeave={() => setSelectedSpaceId(null)}
-                      onCallOwner={(phone, e) => handleCallOwner(phone, e)}
-                      onChatOwner={(e) => handleChatOwner(space, e)}
-                      onNavigate={(e) => { e.preventDefault(); e.stopPropagation(); openGoogleMapsNavigation(space.latitude, space.longitude, space.name); }}
-                    />
-                  ))}
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Map — fixed */}
-          <div className="hidden lg:block">
-            <MapView parkingSpaces={parkingSpaces} selectedSpaceId={selectedSpaceId} onMarkerClick={setSelectedSpaceId} />
-          </div>
-        </div>
-      </div>
-
-      {chatDialog && (
-        <ChatDialog open={chatDialog.open} onOpenChange={(open) => !open && setChatDialog(null)} receiverId={chatDialog.receiverId} receiverName={chatDialog.receiverName} parkingSpaceId={chatDialog.parkingSpaceId} parkingSpaceName={chatDialog.parkingSpaceName} />
-      )}
-
-      <Dialog open={showAuthDialog && !user} onOpenChange={setShowAuthDialog}>
-        <DialogContent className="sm:max-w-sm rounded-2xl">
-          <DialogHeader className="text-center">
-            <div className="flex justify-center mb-3">
-              <div className="h-12 w-12 bg-primary rounded-2xl flex items-center justify-center">
-                <Car className="h-6 w-6 text-primary-foreground" />
+                ) : parkingSpaces.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-20">
+                    <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+                      <MapPin className="h-6 w-6 text-muted-foreground/30" />
+                    </div>
+                    <h3 className="font-semibold text-base mb-1">No spots found</h3>
+                    <p className="text-sm text-muted-foreground text-center max-w-[240px]">
+                      {selectedCity ? "Try a different area or adjust filters" : "Select a city to see parking spots"}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-xs text-muted-foreground font-medium px-1">
+                      {parkingSpaces.length} spot{parkingSpaces.length !== 1 ? "s" : ""} found
+                    </p>
+                    {parkingSpaces.map(space => (
+                      <ParkingSpaceCard
+                        key={space.id}
+                        space={space}
+                        isLoggedIn={!!user}
+                        isSelected={selectedSpaceId === space.id}
+                        onMouseEnter={() => setSelectedSpaceId(space.id)}
+                        onMouseLeave={() => setSelectedSpaceId(null)}
+                        onCallOwner={(phone, e) => handleCallOwner(phone, e)}
+                        onChatOwner={(e) => handleChatOwner(space, e)}
+                        onNavigate={(e) => { e.preventDefault(); e.stopPropagation(); openGoogleMapsNavigation(space.latitude, space.longitude, space.name); }}
+                      />
+                    ))}
+                  </>
+                )}
               </div>
             </div>
-            <DialogTitle className="text-lg font-bold text-center">Welcome to ParkingSpace</DialogTitle>
-            <DialogDescription className="text-center text-sm">Sign in to book spots and contact owners.</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2.5 mt-3">
-            <Button asChild className="h-11 font-semibold rounded-xl">
-              <Link to="/login"><LogIn className="mr-2 h-4 w-4" />Sign In</Link>
-            </Button>
-            <Button variant="outline" asChild className="h-11 font-semibold rounded-xl">
-              <Link to="/signup"><UserPlus className="mr-2 h-4 w-4" />Create Account</Link>
-            </Button>
-            <Button variant="ghost" onClick={() => setShowAuthDialog(false)} className="text-muted-foreground text-sm">
-              Continue Browsing
-            </Button>
+
+            <div className="hidden lg:block">
+              <MapView parkingSpaces={parkingSpaces} selectedSpaceId={selectedSpaceId} onMarkerClick={setSelectedSpaceId} />
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
-    </MainLayout>
+        </div>
+
+        {chatDialog && (
+          <ChatDialog open={chatDialog.open} onOpenChange={(open) => !open && setChatDialog(null)} receiverId={chatDialog.receiverId} receiverName={chatDialog.receiverName} parkingSpaceId={chatDialog.parkingSpaceId} parkingSpaceName={chatDialog.parkingSpaceName} />
+        )}
+
+        <Dialog open={showAuthDialog && !user} onOpenChange={setShowAuthDialog}>
+          <DialogContent className="sm:max-w-sm rounded-2xl">
+            <DialogHeader className="text-center">
+              <div className="flex justify-center mb-3">
+                <div className="h-12 w-12 bg-primary rounded-2xl flex items-center justify-center">
+                  <Car className="h-6 w-6 text-primary-foreground" />
+                </div>
+              </div>
+              <DialogTitle className="text-lg font-bold text-center">Welcome to ParkingSpace</DialogTitle>
+              <DialogDescription className="text-center text-sm">Sign in to book spots and contact owners.</DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col gap-2.5 mt-3">
+              <Button asChild className="h-11 font-semibold rounded-xl">
+                <Link to="/login"><LogIn className="mr-2 h-4 w-4" />Sign In</Link>
+              </Button>
+              <Button variant="outline" asChild className="h-11 font-semibold rounded-xl">
+                <Link to="/signup"><UserPlus className="mr-2 h-4 w-4" />Create Account</Link>
+              </Button>
+              <Button variant="ghost" onClick={() => setShowAuthDialog(false)} className="text-muted-foreground text-sm">
+                Continue Browsing
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </MainLayout>
     </>
   );
 };

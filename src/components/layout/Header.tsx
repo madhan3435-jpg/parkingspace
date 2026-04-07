@@ -5,11 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Car, Menu, X, User, LogOut, Shield, ChevronDown, Bell } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,9 +35,7 @@ export const Header = () => {
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setNotifOpen(false);
-      }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) setNotifOpen(false);
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -50,29 +45,16 @@ export const Header = () => {
     if (!user) { setNotifications([]); setUnreadCount(0); return; }
     const fetchNotifs = async () => {
       setNotifLoading(true);
-      const { data } = await supabase
-        .from("notifications")
-        .select("id, title, message, is_read, created_at, type, data")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      if (data) {
-        setNotifications(data as Notification[]);
-        setUnreadCount(data.filter((n) => !n.is_read).length);
-      }
+      const { data } = await supabase.from("notifications").select("id, title, message, is_read, created_at, type, data").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
+      if (data) { setNotifications(data as Notification[]); setUnreadCount(data.filter((n) => !n.is_read).length); }
       setNotifLoading(false);
     };
     fetchNotifs();
-
-    const channel = supabase
-      .channel("notif-header")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, (payload) => {
-        const n = payload.new as Notification;
-        setNotifications((prev) => [n, ...prev].slice(0, 20));
-        setUnreadCount((c) => c + 1);
-      })
-      .subscribe();
-
+    const channel = supabase.channel("notif-header").on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, (payload) => {
+      const n = payload.new as Notification;
+      setNotifications((prev) => [n, ...prev].slice(0, 20));
+      setUnreadCount((c) => c + 1);
+    }).subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [user]);
 
@@ -96,38 +78,21 @@ export const Header = () => {
   };
 
   const handleNotificationClick = useCallback(async (notif: Notification) => {
-    // Mark as read
     if (!notif.is_read) {
       await supabase.from("notifications").update({ is_read: true }).eq("id", notif.id);
       setNotifications((prev) => prev.map((n) => n.id === notif.id ? { ...n, is_read: true } : n));
       setUnreadCount((c) => Math.max(0, c - 1));
     }
     setNotifOpen(false);
-
-    // Navigate based on type
     const data = notif.data as Record<string, any> | null;
-    const bookingId = data?.booking_id;
-    const parkingSpaceId = data?.parking_space_id;
-
-    if (notif.type === "new_booking" && bookingId) {
-      // Owner got a new booking → go to owner dashboard
-      navigate("/owner/dashboard");
-    } else if ((notif.type === "booking_confirmed" || notif.type === "booking_rejected") && bookingId) {
-      // Driver got booking update → go to dashboard
-      navigate("/dashboard");
-    } else if (notif.type === "booking_status_update") {
-      navigate("/owner/dashboard");
-    } else if (parkingSpaceId) {
-      navigate(`/parking/${parkingSpaceId}`);
-    } else {
-      navigate("/dashboard");
-    }
+    if (notif.type === "new_booking") navigate("/owner/dashboard");
+    else if (notif.type === "booking_confirmed" || notif.type === "booking_rejected") navigate("/dashboard");
+    else if (notif.type === "booking_status_update") navigate("/owner/dashboard");
+    else if (data?.parking_space_id) navigate(`/parking/${data.parking_space_id}`);
+    else navigate("/dashboard");
   }, [navigate]);
 
-  const handleSignOut = async () => {
-    await signOut();
-    navigate("/");
-  };
+  const handleSignOut = async () => { await signOut(); navigate("/"); };
 
   const getDashboardLink = () => {
     if (role === "admin") return "/admin";
@@ -136,124 +101,93 @@ export const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-lg border-b border-border/50">
-      <div className="container flex h-16 items-center justify-between">
+    <header className="sticky top-0 z-50 w-full bg-background/90 backdrop-blur-xl border-b border-border/40">
+      <div className="container flex h-14 items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm group-hover:shadow-md transition-shadow">
-            <Car className="h-5 w-5 text-primary-foreground" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+            <Car className="h-4 w-4 text-primary-foreground" />
           </div>
-          <span className="text-xl font-bold text-foreground tracking-tight">ParkingSpace</span>
+          <span className="text-lg font-bold text-foreground tracking-tight">ParkingSpace</span>
         </Link>
 
-
         <nav className="hidden md:flex items-center gap-1">
-          <Link to="/search" className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
-            Find Parking
-          </Link>
-          <Link to="/about" className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
-            About
-          </Link>
-          {user && (preferredRole === "owner" || role === "owner") && (
-            <Link to="/owner/dashboard" className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
-              My Spaces
+          {[
+            { to: "/search", label: "Find Parking" },
+            { to: "/about", label: "About" },
+            ...(user && (preferredRole === "owner" || role === "owner") ? [{ to: "/owner/dashboard", label: "My Spaces" }] : []),
+            ...(user && (preferredRole === "driver" || role === "driver") ? [{ to: "/dashboard", label: "My Bookings" }] : []),
+          ].map((item) => (
+            <Link key={item.to} to={item.to} className="px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-foreground rounded-lg transition-colors">
+              {item.label}
             </Link>
-          )}
-          {user && (preferredRole === "driver" || role === "driver") && (
-            <Link to="/dashboard" className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors">
-              My Bookings
-            </Link>
-          )}
+          ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-1.5">
           <ThemeToggle />
           {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} onClearAll={clearAllNotifs} onNotificationClick={handleNotificationClick} />}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-2 h-9 px-3 hover:bg-muted/50">
+                <Button variant="ghost" size="sm" className="gap-2 h-9 px-3">
                   <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
-                    {role === 'admin' ? <Shield className="h-4 w-4 text-primary" /> : <User className="h-4 w-4 text-primary" />}
+                    {role === "admin" ? <Shield className="h-3.5 w-3.5 text-primary" /> : <User className="h-3.5 w-3.5 text-primary" />}
                   </div>
-                  <span className="max-w-[120px] truncate text-sm font-medium">
-                    {user.user_metadata?.full_name?.split(' ')[0] || 'Account'}
-                  </span>
-                  {role === 'admin' && (
-                    <Badge className="bg-primary/10 text-primary text-[10px] px-1.5 py-0 font-medium border-0">Admin</Badge>
-                  )}
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  <span className="max-w-[100px] truncate text-sm font-medium">{user.user_metadata?.full_name?.split(" ")[0] || "Account"}</span>
+                  {role === "admin" && <Badge className="bg-primary/10 text-primary text-[10px] px-1.5 py-0 border-0">Admin</Badge>}
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 p-2">
-                {role === 'admin' && (
+              <DropdownMenuContent align="end" className="w-52 p-1.5">
+                {role === "admin" && (
                   <>
-                    <DropdownMenuItem asChild className="rounded-lg">
-                      <Link to="/admin" className="cursor-pointer font-medium text-primary gap-2">
-                        <Shield className="h-4 w-4" />Admin Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="my-2" />
+                    <DropdownMenuItem asChild className="rounded-lg"><Link to="/admin" className="cursor-pointer font-medium text-primary gap-2"><Shield className="h-4 w-4" />Admin Dashboard</Link></DropdownMenuItem>
+                    <DropdownMenuSeparator className="my-1.5" />
                   </>
                 )}
-                <DropdownMenuItem asChild className="rounded-lg">
-                  <Link to={getDashboardLink()} className="cursor-pointer gap-2"><User className="h-4 w-4" />Dashboard</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild className="rounded-lg">
-                  <Link to="/profile" className="cursor-pointer gap-2"><User className="h-4 w-4" />Profile</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="my-2" />
-                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive gap-2 rounded-lg">
-                  <LogOut className="h-4 w-4" />Sign Out
-                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="rounded-lg"><Link to={getDashboardLink()} className="cursor-pointer gap-2"><User className="h-4 w-4" />Dashboard</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild className="rounded-lg"><Link to="/profile" className="cursor-pointer gap-2"><User className="h-4 w-4" />Profile</Link></DropdownMenuItem>
+                <DropdownMenuSeparator className="my-1.5" />
+                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive gap-2 rounded-lg"><LogOut className="h-4 w-4" />Sign Out</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <>
-              <Button variant="ghost" size="sm" asChild className="h-9 px-4 hover:bg-muted/50">
-                <Link to="/login">Sign In</Link>
-              </Button>
-              <Button size="sm" asChild className="h-9 px-4 shadow-sm hover:shadow-md transition-shadow rounded-full">
-                <Link to="/signup">Get Started</Link>
-              </Button>
+              <Button variant="ghost" size="sm" asChild className="h-9 px-3.5"><Link to="/login">Sign In</Link></Button>
+              <Button size="sm" asChild className="h-9 px-4 rounded-full"><Link to="/signup">Get Started</Link></Button>
             </>
           )}
         </div>
 
-        <div className="md:hidden flex items-center gap-1">
+        <div className="md:hidden flex items-center gap-0.5">
           {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} onClearAll={clearAllNotifs} onNotificationClick={handleNotificationClick} />}
           <ThemeToggle />
           <button className="p-2 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X className="h-5 w-5 text-foreground" /> : <Menu className="h-5 w-5 text-foreground" />}
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-lg p-4 animate-fade-in">
+        <div className="md:hidden border-t border-border/40 bg-background p-4 animate-fade-in">
           <nav className="flex flex-col gap-1">
-            <Link to="/search" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Find Parking</Link>
-            <Link to="/about" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>About</Link>
-            <div className="h-px bg-border/50 my-2" />
-            <Link to="/how-it-works" className="text-sm p-3 rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>How It Works</Link>
-            <Link to="/support" className="text-sm p-3 rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>Help & Support</Link>
+            <Link to="/search" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Find Parking</Link>
+            <Link to="/about" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>About</Link>
+            <div className="h-px bg-border/40 my-2" />
+            <Link to="/how-it-works" className="text-sm p-3 rounded-xl hover:bg-muted/50 transition-colors text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>How It Works</Link>
+            <Link to="/support" className="text-sm p-3 rounded-xl hover:bg-muted/50 transition-colors text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>Help & Support</Link>
             {user ? (
               <>
-                <div className="h-px bg-border/50 my-2" />
-                <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
-                <Link to={getDashboardLink()} className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link>
-                <Link to="/profile" className="text-sm font-medium p-3 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
-                <button onClick={() => { handleSignOut(); setMobileMenuOpen(false); }} className="text-sm font-medium p-3 rounded-lg hover:bg-destructive/10 text-left text-destructive transition-colors">
-                  Sign Out
-                </button>
+                <div className="h-px bg-border/40 my-2" />
+                <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
+                <Link to={getDashboardLink()} className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link>
+                <Link to="/profile" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
+                <button onClick={() => { handleSignOut(); setMobileMenuOpen(false); }} className="text-sm font-medium p-3 rounded-xl hover:bg-destructive/10 text-left text-destructive transition-colors">Sign Out</button>
               </>
             ) : (
-              <div className="flex flex-col gap-2 pt-4 border-t border-border/50 mt-2">
-                <Button variant="outline" size="sm" asChild className="h-10">
-                  <Link to="/login" onClick={() => setMobileMenuOpen(false)}>Sign In</Link>
-                </Button>
-                <Button size="sm" asChild className="h-10 rounded-full">
-                  <Link to="/signup" onClick={() => setMobileMenuOpen(false)}>Get Started</Link>
-                </Button>
+              <div className="flex flex-col gap-2 pt-4 border-t border-border/40 mt-2">
+                <Button variant="outline" size="sm" asChild className="h-11 rounded-xl"><Link to="/login" onClick={() => setMobileMenuOpen(false)}>Sign In</Link></Button>
+                <Button size="sm" asChild className="h-11 rounded-full"><Link to="/signup" onClick={() => setMobileMenuOpen(false)}>Get Started</Link></Button>
               </div>
             )}
           </nav>
@@ -263,7 +197,6 @@ export const Header = () => {
   );
 };
 
-/* ─── Notification Bell ─── */
 const NotificationBell = ({
   notifRef, notifOpen, toggleNotif, unreadCount, notifications, notifLoading, onClearAll, onNotificationClick,
 }: {
@@ -286,36 +219,28 @@ const NotificationBell = ({
       )}
     </Button>
     {notifOpen && (
-      <div className="fixed inset-x-0 top-16 mx-auto w-[calc(100vw-1rem)] max-w-xs sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:mx-0 rounded-xl border border-border bg-popover shadow-xl z-[60] animate-fade-in">
-        <div className="flex items-center justify-between p-3 border-b border-border">
+      <div className="fixed inset-x-0 top-14 mx-auto w-[calc(100vw-1.5rem)] max-w-xs sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:mx-0 rounded-2xl border border-border bg-popover shadow-xl z-[60] animate-fade-in overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
           <h4 className="text-sm font-semibold">Notifications</h4>
           {notifications.length > 0 && (
-            <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground px-2" onClick={onClearAll}>
-              Clear all
-            </Button>
+            <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground px-2" onClick={onClearAll}>Clear all</Button>
           )}
         </div>
         <ScrollArea className="max-h-72">
           {notifLoading ? (
             <p className="p-4 text-center text-sm text-muted-foreground">Loading…</p>
           ) : notifications.length === 0 ? (
-            <div className="p-6 text-center">
-              <Bell className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
+            <div className="p-8 text-center">
+              <Bell className="h-8 w-8 mx-auto mb-2 text-muted-foreground/20" />
               <p className="text-sm text-muted-foreground">No notifications yet</p>
             </div>
           ) : (
-            <div className="divide-y divide-border">
+            <div className="divide-y divide-border/40">
               {notifications.map((n) => (
-                <button
-                  key={n.id}
-                  onClick={() => onNotificationClick(n)}
-                  className={`w-full p-3 text-left hover:bg-muted/50 transition-colors cursor-pointer ${!n.is_read ? "bg-primary/5" : ""}`}
-                >
+                <button key={n.id} onClick={() => onNotificationClick(n)} className={`w-full p-3.5 text-left hover:bg-muted/50 transition-colors cursor-pointer ${!n.is_read ? "bg-primary/5" : ""}`}>
                   <p className="text-sm font-medium leading-tight">{n.title}</p>
                   <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
-                  <p className="text-[10px] text-muted-foreground/60 mt-1">
-                    {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
-                  </p>
+                  <p className="text-[10px] text-muted-foreground/50 mt-1">{formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}</p>
                 </button>
               ))}
             </div>

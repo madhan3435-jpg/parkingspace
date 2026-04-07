@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Car, Bike, MapPin, Shield, Zap, Phone, MessageCircle, Navigation } from "lucide-react";
+import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation } from "lucide-react";
 
 interface ParkingSpaceCardProps {
   space: {
@@ -74,51 +74,54 @@ export const ParkingSpaceCard = ({
       <Link to={`/parking/${space.id}`}>
         <div
           className={`
-            rounded-2xl bg-card p-4 transition-all duration-150 cursor-pointer
-            ${isSelected ? "ring-2 ring-primary shadow-md scale-[1.01]" : "shadow-sm hover:shadow-md border border-border/30"}
+            rounded-2xl bg-card p-4 transition-all duration-200 cursor-pointer
+            ${isSelected
+              ? "ring-2 ring-primary shadow-md scale-[1.01]"
+              : "shadow-sm hover:shadow-md border border-border/40"
+            }
             ${isAdmin ? "bg-muted/50 border-border" : ""}
           `}
         >
-          {/* Top row: Image + Info + Price */}
+          {/* Top row */}
           <div className="flex gap-4">
             {/* Thumbnail */}
-            <div className={`h-20 w-20 rounded-xl flex-shrink-0 overflow-hidden ${isAdmin ? "bg-slate-700" : "bg-muted"}`}>
+            <div className="h-[72px] w-[72px] rounded-xl flex-shrink-0 overflow-hidden bg-muted">
               {space.images && space.images.length > 0 ? (
                 <img src={space.images[0]} alt={space.name} className="h-full w-full object-cover" loading="lazy" />
               ) : (
                 <div className="h-full w-full flex items-center justify-center">
-                  <Car className={`h-7 w-7 ${isAdmin ? "text-slate-400" : "text-muted-foreground/40"}`} />
+                  <Car className="h-6 w-6 text-muted-foreground/30" />
                 </div>
               )}
             </div>
 
             {/* Details */}
-            <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+            <div className="flex-1 min-w-0 flex flex-col justify-between">
               <div className="flex items-start justify-between gap-2">
-                <h3 className={`font-semibold text-sm leading-snug truncate ${isAdmin ? "text-slate-100" : "text-foreground"}`}>
+                <h3 className="font-semibold text-sm leading-snug truncate text-foreground">
                   {space.name}
                 </h3>
                 {isLoggedIn && price && (
                   <div className="flex-shrink-0 text-right">
-                    <span className={`font-bold text-sm ${isAdmin ? "text-emerald-400" : "text-primary"}`}>{price}</span>
-                    <span className={`text-[10px] block ${isAdmin ? "text-slate-400" : "text-muted-foreground"}`}>/hr</span>
+                    <span className="font-bold text-sm text-primary">{price}</span>
+                    <span className="text-[10px] block text-muted-foreground">/hr</span>
                   </div>
                 )}
               </div>
 
-              <p className={`text-xs truncate mt-1 ${isAdmin ? "text-slate-400" : "text-muted-foreground"}`}>
+              <p className="text-xs truncate text-muted-foreground mt-1">
                 <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />
                 {space.address}
               </p>
 
-              {/* Bottom row: badges + availability */}
-              <div className="flex items-center justify-between mt-2">
+              {/* Badges + Availability */}
+              <div className="flex items-center justify-between mt-2.5">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {tc && (
                     <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${tc.class}`}>{tc.label}</span>
                   )}
-                  {space.has_cctv && <Shield className="h-3.5 w-3.5 text-muted-foreground/50" />}
-                  {space.has_ev_charging && <Zap className="h-3.5 w-3.5 text-muted-foreground/50" />}
+                  {space.has_cctv && <Shield className="h-3.5 w-3.5 text-muted-foreground/40" />}
+                  {space.has_ev_charging && <Zap className="h-3.5 w-3.5 text-muted-foreground/40" />}
                   {space.is_covered && (
                     <span className="text-[10px] text-muted-foreground/50 font-medium">Covered</span>
                   )}
@@ -127,7 +130,7 @@ export const ParkingSpaceCard = ({
                 {isLoggedIn && total > 0 && (
                   <div className="flex items-center gap-1.5">
                     <span className={`h-2 w-2 rounded-full ${hasSlots ? "bg-emerald-500" : "bg-destructive"}`} />
-                    <span className={`text-xs font-medium ${isAdmin ? "text-slate-300" : "text-foreground"}`}>
+                    <span className="text-xs font-medium text-foreground">
                       {available}/{total}
                     </span>
                   </div>
@@ -138,42 +141,42 @@ export const ParkingSpaceCard = ({
 
           {/* Action buttons */}
           {showActions && (
-            <div className="flex gap-2.5 mt-3 pt-3 border-t border-border/20">
+            <div className="flex gap-2.5 mt-3.5 pt-3.5 border-t border-border/30">
               {isLoggedIn ? (
                 <>
                   {space.owner_phone ? (
                     <Button
                       size="sm"
                       variant="outline"
-                      className="flex-1 h-9 text-xs rounded-xl"
+                      className="flex-1 h-10 text-xs rounded-xl"
                       onClick={(e) => onCallOwner?.(space.owner_phone!, e)}
                     >
-                      <Phone className="h-3.5 w-3.5 mr-1" />
+                      <Phone className="h-3.5 w-3.5 mr-1.5" />
                       Call
                     </Button>
                   ) : (
                     <Button
                       size="sm"
                       variant="outline"
-                      className="flex-1 h-9 text-xs rounded-xl"
+                      className="flex-1 h-10 text-xs rounded-xl"
                       onClick={(e) => onChatOwner?.(e)}
                     >
-                      <MessageCircle className="h-3.5 w-3.5 mr-1" />
+                      <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
                       Chat
                     </Button>
                   )}
                   <Button
                     size="sm"
                     variant="outline"
-                    className="flex-1 h-9 text-xs rounded-xl"
+                    className="flex-1 h-10 text-xs rounded-xl"
                     onClick={(e) => onNavigate?.(e)}
                   >
-                    <Navigation className="h-3.5 w-3.5 mr-1" />
+                    <Navigation className="h-3.5 w-3.5 mr-1.5" />
                     Navigate
                   </Button>
                 </>
               ) : (
-                <Button size="sm" className="w-full h-9 text-xs rounded-xl" asChild onClick={(e) => e.stopPropagation()}>
+                <Button size="sm" className="w-full h-10 text-xs rounded-xl" asChild onClick={(e) => e.stopPropagation()}>
                   <Link to="/login">Login for Details</Link>
                 </Button>
               )}

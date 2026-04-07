@@ -6,20 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { 
-  MapPin, 
-  Calendar, 
-  Car, 
-  Heart, 
-  Clock, 
-  Search,
-  ChevronRight,
-  Plus,
-  Bell,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-  Loader2
+import {
+  MapPin, Calendar, Car, Heart, Clock, Search, ChevronRight, Plus,
+  Bell, CheckCircle, XCircle, AlertCircle, Loader2,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
@@ -40,215 +29,144 @@ const Dashboard = () => {
   useEffect(() => {
     if (user) {
       fetchNotifications();
-      
-      // Subscribe to realtime notifications
       const channel = supabase
-        .channel('user-notifications')
-        .on(
-          'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'notifications',
-            filter: `user_id=eq.${user.id}`,
-          },
-          (payload) => {
-            setNotifications((prev) => [payload.new as Notification, ...prev].slice(0, 5));
-          }
-        )
+        .channel("user-notifications")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, (payload) => {
+          setNotifications((prev) => [payload.new as Notification, ...prev].slice(0, 5));
+        })
         .subscribe();
-
-      return () => {
-        supabase.removeChannel(channel);
-      };
+      return () => { supabase.removeChannel(channel); };
     }
   }, [user]);
 
   const fetchNotifications = async () => {
     if (!user) return;
-    
     setLoadingNotifications(true);
-    const { data, error } = await supabase
-      .from("notifications")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(5);
-
-    if (!error && data) {
-      setNotifications(data);
-    }
+    const { data, error } = await supabase.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5);
+    if (!error && data) setNotifications(data);
     setLoadingNotifications(false);
   };
 
   const markAsRead = async (notificationId: string) => {
-    await supabase
-      .from("notifications")
-      .update({ is_read: true })
-      .eq("id", notificationId);
-    
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === notificationId ? { ...n, is_read: true } : n))
-    );
+    await supabase.from("notifications").update({ is_read: true }).eq("id", notificationId);
+    setNotifications((prev) => prev.map((n) => (n.id === notificationId ? { ...n, is_read: true } : n)));
   };
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
-      case "booking_confirmed":
-        return <CheckCircle className="h-5 w-5 text-green-500" />;
+      case "booking_confirmed": return <CheckCircle className="h-5 w-5 text-emerald-500 shrink-0" />;
       case "booking_rejected":
-      case "booking_cancelled":
-        return <XCircle className="h-5 w-5 text-red-500" />;
-      case "booking_update":
-        return <AlertCircle className="h-5 w-5 text-amber-500" />;
-      default:
-        return <Bell className="h-5 w-5 text-primary" />;
+      case "booking_cancelled": return <XCircle className="h-5 w-5 text-destructive shrink-0" />;
+      case "booking_update": return <AlertCircle className="h-5 w-5 text-warning shrink-0" />;
+      default: return <Bell className="h-5 w-5 text-primary shrink-0" />;
     }
   };
 
   const quickActions = [
-    {
-      icon: Search,
-      title: "Find Parking",
-      description: "Search for parking near you",
-      link: "/search",
-      variant: "default" as const,
-    },
-    {
-      icon: Calendar,
-      title: "My Bookings",
-      description: "View your booking history",
-      link: "/bookings",
-      variant: "outline" as const,
-    },
-    {
-      icon: Car,
-      title: "My Vehicles",
-      description: "Manage your saved vehicles",
-      link: "/vehicles",
-      variant: "outline" as const,
-    },
-    {
-      icon: Heart,
-      title: "Favorites",
-      description: "Your saved parking spots",
-      link: "/favorites",
-      variant: "outline" as const,
-    },
+    { icon: Search, title: "Find Parking", description: "Search nearby spots", link: "/search" },
+    { icon: Calendar, title: "My Bookings", description: "View booking history", link: "/dashboard" },
+    { icon: Car, title: "My Vehicles", description: "Manage saved vehicles", link: "/profile" },
+    { icon: Heart, title: "Favorites", description: "Saved parking spots", link: "/search" },
   ];
 
   return (
     <MainLayout>
-      <div className="container py-8">
-        {/* Welcome Section */}
-        <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">
-            Welcome back, {user?.user_metadata?.full_name?.split(" ")[0] || "Driver"}!
+      <div className="container max-w-3xl py-6 px-5 space-y-6">
+        {/* Welcome */}
+        <div>
+          <h1 className="text-2xl font-bold">
+            Welcome, {user?.user_metadata?.full_name?.split(" ")[0] || "Driver"}
           </h1>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Find and book your perfect parking spot today.
-          </p>
+          <p className="text-sm text-muted-foreground mt-1">Find and book your perfect parking spot.</p>
         </div>
 
-        {/* Notifications Section */}
-        <Card className="mb-6">
-          <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
-            <div className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary" />
-              <div>
-                <CardTitle className="text-base sm:text-lg">Notifications</CardTitle>
-                <CardDescription className="text-xs sm:text-sm">Latest updates on your bookings</CardDescription>
-              </div>
-            </div>
-            {notifications.filter(n => !n.is_read).length > 0 && (
-              <Badge variant="default" className="text-xs">
-                {notifications.filter(n => !n.is_read).length} new
-              </Badge>
-            )}
-          </CardHeader>
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
-            {loadingNotifications ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
-            ) : notifications.length > 0 ? (
-              <div className="space-y-3">
-                {notifications.map((notification) => (
-                  <div
-                    key={notification.id}
-                    className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                      notification.is_read ? "bg-background" : "bg-primary/5 border-primary/20"
-                    }`}
-                    onClick={() => markAsRead(notification.id)}
-                  >
-                    {getNotificationIcon(notification.type)}
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm ${!notification.is_read ? "font-medium" : ""}`}>
-                        {notification.title}
-                      </p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {notification.message}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
-                      </p>
-                    </div>
-                    {!notification.is_read && (
-                      <div className="h-2 w-2 rounded-full bg-primary shrink-0 mt-2" />
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-6 text-muted-foreground">
-                <Bell className="h-10 w-10 mx-auto mb-3 opacity-50" />
-                <p className="text-sm">No notifications yet</p>
-                <p className="text-xs mt-1">You'll see booking updates here</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
         {/* Quick Actions */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div className="grid grid-cols-2 gap-3">
           {quickActions.map((action) => (
             <Link key={action.title} to={action.link}>
-              <Card className="h-full hover:shadow-card transition-shadow cursor-pointer group">
-                <CardContent className="p-3 sm:p-6">
-                  <div className="flex items-start justify-between">
-                    <div className="h-8 w-8 sm:h-10 sm:w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-2 sm:mb-4">
-                      <action.icon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+              <Card className="h-full hover:shadow-md transition-shadow group">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center">
+                      <action.icon className="h-5 w-5 text-primary" />
                     </div>
-                    <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-primary transition-colors" />
                   </div>
-                  <h3 className="font-semibold text-sm sm:text-base mb-0.5 sm:mb-1 truncate">{action.title}</h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{action.description}</p>
+                  <h3 className="font-semibold text-sm">{action.title}</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">{action.description}</p>
                 </CardContent>
               </Card>
             </Link>
           ))}
         </div>
 
-        {/* Active Bookings Section */}
-        <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
+        {/* Notifications */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <div className="flex items-center gap-2.5">
+              <Bell className="h-5 w-5 text-primary" />
               <div>
-                <CardTitle className="text-base sm:text-lg">Active Bookings</CardTitle>
-                <CardDescription className="text-xs sm:text-sm">Your ongoing parking sessions</CardDescription>
+                <CardTitle className="text-base">Notifications</CardTitle>
+                <CardDescription className="text-xs">Latest booking updates</CardDescription>
               </div>
-              <Button variant="ghost" size="sm" asChild className="text-xs sm:text-sm">
-                <Link to="/bookings">View All</Link>
-              </Button>
+            </div>
+            {notifications.filter((n) => !n.is_read).length > 0 && (
+              <Badge variant="default" className="text-[10px] h-5">
+                {notifications.filter((n) => !n.is_read).length} new
+              </Badge>
+            )}
+          </CardHeader>
+          <CardContent className="pt-0">
+            {loadingNotifications ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              </div>
+            ) : notifications.length > 0 ? (
+              <div className="space-y-2">
+                {notifications.map((n) => (
+                  <button
+                    key={n.id}
+                    className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-colors ${
+                      n.is_read ? "hover:bg-muted/50" : "bg-primary/5 hover:bg-primary/10"
+                    }`}
+                    onClick={() => markAsRead(n.id)}
+                  >
+                    {getNotificationIcon(n.type)}
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm ${!n.is_read ? "font-medium" : ""}`}>{n.title}</p>
+                      <p className="text-xs text-muted-foreground truncate">{n.message}</p>
+                      <p className="text-[10px] text-muted-foreground/60 mt-0.5">
+                        {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
+                      </p>
+                    </div>
+                    {!n.is_read && <div className="h-2 w-2 rounded-full bg-primary shrink-0 mt-1.5" />}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <Bell className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
+                <p className="text-sm text-muted-foreground">No notifications yet</p>
+                <p className="text-xs text-muted-foreground/60 mt-0.5">Booking updates will appear here</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Active Bookings + Vehicles */}
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Active Bookings</CardTitle>
+              <CardDescription className="text-xs">Ongoing parking sessions</CardDescription>
             </CardHeader>
-            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
-              <div className="text-center py-6 sm:py-8 text-muted-foreground">
-                <Clock className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
-                <p className="mb-3 sm:mb-4 text-sm sm:text-base">No active bookings</p>
-                <Button asChild size="sm" className="h-9">
+            <CardContent>
+              <div className="text-center py-6">
+                <Clock className="h-10 w-10 mx-auto mb-3 text-muted-foreground/30" />
+                <p className="text-sm text-muted-foreground mb-3">No active bookings</p>
+                <Button asChild size="sm" className="h-10 rounded-xl">
                   <Link to="/search">
-                    <Search className="mr-2 h-4 w-4" />
-                    Find Parking
+                    <Search className="mr-2 h-4 w-4" />Find Parking
                   </Link>
                 </Button>
               </div>
@@ -256,54 +174,23 @@ const Dashboard = () => {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
-              <div>
-                <CardTitle className="text-base sm:text-lg">My Vehicles</CardTitle>
-                <CardDescription className="text-xs sm:text-sm">Quick booking with saved vehicles</CardDescription>
-              </div>
-              <Button variant="ghost" size="sm" asChild className="text-xs sm:text-sm">
-                <Link to="/vehicles">Manage</Link>
-              </Button>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Favorite Spots</CardTitle>
+              <CardDescription className="text-xs">Quick access to saved locations</CardDescription>
             </CardHeader>
-            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
-              <div className="text-center py-6 sm:py-8 text-muted-foreground">
-                <Car className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
-                <p className="mb-3 sm:mb-4 text-sm sm:text-base">No vehicles added yet</p>
-                <Button variant="outline" asChild size="sm" className="h-9">
-                  <Link to="/vehicles">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Vehicle
+            <CardContent>
+              <div className="text-center py-6">
+                <Heart className="h-10 w-10 mx-auto mb-3 text-muted-foreground/30" />
+                <p className="text-sm text-muted-foreground mb-3">No favorites yet</p>
+                <Button variant="outline" asChild size="sm" className="h-10 rounded-xl">
+                  <Link to="/search">
+                    <MapPin className="mr-2 h-4 w-4" />Explore
                   </Link>
                 </Button>
               </div>
             </CardContent>
           </Card>
         </div>
-
-        {/* Recent Favorites */}
-        <Card className="mt-4 sm:mt-6">
-          <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
-            <div>
-              <CardTitle className="text-base sm:text-lg">Favorite Spots</CardTitle>
-              <CardDescription className="text-xs sm:text-sm">Quick access to your saved parking locations</CardDescription>
-            </div>
-            <Button variant="ghost" size="sm" asChild className="text-xs sm:text-sm">
-              <Link to="/favorites">View All</Link>
-            </Button>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
-            <div className="text-center py-6 sm:py-8 text-muted-foreground">
-              <Heart className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 opacity-50" />
-              <p className="mb-3 sm:mb-4 text-sm sm:text-base">No favorites yet. Save spots you love for quick access!</p>
-              <Button variant="outline" asChild size="sm" className="h-9">
-                <Link to="/search">
-                  <MapPin className="mr-2 h-4 w-4" />
-                  Explore Parking
-                </Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </MainLayout>
   );
