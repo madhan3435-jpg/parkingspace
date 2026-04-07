@@ -3,18 +3,17 @@ import { Car } from "lucide-react";
 
 export const Footer = () => {
   return (
-    <footer className="bg-foreground text-background">
-      <div className="container py-8">
+    <footer className="hidden md:block bg-card border-t border-border/50">
+      <div className="container py-6">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          {/* Brand */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm">
+          <Link to="/" className="flex items-center gap-2 group">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary shadow-sm">
               <Car className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="text-lg font-bold">ParkingSpace</span>
+            <span className="text-base font-bold text-foreground">ParkingSpace</span>
           </Link>
 
-          <p className="text-sm text-background/50">
+          <p className="text-xs text-muted-foreground">
             © 2026 ParkingSpace. All rights reserved.
           </p>
 
