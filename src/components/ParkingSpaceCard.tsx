@@ -186,6 +186,8 @@ export const ParkingSpaceCard = memo(({
       </Link>
     </div>
   );
-};
+});
+
+ParkingSpaceCard.displayName = "ParkingSpaceCard";
 
 export default ParkingSpaceCard;
