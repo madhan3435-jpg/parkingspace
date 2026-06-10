@@ -1,5 +1,5 @@
+import { memo } from "react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation } from "lucide-react";
 
@@ -45,7 +45,7 @@ const typeConfig: Record<string, { label: string; class: string }> = {
   restaurant: { label: "Restaurant", class: "bg-pink-500/10 text-pink-600 dark:text-pink-400" },
 };
 
-export const ParkingSpaceCard = ({
+export const ParkingSpaceCard = memo(({
   space,
   isLoggedIn,
   isSelected = false,
@@ -186,6 +186,8 @@ export const ParkingSpaceCard = ({
       </Link>
     </div>
   );
-};
+});
+
+ParkingSpaceCard.displayName = "ParkingSpaceCard";
 
 export default ParkingSpaceCard;
