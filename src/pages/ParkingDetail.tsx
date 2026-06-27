@@ -63,7 +63,7 @@ interface ParkingSpace {
   images: string[];
   parking_type: string | null;
   owner_id: string;
-  owner_phone: string | null;
+  owner_phone?: string | null;
   operating_hours_start: string | null;
   operating_hours_end: string | null;
   cities: {
