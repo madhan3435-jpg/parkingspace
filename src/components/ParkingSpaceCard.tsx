@@ -69,6 +69,7 @@ export const ParkingSpaceCard = memo(({
   const available = space.available_slots ?? 0;
   const total = space.total_slots ?? 0;
   const hasSlots = available > 0;
+  const [loginOpen, setLoginOpen] = useState(false);
 
   const price = space.min_hourly_rate && space.max_hourly_rate
     ? `₹${space.min_hourly_rate}–${space.max_hourly_rate}`
@@ -76,127 +77,169 @@ export const ParkingSpaceCard = memo(({
     ? `₹${space.hourly_rate}`
     : null;
 
-  return (
-    <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
-      <Link to={`/parking/${space.id}`}>
-        <div
-          className={`
-            rounded-2xl bg-card p-4 transition-all duration-200 cursor-pointer
-            ${isSelected
-              ? "ring-2 ring-primary shadow-md scale-[1.01]"
-              : "shadow-sm hover:shadow-md border border-border/40"
-            }
-            ${isAdmin ? "bg-muted/50 border-border" : ""}
-          `}
-        >
-          {/* Top row */}
-          <div className="flex gap-4">
-            {/* Thumbnail */}
-            <div className="h-[72px] w-[72px] rounded-xl flex-shrink-0 overflow-hidden bg-muted">
-              {space.images && space.images.length > 0 ? (
-                <img src={space.images[0]} alt={space.name} className="h-full w-full object-cover" loading="lazy" />
-              ) : (
-                <div className="h-full w-full flex items-center justify-center">
-                  <Car className="h-6 w-6 text-muted-foreground/30" />
-                </div>
-              )}
-            </div>
-
-            {/* Details */}
-            <div className="flex-1 min-w-0 flex flex-col justify-between">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="font-semibold text-sm leading-snug truncate text-foreground">
-                  {space.name}
-                </h3>
-                {isLoggedIn && price && (
-                  <div className="flex-shrink-0 text-right">
-                    <span className="font-bold text-sm text-primary">{price}</span>
-                    <span className="text-[10px] block text-muted-foreground">/hr</span>
-                  </div>
-                )}
-              </div>
-
-              <p className="text-xs truncate text-muted-foreground mt-1">
-                <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />
-                {space.address}
-              </p>
-
-              {/* Badges + Availability */}
-              <div className="flex items-center justify-between mt-2.5">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {tc && (
-                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${tc.class}`}>{tc.label}</span>
-                  )}
-                  {space.has_cctv && <Shield className="h-3.5 w-3.5 text-muted-foreground/40" />}
-                  {space.has_ev_charging && <Zap className="h-3.5 w-3.5 text-muted-foreground/40" />}
-                  {space.is_covered && (
-                    <span className="text-[10px] text-muted-foreground/50 font-medium">Covered</span>
-                  )}
-                </div>
-
-                {isLoggedIn && total > 0 && (
-                  hasSlots ? (
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                      <span className="text-xs font-medium text-foreground">
-                        {available}/{total}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive uppercase tracking-wide">
-                      Booked
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          {showActions && (
-            <div className="flex gap-2.5 mt-3.5 pt-3.5 border-t border-border/30">
-              {isLoggedIn ? (
-                <>
-                  {space.owner_phone ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 h-10 text-xs rounded-xl"
-                      onClick={(e) => onCallOwner?.(space.owner_phone!, e)}
-                    >
-                      <Phone className="h-3.5 w-3.5 mr-1.5" />
-                      Call
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 h-10 text-xs rounded-xl"
-                      onClick={(e) => onChatOwner?.(e)}
-                    >
-                      <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
-                      Chat
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="flex-1 h-10 text-xs rounded-xl"
-                    onClick={(e) => onNavigate?.(e)}
-                  >
-                    <Navigation className="h-3.5 w-3.5 mr-1.5" />
-                    Navigate
-                  </Button>
-                </>
-              ) : (
-                <Button size="sm" className="w-full h-10 text-xs rounded-xl" asChild onClick={(e) => e.stopPropagation()}>
-                  <Link to="/login">Login for Details</Link>
-                </Button>
-              )}
+  const card = (
+    <div
+      className={`
+        rounded-2xl bg-card p-4 transition-all duration-200 cursor-pointer
+        ${isSelected
+          ? "ring-2 ring-primary shadow-md scale-[1.01]"
+          : "shadow-sm hover:shadow-md border border-border/40"
+        }
+        ${isAdmin ? "bg-muted/50 border-border" : ""}
+      `}
+    >
+      {/* Top row */}
+      <div className="flex gap-4">
+        {/* Thumbnail */}
+        <div className="h-[72px] w-[72px] rounded-xl flex-shrink-0 overflow-hidden bg-muted">
+          {space.images && space.images.length > 0 ? (
+            <img src={space.images[0]} alt={space.name} className="h-full w-full object-cover" loading="lazy" />
+          ) : (
+            <div className="h-full w-full flex items-center justify-center">
+              <Car className="h-6 w-6 text-muted-foreground/30" />
             </div>
           )}
         </div>
-      </Link>
+
+        {/* Details */}
+        <div className="flex-1 min-w-0 flex flex-col justify-between">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-semibold text-sm leading-snug truncate text-foreground">
+              {space.name}
+            </h3>
+            {isLoggedIn && price && (
+              <div className="flex-shrink-0 text-right">
+                <span className="font-bold text-sm text-primary">{price}</span>
+                <span className="text-[10px] block text-muted-foreground">/hr</span>
+              </div>
+            )}
+          </div>
+
+          <p className="text-xs truncate text-muted-foreground mt-1">
+            <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />
+            {space.address}
+          </p>
+
+          {/* Badges + Availability */}
+          <div className="flex items-center justify-between mt-2.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {tc && (
+                <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${tc.class}`}>{tc.label}</span>
+              )}
+              {space.has_cctv && <Shield className="h-3.5 w-3.5 text-muted-foreground/40" />}
+              {space.has_ev_charging && <Zap className="h-3.5 w-3.5 text-muted-foreground/40" />}
+              {space.is_covered && (
+                <span className="text-[10px] text-muted-foreground/50 font-medium">Covered</span>
+              )}
+            </div>
+
+            {isLoggedIn && total > 0 && (
+              hasSlots ? (
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="text-xs font-medium text-foreground">
+                    {available}/{total}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive uppercase tracking-wide">
+                  Booked
+                </span>
+              )
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Action buttons */}
+      {showActions && (
+        <div className="flex gap-2.5 mt-3.5 pt-3.5 border-t border-border/30">
+          {isLoggedIn ? (
+            <>
+              {space.owner_phone ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1 h-10 text-xs rounded-xl"
+                  onClick={(e) => onCallOwner?.(space.owner_phone!, e)}
+                >
+                  <Phone className="h-3.5 w-3.5 mr-1.5" />
+                  Call
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1 h-10 text-xs rounded-xl"
+                  onClick={(e) => onChatOwner?.(e)}
+                >
+                  <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
+                  Chat
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                className="flex-1 h-10 text-xs rounded-xl"
+                onClick={(e) => onNavigate?.(e)}
+              >
+                <Navigation className="h-3.5 w-3.5 mr-1.5" />
+                Navigate
+              </Button>
+            </>
+          ) : (
+            <Button
+              size="sm"
+              className="w-full h-10 text-xs rounded-xl"
+              onClick={(e) => { e.stopPropagation(); setLoginOpen(true); }}
+            >
+              <LogIn className="h-3.5 w-3.5 mr-1.5" />
+              Login for Details
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+      {isLoggedIn ? (
+        <Link to={`/parking/${space.id}`}>{card}</Link>
+      ) : (
+        <div onClick={() => setLoginOpen(true)}>{card}</div>
+      )}
+
+      <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
+        <DialogContent className="sm:max-w-sm rounded-2xl">
+          <DialogHeader className="text-center">
+            <div className="flex justify-center mb-3">
+              <div className="h-12 w-12 bg-primary rounded-2xl flex items-center justify-center">
+                <Car className="h-6 w-6 text-primary-foreground" />
+              </div>
+            </div>
+            <DialogTitle className="text-lg font-bold text-center">Sign in to see options</DialogTitle>
+            <DialogDescription className="text-center text-sm">
+              Login to view pricing, availability, and to book this parking spot.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2.5 mt-3">
+            <Button asChild className="h-11 font-semibold rounded-xl">
+              <Link to="/login" onClick={() => setLoginOpen(false)}>
+                <LogIn className="mr-2 h-4 w-4" /> Sign In
+              </Link>
+            </Button>
+            <Button variant="outline" asChild className="h-11 font-semibold rounded-xl">
+              <Link to="/signup" onClick={() => setLoginOpen(false)}>
+                <UserPlus className="mr-2 h-4 w-4" /> Create Account
+              </Link>
+            </Button>
+            <Button variant="ghost" onClick={() => setLoginOpen(false)} className="text-muted-foreground text-sm">
+              Continue Browsing
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 });
