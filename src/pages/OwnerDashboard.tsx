@@ -157,7 +157,7 @@ const OwnerDashboard = () => {
   const fetchSpaces = async () => {
     const { data: spacesData } = await supabase
       .from("parking_spaces")
-      .select("*")
+      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity")
       .eq("owner_id", user?.id)
       .order("created_at", { ascending: false });
 
