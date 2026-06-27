@@ -128,12 +128,18 @@ export const ParkingSpaceCard = memo(({
                 </div>
 
                 {isLoggedIn && total > 0 && (
-                  <div className="flex items-center gap-1.5">
-                    <span className={`h-2 w-2 rounded-full ${hasSlots ? "bg-emerald-500" : "bg-destructive"}`} />
-                    <span className="text-xs font-medium text-foreground">
-                      {available}/{total}
+                  hasSlots ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                      <span className="text-xs font-medium text-foreground">
+                        {available}/{total}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive uppercase tracking-wide">
+                      Booked
                     </span>
-                  </div>
+                  )
                 )}
               </div>
             </div>
