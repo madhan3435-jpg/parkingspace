@@ -1,7 +1,14 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus } from "lucide-react";
 
 interface ParkingSpaceCardProps {
   space: {
