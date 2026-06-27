@@ -311,14 +311,14 @@ const ParkingDetail = () => {
           <Card className="border-border/60">
             <CardContent className="p-4 space-y-3">
               <h3 className="text-sm font-semibold">Contact Owner</h3>
-              {space.owner_phone && (
+              {ownerPhone && (
                 <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                   <Phone className="h-4 w-4" />
-                  <span className="font-mono tracking-wider">{maskPhone(space.owner_phone)}</span>
+                  <span className="font-mono tracking-wider">{maskPhone(ownerPhone)}</span>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-2.5">
-                {space.owner_phone ? (
+                {ownerPhone ? (
                   <Button onClick={handleCall} size="sm" className="h-10">
                     <Phone className="h-4 w-4 mr-1.5" /> Call Owner
                   </Button>
