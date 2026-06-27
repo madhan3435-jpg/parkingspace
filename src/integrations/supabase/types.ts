@@ -979,6 +979,7 @@ export type Database = {
         Args: { _otp_code: string; _phone: string; _user_id: string }
         Returns: boolean
       }
+      get_owner_phone: { Args: { _parking_space_id: string }; Returns: string }
       get_parking_space_details: {
         Args: { _parking_id: string }
         Returns: Json
