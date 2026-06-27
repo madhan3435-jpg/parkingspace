@@ -24,7 +24,7 @@ interface ParkingSpace {
   available_slots: number; total_slots: number; car_capacity: number; bike_capacity: number;
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[];
   parking_type: string | null; parking_category: string | null; owner_id: string;
-  owner_phone: string | null; is_available: boolean; cities: City; distance?: number;
+  owner_phone?: string | null; is_available: boolean; cities: City; distance?: number;
 }
 
 const defaultFilters: FilterState = { parkingTypes: [], amenities: [], priceRange: [0, 500], onlyAvailable: false };
