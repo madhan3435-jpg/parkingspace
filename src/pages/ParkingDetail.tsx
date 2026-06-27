@@ -104,15 +104,24 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`*, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
     if (!error && data) setSpace(data as ParkingSpace);
     setLoading(false);
+
+    // Owner phone is restricted: only returned to the owner, an admin,
+    // or a user with a confirmed booking for this space.
+    if (data && id) {
+      const { data: phone } = await supabase.rpc("get_owner_phone", {
+        _parking_space_id: id,
+      });
+      setOwnerPhone((phone as string | null) ?? null);
+    }
   };
 
   const handleCall = () => {
-    if (space?.owner_phone) window.location.href = `tel:${space.owner_phone}`;
+    if (ownerPhone) window.location.href = `tel:${ownerPhone}`;
   };
 
   const handleChat = () => {
