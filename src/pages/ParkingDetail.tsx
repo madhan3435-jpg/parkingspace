@@ -84,6 +84,7 @@ const ParkingDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [space, setSpace] = useState<ParkingSpace | null>(null);
+  const [ownerPhone, setOwnerPhone] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
   const [bookingComplete, setBookingComplete] = useState(false);
