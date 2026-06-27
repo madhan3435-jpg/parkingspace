@@ -210,7 +210,7 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
       data: activityData
     }, {
       data: warningsData
-    }] = await Promise.all([supabase.from("parking_spaces").select("*").order("created_at", {
+    }] = await Promise.all([supabase.from("parking_spaces").select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity").order("created_at", {
       ascending: false
     }), supabase.from("profiles").select("id, user_id, full_name, email, phone, created_at, updated_at, is_blocked, blocked_at, blocked_reason, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url").order("created_at", {
       ascending: false

@@ -24,7 +24,7 @@ interface ParkingSpace {
   available_slots: number; total_slots: number; car_capacity: number; bike_capacity: number;
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[];
   parking_type: string | null; parking_category: string | null; owner_id: string;
-  owner_phone: string | null; is_available: boolean; cities: City; distance?: number;
+  owner_phone?: string | null; is_available: boolean; cities: City; distance?: number;
 }
 
 const defaultFilters: FilterState = { parkingTypes: [], amenities: [], priceRange: [0, 500], onlyAvailable: false };
@@ -99,7 +99,7 @@ const Search = () => {
 
   const fetchParkingSpaces = async () => {
     setLoading(true);
-    let query = supabase.from("parking_spaces").select(`*, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
+    let query = supabase.from("parking_spaces").select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
     if (selectedCity) query = query.eq("city_id", selectedCity);
     if (searchQuery) query = query.or(`name.ilike.%${searchQuery}%,address.ilike.%${searchQuery}%`);
     if (filters.parkingTypes.length > 0) query = query.in("parking_type", filters.parkingTypes as any);

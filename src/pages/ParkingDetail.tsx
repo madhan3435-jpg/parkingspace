@@ -63,7 +63,7 @@ interface ParkingSpace {
   images: string[];
   parking_type: string | null;
   owner_id: string;
-  owner_phone: string | null;
+  owner_phone?: string | null;
   operating_hours_start: string | null;
   operating_hours_end: string | null;
   cities: {
@@ -84,6 +84,7 @@ const ParkingDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [space, setSpace] = useState<ParkingSpace | null>(null);
+  const [ownerPhone, setOwnerPhone] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
   const [bookingComplete, setBookingComplete] = useState(false);
@@ -103,15 +104,24 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`*, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
     if (!error && data) setSpace(data as ParkingSpace);
     setLoading(false);
+
+    // Owner phone is restricted: only returned to the owner, an admin,
+    // or a user with a confirmed booking for this space.
+    if (data && id) {
+      const { data: phone } = await supabase.rpc("get_owner_phone", {
+        _parking_space_id: id,
+      });
+      setOwnerPhone((phone as string | null) ?? null);
+    }
   };
 
   const handleCall = () => {
-    if (space?.owner_phone) window.location.href = `tel:${space.owner_phone}`;
+    if (ownerPhone) window.location.href = `tel:${ownerPhone}`;
   };
 
   const handleChat = () => {
@@ -301,14 +311,14 @@ const ParkingDetail = () => {
           <Card className="border-border/60">
             <CardContent className="p-4 space-y-3">
               <h3 className="text-sm font-semibold">Contact Owner</h3>
-              {space.owner_phone && (
+              {ownerPhone && (
                 <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                   <Phone className="h-4 w-4" />
-                  <span className="font-mono tracking-wider">{maskPhone(space.owner_phone)}</span>
+                  <span className="font-mono tracking-wider">{maskPhone(ownerPhone)}</span>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-2.5">
-                {space.owner_phone ? (
+                {ownerPhone ? (
                   <Button onClick={handleCall} size="sm" className="h-10">
                     <Phone className="h-4 w-4 mr-1.5" /> Call Owner
                   </Button>
