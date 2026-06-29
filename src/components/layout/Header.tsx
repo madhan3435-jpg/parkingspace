@@ -149,8 +149,8 @@ export const Header = () => {
             </DropdownMenu>
           ) : (
             <>
-              <Button variant="ghost" size="sm" asChild className="h-9 px-3.5"><Link to="/login">Sign In</Link></Button>
-              <Button size="sm" asChild className="h-9 px-4 rounded-full"><Link to="/signup">Get Started</Link></Button>
+              <Button variant="ghost" size="sm" asChild className="h-9 px-4 rounded-full"><Link to="/login">Sign In</Link></Button>
+              <Button size="sm" asChild className="h-9 px-5 rounded-full bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity"><Link to="/signup">Get Started</Link></Button>
             </>
           )}
         </div>
