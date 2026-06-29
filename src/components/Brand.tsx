@@ -45,13 +45,14 @@ export const BrandMark = ({ size = "md" }: { size?: BrandProps["size"] }) => {
   );
 };
 
-export const Brand = ({ size = "md", showText = true, to = "/", className = "" }: BrandProps) => {
+export const Brand = ({ size = "md", showText = true, to = "/", tone = "default", className = "" }: BrandProps) => {
   const s = sizes[size];
+  const textColor = tone === "onDark" ? "text-sidebar-foreground" : "text-foreground";
   const inner = (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <BrandMark size={size} />
       {showText && (
-        <span className={`font-display font-bold tracking-tight text-foreground ${s.text}`}>
+        <span className={`font-display font-bold tracking-tight ${textColor} ${s.text}`}>
           Parking<span className="text-primary">Space</span>
         </span>
       )}
