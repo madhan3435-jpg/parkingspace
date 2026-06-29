@@ -1,25 +1,31 @@
 import { Link } from "react-router-dom";
-import { Car } from "lucide-react";
+import { Brand } from "@/components/Brand";
 
 export const Footer = () => {
   return (
-    <footer className="hidden md:block bg-card border-t border-border/40">
-      <div className="container py-5">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary">
-              <Car className="h-3.5 w-3.5 text-primary-foreground" />
-            </div>
-            <span className="text-sm font-bold text-foreground">ParkingSpace</span>
-          </Link>
-
-          <p className="text-xs text-muted-foreground">© 2026 ParkingSpace. All rights reserved.</p>
-
-          <div className="flex gap-5 text-xs">
-            <Link to="/privacy" className="text-muted-foreground hover:text-foreground transition-colors">Privacy</Link>
-            <Link to="/terms" className="text-muted-foreground hover:text-foreground transition-colors">Terms</Link>
-            <Link to="/help" className="text-muted-foreground hover:text-foreground transition-colors">Help</Link>
+    <footer className="hidden md:block bg-gradient-ink text-sidebar-foreground border-t border-sidebar-border">
+      <div className="container py-10">
+        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+          <div className="max-w-xs space-y-3">
+            <Brand size="md" />
+            <p className="text-sm text-sidebar-foreground/60 leading-relaxed">
+              Find and book verified parking in seconds. Safe, instant, and fair — with zero platform fees.
+            </p>
           </div>
+
+          <div className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm">
+            <Link to="/search" className="text-sidebar-foreground/70 hover:text-primary transition-colors">Find Parking</Link>
+            <Link to="/about" className="text-sidebar-foreground/70 hover:text-primary transition-colors">About</Link>
+            <Link to="/how-it-works" className="text-sidebar-foreground/70 hover:text-primary transition-colors">How It Works</Link>
+            <Link to="/help" className="text-sidebar-foreground/70 hover:text-primary transition-colors">Help & Support</Link>
+            <Link to="/privacy" className="text-sidebar-foreground/70 hover:text-primary transition-colors">Privacy</Link>
+            <Link to="/terms" className="text-sidebar-foreground/70 hover:text-primary transition-colors">Terms</Link>
+          </div>
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-sidebar-border flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p className="text-xs text-sidebar-foreground/50">© 2026 ParkingSpace. All rights reserved.</p>
+          <p className="text-xs text-sidebar-foreground/50">support@parkingspace.com</p>
         </div>
       </div>
     </footer>
