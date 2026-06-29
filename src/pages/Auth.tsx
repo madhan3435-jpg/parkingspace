@@ -217,7 +217,7 @@ const Auth = () => {
                       Password must be at least 6 characters
                     </p>
                   </div>
-                  <Button type="submit" className="w-full h-11 font-semibold text-base shadow-sm" disabled={loading}>
+                  <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity" disabled={loading}>
                     {loading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
