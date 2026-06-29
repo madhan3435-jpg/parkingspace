@@ -98,7 +98,7 @@ export default {
       },
       fontFamily: {
         sans: [
-          "Inter",
+          "DM Sans",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
@@ -109,6 +109,7 @@ export default {
           "Arial",
           "sans-serif",
         ],
+        display: ["Space Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["Georgia", "Cambria", "Times New Roman", "Times", "serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
