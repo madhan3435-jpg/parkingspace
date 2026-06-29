@@ -231,12 +231,12 @@ const Search = () => {
                   </div>
                 ) : parkingSpaces.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-20">
-                    <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
-                      <MapPin className="h-6 w-6 text-muted-foreground/30" />
+                    <div className="h-16 w-16 rounded-2xl bg-accent flex items-center justify-center mb-4">
+                      <MapPin className="h-7 w-7 text-accent-foreground" />
                     </div>
-                    <h3 className="font-semibold text-base mb-1">No spots found</h3>
+                    <h3 className="font-display font-semibold text-lg mb-1">No spots found</h3>
                     <p className="text-sm text-muted-foreground text-center max-w-[240px]">
-                      {selectedCity ? "Try a different area or adjust filters" : "Select a city to see parking spots"}
+                      {selectedCity ? "Try a different area or adjust your filters." : "Select a city to see parking spots."}
                     </p>
                   </div>
                 ) : (
