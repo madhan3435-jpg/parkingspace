@@ -7,7 +7,7 @@ export const Footer = () => {
       <div className="container py-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs space-y-3">
-            <Brand size="md" />
+            <Brand size="md" tone="onDark" />
             <p className="text-sm text-sidebar-foreground/60 leading-relaxed">
               Find and book verified parking in seconds. Safe, instant, and fair — with zero platform fees.
             </p>
