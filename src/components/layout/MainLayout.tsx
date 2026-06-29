@@ -13,7 +13,7 @@ export const MainLayout = ({ children, hideFooter = false, hideBottomNav = false
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main className="flex-1 pb-16 md:pb-0">
+      <main className="flex-1 pb-24 md:pb-0">
         <PageTransition>{children}</PageTransition>
       </main>
       {!hideFooter && <Footer />}
