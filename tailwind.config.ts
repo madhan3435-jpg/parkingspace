@@ -121,6 +121,8 @@ export default {
         lg: "var(--shadow-lg)",
         xl: "var(--shadow-xl)",
         "2xl": "var(--shadow-2xl)",
+        card: "var(--shadow-card)",
+        ember: "var(--shadow-ember)",
       },
     },
   },
