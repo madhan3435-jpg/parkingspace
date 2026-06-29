@@ -223,7 +223,7 @@ export const ParkingSpaceCard = memo(({
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2.5 mt-3">
-            <Button asChild className="h-11 font-semibold rounded-xl bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity">ic
+            <Button asChild className="h-11 font-semibold rounded-xl bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity">
               <Link to="/login" onClick={() => setLoginOpen(false)}>
                 <LogIn className="mr-2 h-4 w-4" /> Sign In
               </Link>
