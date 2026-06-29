@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus } from "lucide-react";
+import { BrandMark } from "@/components/Brand";
 
 interface ParkingSpaceCardProps {
   space: {
