@@ -99,16 +99,15 @@ const Auth = () => {
   };
 
   return (
-    <MainLayout hideFooter>
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-gradient-to-b from-primary/5 to-background">
-        <Card className="w-full max-w-md shadow-lg border-border/50">
-          <CardHeader className="text-center pb-2">
+    <MainLayout hideFooter hideBottomNav>
+      <div className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 overflow-hidden">
+        <div className="absolute inset-0 grid-texture opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+        <Card className="relative w-full max-w-md rounded-3xl shadow-xl border-border/60">
+          <CardHeader className="text-center pb-2 items-center">
             <div className="flex justify-center mb-4">
-              <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center shadow-md">
-                <Car className="h-7 w-7 text-primary-foreground" />
-              </div>
+              <BrandMark size="lg" />
             </div>
-            <CardTitle className="text-2xl font-bold text-foreground">Welcome to ParkingSpace</CardTitle>
+            <CardTitle className="font-display text-2xl font-bold text-foreground">Welcome to ParkingSpace</CardTitle>
             <CardDescription className="text-muted-foreground">
               Sign in to your account or create a new one
             </CardDescription>
