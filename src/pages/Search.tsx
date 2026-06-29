@@ -272,18 +272,16 @@ const Search = () => {
         )}
 
         <Dialog open={showAuthDialog && !user} onOpenChange={setShowAuthDialog}>
-          <DialogContent className="sm:max-w-sm rounded-2xl">
-            <DialogHeader className="text-center">
+          <DialogContent className="sm:max-w-sm rounded-3xl">
+            <DialogHeader className="text-center items-center">
               <div className="flex justify-center mb-3">
-                <div className="h-12 w-12 bg-primary rounded-2xl flex items-center justify-center">
-                  <Car className="h-6 w-6 text-primary-foreground" />
-                </div>
+                <BrandMark size="lg" />
               </div>
-              <DialogTitle className="text-lg font-bold text-center">Welcome to ParkingSpace</DialogTitle>
+              <DialogTitle className="font-display text-xl font-bold text-center">Welcome to ParkingSpace</DialogTitle>
               <DialogDescription className="text-center text-sm">Sign in to book spots and contact owners.</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2.5 mt-3">
-              <Button asChild className="h-11 font-semibold rounded-xl">
+              <Button asChild className="h-11 font-semibold rounded-xl bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity">
                 <Link to="/login"><LogIn className="mr-2 h-4 w-4" />Sign In</Link>
               </Button>
               <Button variant="outline" asChild className="h-11 font-semibold rounded-xl">
