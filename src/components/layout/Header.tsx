@@ -183,7 +183,7 @@ export const Header = () => {
             ) : (
               <div className="flex flex-col gap-2 pt-4 border-t border-border/40 mt-2">
                 <Button variant="outline" size="sm" asChild className="h-11 rounded-xl"><Link to="/login" onClick={() => setMobileMenuOpen(false)}>Sign In</Link></Button>
-                <Button size="sm" asChild className="h-11 rounded-full"><Link to="/signup" onClick={() => setMobileMenuOpen(false)}>Get Started</Link></Button>
+                <Button size="sm" asChild className="h-11 rounded-full bg-gradient-ember shadow-ember"><Link to="/signup" onClick={() => setMobileMenuOpen(false)}>Get Started</Link></Button>
               </div>
             )}
           </nav>
