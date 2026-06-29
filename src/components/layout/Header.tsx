@@ -2,13 +2,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Car, Menu, X, User, LogOut, Shield, ChevronDown, Bell } from "lucide-react";
+import { Menu, X, User, LogOut, Shield, ChevronDown, Bell } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Brand } from "@/components/Brand";
 import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatDistanceToNow } from "date-fns";
@@ -101,14 +102,9 @@ export const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/90 backdrop-blur-xl border-b border-border/40">
-      <div className="container flex h-14 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-            <Car className="h-4 w-4 text-primary-foreground" />
-          </div>
-          <span className="text-lg font-bold text-foreground tracking-tight">ParkingSpace</span>
-        </Link>
+    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl border-b border-border/60">
+      <div className="container flex h-16 items-center justify-between">
+        <Brand size="md" />
 
         <nav className="hidden md:flex items-center gap-1">
           {[
@@ -117,7 +113,7 @@ export const Header = () => {
             ...(user && (preferredRole === "owner" || role === "owner") ? [{ to: "/owner/dashboard", label: "My Spaces" }] : []),
             ...(user && (preferredRole === "driver" || role === "driver") ? [{ to: "/dashboard", label: "My Bookings" }] : []),
           ].map((item) => (
-            <Link key={item.to} to={item.to} className="px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-foreground rounded-lg transition-colors">
+            <Link key={item.to} to={item.to} className="relative px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground rounded-full transition-colors after:absolute after:inset-x-4 after:-bottom-px after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform hover:after:scale-x-100">
               {item.label}
             </Link>
           ))}
@@ -153,8 +149,8 @@ export const Header = () => {
             </DropdownMenu>
           ) : (
             <>
-              <Button variant="ghost" size="sm" asChild className="h-9 px-3.5"><Link to="/login">Sign In</Link></Button>
-              <Button size="sm" asChild className="h-9 px-4 rounded-full"><Link to="/signup">Get Started</Link></Button>
+              <Button variant="ghost" size="sm" asChild className="h-9 px-4 rounded-full"><Link to="/login">Sign In</Link></Button>
+              <Button size="sm" asChild className="h-9 px-5 rounded-full bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity"><Link to="/signup">Get Started</Link></Button>
             </>
           )}
         </div>
@@ -187,7 +183,7 @@ export const Header = () => {
             ) : (
               <div className="flex flex-col gap-2 pt-4 border-t border-border/40 mt-2">
                 <Button variant="outline" size="sm" asChild className="h-11 rounded-xl"><Link to="/login" onClick={() => setMobileMenuOpen(false)}>Sign In</Link></Button>
-                <Button size="sm" asChild className="h-11 rounded-full"><Link to="/signup" onClick={() => setMobileMenuOpen(false)}>Get Started</Link></Button>
+                <Button size="sm" asChild className="h-11 rounded-full bg-gradient-ember shadow-ember"><Link to="/signup" onClick={() => setMobileMenuOpen(false)}>Get Started</Link></Button>
               </div>
             )}
           </nav>

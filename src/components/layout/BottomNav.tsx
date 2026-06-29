@@ -15,8 +15,8 @@ export const BottomNav = memo(() => {
   const { user } = useAuth();
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-background/95 backdrop-blur-xl border-t border-border/50 safe-area-bottom">
-      <div className="flex items-center justify-around h-16 max-w-lg mx-auto px-2">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 safe-area-bottom px-3 pb-3 pt-2 pointer-events-none">
+      <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-around rounded-[1.75rem] border border-border bg-card/90 backdrop-blur-xl px-2 py-2 shadow-lg">
         {tabs.map(({ icon: Icon, label, path }) => {
           const active = pathname === path || (path === "/dashboard" && pathname.startsWith("/dashboard"));
           const needsAuth = path === "/dashboard" || path === "/profile";
@@ -26,19 +26,24 @@ export const BottomNav = memo(() => {
             <Link
               key={path}
               to={href}
-              className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 rounded-xl transition-colors ${
-                active
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className="flex flex-1 flex-col items-center gap-1"
             >
-              <Icon className={`h-5 w-5 ${active ? "stroke-[2.5]" : ""}`} />
-              <span className={`text-[10px] font-medium ${active ? "font-semibold" : ""}`}>
+              <span
+                className={`flex h-9 w-12 items-center justify-center rounded-full transition-all duration-300 ${
+                  active
+                    ? "bg-gradient-ember text-primary-foreground shadow-ember"
+                    : "text-muted-foreground"
+                }`}
+              >
+                <Icon className={`h-5 w-5 ${active ? "stroke-[2.4]" : ""}`} />
+              </span>
+              <span
+                className={`text-[10px] transition-colors ${
+                  active ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
+                }`}
+              >
                 {label}
               </span>
-              {active && (
-                <div className="h-0.5 w-5 rounded-full bg-primary mt-0.5" />
-              )}
             </Link>
           );
         })}

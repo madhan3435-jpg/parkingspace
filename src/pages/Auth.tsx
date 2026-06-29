@@ -7,8 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Car, Mail, Lock, User, ArrowRight } from "lucide-react";
+import { Loader2, Mail, Lock, User, ArrowRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BrandMark } from "@/components/Brand";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
@@ -99,16 +100,15 @@ const Auth = () => {
   };
 
   return (
-    <MainLayout hideFooter>
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-gradient-to-b from-primary/5 to-background">
-        <Card className="w-full max-w-md shadow-lg border-border/50">
-          <CardHeader className="text-center pb-2">
+    <MainLayout hideFooter hideBottomNav>
+      <div className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 overflow-hidden">
+        <div className="absolute inset-0 grid-texture opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+        <Card className="relative w-full max-w-md rounded-3xl shadow-xl border-border/60">
+          <CardHeader className="text-center pb-2 items-center">
             <div className="flex justify-center mb-4">
-              <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center shadow-md">
-                <Car className="h-7 w-7 text-primary-foreground" />
-              </div>
+              <BrandMark size="lg" />
             </div>
-            <CardTitle className="text-2xl font-bold text-foreground">Welcome to ParkingSpace</CardTitle>
+            <CardTitle className="font-display text-2xl font-bold text-foreground">Welcome to ParkingSpace</CardTitle>
             <CardDescription className="text-muted-foreground">
               Sign in to your account or create a new one
             </CardDescription>
@@ -156,7 +156,7 @@ const Auth = () => {
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
-                  <Button type="submit" className="w-full h-11 font-semibold text-base shadow-sm" disabled={loading}>
+                  <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity" disabled={loading}>
                     {loading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
@@ -217,7 +217,7 @@ const Auth = () => {
                       Password must be at least 6 characters
                     </p>
                   </div>
-                  <Button type="submit" className="w-full h-11 font-semibold text-base shadow-sm" disabled={loading}>
+                  <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity" disabled={loading}>
                     {loading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (

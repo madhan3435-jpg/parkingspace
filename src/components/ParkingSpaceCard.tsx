@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus } from "lucide-react";
+import { BrandMark } from "@/components/Brand";
 
 interface ParkingSpaceCardProps {
   space: {
@@ -211,20 +212,18 @@ export const ParkingSpaceCard = memo(({
       )}
 
       <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
-        <DialogContent className="sm:max-w-sm rounded-2xl">
-          <DialogHeader className="text-center">
+        <DialogContent className="sm:max-w-sm rounded-3xl">
+          <DialogHeader className="text-center items-center">
             <div className="flex justify-center mb-3">
-              <div className="h-12 w-12 bg-primary rounded-2xl flex items-center justify-center">
-                <Car className="h-6 w-6 text-primary-foreground" />
-              </div>
+              <BrandMark size="lg" />
             </div>
-            <DialogTitle className="text-lg font-bold text-center">Sign in to see options</DialogTitle>
+            <DialogTitle className="font-display text-xl font-bold text-center">Unlock the full picture</DialogTitle>
             <DialogDescription className="text-center text-sm">
-              Login to view pricing, availability, and to book this parking spot.
+              Sign in to view live pricing, availability, and to reserve this spot instantly.
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2.5 mt-3">
-            <Button asChild className="h-11 font-semibold rounded-xl">
+            <Button asChild className="h-11 font-semibold rounded-xl bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity">
               <Link to="/login" onClick={() => setLoginOpen(false)}>
                 <LogIn className="mr-2 h-4 w-4" /> Sign In
               </Link>
