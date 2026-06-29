@@ -4,6 +4,7 @@ interface BrandProps {
   size?: "sm" | "md" | "lg";
   showText?: boolean;
   to?: string | null;
+  tone?: "default" | "onDark";
   className?: string;
 }
 
