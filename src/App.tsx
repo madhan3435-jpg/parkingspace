@@ -17,6 +17,7 @@ import Auth from "./pages/Auth";
 const SelectRole = lazy(() => import("./pages/SelectRole"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Search = lazy(() => import("./pages/Search"));
+const MapExplore = lazy(() => import("./pages/MapExplore"));
 const OwnerDashboard = lazy(() => import("./pages/OwnerDashboard"));
 const AddParkingSpace = lazy(() => import("./pages/AddParkingSpace"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
