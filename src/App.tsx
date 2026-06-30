@@ -17,6 +17,7 @@ import Auth from "./pages/Auth";
 const SelectRole = lazy(() => import("./pages/SelectRole"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Search = lazy(() => import("./pages/Search"));
+const MapExplore = lazy(() => import("./pages/MapExplore"));
 const OwnerDashboard = lazy(() => import("./pages/OwnerDashboard"));
 const AddParkingSpace = lazy(() => import("./pages/AddParkingSpace"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -62,6 +63,7 @@ const App = () => (
                 <Route path="/login" element={<Auth />} />
                 <Route path="/signup" element={<Auth />} />
                 <Route path="/search" element={<Search />} />
+                <Route path="/map" element={<MapExplore />} />
                 <Route path="/parking/:id" element={<ParkingDetail />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />
                 <Route path="/about" element={<About />} />

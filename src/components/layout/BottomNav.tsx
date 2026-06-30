@@ -1,11 +1,12 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Search, Calendar, User } from "lucide-react";
+import { Home, Search, Map, Calendar, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const tabs = [
   { icon: Home, label: "Home", path: "/" },
   { icon: Search, label: "Search", path: "/search" },
+  { icon: Map, label: "Map", path: "/map" },
   { icon: Calendar, label: "Bookings", path: "/dashboard" },
   { icon: User, label: "Profile", path: "/profile" },
 ];
