@@ -84,9 +84,15 @@ const Auth = () => {
     const { error } = await signUp(email, password, fullName);
     
     if (error) {
+      const msg = error.message || "";
+      const description = /weak|easy to guess|pwned/i.test(msg)
+        ? "This password has appeared in data leaks and isn't safe. Try a longer, unique one — e.g. mix words, numbers and symbols."
+        : /already registered|already exists/i.test(msg)
+        ? "An account with this email already exists. Please sign in instead."
+        : msg;
       toast({
         title: "Signup Failed",
-        description: error.message,
+        description,
         variant: "destructive",
       });
     } else {
@@ -214,7 +220,7 @@ const Auth = () => {
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                     <p className="text-xs text-muted-foreground">
-                      Password must be at least 6 characters
+                      At least 6 characters. Avoid common passwords like "password123" — use a unique one.
                     </p>
                   </div>
                   <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity" disabled={loading}>
