@@ -220,7 +220,7 @@ const Auth = () => {
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                     <p className="text-xs text-muted-foreground">
-                      At least 6 characters. Avoid common passwords like "password123" — use a unique one.
+                      Password must be at least 6 characters
                     </p>
                   </div>
                   <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity" disabled={loading}>
