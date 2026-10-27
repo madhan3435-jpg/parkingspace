@@ -9,7 +9,7 @@ export default {
       center: true,
       padding: "1.25rem",
       screens: {
-        "2xl": "1400px",
+        "2xl": "1200px",
       },
     },
     extend: {
@@ -39,6 +39,10 @@ export default {
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
+        },
+        amber: {
+          DEFAULT: "hsl(var(--amber))",
+          foreground: "hsl(var(--amber-foreground))",
         },
         success: {
           DEFAULT: "hsl(var(--success))",
@@ -71,6 +75,7 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        btn: "var(--radius-btn)",
       },
       keyframes: {
         "accordion-down": {
@@ -97,7 +102,7 @@ export default {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-8px)" },
         },
-        "ember-pulse": {
+        "pulse-soft": {
           "0%, 100%": { opacity: "0.5", transform: "scale(1)" },
           "50%": { opacity: "1", transform: "scale(1.08)" },
         },
@@ -113,12 +118,12 @@ export default {
         "slide-in": "slide-in 0.3s ease-out",
         "scale-in": "scale-in 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
         float: "float 6s ease-in-out infinite",
-        "ember-pulse": "ember-pulse 3s ease-in-out infinite",
+        "pulse-soft": "pulse-soft 3s ease-in-out infinite",
         marquee: "marquee 28s linear infinite",
       },
       fontFamily: {
         sans: [
-          "DM Sans",
+          "Inter",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
@@ -129,7 +134,7 @@ export default {
           "Arial",
           "sans-serif",
         ],
-        display: ["Space Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["Georgia", "Cambria", "Times New Roman", "Times", "serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
@@ -142,7 +147,10 @@ export default {
         xl: "var(--shadow-xl)",
         "2xl": "var(--shadow-2xl)",
         card: "var(--shadow-card)",
-        ember: "var(--shadow-ember)",
+        primary: "var(--shadow-primary)",
+      },
+      transitionDuration: {
+        DEFAULT: "200ms",
       },
     },
   },

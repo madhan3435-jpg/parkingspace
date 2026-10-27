@@ -24,7 +24,7 @@ interface Space {
   cities?: City | null; distance?: number; rating?: number; review_count?: number;
 }
 
-const EMBER = "#EC5A32";
+const PRIMARY = "#2563EB";
 const MUTED = "#94a3b8";
 const defaultCenter = { lat: 17.385, lng: 78.4867 };
 
@@ -32,7 +32,7 @@ const containerStyle = { width: "100%", height: "100%" };
 
 // Custom branded parking marker as an SVG data URL
 const markerIcon = (available: boolean, selected: boolean) => {
-  const color = available ? EMBER : MUTED;
+  const color = available ? PRIMARY : MUTED;
   const scale = selected ? 1.18 : 1;
   const w = 44 * scale;
   const h = 56 * scale;
@@ -284,7 +284,7 @@ const MapExplore = () => {
                 gridSize: 50,
                 styles: [1, 2, 3].map((i) => ({
                   url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-                    `<svg xmlns="http://www.w3.org/2000/svg" width="${40 + i * 8}" height="${40 + i * 8}" viewBox="0 0 ${40 + i * 8} ${40 + i * 8}"><circle cx="${(40 + i * 8) / 2}" cy="${(40 + i * 8) / 2}" r="${(40 + i * 8) / 2 - 3}" fill="${EMBER}" fill-opacity="0.92" stroke="#fff" stroke-width="3"/></svg>`
+                    `<svg xmlns="http://www.w3.org/2000/svg" width="${40 + i * 8}" height="${40 + i * 8}" viewBox="0 0 ${40 + i * 8} ${40 + i * 8}"><circle cx="${(40 + i * 8) / 2}" cy="${(40 + i * 8) / 2}" r="${(40 + i * 8) / 2 - 3}" fill="${PRIMARY}" fill-opacity="0.92" stroke="#fff" stroke-width="3"/></svg>`
                   )}`,
                   width: 40 + i * 8,
                   height: 40 + i * 8,
@@ -327,7 +327,7 @@ const MapExplore = () => {
                   onClick={() => toggleFilter(key)}
                   className={`flex-shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all shadow-sm border ${
                     on
-                      ? "bg-gradient-ember text-primary-foreground border-transparent shadow-ember"
+                      ? "bg-gradient-primary text-primary-foreground border-transparent shadow-primary"
                       : "bg-card/95 backdrop-blur-md text-foreground border-border/60 hover:border-primary/40"
                   }`}
                 >
@@ -369,7 +369,7 @@ const MapExplore = () => {
           <button onClick={recenter} className="h-10 w-10 rounded-2xl flex items-center justify-center bg-card/95 backdrop-blur-md border border-border/60 shadow-lg hover:bg-accent transition-colors" aria-label="Recenter">
             <Crosshair className="h-4 w-4 text-primary" />
           </button>
-          <button onClick={requestLocation} className="h-10 w-10 rounded-2xl flex items-center justify-center bg-gradient-ember text-primary-foreground shadow-ember hover:opacity-95 transition-opacity" aria-label="My location">
+          <button onClick={requestLocation} className="h-10 w-10 rounded-2xl flex items-center justify-center bg-gradient-primary text-primary-foreground shadow-primary hover:opacity-95 transition-opacity" aria-label="My location">
             <Locate className="h-4 w-4" />
           </button>
         </div>
@@ -378,14 +378,14 @@ const MapExplore = () => {
         <div className="absolute right-3 top-16 z-20 flex flex-col gap-2">
           <button
             onClick={() => setSatellite((v) => !v)}
-            className={`h-10 w-10 rounded-2xl flex items-center justify-center backdrop-blur-md border shadow-lg transition-colors ${satellite ? "bg-gradient-ember text-primary-foreground border-transparent shadow-ember" : "bg-card/95 text-foreground border-border/60 hover:bg-accent"}`}
+            className={`h-10 w-10 rounded-2xl flex items-center justify-center backdrop-blur-md border shadow-lg transition-colors ${satellite ? "bg-gradient-primary text-primary-foreground border-transparent shadow-primary" : "bg-card/95 text-foreground border-border/60 hover:bg-accent"}`}
             aria-label="Toggle satellite"
           >
             <Layers className="h-4 w-4" />
           </button>
           <button
             onClick={() => setTraffic((v) => !v)}
-            className={`h-10 w-10 rounded-2xl flex items-center justify-center backdrop-blur-md border shadow-lg transition-colors ${traffic ? "bg-gradient-ember text-primary-foreground border-transparent shadow-ember" : "bg-card/95 text-foreground border-border/60 hover:bg-accent"}`}
+            className={`h-10 w-10 rounded-2xl flex items-center justify-center backdrop-blur-md border shadow-lg transition-colors ${traffic ? "bg-gradient-primary text-primary-foreground border-transparent shadow-primary" : "bg-card/95 text-foreground border-border/60 hover:bg-accent"}`}
             aria-label="Toggle traffic"
           >
             <Car className="h-4 w-4" />
@@ -517,7 +517,7 @@ const MapExplore = () => {
                   {/* Actions */}
                   <div className="flex gap-2.5 mt-4">
                     <Button
-                      className="flex-1 h-11 rounded-xl font-semibold bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity"
+                      className="flex-1 h-11 rounded-xl font-semibold bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity"
                       onClick={() => navigate(user ? `/parking/${selected.id}?book=1` : "/login")}
                     >
                       Book Now

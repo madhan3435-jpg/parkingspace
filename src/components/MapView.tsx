@@ -99,7 +99,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapV
 
   const getMarkerIcon = (space: ParkingSpace) => {
     const isAvailable = space.available_slots > 0;
-    const color = isAvailable ? "#22c55e" : "#ef4444"; // success or destructive
+    const color = isAvailable ? "#16A34A" : "#DC2626"; // success or destructive
     
     return {
       path: google.maps.SymbolPath.CIRCLE,
@@ -179,7 +179,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapV
           position={userLocation}
           icon={{
             path: google.maps.SymbolPath.CIRCLE,
-            fillColor: "#3b82f6",
+            fillColor: "#2563EB",
             fillOpacity: 1,
             strokeColor: "#ffffff",
             strokeWeight: 3,

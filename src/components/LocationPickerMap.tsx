@@ -164,7 +164,7 @@ export const LocationPickerMap = ({
             icon={{
               path: google.maps.SymbolPath.CIRCLE,
               scale: 10,
-              fillColor: "#3b82f6",
+              fillColor: "#2563EB",
               fillOpacity: 1,
               strokeColor: "#ffffff",
               strokeWeight: 3,

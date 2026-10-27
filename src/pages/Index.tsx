@@ -26,7 +26,7 @@ const Index = () => {
           <div className="space-y-7 max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-xs">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-primary animate-ember-pulse" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-primary animate-pulse-soft" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
               </span>
               Smart parking · Zero platform fees
@@ -35,7 +35,7 @@ const Index = () => {
             <h1 className="font-display text-[2.75rem] leading-[0.98] sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-balance">
               Park anywhere,
               <br />
-              <span className="text-gradient-ember">in seconds.</span>
+              <span className="text-gradient-primary">in seconds.</span>
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
@@ -46,7 +46,7 @@ const Index = () => {
               <Button
                 size="lg"
                 asChild
-                className="h-14 flex-1 rounded-2xl text-base gap-2 bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity"
+                className="h-14 flex-1 rounded-2xl text-base gap-2 bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity"
               >
                 <Link to="/search">
                   <Search className="h-5 w-5" />
@@ -84,11 +84,11 @@ const Index = () => {
               <div className="absolute left-0 right-0 top-1/3 h-3 bg-muted/70" />
               <div className="absolute top-0 bottom-0 left-1/2 w-3 bg-muted/70" />
 
-              {/* primary ember pin */}
+              {/* primary pin */}
               <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2">
                 <div className="relative flex h-14 w-14 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary/20 animate-ember-pulse" />
-                  <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-gradient-ember shadow-ember">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary/20 animate-pulse-soft" />
+                  <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-gradient-primary shadow-primary">
                     <MapPin className="h-5 w-5 text-primary-foreground" />
                   </span>
                 </div>
@@ -137,7 +137,7 @@ const Index = () => {
               className="group relative rounded-3xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:shadow-lg hover:border-primary/40"
             >
               <span className="absolute right-5 top-5 font-display text-sm font-bold text-muted-foreground/30">0{i + 1}</span>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground transition-colors group-hover:bg-gradient-ember group-hover:text-primary-foreground">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground transition-colors group-hover:bg-gradient-primary group-hover:text-primary-foreground">
                 <f.icon className="h-6 w-6" />
               </div>
               <h3 className="mt-5 text-lg font-semibold">{f.title}</h3>
