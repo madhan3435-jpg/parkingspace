@@ -32,7 +32,7 @@ export const BottomNav = memo(() => {
               <span
                 className={`flex h-9 w-12 items-center justify-center rounded-full transition-all duration-300 ${
                   active
-                    ? "bg-gradient-ember text-primary-foreground shadow-ember"
+                    ? "bg-gradient-primary text-primary-foreground shadow-primary"
                     : "text-muted-foreground"
                 }`}
               >

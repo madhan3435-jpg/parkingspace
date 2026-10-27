@@ -20,7 +20,7 @@ export const BrandMark = ({ size = "md" }: { size?: BrandProps["size"] }) => {
   const s = sizes[size ?? "md"];
   return (
     <span
-      className={`relative inline-flex items-center justify-center rounded-[30%] bg-gradient-ember shadow-ember ${s.box}`}
+      className={`relative inline-flex items-center justify-center rounded-[30%] bg-gradient-primary shadow-primary ${s.box}`}
     >
       <svg
         width={s.glyph}

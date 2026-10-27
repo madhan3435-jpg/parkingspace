@@ -282,7 +282,7 @@ const Search = () => {
               <DialogDescription className="text-center text-sm">Sign in to book spots and contact owners.</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2.5 mt-3">
-              <Button asChild className="h-11 font-semibold rounded-xl bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity">
+              <Button asChild className="h-11 font-semibold rounded-xl bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity">
                 <Link to="/login"><LogIn className="mr-2 h-4 w-4" />Sign In</Link>
               </Button>
               <Button variant="outline" asChild className="h-11 font-semibold rounded-xl">

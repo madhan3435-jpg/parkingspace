@@ -162,7 +162,7 @@ const Auth = () => {
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
-                  <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity" disabled={loading}>
+                  <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity" disabled={loading}>
                     {loading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
@@ -223,7 +223,7 @@ const Auth = () => {
                       Password must be at least 6 characters
                     </p>
                   </div>
-                  <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-ember shadow-ember hover:opacity-95 transition-opacity" disabled={loading}>
+                  <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity" disabled={loading}>
                     {loading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
