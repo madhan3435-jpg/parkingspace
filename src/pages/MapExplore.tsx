@@ -24,7 +24,7 @@ interface Space {
   cities?: City | null; distance?: number; rating?: number; review_count?: number;
 }
 
-const PRIMARY = "#EC5A32";
+const PRIMARY = "#2563EB";
 const MUTED = "#94a3b8";
 const defaultCenter = { lat: 17.385, lng: 78.4867 };
 

@@ -14,7 +14,7 @@ const sizes = {
   lg: { box: "h-14 w-14", glyph: 30, text: "text-2xl" },
 };
 
-/** Custom ParkingSpace mark — a location pin carved into an ember tile,
+/** Custom ParkingSpace mark — a location pin carved into an brand tile,
  *  with a "P" negative-space cut. Replaces the stock car-in-a-box icon. */
 export const BrandMark = ({ size = "md" }: { size?: BrandProps["size"] }) => {
   const s = sizes[size ?? "md"];

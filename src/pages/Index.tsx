@@ -84,7 +84,7 @@ const Index = () => {
               <div className="absolute left-0 right-0 top-1/3 h-3 bg-muted/70" />
               <div className="absolute top-0 bottom-0 left-1/2 w-3 bg-muted/70" />
 
-              {/* primary ember pin */}
+              {/* primary pin */}
               <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2">
                 <div className="relative flex h-14 w-14 items-center justify-center">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-primary/20 animate-pulse-soft" />
