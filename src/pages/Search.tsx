@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search as SearchIcon, MapPin, Navigation, LogIn, UserPlus, SlidersHorizontal } from "lucide-react";
+import { Search as SearchIcon, MapPin, Navigation, LogIn, UserPlus, SlidersHorizontal, Sparkles, Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
 import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
 import MapView from "@/components/MapView";
@@ -49,6 +49,40 @@ const Search = () => {
     open: boolean; receiverId: string; receiverName: string; parkingSpaceId: string; parkingSpaceName: string;
   } | null>(null);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
+  const [match, setMatch] = useState({
+    open: false, destination: "", schedule: "", needs: "", loading: false, result: "", error: "",
+  });
+
+  const runMatch = async () => {
+    const destination = match.destination.trim();
+    const schedule = match.schedule.trim();
+    if (!destination || !schedule || match.loading) return;
+    setMatch((m) => ({ ...m, loading: true, result: "", error: "" }));
+    const { data, error: fnError } = await supabase.functions.invoke("parking-match", {
+      body: {
+        destination,
+        schedule,
+        needs: match.needs.trim(),
+        candidates: parkingSpaces.slice(0, 40).map((s) => ({
+          name: s.name, area: s.address, rate: s.hourly_rate, slots: s.available_slots,
+          type: s.parking_type, covered: s.is_covered, ev: s.has_ev_charging, cctv: s.has_cctv,
+          distance: s.distance ?? null,
+        })),
+      },
+    });
+    if (fnError) {
+      let msg = "Couldn't reach the assistant. Please try again.";
+      try {
+        const body = await (fnError as { context?: Response }).context?.json();
+        if (body?.error) msg = body.error;
+      } catch { /* keep default */ }
+      setMatch((m) => ({ ...m, loading: false, error: msg }));
+    } else if (data?.error) {
+      setMatch((m) => ({ ...m, loading: false, error: data.error }));
+    } else {
+      setMatch((m) => ({ ...m, loading: false, result: data?.answer ?? "" }));
+    }
+  };
 
   const { containerRef, indicatorStyle, progress, refreshing } = usePullToRefresh({
     onRefresh: async () => { await fetchCities(); await fetchParkingSpaces(); },
@@ -241,9 +275,18 @@ const Search = () => {
                   </div>
                 ) : (
                   <>
-                    <p className="text-xs text-muted-foreground font-medium px-1">
+                    <p className="text-xs text-muted-foreground font-medium px-1 flex-1">
                       {parkingSpaces.length} spot{parkingSpaces.length !== 1 ? "s" : ""} found
                     </p>
+                    <button
+                      type="button"
+                      onClick={() => setMatch((m) => ({ ...m, open: true, error: "", result: "" }))}
+                      disabled={loading || parkingSpaces.length === 0}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" /> AI match
+                    </button>
+                  </>
                     {parkingSpaces.map(space => (
                       <ParkingSpaceCard
                         key={space.id}
@@ -267,6 +310,58 @@ const Search = () => {
             </div>
           </div>
         </div>
+
+        {match.open && (
+          <Dialog open={match.open} onOpenChange={(open) => setMatch((m) => ({ ...m, open }))}>
+            <DialogContent className="sm:max-w-md rounded-3xl">
+              <DialogHeader>
+                <DialogTitle className="font-display flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-primary" /> Smart Parking Match
+                </DialogTitle>
+                <DialogDescription>
+                  Describe where you're headed and when — we'll suggest the best spots from your current results.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3.5">
+                <Input
+                  value={match.destination}
+                  onChange={(e) => setMatch((m) => ({ ...m, destination: e.target.value }))}
+                  placeholder="Destination — e.g. HITEC City, Madhapur"
+                  maxLength={200}
+                  className="h-11 rounded-xl bg-background"
+                />
+                <Input
+                  value={match.schedule}
+                  onChange={(e) => setMatch((m) => ({ ...m, schedule: e.target.value }))}
+                  placeholder="Schedule — e.g. Today 6 PM, or Tomorrow 9 AM–2 PM"
+                  maxLength={200}
+                  className="h-11 rounded-xl bg-background"
+                />
+                <Input
+                  value={match.needs}
+                  onChange={(e) => setMatch((m) => ({ ...m, needs: e.target.value }))}
+                  placeholder="Needs (optional) — e.g. Covered, EV charging, under ₹50/hr"
+                  maxLength={300}
+                  className="h-11 rounded-xl bg-background"
+                />
+                <Button
+                  onClick={runMatch}
+                  disabled={match.loading || !match.destination.trim() || !match.schedule.trim()}
+                  className="w-full h-12 rounded-xl font-semibold bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity"
+                >
+                  {match.loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                  Find my best spots
+                </Button>
+                {match.error && <p className="text-sm text-destructive">{match.error}</p>}
+                {match.result && (
+                  <div className="rounded-2xl border border-border/60 bg-card p-4 text-sm whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto">
+                    {match.result}
+                  </div>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
 
         {chatDialog && (
           <ChatDialog open={chatDialog.open} onOpenChange={(open) => !open && setChatDialog(null)} receiverId={chatDialog.receiverId} receiverName={chatDialog.receiverName} parkingSpaceId={chatDialog.parkingSpaceId} parkingSpaceName={chatDialog.parkingSpaceName} />
