@@ -275,18 +275,19 @@ const Search = () => {
                   </div>
                 ) : (
                   <>
-                    <p className="text-xs text-muted-foreground font-medium px-1 flex-1">
-                      {parkingSpaces.length} spot{parkingSpaces.length !== 1 ? "s" : ""} found
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setMatch((m) => ({ ...m, open: true, error: "", result: "" }))}
-                      disabled={loading || parkingSpaces.length === 0}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" /> AI match
-                    </button>
-                  </>
+                    <div className="flex items-center justify-between px-1">
+                      <p className="text-xs text-muted-foreground font-medium">
+                        {parkingSpaces.length} spot{parkingSpaces.length !== 1 ? "s" : ""} found
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setMatch((m) => ({ ...m, open: true, error: "", result: "" }))}
+                        disabled={loading || parkingSpaces.length === 0}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" /> AI match
+                      </button>
+                    </div>
                     {parkingSpaces.map(space => (
                       <ParkingSpaceCard
                         key={space.id}

@@ -59,12 +59,42 @@ const steps = [
 ];
 
 const cities = [
-  { name: "Mumbai", spots: 250 },
-  { name: "Delhi", spots: 320 },
-  { name: "Bangalore", spots: 180 },
-  { name: "Hyderabad", spots: 150 },
-  { name: "Chennai", spots: 120 },
-  { name: "Pune", spots: 95 },
+  {
+    name: "Hyderabad",
+    spots: 150,
+    description:
+      "Book verified parking in Hyderabad near HITEC City, Gachibowli, Banjara Hills and Charminar — hourly and monthly spots with CCTV, EV charging and instant booking.",
+  },
+  {
+    name: "Bengaluru",
+    spots: 180,
+    description:
+      "Find and book parking in Bengaluru across Indiranagar, Koramangala, Whitefield and MG Road. Covered and open spots, EV charging, zero platform fee.",
+  },
+  {
+    name: "Mumbai",
+    spots: 250,
+    description:
+      "Secure parking in Mumbai from Andheri to South Mumbai — book hourly or daily slots near stations, malls and offices with instant confirmation.",
+  },
+  {
+    name: "Delhi",
+    spots: 320,
+    description:
+      "Book parking across Delhi NCR — Connaught Place, Saket, Karol Bagh and Aerocity. Verified spots with CCTV, EV charging and transparent hourly rates.",
+  },
+  {
+    name: "Chennai",
+    spots: 120,
+    description:
+      "Find parking in Chennai near Marina Beach, T. Nagar, OMR and Chennai Central. Reserve covered and open slots in minutes, with no booking fee.",
+  },
+  {
+    name: "Pune",
+    spots: 95,
+    description:
+      "Reserve parking in Pune across Koregaon Park, Baner, Hinjewadi and FC Road — hourly and monthly spots with CCTV and instant QR booking.",
+  },
 ];
 
 const About = () => {
@@ -162,16 +192,23 @@ const About = () => {
             <p className="text-muted-foreground">Find parking across India's busiest cities</p>
           </div>
           
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {cities.map((city) => (
-              <Link key={city.name} to={`/search?city=${city.name.toLowerCase()}`}>
-                <Card className="border border-border/50 hover:border-primary/30 hover:shadow-md transition-all">
-                  <CardContent className="p-4 text-center">
-                    <div className="h-8 w-8 mx-auto mb-2 bg-primary/10 rounded-lg flex items-center justify-center">
-                      <MapPin className="h-4 w-4 text-primary" />
+              <Link key={city.name} to={`/search?city=${city.name.toLowerCase()}`} className="group">
+                <Card className="h-full border border-border/50 hover:border-primary/30 hover:shadow-md transition-all">
+                  <CardContent className="p-5">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="h-9 w-9 bg-primary/10 rounded-lg flex items-center justify-center shrink-0">
+                        <MapPin className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-sm group-hover:text-primary transition-colors">
+                          Parking in {city.name}
+                        </h4>
+                        <p className="text-xs text-muted-foreground">{city.spots}+ spots</p>
+                      </div>
                     </div>
-                    <h4 className="font-medium text-sm">{city.name}</h4>
-                    <p className="text-xs text-muted-foreground">{city.spots}+ spots</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{city.description}</p>
                   </CardContent>
                 </Card>
               </Link>

@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Mail, Lock, User, ArrowRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandMark } from "@/components/Brand";
+import { AuthHelpDialog } from "@/components/AuthHelpDialog";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
@@ -17,6 +18,7 @@ const Auth = () => {
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
+  const [lastError, setLastError] = useState("");
   
   const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
@@ -44,12 +46,14 @@ const Auth = () => {
     const { error } = await signIn(email, password);
     
     if (error) {
+      setLastError(error.message || "");
       toast({
         title: "Login Failed",
         description: error.message,
         variant: "destructive",
       });
     } else {
+      setLastError("");
       toast({
         title: "Welcome back!",
         description: "You have successfully signed in.",
@@ -85,6 +89,7 @@ const Auth = () => {
     
     if (error) {
       const msg = error.message || "";
+      setLastError(msg);
       const description = /weak|easy to guess|pwned/i.test(msg)
         ? "This password has appeared in data leaks and isn't safe. Try a longer, unique one — e.g. mix words, numbers and symbols."
         : /already registered|already exists/i.test(msg)
@@ -96,6 +101,7 @@ const Auth = () => {
         variant: "destructive",
       });
     } else {
+      setLastError("");
       toast({
         title: "Welcome to ParkingSpace!",
         description: "Your account has been created.",
@@ -234,6 +240,10 @@ const Auth = () => {
                 </form>
               </TabsContent>
             </Tabs>
+
+            <div className="mt-3 text-center">
+              <AuthHelpDialog action={activeTab === "login" ? "login" : "signup"} lastError={lastError} />
+            </div>
 
             <div className="mt-6 text-center">
               <p className="text-sm text-muted-foreground">
