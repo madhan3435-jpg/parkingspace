@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MapPin, ArrowLeft, Car, Bike, Truck } from "lucide-react";
+import { Loader2, MapPin, ArrowLeft, Car, Bike, Truck, Sparkles } from "lucide-react";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
 import { parkingSpaceSchema } from "@/lib/validation";
 
