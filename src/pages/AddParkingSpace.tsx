@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MapPin, ArrowLeft, Car, Bike, Truck } from "lucide-react";
+import { Loader2, MapPin, ArrowLeft, Car, Bike, Truck, Sparkles } from "lucide-react";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
 import { parkingSpaceSchema } from "@/lib/validation";
 
@@ -27,6 +27,7 @@ const AddParkingSpace = () => {
   const { toast } = useToast();
   
   const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [cities, setCities] = useState<City[]>([]);
   
   const [formData, setFormData] = useState({
@@ -78,6 +79,62 @@ const AddParkingSpace = () => {
       longitude: lng,
       address: address || prev.address,
     }));
+  };
+
+  const generateDescription = async () => {
+    if (generating) return;
+    if (!formData.name.trim() && !formData.address.trim()) {
+      toast({
+        title: "Add a few details first",
+        description: "Fill in the title or address above, then tap Write with AI.",
+      });
+      return;
+    }
+    setGenerating(true);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke("listing-description", {
+        body: {
+          name: formData.name,
+          address: formData.address,
+          city: cities.find((c) => c.id === formData.city_id)?.name,
+          parkingType: formData.parking_type,
+          vehicleType: formData.vehicle_type === "both" ? "cars and bikes" : `${formData.vehicle_type}s`,
+          covered: formData.is_covered,
+          cctv: formData.has_cctv,
+          ev: formData.has_ev_charging,
+          slots: parseInt(formData.total_slots) || null,
+          hoursStart: formData.operating_hours_start,
+          hoursEnd: formData.operating_hours_end,
+          hourly: parseFloat(formData.hourly_rate) || null,
+          car: parseFloat(formData.car_rate) || null,
+          bike: parseFloat(formData.bike_rate) || null,
+          heavy: parseFloat(formData.heavy_vehicle_rate) || null,
+        },
+      });
+      if (fnError) {
+        let msg = "The writing assistant is unavailable right now. Please try again.";
+        try {
+          const body = await (fnError as { context?: Response }).context?.json();
+          if (body?.error) msg = body.error;
+        } catch { /* keep default */ }
+        toast({ title: "Couldn't write the description", description: msg, variant: "destructive" });
+      } else if (data?.error) {
+        toast({ title: "Couldn't write the description", description: data.error, variant: "destructive" });
+      } else if (data?.description) {
+        setFormData((prev) => ({ ...prev, description: data.description }));
+        toast({
+          title: "Description ready",
+          description: "Review it and edit anything you'd like to change.",
+        });
+      }
+    } catch {
+      toast({
+        title: "Couldn't write the description",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    }
+    setGenerating(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -272,7 +329,27 @@ const AddParkingSpace = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="description">Description</Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 gap-1.5 text-xs"
+                      onClick={generateDescription}
+                      disabled={generating}
+                    >
+                      {generating ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5 text-primary" />
+                      )}
+                      {generating ? "Writing..." : "Write with AI"}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Let AI turn your space details into a description drivers will love. You can always edit it.
+                  </p>
                   <Textarea
                     id="description"
                     name="description"
