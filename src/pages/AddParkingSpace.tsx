@@ -81,6 +81,62 @@ const AddParkingSpace = () => {
     }));
   };
 
+  const generateDescription = async () => {
+    if (generating) return;
+    if (!formData.name.trim() && !formData.address.trim()) {
+      toast({
+        title: "Add a few details first",
+        description: "Fill in the title or address above, then tap Write with AI.",
+      });
+      return;
+    }
+    setGenerating(true);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke("listing-description", {
+        body: {
+          name: formData.name,
+          address: formData.address,
+          city: cities.find((c) => c.id === formData.city_id)?.name,
+          parkingType: formData.parking_type,
+          vehicleType: formData.vehicle_type === "both" ? "cars and bikes" : `${formData.vehicle_type}s`,
+          covered: formData.is_covered,
+          cctv: formData.has_cctv,
+          ev: formData.has_ev_charging,
+          slots: parseInt(formData.total_slots) || null,
+          hoursStart: formData.operating_hours_start,
+          hoursEnd: formData.operating_hours_end,
+          hourly: parseFloat(formData.hourly_rate) || null,
+          car: parseFloat(formData.car_rate) || null,
+          bike: parseFloat(formData.bike_rate) || null,
+          heavy: parseFloat(formData.heavy_vehicle_rate) || null,
+        },
+      });
+      if (fnError) {
+        let msg = "The writing assistant is unavailable right now. Please try again.";
+        try {
+          const body = await (fnError as { context?: Response }).context?.json();
+          if (body?.error) msg = body.error;
+        } catch { /* keep default */ }
+        toast({ title: "Couldn't write the description", description: msg, variant: "destructive" });
+      } else if (data?.error) {
+        toast({ title: "Couldn't write the description", description: data.error, variant: "destructive" });
+      } else if (data?.description) {
+        setFormData((prev) => ({ ...prev, description: data.description }));
+        toast({
+          title: "Description ready",
+          description: "Review it and edit anything you'd like to change.",
+        });
+      }
+    } catch {
+      toast({
+        title: "Couldn't write the description",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    }
+    setGenerating(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
