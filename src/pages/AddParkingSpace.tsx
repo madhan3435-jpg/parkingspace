@@ -27,6 +27,7 @@ const AddParkingSpace = () => {
   const { toast } = useToast();
   
   const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [cities, setCities] = useState<City[]>([]);
   
   const [formData, setFormData] = useState({
