@@ -143,7 +143,7 @@ export const ParkingSpaceCard = memo(({
                   </span>
                 </div>
               ) : (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive uppercase tracking-wide">
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-destructive text-destructive-foreground shadow-sm uppercase tracking-wider">
                   Booked
                 </span>
               )

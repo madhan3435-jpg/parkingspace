@@ -59,6 +59,7 @@ export type Database = {
           total_amount: number
           updated_at: string
           user_id: string
+          vehicle_count: number
           vehicle_id: string | null
         }
         Insert: {
@@ -76,6 +77,7 @@ export type Database = {
           total_amount: number
           updated_at?: string
           user_id: string
+          vehicle_count?: number
           vehicle_id?: string | null
         }
         Update: {
@@ -93,6 +95,7 @@ export type Database = {
           total_amount?: number
           updated_at?: string
           user_id?: string
+          vehicle_count?: number
           vehicle_id?: string | null
         }
         Relationships: [
