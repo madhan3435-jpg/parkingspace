@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Update parking availability displays, remove operating hours and Free/Paid UI, and restrict vehicle-facing options to Car/Bike while preserving existing database data
+
 - [ ] Uninstall @fontsource/space-grotesk and @fontsource/dm-sans; verify Inter-only build
 - [ ] index.html: city-focused meta description, new og:image + favicon wired, remove @Lovable twitter:site
 - [ ] Create favicon.svg from the brand mark; remove default favicon.ico
