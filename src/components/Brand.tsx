@@ -10,9 +10,9 @@ interface BrandProps {
 }
 
 const sizes = {
-  sm: { box: "h-7 w-7", glyph: 16, text: "text-sm" },
-  md: { box: "h-9 w-9", glyph: 20, text: "text-lg" },
-  lg: { box: "h-14 w-14", glyph: 30, text: "text-2xl" },
+  sm: { box: "h-10 w-10", text: "text-sm" },
+  md: { box: "h-12 w-12", text: "text-lg" },
+  lg: { box: "h-16 w-16", text: "text-2xl" },
 };
 
 export const BrandMark = ({ size = "md" }: { size?: BrandProps["size"] }) => {
