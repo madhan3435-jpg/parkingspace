@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Car,
   LayoutDashboard,
   MapPin,
   Users,
@@ -29,6 +28,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Brand } from "@/components/Brand";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -72,11 +72,8 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
         {/* Logo */}
         <div className="h-16 flex items-center justify-between px-6 border-b border-sidebar-border">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary">
-              <Car className="h-5 w-5 text-sidebar-primary-foreground" />
-            </div>
             <div>
-              <span className="text-lg font-bold">ParkingSpace</span>
+              <Brand size="sm" tone="onDark" />
               <div className="flex items-center gap-1">
                 <Shield className="h-3 w-3 text-sidebar-primary" />
                 <span className="text-xs text-sidebar-foreground/70">Admin Panel</span>
@@ -163,10 +160,10 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       >
         <div className="h-16 flex items-center justify-between px-4 border-b border-sidebar-border">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary">
-              <Car className="h-5 w-5 text-sidebar-primary-foreground" />
+            <div>
+              <Brand size="sm" tone="onDark" />
+              <p className="text-xs text-sidebar-foreground/70">Admin Panel</p>
             </div>
-            <span className="text-lg font-bold">Admin</span>
           </div>
           <Button
             variant="ghost"

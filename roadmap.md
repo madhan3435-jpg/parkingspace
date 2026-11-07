@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Use the supplied ParkingSpace logo throughout app branding and as the app icon
 - [ ] Update parking availability displays, remove operating hours and Free/Paid UI, and restrict vehicle-facing options to Car/Bike while preserving existing database data
 
 - [ ] Uninstall @fontsource/space-grotesk and @fontsource/dm-sans; verify Inter-only build

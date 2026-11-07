@@ -8,6 +8,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
+import { BrandMark } from "@/components/Brand";
 
 // Eagerly loaded (critical path)
 import Index from "./pages/Index";
@@ -42,8 +43,9 @@ const queryClient = new QueryClient({
 });
 
 const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-screen">
-    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+  <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+    <BrandMark size="lg" />
+    <Loader2 className="h-5 w-5 animate-spin text-primary" />
   </div>
 );
 
