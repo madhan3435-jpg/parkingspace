@@ -6,7 +6,7 @@ const sections = [
   {
     icon: FileText,
     title: "1. Service Usage",
-    description: "Users can search, book, and manage parking spaces through the ParkingSpace platform.",
+    description: "Users can search, book, and manage parking spaces through the TheParkingSpace platform.",
   },
   {
     icon: User,
@@ -29,7 +29,7 @@ const sections = [
   {
     icon: ShieldAlert,
     title: "5. Liability",
-    description: "ParkingSpace is not responsible for:",
+    description: "TheParkingSpace is not responsible for:",
     items: ["Vehicle damage at the parking venue", "Theft or loss of belongings"],
   },
   {
@@ -51,7 +51,7 @@ const Terms = () => (
     <div className="container max-w-3xl py-8 px-4">
       <h1 className="text-2xl font-bold mb-1">Terms & Conditions</h1>
       <p className="text-muted-foreground mb-6 text-sm">
-        By using ParkingSpace, you agree to the following terms.
+        By using TheParkingSpace, you agree to the following terms.
       </p>
 
       <div className="space-y-4">
@@ -76,7 +76,7 @@ const Terms = () => (
       </div>
 
       <p className="text-xs text-muted-foreground mt-6 text-center">
-        Last updated: March 2026 &middot; © 2026 ParkingSpace
+        Last updated: March 2026 &middot; © 2026 TheParkingSpace
       </p>
     </div>
   </MainLayout>

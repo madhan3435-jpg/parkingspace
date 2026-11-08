@@ -20,7 +20,7 @@ function redact(text: string) {
     .replace(/(phone|call|whatsapp|contact|number)\s*[:=is]*\s*\S+/gi, "$1 [hidden]");
 }
 
-const INSTRUCTIONS = `You write listing descriptions for ParkingSpace, an Indian parking booking app (prices in ₹).
+const INSTRUCTIONS = `You write listing descriptions for TheParkingSpace, an Indian parking booking app (prices in ₹).
 You receive the facts an owner entered about their parking space. Write ONE clear, compelling description of 2-3 sentences (under 70 words) that helps a driver choose it.
 Rules:
 - Use ONLY the facts provided. Never invent features, landmarks, distances, guarantees or timings that aren't in the input.

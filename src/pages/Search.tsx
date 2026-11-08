@@ -177,7 +177,7 @@ const Search = () => {
     if (phone && /^(\+91)?[6-9]\d{9}$/.test(phone.replace(/\s/g, ""))) window.location.href = `tel:${encodeURIComponent(phone)}`;
   };
 
-  const handleChatOwner = (space: ParkingSpace, e: React.MouseEvent) => {
+  const handleChatOwner = (space: TheParkingSpace, e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     if (!user) { window.location.href = "/login"; return; }
     setChatDialog({ open: true, receiverId: space.owner_id, receiverName: "Owner", parkingSpaceId: space.id, parkingSpaceName: space.name });
@@ -374,7 +374,7 @@ const Search = () => {
               <div className="flex justify-center mb-3">
                 <BrandMark size="lg" />
               </div>
-              <DialogTitle className="font-display text-xl font-bold text-center">Welcome to ParkingSpace</DialogTitle>
+              <DialogTitle className="font-display text-xl font-bold text-center">Welcome to TheParkingSpace</DialogTitle>
               <DialogDescription className="text-center text-sm">Sign in to book spots and contact owners.</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2.5 mt-3">

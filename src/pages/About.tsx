@@ -108,7 +108,7 @@ const About = () => {
             Trusted by 50,000+ drivers across India
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">
-            About ParkingSpace
+            About TheParkingSpace
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             India's leading parking platform. Save time, money, and hassle with verified parking spots.
@@ -133,7 +133,7 @@ const About = () => {
       <section className="py-12 lg:py-16 bg-muted/30">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-3">Why Choose ParkingSpace?</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold mb-3">Why Choose TheParkingSpace?</h2>
             <p className="text-muted-foreground">
               The smarter way to park across India
             </p>

@@ -57,7 +57,7 @@ const Privacy = () => (
     <div className="container max-w-3xl py-8 px-4">
       <h1 className="text-2xl font-bold mb-1">Privacy Policy</h1>
       <p className="text-muted-foreground mb-6 text-sm">
-        We value your privacy. This policy explains how ParkingSpace collects, uses, and protects your information.
+        We value your privacy. This policy explains how TheParkingSpace collects, uses, and protects your information.
       </p>
 
       <div className="space-y-4">
@@ -82,7 +82,7 @@ const Privacy = () => (
       </div>
 
       <p className="text-xs text-muted-foreground mt-6 text-center">
-        Last updated: March 2026 &middot; © 2026 ParkingSpace
+        Last updated: March 2026 &middot; © 2026 TheParkingSpace
       </p>
     </div>
   </MainLayout>

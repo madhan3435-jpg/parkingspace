@@ -11,7 +11,7 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-const INSTRUCTIONS = `You are the parking concierge for ParkingSpace, an Indian parking booking app (prices in ₹ / Indian Rupees).
+const INSTRUCTIONS = `You are the parking concierge for TheParkingSpace, an Indian parking booking app (prices in ₹ / Indian Rupees).
 You receive a driver's destination, schedule and needs, plus a list of AVAILABLE parking spaces pulled from live data (the list may be empty).
 Recommend the best-fitting spaces FROM THE LIST ONLY — never invent a space that isn't there.
 For each pick (at most 3, in order of fit) give on its own line: name, short area, ₹ per hour, available slots, and one short reason why it fits (distance, covered/open, EV, CCTV, timing fit).

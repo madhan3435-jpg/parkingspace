@@ -11,7 +11,7 @@ interface AuthContextType {
   preferredRole: "driver" | "owner" | null;
   loading: boolean;
   isFirstLogin: boolean;
-  signUp: (email: string, password: string, fullName: string, phone: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, fullName: string, phone: string) => Promise<{ error: Error | null; needsConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   updateProfile: (data: { full_name?: string; phone?: string }) => Promise<{ error: Error | null }>;
@@ -137,11 +137,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (error) return { error };
 
-      if (data.user) {
-        await supabase.from("user_roles").insert({ user_id: data.user.id, role: 'driver' });
-      }
-
-      return { error: null };
+      // The "driver" role is added by the handle_new_user() database trigger.
+      // If Supabase "Confirm email" is ON, there is no session until the link is clicked.
+      return { error: null, needsConfirmation: !data.session };
     } catch (error) {
       return { error: error as Error };
     }

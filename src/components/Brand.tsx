@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import logo from "@/assets/parkingspace_logo.png.asset.json";
+// Logo file lives in /public/logo.png (served from your own site, not Lovable)
+const LOGO_URL = "/logo.png";
 
 interface BrandProps {
   size?: "sm" | "md" | "lg";
@@ -19,7 +20,7 @@ export const BrandMark = ({ size = "md" }: { size?: BrandProps["size"] }) => {
   const s = sizes[size ?? "md"];
   return (
     <img
-      src={logo.url}
+      src={LOGO_URL}
       alt=""
       aria-hidden="true"
       className={`inline-block shrink-0 object-contain ${s.box}`}
@@ -35,7 +36,7 @@ export const Brand = ({ size = "md", showText = true, to = "/", tone = "default"
       <BrandMark size={size} />
       {showText && (
         <span className={`font-display font-bold tracking-tight ${textColor} ${s.text}`}>
-          Parking<span className="text-primary">Space</span>
+          TheParking<span className="text-primary">Space</span>
         </span>
       )}
     </span>

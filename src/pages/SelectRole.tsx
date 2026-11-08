@@ -52,7 +52,7 @@ const SelectRole = () => {
     if (!selectedRole) {
       toast({
         title: "Select a Role",
-        description: "Please select how you want to use ParkingSpace",
+        description: "Please select how you want to use TheParkingSpace",
         variant: "destructive",
       });
       return;
@@ -103,7 +103,7 @@ const SelectRole = () => {
                 <Car className="h-7 w-7 text-primary-foreground" />
               </div>
             </div>
-            <h1 className="text-3xl font-bold mb-2">How will you use ParkingSpace?</h1>
+            <h1 className="text-3xl font-bold mb-2">How will you use TheParkingSpace?</h1>
             <p className="text-muted-foreground">
               You can always switch between roles later from your profile settings
             </p>

@@ -211,7 +211,7 @@ const Help = () => {
         </div>
 
         <p className="text-xs text-muted-foreground mt-6 text-center">
-          © 2026 ParkingSpace
+          © 2026 TheParkingSpace
         </p>
       </div>
     </MainLayout>

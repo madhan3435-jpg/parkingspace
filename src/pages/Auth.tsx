@@ -97,7 +97,7 @@ const Auth = () => {
     }
 
     setLoading(true);
-    const { error } = await signUp(email, password, fullName, normalizedPhone);
+    const { error, needsConfirmation } = await signUp(email, password, fullName, normalizedPhone);
     
     if (error) {
       const msg = error.message || "";
@@ -114,10 +114,17 @@ const Auth = () => {
       });
     } else {
       setLastError("");
-      toast({
-        title: "Check your email",
-        description: "We've sent you a confirmation link. Click it to activate your account, then sign in.",
-      });
+      toast(
+        needsConfirmation
+          ? {
+              title: "Check your email",
+              description: "We've sent you a confirmation link. Click it to activate your account, then sign in.",
+            }
+          : {
+              title: "Welcome to TheParkingSpace!",
+              description: "Your account has been created.",
+            }
+      );
     }
     
     setLoading(false);
@@ -132,7 +139,7 @@ const Auth = () => {
             <div className="flex justify-center mb-4">
               <BrandMark size="lg" />
             </div>
-            <CardTitle className="font-display text-2xl font-bold text-foreground">Welcome to ParkingSpace</CardTitle>
+            <CardTitle className="font-display text-2xl font-bold text-foreground">Welcome to TheParkingSpace</CardTitle>
             <CardDescription className="text-muted-foreground">
               Sign in to your account or create a new one
             </CardDescription>

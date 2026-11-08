@@ -80,7 +80,7 @@ const Profile = () => {
     } else {
       toast({
         title: "Role Updated",
-        description: `You are now using ParkingSpace as a ${newRole === "owner" ? "Parking Owner" : "Driver"}`,
+        description: `You are now using TheParkingSpace as a ${newRole === "owner" ? "Parking Owner" : "Driver"}`,
       });
       setSelectedRole(newRole);
     }

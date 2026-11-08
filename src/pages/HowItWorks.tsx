@@ -103,7 +103,7 @@ const HowItWorks = () => {
       <section className="bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-16 md:py-24">
         <div className="container text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-6">
-            How ParkingSpace Works
+            How TheParkingSpace Works
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
             India's trusted parking booking platform. Find, book, and park with ease across major cities. 
@@ -194,7 +194,7 @@ const HowItWorks = () => {
       <section className="py-16 md:py-20">
         <div className="container">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Choose ParkingSpace?</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Choose TheParkingSpace?</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               We make parking simple, safe, and stress-free
             </p>
@@ -252,7 +252,7 @@ const HowItWorks = () => {
             <CardContent className="p-8 md:p-12 text-center">
               <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Get Started?</h2>
               <p className="text-primary-foreground/80 max-w-2xl mx-auto mb-8">
-                Join thousands of users who trust ParkingSpace for their parking needs. 
+                Join thousands of users who trust TheParkingSpace for their parking needs. 
                 Find your spot or start earning from your space today!
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
