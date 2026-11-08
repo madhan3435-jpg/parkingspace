@@ -1,4 +1,5 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -45,10 +46,20 @@ const sidebarLinks = [
 ];
 
 export const AdminLayout = ({ children }: AdminLayoutProps) => {
-  const { user, signOut } = useAuth();
+  const { user, isFounder, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [profileName, setProfileName] = useState<string | null>(null);
+
+  // Name from the Profile page (the sign-up name in user_metadata can be out of date)
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => setProfileName(data?.full_name || null));
+  }, [user]);
+  const displayName = profileName || user?.email?.split("@")[0] || "Admin";
+  const roleLabel = isFounder ? "Founder" : "Admin";
 
   const handleSignOut = async () => {
     await signOut();
@@ -120,15 +131,15 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           <div className="flex items-center gap-3">
             <Avatar className="h-9 w-9">
               <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground text-sm">
-                {getInitials(user?.user_metadata?.full_name || user?.email)}
+                {getInitials(displayName)}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">
-                {user?.user_metadata?.full_name || "Admin"}
+                {displayName}
               </p>
               <p className="text-xs text-sidebar-foreground/60 truncate">
-                {user?.email}
+                {roleLabel} · {user?.email}
               </p>
             </div>
             <Button
@@ -230,11 +241,11 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
                 <Button variant="ghost" className="gap-2 hidden sm:flex">
                   <Avatar className="h-8 w-8">
                     <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-                      {getInitials(user?.user_metadata?.full_name || user?.email)}
+                      {getInitials(displayName)}
                     </AvatarFallback>
                   </Avatar>
                   <span className="max-w-[100px] truncate">
-                    {user?.user_metadata?.full_name || "Admin"}
+                    {displayName}
                   </span>
                 </Button>
               </DropdownMenuTrigger>

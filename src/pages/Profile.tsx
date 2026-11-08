@@ -154,6 +154,8 @@ const Profile = () => {
         variant: "destructive",
       });
     } else {
+      // Keep the login account's name in sync (used in greetings and headers)
+      await supabase.auth.updateUser({ data: { full_name: formData.full_name.trim() } });
       toast({
         title: "Success!",
         description: "Your profile has been updated.",

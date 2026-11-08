@@ -476,9 +476,13 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     }
     setSavingSpace(false);
   };
+  // A user can have several roles (e.g. driver from sign-up + admin); show the highest
   const getUserRole = (userId: string) => {
-    const role = userRoles.find(r => r.user_id === userId);
-    return role?.role || "driver";
+    if (isFounder && userId === user?.id) return "founder";
+    const roles = userRoles.filter(r => r.user_id === userId).map(r => r.role);
+    if (roles.includes("admin")) return "admin";
+    if (roles.includes("owner")) return "owner";
+    return "driver";
   };
   const getUserName = (userId: string | null) => {
     if (!userId) return "Anonymous";
@@ -1011,13 +1015,13 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     <TableBody>
                       {profiles.map(profile => {
                       const warningsCount = getUserWarningsCount(profile.user_id);
-                      const isAdmin = getUserRole(profile.user_id) === 'admin';
+                      const isAdmin = ['admin', 'founder'].includes(getUserRole(profile.user_id));
                       return <TableRow key={profile.id} className="border-border hover:bg-muted/50">
                             <TableCell className="font-medium text-foreground text-xs sm:text-sm max-w-[100px] truncate">{profile.full_name || "N/A"}</TableCell>
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
                             <TableCell>
-                              <Badge className={`capitalize text-[10px] sm:text-xs ${isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
+                              <Badge className={`capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
                                 {getUserRole(profile.user_id)}
                               </Badge>
                             </TableCell>
