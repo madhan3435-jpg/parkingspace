@@ -10,7 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff, Search, ParkingCircle, Check } from "lucide-react";
+import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff, Search, ParkingCircle, Check, BadgeCheck, AlertTriangle } from "lucide-react";
+import { profileSchema, normalizeIndianPhone } from "@/lib/validation";
 import OwnerVerification from "@/components/OwnerVerification";
 import { cn } from "@/lib/utils";
 
@@ -101,7 +102,8 @@ const Profile = () => {
       setFormData({
         full_name: data.full_name || "",
         phone: data.phone || "",
-        email: data.email || user?.email || "",
+        // Always show the sign-in email from Supabase Auth (it can't be edited here)
+        email: user?.email || data.email || "",
       });
     } else {
       // If no profile exists, use user email
@@ -116,14 +118,29 @@ const Profile = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const phone = normalizeIndianPhone(formData.phone);
+    const validation = profileSchema.safeParse({
+      full_name: formData.full_name.trim(),
+      phone,
+    });
+    if (!validation.success) {
+      toast({
+        title: "Please check your details",
+        description: validation.error.errors[0].message,
+        variant: "destructive",
+      });
+      return;
+    }
+
     setSaving(true);
 
+    // Email is deliberately not sent: it is read-only and managed by Supabase Auth.
     const { error } = await supabase
       .from("profiles")
       .update({
-        full_name: formData.full_name,
-        phone: formData.phone,
-        email: formData.email,
+        full_name: formData.full_name.trim(),
+        phone,
       })
       .eq("user_id", user?.id);
 
@@ -138,6 +155,7 @@ const Profile = () => {
         title: "Success!",
         description: "Your profile has been updated.",
       });
+      fetchProfile();
     }
 
     setSaving(false);
@@ -274,11 +292,18 @@ const Profile = () => {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {!profile?.phone && (
+                    <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                      <AlertTriangle className="h-4 w-4 mt-0.5 text-amber-600 shrink-0" />
+                      <p>Please add your mobile number so owners and drivers can reach you about bookings.</p>
+                    </div>
+                  )}
+
                   {/* Full Name */}
                   <div className="space-y-2">
                     <Label htmlFor="full_name" className="flex items-center gap-2">
                       <User className="h-4 w-4 text-muted-foreground" />
-                      Full Name
+                      Full Name *
                     </Label>
                     <Input
                       id="full_name"
@@ -286,6 +311,7 @@ const Profile = () => {
                       placeholder="Enter your full name"
                       value={formData.full_name}
                       onChange={handleChange}
+                      required
                     />
                   </div>
 
@@ -295,16 +321,25 @@ const Profile = () => {
                       <Mail className="h-4 w-4 text-muted-foreground" />
                       Email Address
                     </Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="your.email@gmail.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                    />
+                    <div className="relative">
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value={formData.email}
+                        readOnly
+                        disabled
+                        className="pr-28 cursor-not-allowed"
+                      />
+                      {user?.email_confirmed_at && (
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                          <BadgeCheck className="h-4 w-4" />
+                          Verified
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      This is the email address you use to sign in: {user?.email}
+                      This is your sign-in email and can't be changed. Contact support if you need to update it.
                     </p>
                   </div>
 
@@ -312,16 +347,24 @@ const Profile = () => {
                   <div className="space-y-2">
                     <Label htmlFor="phone" className="flex items-center gap-2">
                       <Phone className="h-4 w-4 text-muted-foreground" />
-                      Phone Number
+                      Phone Number *
                     </Label>
                     <Input
                       id="phone"
                       name="phone"
                       type="tel"
-                      placeholder="+91 98765 43210"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      placeholder="98765 43210"
                       value={formData.phone}
                       onChange={handleChange}
+                      required
                     />
+                    {profile?.phone_verified && formData.phone !== profile.phone && (
+                      <p className="text-xs text-amber-600">
+                        Changing your number will remove its verified status.
+                      </p>
+                    )}
                   </div>
 
                   <Button type="submit" className="w-full" disabled={saving}>

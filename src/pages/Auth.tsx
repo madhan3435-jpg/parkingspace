@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mail, Lock, User, ArrowRight } from "lucide-react";
+import { Loader2, Mail, Lock, User, ArrowRight, Phone } from "lucide-react";
+import { normalizeIndianPhone, phoneSchema, PHONE_ERROR } from "@/lib/validation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandMark } from "@/components/Brand";
 import { AuthHelpDialog } from "@/components/AuthHelpDialog";
@@ -16,6 +17,7 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
   const [lastError, setLastError] = useState("");
@@ -66,10 +68,20 @@ const Auth = () => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email || !password || !fullName) {
+    if (!email || !password || !fullName || !phone) {
       toast({
         title: "Missing Fields",
         description: "Please fill in all fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const normalizedPhone = normalizeIndianPhone(phone);
+    if (!phoneSchema.safeParse(normalizedPhone).success) {
+      toast({
+        title: "Invalid Phone Number",
+        description: PHONE_ERROR,
         variant: "destructive",
       });
       return;
@@ -85,7 +97,7 @@ const Auth = () => {
     }
 
     setLoading(true);
-    const { error } = await signUp(email, password, fullName);
+    const { error } = await signUp(email, password, fullName, normalizedPhone);
     
     if (error) {
       const msg = error.message || "";
@@ -103,8 +115,8 @@ const Auth = () => {
     } else {
       setLastError("");
       toast({
-        title: "Welcome to ParkingSpace!",
-        description: "Your account has been created.",
+        title: "Check your email",
+        description: "We've sent you a confirmation link. Click it to activate your account, then sign in.",
       });
     }
     
@@ -192,6 +204,23 @@ const Auth = () => {
                       placeholder="John Doe"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
+                      required
+                      className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-phone" className="flex items-center gap-2 text-foreground font-medium">
+                      <Phone className="h-4 w-4 text-primary" />
+                      Mobile Number
+                    </Label>
+                    <Input
+                      id="signup-phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      placeholder="98765 43210"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
                       required
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />

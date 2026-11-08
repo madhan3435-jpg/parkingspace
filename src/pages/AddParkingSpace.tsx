@@ -11,9 +11,9 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MapPin, ArrowLeft, Car, Bike, Truck, Sparkles } from "lucide-react";
+import { Loader2, MapPin, ArrowLeft, Car, Bike, Sparkles } from "lucide-react";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
-import { parkingSpaceSchema } from "@/lib/validation";
+import { parkingSpaceSchema, normalizeIndianPhone } from "@/lib/validation";
 
 interface City {
   id: string;
@@ -40,20 +40,19 @@ const AddParkingSpace = () => {
     hourly_rate: "",
     bike_rate: "",
     car_rate: "",
-    heavy_vehicle_rate: "",
     min_hourly_rate: "",
     max_hourly_rate: "",
     total_slots: "1",
     car_capacity: "",
     bike_capacity: "",
-    heavy_vehicle_capacity: "",
-    vehicle_type: "both" as "car" | "bike" | "both" | "heavy",
+    vehicle_type: "both" as "car" | "bike" | "both",
     parking_type: "paid" as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant" | "others",
     is_covered: false,
     has_cctv: false,
     has_ev_charging: false,
     is_available: true,
     owner_phone: "",
+    has_custom_hours: false,
     operating_hours_start: "08:00",
     operating_hours_end: "22:00",
   });
@@ -61,6 +60,21 @@ const AddParkingSpace = () => {
   useEffect(() => {
     fetchCities();
   }, []);
+
+  // Pre-fill the contact phone from the owner's profile
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("profiles")
+      .select("phone")
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.phone) {
+          setFormData((prev) => (prev.owner_phone ? prev : { ...prev, owner_phone: data.phone as string }));
+        }
+      });
+  }, [user]);
 
   const fetchCities = async () => {
     const { data } = await supabase
@@ -103,12 +117,11 @@ const AddParkingSpace = () => {
           cctv: formData.has_cctv,
           ev: formData.has_ev_charging,
           slots: parseInt(formData.total_slots) || null,
-          hoursStart: formData.operating_hours_start,
-          hoursEnd: formData.operating_hours_end,
+          hoursStart: formData.has_custom_hours ? formData.operating_hours_start : "00:00",
+          hoursEnd: formData.has_custom_hours ? formData.operating_hours_end : "23:59",
           hourly: parseFloat(formData.hourly_rate) || null,
           car: parseFloat(formData.car_rate) || null,
           bike: parseFloat(formData.bike_rate) || null,
-          heavy: parseFloat(formData.heavy_vehicle_rate) || null,
         },
       });
       if (fnError) {
@@ -149,6 +162,8 @@ const AddParkingSpace = () => {
       return;
     }
 
+    const ownerPhone = normalizeIndianPhone(formData.owner_phone);
+
     // Validate form data using zod schema
     const validationData = {
       name: formData.name || undefined,
@@ -164,9 +179,9 @@ const AddParkingSpace = () => {
       car_capacity: formData.car_capacity ? parseInt(formData.car_capacity) : undefined,
       bike_capacity: formData.bike_capacity ? parseInt(formData.bike_capacity) : undefined,
       parking_type: formData.parking_type,
-      owner_phone: formData.owner_phone || undefined,
-      operating_hours_start: formData.operating_hours_start || undefined,
-      operating_hours_end: formData.operating_hours_end || undefined,
+      owner_phone: ownerPhone,
+      operating_hours_start: formData.has_custom_hours ? formData.operating_hours_start : undefined,
+      operating_hours_end: formData.has_custom_hours ? formData.operating_hours_end : undefined,
     };
 
     const validation = parkingSpaceSchema.safeParse(validationData);
@@ -196,35 +211,32 @@ const AddParkingSpace = () => {
       bikeCapacity = formData.bike_capacity ? parseInt(formData.bike_capacity) : totalSlots - carCapacity;
     }
 
-    const heavyVehicleCapacity = formData.heavy_vehicle_capacity ? parseInt(formData.heavy_vehicle_capacity) : 0;
-
     const { error } = await supabase.from("parking_spaces").insert([{
       owner_id: user?.id,
       name: formData.name || "Parking Space",
       description: formData.description,
-      address: formData.address,
+      address: formData.address.trim(),
       city_id: formData.city_id,
       latitude: formData.latitude,
       longitude: formData.longitude,
       hourly_rate: parseFloat(formData.hourly_rate) || 0,
       bike_rate: parseFloat(formData.bike_rate) || 0,
       car_rate: parseFloat(formData.car_rate) || 0,
-      heavy_vehicle_rate: parseFloat(formData.heavy_vehicle_rate) || 0,
       min_hourly_rate: formData.min_hourly_rate ? parseFloat(formData.min_hourly_rate) : null,
       max_hourly_rate: formData.max_hourly_rate ? parseFloat(formData.max_hourly_rate) : null,
       total_slots: totalSlots,
       available_slots: totalSlots,
       car_capacity: carCapacity,
       bike_capacity: bikeCapacity,
-      heavy_vehicle_capacity: heavyVehicleCapacity,
       parking_type: formData.parking_type as any,
       is_covered: formData.is_covered,
       has_cctv: formData.has_cctv,
       has_ev_charging: formData.has_ev_charging,
       is_available: formData.is_available,
-      owner_phone: formData.owner_phone || null,
-      operating_hours_start: formData.operating_hours_start,
-      operating_hours_end: formData.operating_hours_end,
+      owner_phone: ownerPhone,
+      // No specific hours = open 24/7 (shown as "24/7" on the listing)
+      operating_hours_start: formData.has_custom_hours ? formData.operating_hours_start : null,
+      operating_hours_end: formData.has_custom_hours ? formData.operating_hours_end : null,
       status: "pending",
     }]);
 
@@ -315,16 +327,17 @@ const AddParkingSpace = () => {
 
                 <div className="space-y-2">
                   <Label htmlFor="address">Full Address *</Label>
-                  <Input
+                  <Textarea
                     id="address"
                     name="address"
-                    placeholder="Street address, landmark"
+                    placeholder="House / building no., street, area, landmark, city, PIN code"
                     value={formData.address}
                     onChange={handleChange}
+                    rows={3}
                     required
                   />
                   <p className="text-xs text-muted-foreground">
-                    Address is auto-filled from map selection, but you can edit it
+                    Auto-filled from the map. Please check it and add your building number, landmark and PIN code so drivers can find you.
                   </p>
                 </div>
 
@@ -514,22 +527,6 @@ const AddParkingSpace = () => {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <Label htmlFor="heavy_vehicle_rate" className="flex items-center gap-2 min-w-fit">
-                      <Truck className="h-4 w-4" />
-                      Heavy Vehicle (₹/hr)
-                    </Label>
-                    <Input
-                      id="heavy_vehicle_rate"
-                      name="heavy_vehicle_rate"
-                      type="number"
-                      min="0"
-                      placeholder="100"
-                      value={formData.heavy_vehicle_rate}
-                      onChange={handleChange}
-                      className="max-w-[120px]"
-                    />
-                  </div>
                 </div>
 
                 {/* Total Slots */}
@@ -586,24 +583,25 @@ const AddParkingSpace = () => {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <Label htmlFor="heavy_vehicle_capacity" className="flex items-center gap-2 min-w-fit">
-                      <Truck className="h-4 w-4" />
-                      Heavy Vehicle Capacity
-                    </Label>
-                    <Input
-                      id="heavy_vehicle_capacity"
-                      name="heavy_vehicle_capacity"
-                      type="number"
-                      min="0"
-                      placeholder="5"
-                      value={formData.heavy_vehicle_capacity}
-                      onChange={handleChange}
-                      className="max-w-[120px]"
-                    />
-                  </div>
                 </div>
 
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div>
+                    <Label htmlFor="has_custom_hours" className="text-base">Set opening hours (optional)</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Leave off if the space is open 24/7
+                    </p>
+                  </div>
+                  <Switch
+                    id="has_custom_hours"
+                    checked={formData.has_custom_hours}
+                    onCheckedChange={(checked) =>
+                      setFormData((prev) => ({ ...prev, has_custom_hours: checked }))
+                    }
+                  />
+                </div>
+
+                {formData.has_custom_hours && (
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="operating_hours_start">Opens At</Label>
@@ -626,23 +624,26 @@ const AddParkingSpace = () => {
                     />
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Contact */}
               <div className="space-y-4">
-                <h3 className="font-semibold">Contact (Optional)</h3>
+                <h3 className="font-semibold">Contact</h3>
                 <div className="space-y-2">
-                  <Label htmlFor="owner_phone">Phone Number</Label>
+                  <Label htmlFor="owner_phone">Phone Number *</Label>
                   <Input
                     id="owner_phone"
                     name="owner_phone"
                     type="tel"
-                    placeholder="+91 9876543210"
+                    inputMode="tel"
+                    placeholder="98765 43210"
                     value={formData.owner_phone}
                     onChange={handleChange}
+                    required
                   />
                   <p className="text-xs text-muted-foreground">
-                    If provided, users can call you directly. Otherwise, they'll use in-app chat.
+                    Shared only with drivers whose booking you've confirmed.
                   </p>
                 </div>
               </div>

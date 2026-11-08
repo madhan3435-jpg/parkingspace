@@ -19,7 +19,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { CalendarCheck, Car, Bike, Truck, Clock, Loader2, IndianRupee, CalendarIcon } from "lucide-react";
+import { CalendarCheck, Car, Bike, Clock, Loader2, IndianRupee, CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface BookingFormProps {
@@ -27,10 +27,8 @@ interface BookingFormProps {
   hourlyRate: number;
   carRate?: number | null;
   bikeRate?: number | null;
-  heavyVehicleRate?: number | null;
   carCapacity: number;
   bikeCapacity?: number | null;
-  heavyVehicleCapacity?: number | null;
   availableSlots: number;
   userId: string;
   onBookingComplete?: () => void;
@@ -41,10 +39,8 @@ export const BookingForm = ({
   hourlyRate,
   carRate,
   bikeRate,
-  heavyVehicleRate,
   carCapacity,
   bikeCapacity,
-  heavyVehicleCapacity,
   availableSlots,
   userId,
   onBookingComplete,
@@ -59,12 +55,10 @@ export const BookingForm = ({
 
   const effectiveCarRate = carRate || hourlyRate;
   const effectiveBikeRate = bikeRate || Math.round(hourlyRate * 0.4);
-  const effectiveHeavyRate = heavyVehicleRate || Math.round(hourlyRate * 2);
 
   const getRate = () => {
     switch (vehicleType) {
       case "bike": return effectiveBikeRate;
-      case "heavy": return effectiveHeavyRate;
       default: return effectiveCarRate;
     }
   };
@@ -72,7 +66,6 @@ export const BookingForm = ({
   const getCapacity = () => {
     switch (vehicleType) {
       case "bike": return bikeCapacity || availableSlots;
-      case "heavy": return heavyVehicleCapacity || Math.max(1, Math.floor(availableSlots / 3));
       default: return carCapacity;
     }
   };
@@ -80,7 +73,6 @@ export const BookingForm = ({
   const getVehicleLabel = () => {
     switch (vehicleType) {
       case "bike": return "Bike";
-      case "heavy": return "Heavy Vehicle";
       default: return "Car";
     }
   };
@@ -204,16 +196,13 @@ export const BookingForm = ({
             <TabsTrigger value="bike" className="flex-1 gap-1.5">
               <Bike className="h-4 w-4" /> Bike
             </TabsTrigger>
-            <TabsTrigger value="heavy" className="flex-1 gap-1.5">
-              <Truck className="h-4 w-4" /> Heavy
-            </TabsTrigger>
           </TabsList>
         </Tabs>
 
         {/* Vehicle Count */}
         <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
           <div className="flex items-center gap-2">
-            {vehicleType === "bike" ? <Bike className="h-5 w-5 text-primary" /> : vehicleType === "heavy" ? <Truck className="h-5 w-5 text-primary" /> : <Car className="h-5 w-5 text-primary" />}
+            {vehicleType === "bike" ? <Bike className="h-5 w-5 text-primary" /> : <Car className="h-5 w-5 text-primary" />}
             <div>
               <span className="text-sm font-medium">{getVehicleLabel()}</span>
               <span className="text-xs text-muted-foreground ml-2">₹{rate}/hr</span>

@@ -18,7 +18,6 @@ import {
   Navigation,
   Car,
   Bike,
-  Truck,
   Shield,
   Zap,
   Clock,
@@ -271,9 +270,6 @@ const ParkingDetail = () => {
                 {space.bike_capacity > 0 && (
                   <CapacityChip icon={Bike} label="Bikes" count={space.bike_capacity} />
                 )}
-                {(space.heavy_vehicle_capacity ?? 0) > 0 && (
-                  <CapacityChip icon={Truck} label="Heavy" count={space.heavy_vehicle_capacity!} />
-                )}
               </div>
             </CardContent>
           </Card>
@@ -360,10 +356,8 @@ const ParkingDetail = () => {
               hourlyRate={space.hourly_rate}
               carRate={space.car_rate}
               bikeRate={space.bike_rate}
-              heavyVehicleRate={space.heavy_vehicle_rate}
               carCapacity={space.car_capacity || space.total_slots}
               bikeCapacity={space.bike_capacity}
-              heavyVehicleCapacity={space.heavy_vehicle_capacity}
               availableSlots={space.available_slots}
               userId={user.id}
               onBookingComplete={handleBookingComplete}
