@@ -30,6 +30,8 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Help = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const MyBookings = lazy(() => import("./pages/MyBookings"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -73,16 +75,18 @@ const App = () => (
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/help" element={<Help />} />
                 <Route path="/support" element={<Help />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
 
                 {/* Protected Routes */}
                 <Route path="/select-role" element={<ProtectedRoute><SelectRole /></ProtectedRoute>} />
                 <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                <Route path="/bookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
                 <Route path="/owner/dashboard" element={<ProtectedRoute><OwnerDashboard /></ProtectedRoute>} />
                 <Route path="/owner/spaces/new" element={<ProtectedRoute><AddParkingSpace /></ProtectedRoute>} />
 
                 {/* Admin Routes */}
-                <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="analytics" /></ProtectedRoute>} />
+                <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="overview" /></ProtectedRoute>} />
                 <Route path="/admin/analytics" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="analytics" /></ProtectedRoute>} />
                 <Route path="/admin/spaces" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="spaces" /></ProtectedRoute>} />
                 <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="users" /></ProtectedRoute>} />

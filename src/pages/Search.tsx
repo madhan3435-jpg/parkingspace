@@ -6,6 +6,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { AI_ENABLED } from "@/lib/features";
 import { useAuth } from "@/contexts/AuthContext";
 import { Search as SearchIcon, MapPin, Navigation, LogIn, UserPlus, SlidersHorizontal, Sparkles, Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
@@ -177,7 +178,7 @@ const Search = () => {
     if (phone && /^(\+91)?[6-9]\d{9}$/.test(phone.replace(/\s/g, ""))) window.location.href = `tel:${encodeURIComponent(phone)}`;
   };
 
-  const handleChatOwner = (space: TheParkingSpace, e: React.MouseEvent) => {
+  const handleChatOwner = (space: ParkingSpace, e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     if (!user) { window.location.href = "/login"; return; }
     setChatDialog({ open: true, receiverId: space.owner_id, receiverName: "Owner", parkingSpaceId: space.id, parkingSpaceName: space.name });
@@ -279,6 +280,7 @@ const Search = () => {
                       <p className="text-xs text-muted-foreground font-medium">
                         {parkingSpaces.length} spot{parkingSpaces.length !== 1 ? "s" : ""} found
                       </p>
+                      {AI_ENABLED && (
                       <button
                         type="button"
                         onClick={() => setMatch((m) => ({ ...m, open: true, error: "", result: "" }))}
@@ -287,6 +289,7 @@ const Search = () => {
                       >
                         <Sparkles className="h-3.5 w-3.5" /> AI match
                       </button>
+                      )}
                     </div>
                     {parkingSpaces.map(space => (
                       <ParkingSpaceCard

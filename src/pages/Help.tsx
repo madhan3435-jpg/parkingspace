@@ -191,7 +191,7 @@ const Help = () => {
                 <CardTitle className="text-base">Contact Us</CardTitle>
               </CardHeader>
               <CardContent className="pt-0 text-sm text-muted-foreground space-y-1">
-                <p>Email: <a href="mailto:support@parkingspace.com" className="text-primary underline">support@parkingspace.com</a></p>
+                <p>Email: <a href="mailto:support@theparkingspace.in" className="text-primary underline">support@theparkingspace.in</a></p>
                 <p className="flex items-center gap-1">
                   <Phone className="h-3.5 w-3.5" /> +91 XXXXX XXXXX
                 </p>

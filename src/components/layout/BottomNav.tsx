@@ -7,7 +7,7 @@ const tabs = [
   { icon: Home, label: "Home", path: "/" },
   { icon: Search, label: "Search", path: "/search" },
   { icon: Map, label: "Map", path: "/map" },
-  { icon: Calendar, label: "Bookings", path: "/dashboard" },
+  { icon: Calendar, label: "Bookings", path: "/bookings" },
   { icon: User, label: "Profile", path: "/profile" },
 ];
 
@@ -20,7 +20,7 @@ export const BottomNav = memo(() => {
       <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-around rounded-[1.75rem] border border-border bg-card/90 backdrop-blur-xl px-2 py-2 shadow-lg">
         {tabs.map(({ icon: Icon, label, path }) => {
           const active = pathname === path || (path === "/dashboard" && pathname.startsWith("/dashboard"));
-          const needsAuth = path === "/dashboard" || path === "/profile";
+          const needsAuth = path === "/dashboard" || path === "/bookings" || path === "/profile";
           const href = needsAuth && !user ? "/login" : path;
 
           return (

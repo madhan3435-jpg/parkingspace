@@ -1,73 +1,33 @@
-# Welcome to your Lovable project
+# TheParkingSpace
 
-## Project info
+Find and book parking in India — [www.theparkingspace.in](https://www.theparkingspace.in)
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Stack
 
-## How can I edit this code?
+- **Frontend:** React + Vite + TypeScript + Tailwind + shadcn/ui
+- **Hosting:** Vercel (auto-deploys from `main`)
+- **Backend:** Supabase (Postgres, Auth, Storage, Edge Functions) — project `pvawlgszjutauvlukpos`, region Mumbai
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Run locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev        # http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+`.env` holds only public values (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`).
+**Never** put the `service_role` / secret key or any API key in `.env` or a `VITE_` variable.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Database changes
 
-**Use GitHub Codespaces**
+SQL files live in `supabase/migrations/`, oldest first. New changes are run in the
+Supabase SQL Editor and then committed here so the repo matches the live database.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Optional: AI helpers
 
-## What technologies are used for this project?
+"Write with AI", "AI match" and sign-in help use Claude through Supabase Edge Functions.
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+1. Install the Supabase CLI and run `supabase login`, then `supabase link --project-ref pvawlgszjutauvlukpos`.
+2. `supabase secrets set ANTHROPIC_API_KEY=sk-ant-...` (stored on Supabase only).
+3. `supabase functions deploy listing-description auth-help parking-match`
+4. In Vercel → Settings → Environment Variables add `VITE_ENABLE_AI=true`, then redeploy.

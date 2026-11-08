@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { rpc } from "@/lib/rpc";
 
 type AppRole = "admin" | "driver" | "owner";
 
@@ -8,6 +9,8 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   role: AppRole | null;
+  /** Founder: has every admin right and sees the founder summary */
+  isFounder: boolean;
   preferredRole: "driver" | "owner" | null;
   loading: boolean;
   isFirstLogin: boolean;
@@ -32,12 +35,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
+  const [isFounder, setIsFounder] = useState(false);
   const [preferredRole, setPreferredRoleState] = useState<"driver" | "owner" | null>(null);
   const [loading, setLoading] = useState(true);
   const [isFirstLogin, setIsFirstLogin] = useState(false);
 
   const fetchUserRole = async (userId: string) => {
     try {
+      // Founders always count as admin (checked in the database)
+      const { data: founder } = await rpc("is_founder");
+      setIsFounder(founder === true);
+      if (founder === true) return "admin";
+
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
@@ -99,6 +108,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }, 0);
         } else {
           setRole(null);
+          setIsFounder(false);
           setPreferredRoleState(null);
           setIsFirstLogin(false);
         }
@@ -212,6 +222,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setSession(null);
     setRole(null);
+    setIsFounder(false);
     setPreferredRoleState(null);
     setIsFirstLogin(false);
   };
@@ -222,6 +233,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         session,
         role,
+        isFounder,
         preferredRole,
         loading,
         isFirstLogin,

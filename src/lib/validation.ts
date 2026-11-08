@@ -42,7 +42,7 @@ export const priceSchema = z
 export const parkingSpaceSchema = z.object({
   name: z.string().max(200, "Name is too long").optional(),
   description: z.string().max(1000, "Description is too long").optional(),
-  address: z.string().trim().min(15, "Please enter the full address, including building, street, area and PIN code").max(500, "Address is too long"),
+  address: z.string().trim().min(1, "Address is required").max(500, "Address is too long"),
   city_id: z.string().uuid("Please select a valid city"),
   latitude: latitudeSchema,
   longitude: longitudeSchema,
@@ -53,8 +53,8 @@ export const parkingSpaceSchema = z.object({
   car_capacity: z.number().int().min(0).max(1000).optional(),
   bike_capacity: z.number().int().min(0).max(1000).optional(),
   parking_type: z.enum(["paid", "free", "government", "mall", "hotel", "highway", "restaurant"]),
-  owner_phone: z.string().min(1, "Phone number is required").refine(
-    (val) => phoneSchema.safeParse(val).success,
+  owner_phone: z.string().optional().refine(
+    (val) => !val || phoneSchema.safeParse(val).success,
     PHONE_ERROR
   ),
   operating_hours_start: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid time format").optional(),

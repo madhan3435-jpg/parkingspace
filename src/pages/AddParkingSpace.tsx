@@ -14,6 +14,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, MapPin, ArrowLeft, Car, Bike, Sparkles } from "lucide-react";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
 import { parkingSpaceSchema, normalizeIndianPhone } from "@/lib/validation";
+import { useAppSettings } from "@/hooks/useAppSettings";
+import { ImageUploader } from "@/components/ImageUploader";
+import { AI_ENABLED } from "@/lib/features";
 
 interface City {
   id: string;
@@ -29,6 +32,9 @@ const AddParkingSpace = () => {
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [cities, setCities] = useState<City[]>([]);
+  const [images, setImages] = useState<string[]>([]);
+  const { settings } = useAppSettings();
+  const req = settings.requiredFields;
   
   const [formData, setFormData] = useState({
     name: "",
@@ -60,6 +66,11 @@ const AddParkingSpace = () => {
   useEffect(() => {
     fetchCities();
   }, []);
+
+  // If the admin requires opening hours, the hours fields are always shown
+  useEffect(() => {
+    if (req.listing_hours) setFormData((prev) => ({ ...prev, has_custom_hours: true }));
+  }, [req.listing_hours]);
 
   // Pre-fill the contact phone from the owner's profile
   useEffect(() => {
@@ -164,6 +175,19 @@ const AddParkingSpace = () => {
 
     const ownerPhone = normalizeIndianPhone(formData.owner_phone);
 
+    // Fields the admin has made mandatory (Admin → Settings)
+    const missing =
+      (req.listing_address && formData.address.trim().length < 15 && "Please enter the full address, including building, street, area and PIN code") ||
+      (req.listing_phone && !ownerPhone && "Phone number is required") ||
+      (req.listing_title && !formData.name.trim() && "Please add a title for your parking space") ||
+      (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
+      (req.listing_photo && images.length === 0 && "Please add at least one photo") ||
+      (req.listing_hours && !formData.has_custom_hours && "Please set opening hours");
+    if (missing) {
+      toast({ title: "Missing details", description: missing, variant: "destructive" });
+      return;
+    }
+
     // Validate form data using zod schema
     const validationData = {
       name: formData.name || undefined,
@@ -179,7 +203,7 @@ const AddParkingSpace = () => {
       car_capacity: formData.car_capacity ? parseInt(formData.car_capacity) : undefined,
       bike_capacity: formData.bike_capacity ? parseInt(formData.bike_capacity) : undefined,
       parking_type: formData.parking_type,
-      owner_phone: ownerPhone,
+      owner_phone: ownerPhone || undefined,
       operating_hours_start: formData.has_custom_hours ? formData.operating_hours_start : undefined,
       operating_hours_end: formData.has_custom_hours ? formData.operating_hours_end : undefined,
     };
@@ -233,7 +257,8 @@ const AddParkingSpace = () => {
       has_cctv: formData.has_cctv,
       has_ev_charging: formData.has_ev_charging,
       is_available: formData.is_available,
-      owner_phone: ownerPhone,
+      owner_phone: ownerPhone || null,
+      images,
       // No specific hours = open 24/7 (shown as "24/7" on the listing)
       operating_hours_start: formData.has_custom_hours ? formData.operating_hours_start : null,
       operating_hours_end: formData.has_custom_hours ? formData.operating_hours_end : null,
@@ -257,7 +282,9 @@ const AddParkingSpace = () => {
     } else {
       toast({
         title: "Success!",
-        description: "Your parking space has been submitted for review.",
+        description: settings.autoApproveListings
+          ? "Your parking space is now live."
+          : "Your parking space has been submitted for review.",
       });
       navigate("/owner/dashboard");
     }
@@ -315,18 +342,19 @@ const AddParkingSpace = () => {
               {/* Basic Info */}
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Parking Space Title (Optional)</Label>
+                  <Label htmlFor="name">Parking Space Title {req.listing_title ? "*" : "(Optional)"}</Label>
                   <Input
                     id="name"
                     name="name"
                     placeholder="e.g., Downtown Secure Parking"
                     value={formData.name}
                     onChange={handleChange}
+                    required={req.listing_title}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="address">Full Address *</Label>
+                  <Label htmlFor="address">Full Address {req.listing_address ? "*" : ""}</Label>
                   <Textarea
                     id="address"
                     name="address"
@@ -334,7 +362,7 @@ const AddParkingSpace = () => {
                     value={formData.address}
                     onChange={handleChange}
                     rows={3}
-                    required
+                    required={req.listing_address}
                   />
                   <p className="text-xs text-muted-foreground">
                     Auto-filled from the map. Please check it and add your building number, landmark and PIN code so drivers can find you.
@@ -343,7 +371,8 @@ const AddParkingSpace = () => {
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="description">Description</Label>
+                    <Label htmlFor="description">Description {req.listing_description ? "*" : "(Optional)"}</Label>
+                    {AI_ENABLED && (
                     <Button
                       type="button"
                       variant="outline"
@@ -359,10 +388,13 @@ const AddParkingSpace = () => {
                       )}
                       {generating ? "Writing..." : "Write with AI"}
                     </Button>
+                    )}
                   </div>
+                  {AI_ENABLED && (
                   <p className="text-xs text-muted-foreground">
                     Let AI turn your space details into a description drivers will love. You can always edit it.
                   </p>
+                  )}
                   <Textarea
                     id="description"
                     name="description"
@@ -587,13 +619,16 @@ const AddParkingSpace = () => {
 
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <div>
-                    <Label htmlFor="has_custom_hours" className="text-base">Set opening hours (optional)</Label>
+                    <Label htmlFor="has_custom_hours" className="text-base">
+                      {req.listing_hours ? "Opening hours *" : "Set opening hours (optional)"}
+                    </Label>
                     <p className="text-sm text-muted-foreground">
-                      Leave off if the space is open 24/7
+                      {req.listing_hours ? "Tell drivers when the space is open" : "Leave off if the space is open 24/7"}
                     </p>
                   </div>
                   <Switch
                     id="has_custom_hours"
+                    disabled={req.listing_hours}
                     checked={formData.has_custom_hours}
                     onCheckedChange={(checked) =>
                       setFormData((prev) => ({ ...prev, has_custom_hours: checked }))
@@ -631,7 +666,7 @@ const AddParkingSpace = () => {
               <div className="space-y-4">
                 <h3 className="font-semibold">Contact</h3>
                 <div className="space-y-2">
-                  <Label htmlFor="owner_phone">Phone Number *</Label>
+                  <Label htmlFor="owner_phone">Phone Number {req.listing_phone ? "*" : "(Optional)"}</Label>
                   <Input
                     id="owner_phone"
                     name="owner_phone"
@@ -640,12 +675,23 @@ const AddParkingSpace = () => {
                     placeholder="98765 43210"
                     value={formData.owner_phone}
                     onChange={handleChange}
-                    required
+                    required={req.listing_phone}
                   />
                   <p className="text-xs text-muted-foreground">
                     Shared only with drivers whose booking you've confirmed.
                   </p>
                 </div>
+              </div>
+
+              {/* Photos */}
+              <div className="space-y-3">
+                <div>
+                  <h3 className="font-semibold">Photos {req.listing_photo ? "*" : "(Optional)"}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Add up to 5 clear photos of the entrance and parking area. The first photo is the cover.
+                  </p>
+                </div>
+                {user && <ImageUploader userId={user.id} value={images} onChange={setImages} />}
               </div>
 
               {/* Amenities */}
@@ -693,7 +739,7 @@ const AddParkingSpace = () => {
 
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Submit for Review
+                {settings.autoApproveListings ? "Publish Listing" : "Submit for Review"}
               </Button>
             </form>
           </CardContent>

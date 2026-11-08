@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { rpc, tidyExpiredBookings } from "@/lib/rpc";
 import {
   Plus,
   MapPin,
@@ -167,6 +168,7 @@ const OwnerDashboard = () => {
   };
 
   const fetchBookings = async () => {
+    await tidyExpiredBookings();
     // Get owner's parking space IDs first
     const { data: spacesData } = await supabase
       .from("parking_spaces")
@@ -193,13 +195,13 @@ const OwnerDashboard = () => {
 
     if (bookingsData) {
       // Fetch user profiles separately
-      const userIds = [...new Set(bookingsData.map(b => b.user_id))];
-      const { data: profilesData } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, phone, email")
-        .in("user_id", userIds);
-
-      const profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
+      // Driver details come from a database function: name always,
+      // phone/email only after the owner has confirmed a booking.
+      const { data: profilesData } = await rpc("get_my_booking_drivers");
+      const profilesMap = new Map(
+        ((profilesData ?? []) as { user_id: string; full_name: string | null; phone: string | null; email: string | null }[])
+          .map(p => [p.user_id, p])
+      );
 
       const bookingsWithProfiles = bookingsData.map(b => ({
         ...b,
@@ -226,7 +228,7 @@ const OwnerDashboard = () => {
   };
 
   const updateStats = (spacesData: any[], bookingsData: Booking[]) => {
-    const confirmedBookings = bookingsData.filter(b => b.status === 'confirmed');
+    const confirmedBookings = bookingsData.filter(b => ['confirmed', 'active', 'completed'].includes(b.status));
     const pendingBookings = bookingsData.filter(b => b.status === 'pending');
     const totalEarnings = confirmedBookings.reduce((sum, b) => sum + Number(b.amount), 0);
 

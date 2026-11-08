@@ -1,15 +1,4 @@
-import { createOpenAI } from "npm:@ai-sdk/openai";
-import { streamText } from "npm:ai";
-
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-lovable-aig-run-id",
-  "Access-Control-Expose-Headers": "X-Lovable-AIG-Run-ID",
-};
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+import { askClaude, AiError, cors, json } from "../_shared/claude.ts";
 
 // Owner contact details must never reach a public listing — strip them
 // from anything the owner typed before the model sees it.
@@ -61,7 +50,6 @@ Deno.serve(async (req) => {
       ["hourly", "general"],
       ["car", "car"],
       ["bike", "bike"],
-      ["heavy", "heavy vehicle"],
     ] as const) {
       const rate = Number(body?.[key]);
       if (Number.isFinite(rate) && rate > 0) rates.push(`${label} ₹${rate}/hr`);
@@ -81,38 +69,12 @@ Deno.serve(async (req) => {
       .filter(Boolean)
       .join("\n");
 
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) return json({ error: "The writing assistant is not configured." }, 500);
-
-    const provider = createOpenAI({
-      baseURL: "https://ai.gateway.lovable.dev/v1",
-      apiKey,
-      headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-    });
-
-    const result = streamText({
-      model: provider.responses("openai/gpt-6-astra"),
-      system: INSTRUCTIONS,
-      messages: [{ role: "user", content: prompt }],
-      abortSignal: req.signal,
-      providerOptions: {
-        openai: {
-          store: false,
-          forceReasoning: true,
-          reasoningEffort: "low",
-          reasoningSummary: "auto",
-          include: ["reasoning.encrypted_content"],
-        },
-      },
-    });
-    const text = await result.text;
+    const text = await askClaude(INSTRUCTIONS, prompt, 600, req.signal);
     const description = text.trim();
     if (!description) return json({ error: "The assistant couldn't write a description. Please try again." }, 502);
     return json({ description });
   } catch (e) {
-    const status = (e as { statusCode?: number })?.statusCode;
-    if (status === 429) return json({ error: "Too many requests. Please wait a minute and try again." }, 429);
-    if (status === 402) return json({ error: "The writing assistant is temporarily unavailable." }, 402);
+    if (e instanceof AiError) return json({ error: e.message }, e.status);
     console.error(e);
     return json({ error: "Something went wrong. Please try again." }, 500);
   }

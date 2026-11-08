@@ -10,7 +10,8 @@ import {
   MapPin, Calendar, Car, Heart, Clock, Search, ChevronRight, Plus,
   Bell, CheckCircle, XCircle, AlertCircle, Loader2,
 } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
+import { tidyExpiredBookings } from "@/lib/rpc";
 
 interface Notification {
   id: string;
@@ -25,6 +26,22 @@ const Dashboard = () => {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(true);
+  const [upcoming, setUpcoming] = useState<{ id: string; start_time: string; status: string; parking_spaces: { name: string } | null }[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      await tidyExpiredBookings();
+      const { data } = await supabase
+        .from("bookings")
+        .select("id, start_time, status, parking_spaces (name)")
+        .eq("user_id", user.id)
+        .in("status", ["pending", "confirmed", "active"])
+        .order("start_time", { ascending: true })
+        .limit(3);
+      setUpcoming((data ?? []) as unknown as typeof upcoming);
+    })();
+  }, [user]);
 
   useEffect(() => {
     if (user) {
@@ -64,7 +81,7 @@ const Dashboard = () => {
 
   const quickActions = [
     { icon: Search, title: "Find Parking", description: "Search nearby spots", link: "/search" },
-    { icon: Calendar, title: "My Bookings", description: "View booking history", link: "/dashboard" },
+    { icon: Calendar, title: "My Bookings", description: "View booking history", link: "/bookings" },
     { icon: Car, title: "My Vehicles", description: "Manage saved vehicles", link: "/profile" },
     { icon: Heart, title: "Favorites", description: "Saved parking spots", link: "/search" },
   ];
@@ -157,19 +174,38 @@ const Dashboard = () => {
         <div className="grid sm:grid-cols-2 gap-4">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">Active Bookings</CardTitle>
-              <CardDescription className="text-xs">Ongoing parking sessions</CardDescription>
+              <CardTitle className="text-base">Upcoming Bookings</CardTitle>
+              <CardDescription className="text-xs">Requests and confirmed parking</CardDescription>
             </CardHeader>
             <CardContent>
+              {upcoming.length > 0 ? (
+                <div className="space-y-2">
+                  {upcoming.map((b) => (
+                    <Link key={b.id} to="/bookings" className="flex items-center justify-between gap-2 p-2.5 rounded-xl hover:bg-muted/50">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate">{b.parking_spaces?.name ?? "Parking space"}</p>
+                        <p className="text-xs text-muted-foreground">{format(new Date(b.start_time), "d MMM, h:mm a")}</p>
+                      </div>
+                      <Badge variant={b.status === "pending" ? "secondary" : "default"} className="text-[10px] shrink-0">
+                        {b.status === "pending" ? "Waiting" : "Confirmed"}
+                      </Badge>
+                    </Link>
+                  ))}
+                  <Button asChild variant="outline" size="sm" className="w-full h-9 rounded-xl mt-1">
+                    <Link to="/bookings">View all</Link>
+                  </Button>
+                </div>
+              ) : (
               <div className="text-center py-6">
                 <Clock className="h-10 w-10 mx-auto mb-3 text-muted-foreground/30" />
-                <p className="text-sm text-muted-foreground mb-3">No active bookings</p>
+                <p className="text-sm text-muted-foreground mb-3">No upcoming bookings</p>
                 <Button asChild size="sm" className="h-10 rounded-xl">
                   <Link to="/search">
                     <Search className="mr-2 h-4 w-4" />Find Parking
                   </Link>
                 </Button>
               </div>
+              )}
             </CardContent>
           </Card>
 

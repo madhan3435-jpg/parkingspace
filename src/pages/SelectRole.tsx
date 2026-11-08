@@ -25,9 +25,15 @@ const SelectRole = () => {
       return;
     }
 
+    // Admins and the founder go straight to the admin dashboard
+    if (role === "admin") {
+      navigate("/admin", { replace: true });
+      return;
+    }
+
     // Check if user already has a preferred role set (not first login)
     checkExistingRole();
-  }, [user]);
+  }, [user, role]);
 
   const checkExistingRole = async () => {
     // If user already has a role and it's not first login, redirect to appropriate dashboard

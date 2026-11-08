@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { CalendarCheck, Car, Bike, Clock, Loader2, IndianRupee, CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAppSettings } from "@/hooks/useAppSettings";
 
 interface BookingFormProps {
   parkingSpaceId: string;
@@ -52,6 +53,7 @@ export const BookingForm = ({
   const [bookingDate, setBookingDate] = useState<Date | undefined>(undefined);
   const [bookingTime, setBookingTime] = useState("09:00");
   const [submitting, setSubmitting] = useState(false);
+  const { settings } = useAppSettings();
 
   const effectiveCarRate = carRate || hourlyRate;
   const effectiveBikeRate = bikeRate || Math.round(hourlyRate * 0.4);
@@ -79,7 +81,8 @@ export const BookingForm = ({
 
   const rate = getRate();
   const totalAmount = vehicleCount * rate * hours;
-  const platformFee = 0;
+  // Must match create_booking() in the database
+  const platformFee = Math.round(totalAmount * settings.commissionPercent) / 100;
   const grandTotal = totalAmount + platformFee;
   const isPreBooking = bookingDate && bookingDate > new Date();
 
@@ -104,6 +107,11 @@ export const BookingForm = ({
         startTime = new Date();
       }
 
+      if (startTime.getTime() < Date.now() - 5 * 60 * 1000) {
+        toast({ title: "Pick a later time", description: "That start time has already passed today.", variant: "destructive" });
+        return;
+      }
+
       const { data, error } = await supabase.rpc("create_booking", {
         _parking_space_id: parkingSpaceId,
         _hours: hours,
@@ -118,10 +126,10 @@ export const BookingForm = ({
       }
 
       toast({
-        title: isPreBooking ? "Pre-Booking Confirmed!" : "Booking Request Sent!",
+        title: isPreBooking ? "Pre-Booking Request Sent!" : "Booking Request Sent!",
         description: isPreBooking
-          ? `Reserved for ${format(startTime, "PPP")} at ${bookingTime}.`
-          : "The owner will confirm your booking shortly.",
+          ? `Requested for ${format(startTime, "PPP")} at ${bookingTime}. The owner will confirm it soon — track it in My Bookings.`
+          : "The owner will confirm your booking shortly. Track it in My Bookings.",
       });
       onBookingComplete?.();
     } catch (err) {
@@ -240,6 +248,12 @@ export const BookingForm = ({
           <span className="text-muted-foreground">{vehicleCount} {getVehicleLabel()} × {hours}hr × ₹{rate}</span>
           <span className="font-medium">₹{totalAmount}</span>
         </div>
+        {platformFee > 0 && (
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">Platform fee ({settings.commissionPercent}%)</span>
+            <span className="font-medium">₹{platformFee}</span>
+          </div>
+        )}
         <div className="flex justify-between items-center font-semibold text-base pt-2 border-t border-border/50">
           <span>Total</span>
           <span className="text-primary flex items-center"><IndianRupee className="h-4 w-4" />{grandTotal}</span>

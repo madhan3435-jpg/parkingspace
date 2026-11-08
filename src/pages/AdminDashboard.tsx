@@ -20,6 +20,9 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { AdminLayout } from "@/components/layout/AdminLayout";
+import { AdminOverview } from "@/components/admin/AdminOverview";
+import { FounderSummary } from "@/components/admin/FounderSummary";
+import { PlatformSettings } from "@/components/admin/PlatformSettings";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
 interface ParkingSpace {
   id: string;
@@ -109,15 +112,18 @@ interface AdminDashboardProps {
   defaultTab?: string;
 }
 
-const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
+const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const {
     toast
   } = useToast();
   const {
-    user
+    user,
+    isFounder
   } = useAuth();
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(defaultTab);
+  // Follow the sidebar links (/admin/settings etc.) when the page is already open
+  useEffect(() => setActiveTab(defaultTab), [defaultTab]);
 
   // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
@@ -725,6 +731,10 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="bg-muted border border-border w-full justify-start mb-4">
+            <TabsTrigger value="overview" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <IndianRupee className="h-4 w-4" />
+              <span className="hidden sm:inline">Overview</span>
+            </TabsTrigger>
             <TabsTrigger value="analytics" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
               <Activity className="h-4 w-4" />
               <span className="hidden sm:inline">Analytics</span>
@@ -755,6 +765,12 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
             </TabsTrigger>
           </TabsList>
 
+
+          {/* Overview Tab: money and growth with date filters */}
+          <TabsContent value="overview" className="space-y-4">
+            {isFounder && <FounderSummary />}
+            <AdminOverview />
+          </TabsContent>
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
@@ -1269,91 +1285,7 @@ const AdminDashboard = ({ defaultTab = "analytics" }: AdminDashboardProps) => {
 
           {/* Settings Tab */}
           <TabsContent value="settings">
-            <div className="grid gap-4 sm:gap-6">
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="text-foreground flex items-center gap-2 text-base sm:text-lg">
-                    <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-400" />
-                    Platform Settings
-                  </CardTitle>
-                  <CardDescription className="text-muted-foreground text-sm">
-                    Configure platform-wide settings
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-                    <div className="space-y-4">
-                      <h3 className="text-sm sm:text-lg font-semibold text-foreground">General Settings</h3>
-                      <div className="space-y-2 sm:space-y-3">
-                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-muted/50 rounded-lg">
-                          <div className="min-w-0 pr-2">
-                            <p className="font-medium text-foreground text-xs sm:text-sm">Auto-approve spaces</p>
-                            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Auto approve new listings</p>
-                          </div>
-                          <Checkbox className="border-border shrink-0" />
-                        </div>
-                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-muted/50 rounded-lg">
-                          <div className="min-w-0 pr-2">
-                            <p className="font-medium text-foreground text-xs sm:text-sm">Phone verification</p>
-                            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Verify before booking</p>
-                          </div>
-                          <Checkbox className="border-border shrink-0" defaultChecked />
-                        </div>
-                        <div className="flex items-center justify-between p-2.5 sm:p-3 bg-muted/50 rounded-lg">
-                          <div className="min-w-0 pr-2">
-                            <p className="font-medium text-foreground text-xs sm:text-sm">Email notifications</p>
-                            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Send booking emails</p>
-                          </div>
-                          <Checkbox className="border-border shrink-0" defaultChecked />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      <h3 className="text-sm sm:text-lg font-semibold text-foreground">Platform Statistics</h3>
-                      <div className="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:gap-3">
-                        <div className="p-2.5 sm:p-3 bg-muted/50 rounded-lg">
-                          <p className="text-[10px] sm:text-sm text-muted-foreground">Users</p>
-                          <p className="text-lg sm:text-2xl font-bold text-emerald-400">{stats.totalUsers}</p>
-                        </div>
-                        <div className="p-2.5 sm:p-3 bg-muted/50 rounded-lg">
-                          <p className="text-[10px] sm:text-sm text-muted-foreground">Spaces</p>
-                          <p className="text-lg sm:text-2xl font-bold text-blue-400">{parkingSpaces.filter(s => s.status === "approved").length}</p>
-                        </div>
-                        <div className="p-2.5 sm:p-3 bg-muted/50 rounded-lg">
-                          <p className="text-[10px] sm:text-sm text-muted-foreground">Bookings</p>
-                          <p className="text-lg sm:text-2xl font-bold text-amber-400">{stats.totalBookings}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="text-foreground flex items-center gap-2 text-base sm:text-lg">
-                    <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400" />
-                    Danger Zone
-                  </CardTitle>
-                  <CardDescription className="text-muted-foreground text-sm">
-                    Critical administrative actions
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 bg-red-500/5 rounded-lg border border-red-500/20">
-                      <div>
-                        <p className="font-medium text-red-400 text-sm">Clear all pending spaces</p>
-                        <p className="text-xs sm:text-sm text-muted-foreground">Reject all pending requests</p>
-                      </div>
-                      <Button variant="destructive" size="sm" className="w-full sm:w-auto" disabled={parkingSpaces.filter(s => s.status === "pending").length === 0}>
-                        Clear ({parkingSpaces.filter(s => s.status === "pending").length})
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            <PlatformSettings />
           </TabsContent>
         </Tabs>
 

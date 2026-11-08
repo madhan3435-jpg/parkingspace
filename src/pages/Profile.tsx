@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff, Search, ParkingCircle, Check, BadgeCheck, AlertTriangle } from "lucide-react";
 import { profileSchema, normalizeIndianPhone } from "@/lib/validation";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import OwnerVerification from "@/components/OwnerVerification";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,8 @@ const Profile = () => {
   const { user, role, preferredRole, setPreferredRole } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { settings } = useAppSettings();
+  const phoneRequired = settings.requiredFields.profile_phone;
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -120,10 +123,10 @@ const Profile = () => {
     e.preventDefault();
 
     const phone = normalizeIndianPhone(formData.phone);
-    const validation = profileSchema.safeParse({
-      full_name: formData.full_name.trim(),
-      phone,
-    });
+    // Phone may be left empty only when the admin has made it optional
+    const skipPhone = !phoneRequired && !phone;
+    const schema = skipPhone ? profileSchema.pick({ full_name: true }) : profileSchema;
+    const validation = schema.safeParse({ full_name: formData.full_name.trim(), phone });
     if (!validation.success) {
       toast({
         title: "Please check your details",
@@ -140,7 +143,7 @@ const Profile = () => {
       .from("profiles")
       .update({
         full_name: formData.full_name.trim(),
-        phone,
+        phone: phone || null,
       })
       .eq("user_id", user?.id);
 
@@ -292,7 +295,7 @@ const Profile = () => {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  {!profile?.phone && (
+                  {phoneRequired && !profile?.phone && (
                     <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
                       <AlertTriangle className="h-4 w-4 mt-0.5 text-amber-600 shrink-0" />
                       <p>Please add your mobile number so owners and drivers can reach you about bookings.</p>
@@ -347,7 +350,7 @@ const Profile = () => {
                   <div className="space-y-2">
                     <Label htmlFor="phone" className="flex items-center gap-2">
                       <Phone className="h-4 w-4 text-muted-foreground" />
-                      Phone Number *
+                      Phone Number {phoneRequired ? "*" : <span className="text-muted-foreground font-normal">(optional)</span>}
                     </Label>
                     <Input
                       id="phone"
@@ -358,7 +361,7 @@ const Profile = () => {
                       placeholder="98765 43210"
                       value={formData.phone}
                       onChange={handleChange}
-                      required
+                      required={phoneRequired}
                     />
                     {profile?.phone_verified && formData.phone !== profile.phone && (
                       <p className="text-xs text-amber-600">

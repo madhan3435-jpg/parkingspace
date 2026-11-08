@@ -1,15 +1,4 @@
-import { createOpenAI } from "npm:@ai-sdk/openai";
-import { streamText } from "npm:ai";
-
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-lovable-aig-run-id",
-  "Access-Control-Expose-Headers": "X-Lovable-AIG-Run-ID",
-};
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+import { askClaude, AiError, cors, json } from "../_shared/claude.ts";
 
 const INSTRUCTIONS = `You are the parking concierge for TheParkingSpace, an Indian parking booking app (prices in ₹ / Indian Rupees).
 You receive a driver's destination, schedule and needs, plus a list of AVAILABLE parking spaces pulled from live data (the list may be empty).
@@ -32,7 +21,8 @@ Deno.serve(async (req) => {
     if (!destination || !schedule || needs === null) {
       return json({ error: "Please describe your destination and schedule (needs are optional)." }, 400);
     }
-    const rawCandidates = Array.isArray(body?.candidates) ? body.candidates.slice(0, 40) : [];
+    // deno-lint-ignore no-explicit-any
+    const rawCandidates: any[] = Array.isArray(body?.candidates) ? body.candidates.slice(0, 40) : [];
     const candidates = rawCandidates
       .map((c) => {
         const name = clean(c?.name, 1, 120);
@@ -50,19 +40,10 @@ Deno.serve(async (req) => {
           distance: Number.isFinite(c?.distance) ? Number(c.distance) : null,
         };
       })
-      .filter(Boolean);
+      .filter((c): c is NonNullable<typeof c> => c !== null);
     if (candidates.length === 0) {
       return json({ error: "No parking spots are loaded right now. Pick a city or enable Nearby, then try again." }, 400);
     }
-
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) return json({ error: "The parking assistant is not configured." }, 500);
-
-    const provider = createOpenAI({
-      baseURL: "https://ai.gateway.lovable.dev/v1",
-      apiKey,
-      headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-    });
 
     const prompt = [
       `Destination: ${destination}`,
@@ -74,28 +55,11 @@ Deno.serve(async (req) => {
       ),
     ].join("\n");
 
-    const result = streamText({
-      model: provider.responses("openai/gpt-6-astra"),
-      system: INSTRUCTIONS,
-      messages: [{ role: "user", content: prompt }],
-      abortSignal: req.signal,
-      providerOptions: {
-        openai: {
-          store: false,
-          forceReasoning: true,
-          reasoningEffort: "low",
-          reasoningSummary: "auto",
-          include: ["reasoning.encrypted_content"],
-        },
-      },
-    });
-    const text = await result.text;
+    const text = await askClaude(INSTRUCTIONS, prompt, 600, req.signal);
     if (!text.trim()) return json({ error: "The assistant couldn't answer. Please try again." }, 502);
     return json({ answer: text });
   } catch (e) {
-    const status = (e as { statusCode?: number })?.statusCode;
-    if (status === 429) return json({ error: "Too many requests. Please wait a minute and try again." }, 429);
-    if (status === 402) return json({ error: "The parking assistant is temporarily unavailable." }, 402);
+    if (e instanceof AiError) return json({ error: e.message }, e.status);
     console.error(e);
     return json({ error: "Something went wrong. Please try again." }, 500);
   }

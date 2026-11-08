@@ -25,7 +25,7 @@ export const Footer = () => {
 
         <div className="mt-8 pt-6 border-t border-sidebar-border flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-sidebar-foreground/50">© 2026 TheParkingSpace. All rights reserved.</p>
-          <p className="text-xs text-sidebar-foreground/50">support@parkingspace.com</p>
+          <p className="text-xs text-sidebar-foreground/50">support@theparkingspace.in</p>
         </div>
       </div>
     </footer>

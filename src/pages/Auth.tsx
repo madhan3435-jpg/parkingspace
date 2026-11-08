@@ -11,7 +11,10 @@ import { Loader2, Mail, Lock, User, ArrowRight, Phone } from "lucide-react";
 import { normalizeIndianPhone, phoneSchema, PHONE_ERROR } from "@/lib/validation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandMark } from "@/components/Brand";
+import { supabase } from "@/integrations/supabase/client";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { AuthHelpDialog } from "@/components/AuthHelpDialog";
+import { AI_ENABLED } from "@/lib/features";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
@@ -21,6 +24,10 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
   const [lastError, setLastError] = useState("");
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const { settings } = useAppSettings();
+  const phoneRequired = settings.requiredFields.profile_phone;
   
   const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
@@ -65,10 +72,35 @@ const Auth = () => {
     setLoading(false);
   };
 
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast({ title: "Enter your email", description: "Type the email you signed up with.", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) {
+      toast({
+        title: "Couldn't send reset email",
+        description: /rate limit/i.test(error.message)
+          ? "Too many emails were sent recently. Please try again in an hour."
+          : error.message,
+        variant: "destructive",
+      });
+      return;
+    }
+    // Same message whether or not the account exists (doesn't reveal who has an account)
+    setResetSent(true);
+  };
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email || !password || !fullName || !phone) {
+    if (!email || !password || !fullName || (phoneRequired && !phone)) {
       toast({
         title: "Missing Fields",
         description: "Please fill in all fields",
@@ -78,7 +110,7 @@ const Auth = () => {
     }
 
     const normalizedPhone = normalizeIndianPhone(phone);
-    if (!phoneSchema.safeParse(normalizedPhone).success) {
+    if ((phoneRequired || normalizedPhone) && !phoneSchema.safeParse(normalizedPhone).success) {
       toast({
         title: "Invalid Phone Number",
         description: PHONE_ERROR,
@@ -156,6 +188,47 @@ const Auth = () => {
               </TabsList>
 
               <TabsContent value="login">
+                {forgotMode ? (
+                  resetSent ? (
+                    <div className="space-y-4 text-center">
+                      <Mail className="h-10 w-10 mx-auto text-primary" />
+                      <p className="text-sm text-muted-foreground">
+                        If an account exists for <span className="font-medium text-foreground">{email}</span>, we've sent a link to reset your password. Check your inbox (and spam folder).
+                      </p>
+                      <Button type="button" variant="outline" className="w-full h-11 rounded-xl" onClick={() => setForgotMode(false)}>
+                        Back to sign in
+                      </Button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleForgot} className="space-y-5">
+                      <p className="text-sm text-muted-foreground">
+                        Enter your email and we'll send you a link to set a new password.
+                      </p>
+                      <div className="space-y-2">
+                        <Label htmlFor="forgot-email" className="flex items-center gap-2 text-foreground font-medium">
+                          <Mail className="h-4 w-4 text-primary" />
+                          Email
+                        </Label>
+                        <Input
+                          id="forgot-email"
+                          type="email"
+                          placeholder="you@example.com"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          required
+                          className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
+                        />
+                      </div>
+                      <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity" disabled={loading}>
+                        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
+                        Send reset link
+                      </Button>
+                      <button type="button" onClick={() => setForgotMode(false)} className="w-full text-sm text-muted-foreground hover:text-foreground">
+                        Back to sign in
+                      </button>
+                    </form>
+                  )
+                ) : (
                 <form onSubmit={handleLogin} className="space-y-5">
                   <div className="space-y-2">
                     <Label htmlFor="login-email" className="flex items-center gap-2 text-foreground font-medium">
@@ -173,10 +246,19 @@ const Auth = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="login-password" className="flex items-center gap-2 text-foreground font-medium">
-                      <Lock className="h-4 w-4 text-primary" />
-                      Password
-                    </Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="login-password" className="flex items-center gap-2 text-foreground font-medium">
+                        <Lock className="h-4 w-4 text-primary" />
+                        Password
+                      </Label>
+                      <button
+                        type="button"
+                        onClick={() => { setForgotMode(true); setResetSent(false); }}
+                        className="text-xs text-primary hover:underline font-medium"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
                     <Input
                       id="login-password"
                       type="password"
@@ -196,6 +278,7 @@ const Auth = () => {
                     Sign In
                   </Button>
                 </form>
+                )}
               </TabsContent>
 
               <TabsContent value="signup">
@@ -218,7 +301,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-phone" className="flex items-center gap-2 text-foreground font-medium">
                       <Phone className="h-4 w-4 text-primary" />
-                      Mobile Number
+                      Mobile Number{!phoneRequired && <span className="text-muted-foreground font-normal">(optional)</span>}
                     </Label>
                     <Input
                       id="signup-phone"
@@ -228,7 +311,7 @@ const Auth = () => {
                       placeholder="98765 43210"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      required
+                      required={phoneRequired}
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
@@ -278,7 +361,7 @@ const Auth = () => {
             </Tabs>
 
             <div className="mt-3 text-center">
-              <AuthHelpDialog action={activeTab === "login" ? "login" : "signup"} lastError={lastError} />
+              {AI_ENABLED && <AuthHelpDialog action={activeTab === "login" ? "login" : "signup"} lastError={lastError} />}
             </div>
 
             <div className="mt-6 text-center">

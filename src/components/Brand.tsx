@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-// Logo file lives in /public/logo.png (served from your own site, not Lovable)
+// Logo file lives in /public/logo.png
 const LOGO_URL = "/logo.png";
 
 interface BrandProps {

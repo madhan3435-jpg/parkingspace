@@ -25,7 +25,7 @@ interface Notification {
 }
 
 export const Header = () => {
-  const { user, role, preferredRole, signOut } = useAuth();
+  const { user, role, isFounder, preferredRole, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -87,7 +87,7 @@ export const Header = () => {
     setNotifOpen(false);
     const data = notif.data as Record<string, any> | null;
     if (notif.type === "new_booking") navigate("/owner/dashboard");
-    else if (notif.type === "booking_confirmed" || notif.type === "booking_rejected") navigate("/dashboard");
+    else if (notif.type === "booking_confirmed" || notif.type === "booking_rejected") navigate("/bookings");
     else if (notif.type === "booking_status_update") navigate("/owner/dashboard");
     else if (data?.parking_space_id) navigate(`/parking/${data.parking_space_id}`);
     else navigate("/dashboard");
@@ -130,14 +130,14 @@ export const Header = () => {
                     {role === "admin" ? <Shield className="h-3.5 w-3.5 text-primary" /> : <User className="h-3.5 w-3.5 text-primary" />}
                   </div>
                   <span className="max-w-[100px] truncate text-sm font-medium">{user.user_metadata?.full_name?.split(" ")[0] || "Account"}</span>
-                  {role === "admin" && <Badge className="bg-primary/10 text-primary text-[10px] px-1.5 py-0 border-0">Admin</Badge>}
+                  {role === "admin" && <Badge className="bg-primary/10 text-primary text-[10px] px-1.5 py-0 border-0">{isFounder ? "Founder" : "Admin"}</Badge>}
                   <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52 p-1.5">
                 {role === "admin" && (
                   <>
-                    <DropdownMenuItem asChild className="rounded-lg"><Link to="/admin" className="cursor-pointer font-medium text-primary gap-2"><Shield className="h-4 w-4" />Admin Dashboard</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild className="rounded-lg"><Link to="/admin" className="cursor-pointer font-medium text-primary gap-2"><Shield className="h-4 w-4" />{isFounder ? "Founder Dashboard" : "Admin Dashboard"}</Link></DropdownMenuItem>
                     <DropdownMenuSeparator className="my-1.5" />
                   </>
                 )}
