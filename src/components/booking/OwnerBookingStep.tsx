@@ -67,7 +67,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
   const [busy, setBusy] = useState(false);
   const now = useNow(b.status === "active");
   const free = isFreeBooking(b);
-  const driverName = b.profiles?.full_name || "Driver";
+  const driverName = b.profiles?.full_name || "Car Partner";
   const phone = b.profiles?.phone;
 
   const enterCode = async (fn: "owner_check_in" | "owner_check_out", code: string) => {
@@ -83,7 +83,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
       title: fn === "owner_check_in" ? "Parking started" : "Parking finished",
       description: fn === "owner_check_in"
         ? "The timer is running."
-        : result.is_free ? "Free parking. Nothing to collect." : `Collect ${formatRupees(result.total_amount ?? 0)} from the driver.`,
+        : result.is_free ? "Free parking. Nothing to collect." : `Collect ${formatRupees(result.total_amount ?? 0)} from the car partner.`,
     });
     onChanged();
     return true;
@@ -130,7 +130,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
             busy={busy}
             onSubmit={(code) => enterCode("owner_check_in", code)}
           />
-          <p className="text-xs text-center text-muted-foreground">Ask the driver for the 4-digit code in their app.</p>
+          <p className="text-xs text-center text-muted-foreground">Ask the car partner for the 4-digit code in their app.</p>
         </CardContent>
       </Card>
     );

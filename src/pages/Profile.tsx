@@ -300,7 +300,7 @@ const Profile = () => {
                   {phoneRequired && !profile?.phone && (
                     <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
                       <AlertTriangle className="h-4 w-4 mt-0.5 text-amber-600 shrink-0" />
-                      <p>Please add your mobile number so owners and drivers can reach you about bookings.</p>
+                      <p>Please add your mobile number so space partners and car partners can reach you about bookings.</p>
                     </div>
                   )}
 

@@ -298,7 +298,7 @@ const ParkingDetail = () => {
         {user ? (
           <Card className="border-border/60">
             <CardContent className="p-4 space-y-3">
-              <h3 className="text-sm font-semibold">Contact Owner</h3>
+              <h3 className="text-sm font-semibold">Contact Space Partner</h3>
               {ownerPhone && (
                 <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                   <Phone className="h-4 w-4" />
@@ -306,12 +306,12 @@ const ParkingDetail = () => {
                 </div>
               )}
               {!ownerPhone && (
-                <p className="text-xs text-muted-foreground">The owner's number appears here once they accept your booking.</p>
+                <p className="text-xs text-muted-foreground">The space partner's number appears here once they accept your booking.</p>
               )}
               <div className={`grid gap-2.5 ${ownerPhone ? "grid-cols-2" : "grid-cols-1"}`}>
                 {ownerPhone && (
                   <Button onClick={handleCall} size="sm" className="h-10">
-                    <Phone className="h-4 w-4 mr-1.5" /> Call Owner
+                    <Phone className="h-4 w-4 mr-1.5" /> Call Space Partner
                   </Button>
                 )}
                 <Button variant="outline" onClick={handleNavigate} size="sm" className="h-10">
@@ -323,8 +323,8 @@ const ParkingDetail = () => {
         ) : (
           <LoginPromptCard
             icon={Phone}
-            title="Contact Owner"
-            description="Log in to book and contact the owner"
+            title="Contact Space Partner"
+            description="Log in to book and contact the space partner"
           />
         )}
 
@@ -335,7 +335,7 @@ const ParkingDetail = () => {
               <CardContent className="p-5 text-center space-y-2">
                 <CalendarCheck className="h-10 w-10 mx-auto text-emerald-600" />
                 <p className="font-semibold text-emerald-700 dark:text-emerald-400">Booking request sent</p>
-                <p className="text-sm text-muted-foreground">Waiting for the owner to confirm. Your arrival code will appear in My Bookings.</p>
+                <p className="text-sm text-muted-foreground">Waiting for the space partner to confirm. Your arrival code will appear in My Bookings.</p>
                 <Button size="lg" onClick={() => navigate("/bookings")} className="mt-2 h-11 w-full rounded-xl">
                   Go to My Bookings
                 </Button>

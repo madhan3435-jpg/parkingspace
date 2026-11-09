@@ -1,33 +1,24 @@
-TheParkingSpace — turnover fix + admin bell + layout
-=====================================================
+TheParkingSpace — Car Partner + Space Partner names, admin user search
+========================================================
 
-STEP 1 — SQL (do first)
-  Open supabase-sql-turnover.html (comes with this ZIP as a separate file),
-  click "Copy SQL", paste into Supabase > SQL Editor > New query, click Run.
-  You should see one row: completed_bookings, turnover, in_progress.
+STEP 1 — SQL
+  Open supabase-sql-names.html (separate file), click "Copy SQL",
+  paste into Supabase > SQL Editor > New query, click Run.
+  You should see one row: "Names updated".
 
-STEP 2 — Upload to GitHub
+STEP 2 — GitHub
   1. Unzip this file.
   2. github.com/madhan3435-jpg/parkingspace > "Add file" > "Upload files".
   3. Drag the "src" and "supabase" folders onto the page.
-  4. Wait for 8 files, then "Commit changes". Site updates in ~2 minutes.
+  4. Wait until all 27 files are listed, then "Commit changes".
+  Site updates in about 2 minutes.
 
-Files:
-  NEW      src/components/admin/AdminNotificationBell.tsx
-  NEW      supabase/migrations/20261109140000_turnover_completed_only.sql
-  CHANGED  src/components/layout/AdminLayout.tsx
-  CHANGED  src/components/layout/Header.tsx
-  CHANGED  src/components/admin/FounderSummary.tsx
-  CHANGED  src/components/admin/AdminOverview.tsx
-  CHANGED  src/pages/AdminDashboard.tsx
-  CHANGED  src/pages/OwnerDashboard.tsx
-
-(If you already uploaded admin-bell-fix, uploading again is fine.)
+  This ZIP also contains the earlier turnover and bell files, so it's
+  complete even if an earlier upload didn't go through.
 
 What changes:
-  - Turnover, revenue and owner earnings count only completed parking
-    (driver checked out, real amount). Requests waiting for the owner,
-    accepted bookings and cars still parked are not counted.
-  - Founder view shows "Not in turnover yet: ..." for bookings in progress.
-  - Admin bell works; red dot clears once opened.
-  - Home button moved to the top bar; "My Bookings" link fixed.
+  - "Driver" is now "Car Partner", and "Owner" is now "Space Partner", everywhere people see it:
+    My Bookings, Space Partner Dashboard, parking page, booking form, help pages,
+    admin panel and error messages.
+  - Admin > Users: search box (name, email or phone) and filter buttons
+    All / Car Partners / Space Partners / Admins.

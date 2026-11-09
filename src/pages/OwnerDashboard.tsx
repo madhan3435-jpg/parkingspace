@@ -304,8 +304,8 @@ const OwnerDashboard = () => {
       toast({
         title: "Success",
         description: action === 'confirm'
-          ? 'Accepted. Ask the driver for their code when they arrive (see the Now tab).'
-          : 'Declined. The driver has been told.',
+          ? 'Accepted. Ask the car partner for their code when they arrive (see the Now tab).'
+          : 'Declined. The car partner has been told.',
       });
       fetchBookings();
     }
@@ -385,7 +385,7 @@ const OwnerDashboard = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Owner Dashboard</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Space Partner Dashboard</h1>
             <p className="text-muted-foreground text-sm sm:text-base">
               Manage your parking spaces and bookings
             </p>
@@ -680,8 +680,8 @@ const OwnerDashboard = () => {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirmDialog.action === 'confirm' 
-                ? 'The driver gets a 4-digit code. When they arrive, enter it to start parking.'
-                : 'The driver will be told you can\'t take this booking.'}
+                ? 'The car partner gets a 4-digit code. When they arrive, enter it to start parking.'
+                : 'The car partner will be told you can\'t take this booking.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

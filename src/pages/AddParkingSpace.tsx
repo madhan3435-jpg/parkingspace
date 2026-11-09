@@ -367,7 +367,7 @@ const AddParkingSpace = () => {
                     required={req.listing_address}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Auto-filled from the map. Please check it and add your building number, landmark and PIN code so drivers can find you.
+                    Auto-filled from the map. Please check it and add your building number, landmark and PIN code so car partners can find you.
                   </p>
                 </div>
 
@@ -394,7 +394,7 @@ const AddParkingSpace = () => {
                   </div>
                   {AI_ENABLED && (
                   <p className="text-xs text-muted-foreground">
-                    Let AI turn your space details into a description drivers will love. You can always edit it.
+                    Let AI turn your space details into a description car partners will love. You can always edit it.
                   </p>
                   )}
                   <Textarea
@@ -488,7 +488,7 @@ const AddParkingSpace = () => {
                 <h3 className="font-semibold">Parking Type</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { value: "paid", label: "Paid", hint: "Drivers pay per hour" },
+                    { value: "paid", label: "Paid", hint: "Car Partners pay per hour" },
                     { value: "free", label: "Free", hint: "No charge" },
                   ].map((type) => (
                     <label
@@ -622,7 +622,7 @@ const AddParkingSpace = () => {
                       {req.listing_hours ? "Opening hours *" : "Set opening hours (optional)"}
                     </Label>
                     <p className="text-sm text-muted-foreground">
-                      {req.listing_hours ? "Tell drivers when the space is open" : "Leave off if the space is open 24/7"}
+                      {req.listing_hours ? "Tell car partners when the space is open" : "Leave off if the space is open 24/7"}
                     </p>
                   </div>
                   <Switch
@@ -677,7 +677,7 @@ const AddParkingSpace = () => {
                     required={req.listing_phone}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Shared only with drivers whose booking you've confirmed.
+                    Shared only with car partners whose booking you've confirmed.
                   </p>
                 </div>
               </div>

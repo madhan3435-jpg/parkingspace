@@ -214,7 +214,7 @@ const SelectRole = () => {
             ) : (
               <ArrowRight className="mr-2 h-5 w-5" />
             )}
-            Continue as {selectedRole === "owner" ? "Parking Owner" : selectedRole === "driver" ? "Driver" : "..."}
+            Continue as {selectedRole === "owner" ? "Space Partner" : selectedRole === "driver" ? "Car Partner" : "..."}
           </Button>
         </div>
       </div>

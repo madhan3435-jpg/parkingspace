@@ -86,7 +86,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Pr
           {header}
           <div className="text-center space-y-2 py-2">
             <Hourglass className="h-8 w-8 mx-auto text-amber-500" />
-            <p className="text-lg font-semibold">Waiting for owner to confirm</p>
+            <p className="text-lg font-semibold">Waiting for space partner to confirm</p>
             <p className="text-sm text-muted-foreground">You'll get your arrival code here once they accept.</p>
           </div>
           {cancelLink}
@@ -104,17 +104,17 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Pr
           <div className="text-center space-y-3">
             <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Booking confirmed</p>
             <BigCode code={code} />
-            <p className="text-base font-semibold">Show this to the owner when you arrive</p>
-            <p className="text-xs text-muted-foreground">Parking time starts when the owner enters it.</p>
+            <p className="text-base font-semibold">Show this to the space partner when you arrive</p>
+            <p className="text-xs text-muted-foreground">Parking time starts when the space partner enters it.</p>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {ownerPhone ? (
               <Button asChild size="lg" variant="outline" className="h-12 rounded-xl">
-                <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call owner</a>
+                <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call space partner</a>
               </Button>
             ) : (
               <Button size="lg" variant="outline" className="h-12 rounded-xl" disabled>
-                <Phone className="mr-2 h-4 w-4" />Call owner
+                <Phone className="mr-2 h-4 w-4" />Call space partner
               </Button>
             )}
             {directions && (
@@ -150,7 +150,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Pr
           </div>
           {ownerPhone && (
             <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-xl">
-              <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call owner</a>
+              <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call space partner</a>
             </Button>
           )}
         </CardContent>
@@ -182,7 +182,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Pr
         <CardContent className="p-5 space-y-4">
           {header}
           <div className="text-center space-y-2 py-2">
-            <p className="text-3xl font-bold">Pay {formatRupees(b.total_amount)} to the owner</p>
+            <p className="text-3xl font-bold">Pay {formatRupees(b.total_amount)} to the space partner</p>
             <p className="text-sm text-muted-foreground">
               Cash or UPI{parkedFor && `. Parked ${parkedFor}, charged for ${billedLabel(b)}`}.
             </p>

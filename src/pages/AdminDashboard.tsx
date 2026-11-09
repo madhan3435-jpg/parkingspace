@@ -128,6 +128,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [userSearch, setUserSearch] = useState("");
+  const [userRoleFilter, setUserRoleFilter] = useState<"all" | "driver" | "owner" | "admin">("all");
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [cities, setCities] = useState<City[]>([]);
@@ -482,9 +484,25 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     if (isFounder && userId === user?.id) return "founder";
     const roles = userRoles.filter(r => r.user_id === userId).map(r => r.role);
     if (roles.includes("admin")) return "admin";
-    if (roles.includes("owner")) return "owner";
+    // Anyone who has listed a space counts as an owner
+    if (roles.includes("owner") || parkingSpaces.some(s => s.owner_id === userId)) return "owner";
     return "driver";
   };
+  // Users tab: search by name, email or phone, and filter by role
+  const userRoleGroup = (userId: string) => {
+    const r = getUserRole(userId);
+    return r === "founder" ? "admin" : r;
+  };
+  const searchedProfiles = profiles.filter(p => {
+    const q = userSearch.trim().toLowerCase();
+    if (!q) return true;
+    const digits = q.replace(/\D/g, "");
+    return (p.full_name || "").toLowerCase().includes(q)
+      || (p.email || "").toLowerCase().includes(q)
+      || (digits.length >= 3 && (p.phone || "").replace(/\D/g, "").includes(digits));
+  });
+  const filteredProfiles = searchedProfiles.filter(p => userRoleFilter === "all" || userRoleGroup(p.user_id) === userRoleFilter);
+  const roleCount = (role: "driver" | "owner" | "admin") => searchedProfiles.filter(p => userRoleGroup(p.user_id) === role).length;
   const getUserName = (userId: string | null) => {
     if (!userId) return "Anonymous";
     const profile = profiles.find(p => p.user_id === userId);
@@ -709,7 +727,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           icon: UserCheck,
           color: "text-primary"
         }, {
-          label: "Owners",
+          label: "Space Partners",
           value: stats.ownersCount,
           icon: MapPin,
           color: "text-primary"
@@ -943,7 +961,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     <TableHeader>
                       <TableRow className="border-border">
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Name</TableHead>
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Owner</TableHead>
+                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Space Partner</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Type</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Rate</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
@@ -996,7 +1014,37 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground text-base sm:text-lg">All Users</CardTitle>
-                <CardDescription className="text-muted-foreground text-sm">Manage users - block, warn, or delete</CardDescription>
+                <CardDescription className="text-muted-foreground text-sm">Search, then block, warn, or delete</CardDescription>
+                <div className="flex flex-col sm:flex-row gap-2 pt-3">
+                  <Input
+                    type="search"
+                    value={userSearch}
+                    onChange={e => setUserSearch(e.target.value)}
+                    placeholder="Search name, email or phone"
+                    aria-label="Search users"
+                    className="sm:max-w-xs"
+                  />
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by role">
+                    {([
+                      ["all", `All (${searchedProfiles.length})`],
+                      ["driver", `Car Partners (${roleCount("driver")})`],
+                      ["owner", `Space Partners (${roleCount("owner")})`],
+                      ["admin", `Admins (${roleCount("admin")})`],
+                    ] as const).map(([value, label]) => (
+                      <Button
+                        key={value}
+                        type="button"
+                        size="sm"
+                        variant={userRoleFilter === value ? "default" : "outline"}
+                        aria-pressed={userRoleFilter === value}
+                        className="h-9 rounded-lg text-xs"
+                        onClick={() => setUserRoleFilter(value)}
+                      >
+                        {label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
               </CardHeader>
               <CardContent className="p-0 sm:p-6">
                 <div className="overflow-x-auto">
@@ -1014,7 +1062,14 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {profiles.map(profile => {
+                      {filteredProfiles.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-10">
+                            No users match “{userSearch}”. Try part of the name, email or the last digits of the phone.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                      {filteredProfiles.map(profile => {
                       const warningsCount = getUserWarningsCount(profile.user_id);
                       const isAdmin = ['admin', 'founder'].includes(getUserRole(profile.user_id));
                       return <TableRow key={profile.id} className="border-border hover:bg-muted/50">
@@ -1023,7 +1078,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
                             <TableCell>
                               <Badge className={`capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
-                                {getUserRole(profile.user_id)}
+                                {({ driver: "Car Partner", owner: "Space Partner" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}
                               </Badge>
                             </TableCell>
                             <TableCell>
@@ -1150,7 +1205,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                   All Parking Locations
                 </CardTitle>
                 <CardDescription className="text-muted-foreground">
-                  {parkingSpaces.length} locations registered by owners
+                  {parkingSpaces.length} locations registered by space partners
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -1158,7 +1213,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 
                 {/* Location List */}
                 <div className="mt-6">
-                  <h4 className="font-semibold mb-4 text-foreground">Locations Added by Owners</h4>
+                  <h4 className="font-semibold mb-4 text-foreground">Locations Added by Space Partners</h4>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {parkingSpaces.slice(0, 9).map(space => (
                       <ParkingSpaceCard
@@ -1311,7 +1366,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     <p className="font-medium text-foreground">{selectedSpace.name}</p>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Owner</Label>
+                    <Label className="text-muted-foreground">Space Partner</Label>
                     <p className="font-medium text-foreground">{getOwnerName(selectedSpace.owner_id)}</p>
                   </div>
                   <div className="col-span-2">

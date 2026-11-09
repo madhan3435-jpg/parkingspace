@@ -92,7 +92,7 @@ const Dashboard = () => {
         {/* Welcome */}
         <div>
           <h1 className="text-2xl font-bold">
-            Welcome, {user?.user_metadata?.full_name?.split(" ")[0] || "Driver"}
+            Welcome, {user?.user_metadata?.full_name?.split(" ")[0] || "there"}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">Find and book your perfect parking spot.</p>
         </div>

@@ -86,8 +86,8 @@ export const PlatformSettings = () => {
                 <span className="text-sm text-muted-foreground">% of each booking</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Added on top of the owner's price and shown to the driver before booking.
-                Example: a ₹{example} booking → driver pays ₹{example + fee}, owner gets ₹{example}, platform earns ₹{fee}.
+                Added on top of the space partner's price and shown to the car partner before booking.
+                Example: a ₹{example} booking → car partner pays ₹{example + fee}, space partner gets ₹{example}, platform earns ₹{fee}.
                 Existing bookings keep the fee they were made with.
               </p>
             </div>

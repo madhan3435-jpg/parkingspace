@@ -22,7 +22,7 @@ const faqs = [
   },
   {
     q: "How do I cancel a booking?",
-    a: "Go to your Dashboard → Active Bookings → click on the booking → Cancel. Cancellation policies depend on the parking space owner's settings.",
+    a: "Go to your Dashboard → Active Bookings → click on the booking → Cancel. Cancellation policies depend on the space partner's settings.",
   },
   {
     q: "Is my payment secure?",
@@ -30,19 +30,19 @@ const faqs = [
   },
   {
     q: "How do I list my parking space?",
-    a: "Sign up as an owner, go to Owner Dashboard → Add New Space. Fill in the details including location, rates, and photos. Your space will be reviewed before going live.",
+    a: "Sign up as a space partner, go to Space Partner Dashboard → Add New Space. Fill in the details including location, rates, and photos. Your space will be reviewed before going live.",
   },
   {
     q: "Why is my location not showing correctly?",
     a: "Make sure GPS/Location services are enabled on your device. Try refreshing the page or using a different browser. If the issue persists, contact support.",
   },
   {
-    q: "How do I contact a parking space owner?",
-    a: "On the parking detail page, use the 'Chat with Owner' button. You need to be logged in to use this feature.",
+    q: "How do I contact a space partner?",
+    a: "After the space partner accepts your booking, their number appears on the parking page and in My Bookings. Use the Call Space Partner button.",
   },
   {
     q: "What if I face an issue during parking?",
-    a: "Contact the parking space owner via chat. If unresolved, submit a support ticket from this page and we'll assist you within 24 hours.",
+    a: "Call the space partner from My Bookings. If unresolved, submit a support ticket from this page and we'll assist you within 24 hours.",
   },
   {
     q: "Can I get a refund?",
@@ -56,7 +56,7 @@ const issues = [
   "Location / GPS not working",
   "App not loading properly",
   "Booking not showing in history",
-  "Cannot contact parking owner",
+  "Cannot contact space partner",
 ];
 
 const solutions = [
@@ -65,7 +65,7 @@ const solutions = [
   "Retry the payment or use a different method",
   "Clear app cache or refresh the page",
   "Log out and log back in",
-  "Make sure you have an active booking to contact the owner",
+  "Make sure you have an active booking to contact the space partner",
 ];
 
 const Help = () => {

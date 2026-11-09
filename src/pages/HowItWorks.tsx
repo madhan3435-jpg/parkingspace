@@ -54,8 +54,8 @@ const HowItWorks = () => {
   const ownerSteps = [
     {
       icon: Users,
-      title: "Sign Up as Owner",
-      description: "Create your account and select 'Parking Space Owner' during registration. Complete your profile verification.",
+      title: "Sign Up as Space Partner",
+      description: "Create your account and select 'List Parking' during registration. Complete your profile verification.",
     },
     {
       icon: Building,
@@ -70,7 +70,7 @@ const HowItWorks = () => {
     {
       icon: CreditCard,
       title: "Earn Money",
-      description: "Receive bookings from drivers and earn money. Track your earnings and manage bookings from your dashboard.",
+      description: "Receive bookings from car partners and earn money. Track your earnings and manage bookings from your dashboard.",
     },
   ];
 
@@ -124,7 +124,7 @@ const HowItWorks = () => {
       <section className="py-16 md:py-20">
         <div className="container">
           <div className="text-center mb-12">
-            <span className="text-primary font-semibold mb-2 block">For Drivers</span>
+            <span className="text-primary font-semibold mb-2 block">For Car Partners</span>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Book Parking in Minutes</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Follow these simple steps to find and book your perfect parking spot
@@ -158,7 +158,7 @@ const HowItWorks = () => {
       <section className="py-16 md:py-20 bg-muted/30">
         <div className="container">
           <div className="text-center mb-12">
-            <span className="text-primary font-semibold mb-2 block">For Space Owners</span>
+            <span className="text-primary font-semibold mb-2 block">For Space Partners</span>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Earn from Your Parking Space</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Turn your unused parking space into a source of income
@@ -231,7 +231,7 @@ const HowItWorks = () => {
               { title: "Highway Parking", desc: "Rest stops and parking along major highways" },
               { title: "Restaurant Parking", desc: "Dedicated parking for restaurant customers" },
               { title: "Government Parking", desc: "Public parking spaces managed by local authorities" },
-              { title: "Private Parking", desc: "Individual parking spaces listed by owners" },
+              { title: "Private Parking", desc: "Individual parking spaces listed by space partners" },
             ].map((type) => (
               <div key={type.title} className="flex items-start gap-3 p-4 bg-background rounded-lg">
                 <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />

@@ -33,7 +33,7 @@ const sections = [
     icon: Users,
     title: "4. Data Sharing",
     description: "We do not sell your personal data. Data may be shared with:",
-    items: ["Parking space owners (for booking fulfillment)", "Payment gateways (for processing transactions)"],
+    items: ["Space Partners (for booking fulfillment)", "Payment gateways (for processing transactions)"],
   },
   {
     icon: Lock,

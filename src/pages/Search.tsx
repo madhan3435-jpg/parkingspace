@@ -378,7 +378,7 @@ const Search = () => {
                 <BrandMark size="lg" />
               </div>
               <DialogTitle className="font-display text-xl font-bold text-center">Welcome to TheParkingSpace</DialogTitle>
-              <DialogDescription className="text-center text-sm">Sign in to book spots and contact owners.</DialogDescription>
+              <DialogDescription className="text-center text-sm">Sign in to book spots and contact space partners.</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2.5 mt-3">
               <Button asChild className="h-11 font-semibold rounded-xl bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity">

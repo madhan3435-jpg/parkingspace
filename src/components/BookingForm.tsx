@@ -128,8 +128,8 @@ export const BookingForm = ({
       toast({
         title: isPreBooking ? "Pre-Booking Request Sent!" : "Booking Request Sent!",
         description: isPreBooking
-          ? `Requested for ${format(startTime, "PPP")} at ${bookingTime}. The owner will confirm it soon — track it in My Bookings.`
-          : "The owner will confirm your booking shortly. Track it in My Bookings.",
+          ? `Requested for ${format(startTime, "PPP")} at ${bookingTime}. The space partner will confirm it soon. Track it in My Bookings.`
+          : "The space partner will confirm your booking shortly. Track it in My Bookings.",
       });
       onBookingComplete?.();
     } catch (err) {
@@ -260,7 +260,7 @@ export const BookingForm = ({
         </div>
         {grandTotal > 0 && (
           <p className="text-xs text-muted-foreground">
-            You pay only for the time you actually park, in 30-minute steps (minimum 30 minutes), from when the owner enters your code until you leave. Pay the owner by cash or UPI.
+            You pay only for the time you actually park, in 30-minute steps (minimum 30 minutes), from when the space partner enters your code until you leave. Pay the space partner by cash or UPI.
           </p>
         )}
       </div>

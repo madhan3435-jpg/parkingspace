@@ -105,7 +105,7 @@ const About = () => {
         <div className="container text-center">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium border border-primary/20 mb-6">
             <Sparkles className="h-4 w-4" />
-            Trusted by 50,000+ drivers across India
+            Trusted by 50,000+ car partners across India
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">
             About TheParkingSpace
@@ -118,7 +118,7 @@ const About = () => {
             {[
               { value: "1000+", label: "Parking Spots" },
               { value: "10+", label: "Cities" },
-              { value: "50K+", label: "Happy Drivers" },
+              { value: "50K+", label: "Happy Car Partners" },
             ].map((stat) => (
               <div key={stat.label} className="text-center">
                 <div className="text-2xl sm:text-3xl font-bold text-primary">{stat.value}</div>
