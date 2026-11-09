@@ -38,6 +38,20 @@
       @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { transition: none; } }
     </style>
     <link rel="preload" as="image" href="/splash-logo.webp" />
+
+    <!-- Web notifications (OneSignal). Only on the live site: OneSignal is set up for https://www.theparkingspace.in -->
+    <script>
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      if (location.hostname === "www.theparkingspace.in") {
+        var s = document.createElement("script");
+        s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+        s.defer = true;
+        document.head.appendChild(s);
+        window.OneSignalDeferred.push(async function (OneSignal) {
+          await OneSignal.init({ appId: "b9ef9351-1682-4f02-9dff-7cb655007d73" });
+        });
+      }
+    </script>
   </head>
 
   <body>

@@ -9,6 +9,7 @@ import { ThemeProvider } from "next-themes";
 import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
+import { PushManager } from "@/components/push/PushManager";
 
 // Eagerly loaded (critical path)
 import Index from "./pages/Index";
@@ -59,6 +60,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <PushManager />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 {/* Public Routes */}

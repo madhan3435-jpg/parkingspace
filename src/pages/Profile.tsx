@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { RateAppDialog } from "@/components/rating/RateAppDialog";
 import { rpc } from "@/lib/rpc";
+import { NotificationSettings } from "@/components/push/NotificationSettings";
 import { profileSchema, normalizeIndianPhone } from "@/lib/validation";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import OwnerVerification from "@/components/OwnerVerification";
@@ -523,6 +524,7 @@ const Profile = () => {
             <CardTitle>Account</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
+            <NotificationSettings />
             <Button variant="outline" className="h-12 w-full justify-start rounded-xl" onClick={() => setRateOpen(true)}>
               <Star className="mr-2 h-4 w-4" />Rate the app
             </Button>

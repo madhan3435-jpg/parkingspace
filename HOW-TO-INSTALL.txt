@@ -1,25 +1,35 @@
-TheParkingSpace — new home page, ratings, rate the app, log out, close account
-==============================================================================
+TheParkingSpace — web push notifications (OneSignal)
+====================================================
 
-STEP 1 — SQL (first!)
-  Open supabase-sql-ratings.html, click "Copy SQL",
-  Supabase > SQL Editor > New query > paste > Run.
-  You should see 4 rows: admin_app_feedback, close_my_account, rate_app, rate_booking.
+STEP 1 — Supabase SQL (two parts, in order)
+  a) supabase-sql-push-1-install.html  → Copy SQL → Run
+     Result: "Push installed, but the OneSignal key is not saved yet"
+  b) supabase-sql-push-2-save-key.html → Copy SQL → paste your OneSignal REST API
+     key in place of PASTE_YOUR_KEY_HERE → Run
+     Result: "Push ready: key saved"
 
 STEP 2 — GitHub
-  1. Unzip this file.
-  2. "Add file" > "Upload files" > drag the "src" and "supabase" folders.
-  3. Wait for 21 files, then "Commit changes". Site updates in ~2 minutes.
+  Unzip → "Add file" > "Upload files" → drag the "public", "src" and "supabase"
+  folders AND the file "index.html" → wait for 9 files → "Commit changes".
 
-What's new:
-  - Home: accurate wording, search box, full-height buttons on phones,
-    "How it works" in 3 steps, no made-up numbers.
-  - Greeting: "Good evening, Madhan 👋" on login and on the home page.
-  - Ratings: car partner rates the space, space partner rates the car partner
-    (after a finished, paid booking). Space partners see a car partner's rating
-    on new requests.
-  - Rate the app: account menu and Profile. Admins see results on the dashboard.
-  - Log out: account menu, phone menu and Profile.
-  - Close my account: Profile > Account (type CLOSE to confirm).
-  - Payment methods on the booking form: Pay at location now; UPI in app,
-    Card and Wallet marked "Coming soon".
+STEP 3 — OneSignal (one setting)
+  Settings → Push & In-App → Web → "Permission prompt setup":
+  if a prompt has "Auto-prompt" ON, turn it OFF and Save.
+  (The app shows its own "Get booking alerts" card at the right moment.)
+
+STEP 4 — Test (Android phone with Chrome, or a computer)
+  1. Open https://www.theparkingspace.in and log in as the SPACE partner.
+  2. Wait a few seconds → "Get booking alerts" → Turn on → Allow.
+  3. In another browser, log in as the CAR partner and book that space.
+  4. The space partner gets "New Booking Request" even with the tab closed.
+  iPhone: Share → Add to Home Screen → open from the home screen → Profile → Turn on alerts.
+
+Files:
+  NEW      public/OneSignalSDKWorker.js
+  NEW      src/lib/push.ts
+  NEW      src/components/push/PushManager.tsx
+  NEW      src/components/push/NotificationSettings.tsx
+  NEW      supabase/migrations/20261109170000_push_notifications.sql
+  CHANGED  index.html
+  CHANGED  src/App.tsx
+  CHANGED  src/pages/Profile.tsx
