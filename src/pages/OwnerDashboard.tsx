@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { rpc, tidyExpiredBookings } from "@/lib/rpc";
 import { OwnerBookingStep } from "@/components/booking/OwnerBookingStep";
+import { RateBooking } from "@/components/rating/RateBooking";
+import { StarRating } from "@/components/rating/StarRating";
 import {
   Plus,
   MapPin,
@@ -68,6 +70,10 @@ interface Booking {
   fee_percent: number | null;
   is_free: boolean | null;
   billed_minutes: number | null;
+  /** Average rating other space partners gave this car partner */
+  partner_rating?: { average: number; total: number } | null;
+  /** Stars this space partner already gave for this booking */
+  my_rating?: number | null;
   parking_spaces: {
     name: string;
     address: string;
@@ -230,9 +236,20 @@ const OwnerDashboard = () => {
           .map(p => [p.user_id, p])
       );
 
+      // Car partner ratings, and ratings this space partner already gave
+      const userIds = [...new Set(bookingsData.map(b => b.user_id))];
+      const [{ data: ratingRows }, { data: givenRows }] = await Promise.all([
+        rpc("get_car_partner_ratings", { _user_ids: userIds }),
+        rpc("get_my_given_ratings"),
+      ]);
+      const ratingMap = new Map(((ratingRows ?? []) as { user_id: string; average: number; total: number }[]).map(r => [r.user_id, r]));
+      const givenMap = new Map(((givenRows ?? []) as { booking_id: string; stars: number }[]).map(r => [r.booking_id, r.stars]));
+
       const bookingsWithProfiles = bookingsData.map(b => ({
         ...b,
-        profiles: profilesMap.get(b.user_id) || null
+        profiles: profilesMap.get(b.user_id) || null,
+        partner_rating: ratingMap.get(b.user_id) || null,
+        my_rating: givenMap.get(b.id) ?? null,
       }));
 
       setBookings(bookingsWithProfiles as Booking[]);
@@ -888,6 +905,14 @@ const BookingCard = ({
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <User className="h-3.5 w-3.5" />
           <span className="font-medium">{booking.profiles?.full_name || "Unknown"}</span>
+          {booking.partner_rating ? (
+            <span className="inline-flex items-center gap-1 text-xs">
+              <StarRating value={booking.partner_rating.average} size="sm" />
+              {booking.partner_rating.average} ({booking.partner_rating.total})
+            </span>
+          ) : (
+            <span className="text-xs text-muted-foreground">New car partner</span>
+          )}
         </div>
         {booking.profiles?.phone && (booking.status === 'confirmed' || booking.status === 'active') && (
           <a href={`tel:${booking.profiles.phone}`} className="flex items-center gap-1 text-primary hover:underline">
@@ -917,6 +942,13 @@ const BookingCard = ({
           })}
         </div>
       </div>
+
+      {/* Rate the car partner after a finished, paid booking */}
+      {booking.status === "completed" && (booking.paid_at || booking.is_free || Number(booking.total_amount) === 0) && (
+        <div className="pt-3 mt-1 border-t">
+          <RateBooking bookingId={booking.id} title="Rate this car partner" given={booking.my_rating} />
+        </div>
+      )}
 
       {/* Actions */}
       {showActions && booking.status === "pending" && (

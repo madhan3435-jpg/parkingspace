@@ -10,7 +10,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff, Search, ParkingCircle, Check, BadgeCheck, AlertTriangle } from "lucide-react";
+import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff, Search, ParkingCircle, Check, BadgeCheck, AlertTriangle, LogOut, Star, UserX } from "lucide-react";
+import {
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { RateAppDialog } from "@/components/rating/RateAppDialog";
+import { rpc } from "@/lib/rpc";
 import { profileSchema, normalizeIndianPhone } from "@/lib/validation";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import OwnerVerification from "@/components/OwnerVerification";
@@ -29,7 +35,30 @@ interface ProfileData {
 }
 
 const Profile = () => {
-  const { user, role, preferredRole, setPreferredRole } = useAuth();
+  const { user, role, preferredRole, setPreferredRole, signOut } = useAuth();
+  const [rateOpen, setRateOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
+  const [closeText, setCloseText] = useState("");
+  const [closing, setClosing] = useState(false);
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/");
+  };
+
+  const handleCloseAccount = async () => {
+    setClosing(true);
+    const { error } = await rpc("close_my_account");
+    setClosing(false);
+    if (error) {
+      toast({ title: "Couldn't close your account", description: error.message, variant: "destructive" });
+      return;
+    }
+    setCloseOpen(false);
+    await signOut();
+    toast({ title: "Your account is closed", description: "Your details have been removed. Thanks for using TheParkingSpace." });
+    navigate("/");
+  };
   const navigate = useNavigate();
   const { toast } = useToast();
   const { settings } = useAppSettings();
@@ -487,7 +516,65 @@ const Profile = () => {
             />
           </TabsContent>
         </Tabs>
+
+        {/* Account actions */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>Account</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Button variant="outline" className="h-12 w-full justify-start rounded-xl" onClick={() => setRateOpen(true)}>
+              <Star className="mr-2 h-4 w-4" />Rate the app
+            </Button>
+            <Button variant="outline" className="h-12 w-full justify-start rounded-xl" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />Log out
+            </Button>
+            <button
+              type="button"
+              onClick={() => { setCloseText(""); setCloseOpen(true); }}
+              className="flex w-full items-center gap-2 px-1 pt-2 text-sm text-destructive hover:underline underline-offset-4"
+            >
+              <UserX className="h-4 w-4" />Close my account
+            </button>
+          </CardContent>
+        </Card>
       </div>
+
+      <RateAppDialog open={rateOpen} onOpenChange={setRateOpen} />
+
+      <AlertDialog open={closeOpen} onOpenChange={(o) => !closing && setCloseOpen(o)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Close your account?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>This can't be undone. We will:</p>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>cancel your upcoming bookings and requests</li>
+                  <li>hide your listed spaces</li>
+                  <li>remove your name, phone and ID details</li>
+                  <li>log you out for good</li>
+                </ul>
+                <p>Finished bookings are kept without your details, so the other person's records stay correct.</p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="close-confirm">Type <span className="font-semibold">CLOSE</span> to confirm</Label>
+            <Input id="close-confirm" value={closeText} onChange={(e) => setCloseText(e.target.value)} autoComplete="off" />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={closing}>Keep my account</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              disabled={closeText.trim().toUpperCase() !== "CLOSE" || closing}
+              onClick={handleCloseAccount}
+            >
+              {closing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Close account
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </MainLayout>
   );
 };

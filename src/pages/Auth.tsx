@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useToast } from "@/hooks/use-toast";
+import { firstName, timeGreeting } from "@/lib/greeting";
 import { Loader2, Mail, Lock, User, ArrowRight, Phone } from "lucide-react";
 import { normalizeIndianPhone, phoneSchema, PHONE_ERROR } from "@/lib/validation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -63,10 +64,22 @@ const Auth = () => {
       });
     } else {
       setLastError("");
-      toast({
-        title: "Welcome back!",
-        description: "You have successfully signed in.",
-      });
+      // Greet by name ("Good evening, Madhan"), or stop a closed account
+      const { data: { user: signedIn } } = await supabase.auth.getUser();
+      const { data: prof } = signedIn
+        ? await supabase.from("profiles").select("full_name, closed_at").eq("user_id", signedIn.id).maybeSingle()
+        : { data: null };
+      const p = prof as { full_name: string | null; closed_at: string | null } | null;
+      if (p?.closed_at) {
+        await supabase.auth.signOut();
+        toast({ title: "This account was closed", description: "Sign up again to use TheParkingSpace.", variant: "destructive" });
+      } else {
+        const name = firstName(p?.full_name, signedIn?.email);
+        toast({
+          title: `${timeGreeting()}${name ? `, ${name}` : ""}! 👋`,
+          description: "You're logged in.",
+        });
+      }
     }
     
     setLoading(false);

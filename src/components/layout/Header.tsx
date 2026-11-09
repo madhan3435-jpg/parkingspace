@@ -2,7 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Menu, X, User, LogOut, Shield, ChevronDown, Bell, Calendar, ParkingSquare, Plus } from "lucide-react";
+import { Menu, X, User, LogOut, Shield, ChevronDown, Bell, Calendar, ParkingSquare, Plus, Star } from "lucide-react";
+import { RateAppDialog } from "@/components/rating/RateAppDialog";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -28,6 +29,7 @@ export const Header = () => {
   const { user, role, isFounder, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [rateOpen, setRateOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -141,7 +143,9 @@ export const Header = () => {
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/owner/spaces/new" className="cursor-pointer gap-2"><Plus className="h-4 w-4" />List a space</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/profile" className="cursor-pointer gap-2"><User className="h-4 w-4" />Profile</Link></DropdownMenuItem>
                 <DropdownMenuSeparator className="my-1.5" />
-                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive gap-2 rounded-lg"><LogOut className="h-4 w-4" />Sign Out</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setRateOpen(true)} className="cursor-pointer gap-2 rounded-lg"><Star className="h-4 w-4" />Rate the app</DropdownMenuItem>
+                <DropdownMenuSeparator className="my-1.5" />
+                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive gap-2 rounded-lg"><LogOut className="h-4 w-4" />Log out</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
@@ -176,7 +180,8 @@ export const Header = () => {
                 <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
                 <Link to="/owner/spaces/new" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>List a space</Link>
                 <Link to="/profile" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
-                <button onClick={() => { handleSignOut(); setMobileMenuOpen(false); }} className="text-sm font-medium p-3 rounded-xl hover:bg-destructive/10 text-left text-destructive transition-colors">Sign Out</button>
+                <button onClick={() => { setRateOpen(true); setMobileMenuOpen(false); }} className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 text-left transition-colors">Rate the app</button>
+                <button onClick={() => { handleSignOut(); setMobileMenuOpen(false); }} className="text-sm font-medium p-3 rounded-xl hover:bg-destructive/10 text-left text-destructive transition-colors">Log out</button>
               </>
             ) : (
               <div className="flex flex-col gap-2 pt-4 border-t border-border/40 mt-2">
@@ -187,6 +192,7 @@ export const Header = () => {
           </nav>
         </div>
       )}
+      <RateAppDialog open={rateOpen} onOpenChange={setRateOpen} />
     </header>
   );
 };

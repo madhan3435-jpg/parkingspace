@@ -17,6 +17,7 @@ import { rpc, tidyExpiredBookings } from "@/lib/rpc";
 import { Calendar, Clock, MapPin, Loader2, Search, IndianRupee, Car } from "lucide-react";
 import { DriverBookingStep, DriverBooking } from "@/components/booking/DriverBookingStep";
 import { billedLabel, needsAction } from "@/lib/booking";
+import { RateBooking } from "@/components/rating/RateBooking";
 
 type Status = "pending" | "confirmed" | "active" | "completed" | "cancelled";
 
@@ -43,6 +44,7 @@ const MyBookings = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [phones, setPhones] = useState<Record<string, string | null>>({});
   const [codes, setCodes] = useState<Record<string, string>>({});
+  const [rated, setRated] = useState<Record<string, number>>({});
   const firstLoad = useRef(true);
   const [loading, setLoading] = useState(true);
   const [cancelId, setCancelId] = useState<string | null>(null);
@@ -74,6 +76,12 @@ const MyBookings = () => {
         }),
       );
       setPhones(Object.fromEntries(entries));
+
+      // Ratings already given (so finished bookings show "You rated ★4")
+      if (list.some((b) => b.status === "completed")) {
+        const { data: r } = await rpc("get_my_given_ratings");
+        setRated(Object.fromEntries(((r ?? []) as { booking_id: string; stars: number }[]).map((x) => [x.booking_id, x.stars])));
+      }
 
       // The code to show the owner (only this driver can read it)
       if (list.some((b) => b.status === "confirmed" || b.status === "active")) {
@@ -137,6 +145,7 @@ const MyBookings = () => {
             code={codes[b.id] ?? null}
             ownerPhone={phones[b.parking_space_id] ?? null}
             onCancel={setCancelId}
+            ratedStars={rated[b.id] ?? null}
           />
         ))}
       </div>
@@ -198,6 +207,11 @@ const MyBookings = () => {
                   </div>
                 </div>
 
+                {b.status === "completed" && (b.paid_at || b.is_free) && (
+                  <div className="border-t pt-3">
+                    <RateBooking bookingId={b.id} title="Rate this space" given={rated[b.id] ?? null} />
+                  </div>
+                )}
               </CardContent>
             </Card>
           );

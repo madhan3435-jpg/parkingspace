@@ -1,15 +1,25 @@
-TheParkingSpace — one account does both (book + list)
-=====================================================
-No SQL this time.
+TheParkingSpace — new home page, ratings, rate the app, log out, close account
+==============================================================================
 
-1. Unzip this file.
-2. github.com/madhan3435-jpg/parkingspace > "Add file" > "Upload files".
-3. Drag the "src" folder onto the page.
-4. Wait for 3 files, then "Commit changes". Site updates in ~2 minutes.
+STEP 1 — SQL (first!)
+  Open supabase-sql-ratings.html, click "Copy SQL",
+  Supabase > SQL Editor > New query > paste > Run.
+  You should see 4 rows: admin_app_feedback, close_my_account, rate_app, rate_booking.
 
-Files:
-  CHANGED  src/components/layout/Header.tsx
-  CHANGED  src/components/layout/BottomNav.tsx
-  CHANGED  src/pages/SelectRole.tsx
+STEP 2 — GitHub
+  1. Unzip this file.
+  2. "Add file" > "Upload files" > drag the "src" and "supabase" folders.
+  3. Wait for 21 files, then "Commit changes". Site updates in ~2 minutes.
 
-(Upload partner-names-update first if you haven't yet.)
+What's new:
+  - Home: accurate wording, search box, full-height buttons on phones,
+    "How it works" in 3 steps, no made-up numbers.
+  - Greeting: "Good evening, Madhan 👋" on login and on the home page.
+  - Ratings: car partner rates the space, space partner rates the car partner
+    (after a finished, paid booking). Space partners see a car partner's rating
+    on new requests.
+  - Rate the app: account menu and Profile. Admins see results on the dashboard.
+  - Log out: account menu, phone menu and Profile.
+  - Close my account: Profile > Account (type CLOSE to confirm).
+  - Payment methods on the booking form: Pay at location now; UPI in app,
+    Card and Wallet marked "Coming soon".

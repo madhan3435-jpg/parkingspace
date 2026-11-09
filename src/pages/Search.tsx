@@ -36,7 +36,8 @@ const Search = () => {
   const [searchParams] = useSearchParams();
   const cityParam = searchParams.get("city");
 
-  const [searchQuery, setSearchQuery] = useState("");
+  // Text typed on the home page ("Where are you going?") arrives as ?q=
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") ?? "");
   const [cities, setCities] = useState<City[]>([]);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);

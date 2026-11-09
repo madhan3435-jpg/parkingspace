@@ -1,21 +1,37 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Search, MapPin, Clock, ShieldCheck, ArrowRight, Star, Navigation } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { firstName, timeGreeting } from "@/lib/greeting";
+import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet } from "lucide-react";
 
-const stats = [
-  { value: "2,400+", label: "Verified spots" },
-  { value: "18", label: "Cities live" },
-  { value: "30s", label: "Avg. booking" },
+// Promises we can keep today (real numbers will replace these later)
+const promises = [
+  { icon: Banknote, label: "Pay at the location" },
+  { icon: KeyRound, label: "Code check-in" },
+  { icon: BadgeIndianRupee, label: "Free to list" },
 ];
 
-const features = [
-  { icon: Navigation, title: "Nearby in real time", desc: "GPS-aware search surfaces the closest open spots first — no scrolling required." },
-  { icon: Clock, title: "Reserve in 30 seconds", desc: "Pick a slot, confirm, and pull in. Your space is held the moment you book." },
-  { icon: ShieldCheck, title: "Verified & covered", desc: "Every location is ID-verified with CCTV. What you see is what you park in." },
+// How it works: a real sequence, so the steps are numbered
+const steps = [
+  { icon: Search, title: "Find and book", desc: "Search near where you're going and send a booking request. The space partner accepts it." },
+  { icon: KeyRound, title: "Show your code", desc: "When you arrive, show the 4-digit code from My Bookings. Parking time starts only then." },
+  { icon: Wallet, title: "Park and pay", desc: "Show your second code when you leave and pay the space partner by cash or UPI. Only for the time you parked." },
 ];
 
 const Index = () => {
+  const { user, profileName } = useAuth();
+  const navigate = useNavigate();
+  const [where, setWhere] = useState("");
+  const name = firstName(profileName, user?.email);
+
+  const goSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = where.trim();
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+  };
+
   return (
     <MainLayout>
       {/* ── Split hero ── */}
@@ -23,30 +39,49 @@ const Index = () => {
         <div className="absolute inset-0 grid-texture opacity-[0.4] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
         <div className="container relative grid lg:grid-cols-2 gap-12 lg:gap-8 items-center py-14 sm:py-20 lg:py-24">
           {/* Left — message */}
-          <div className="space-y-7 max-w-xl">
+          <div className="space-y-7 max-w-xl min-w-0">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-xs">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-primary animate-pulse-soft" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
               </span>
-              Smart parking · Zero platform fees
+              Parking near you, paid at the spot
             </div>
 
-            <h1 className="font-display text-[2.75rem] leading-[0.98] sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-balance">
-              Park anywhere,
+            {user && name && (
+              <p className="text-lg font-semibold text-foreground -mb-3">
+                {timeGreeting()}, {name} 👋
+              </p>
+            )}
+
+            <h1 className="font-display text-[2.15rem] leading-[1.02] sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-balance">
+              Parking near you,
               <br />
-              <span className="text-gradient-primary">in seconds.</span>
+              <span className="text-gradient-primary">booked in minutes.</span>
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
-              Book affordable, verified parking near you — held instantly, priced fairly, and never a hidden fee.
+              Find a spot, show your code when you arrive, and pay the space partner directly. You pay only for the time you park.
             </p>
+
+            {/* Search straight from the home page */}
+            <form onSubmit={goSearch} role="search" className="flex items-center gap-2 max-w-md rounded-2xl border-2 border-border bg-card p-1.5 pl-4 focus-within:border-primary transition-colors">
+              <MapPin className="h-5 w-5 text-muted-foreground shrink-0" />
+              <input
+                value={where}
+                onChange={(e) => setWhere(e.target.value)}
+                placeholder="Where are you going?"
+                aria-label="Where are you going?"
+                className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+              />
+              <Button type="submit" size="sm" className="h-11 rounded-xl px-4">Search</Button>
+            </form>
 
             <div className="flex flex-col sm:flex-row gap-3 max-w-md">
               <Button
                 size="lg"
                 asChild
-                className="h-14 flex-1 rounded-2xl text-base gap-2 bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity"
+                className="h-14 w-full sm:flex-1 rounded-2xl text-base gap-2 bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity"
               >
                 <Link to="/search">
                   <Search className="h-5 w-5" />
@@ -57,23 +92,23 @@ const Index = () => {
                 size="lg"
                 variant="outline"
                 asChild
-                className="h-14 flex-1 rounded-2xl text-base gap-2 border-2 hover:bg-secondary"
+                className="h-14 w-full sm:flex-1 rounded-2xl text-base gap-2 border-2 hover:bg-secondary"
               >
                 <Link to="/owner/spaces/new">
-                  <MapPin className="h-5 w-5" />
-                  List Your Space
+                  <CalendarCheck className="h-5 w-5" />
+                  Earn from your space
                 </Link>
               </Button>
             </div>
 
-            <div className="flex items-center gap-6 pt-2">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <p className="font-display text-2xl font-bold text-foreground">{s.value}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{s.label}</p>
-                </div>
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+              {promises.map((p) => (
+                <li key={p.label} className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <p.icon className="h-4 w-4 text-primary" />
+                  {p.label}
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
           {/* Right — live map visual */}
@@ -109,45 +144,38 @@ const Index = () => {
                   <MapPin className="h-3 w-3" /> 350m · 2 min walk
                 </p>
                 <div className="mt-2.5 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Star className="h-3 w-3 fill-warning text-warning" /> 4.9
-                  </span>
+                  <span className="text-xs text-muted-foreground">Example spot</span>
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                    <span className="h-2 w-2 rounded-full bg-success" /> 6 open
+                    <span className="h-2 w-2 rounded-full bg-success" /> Open now
                   </span>
                 </div>
               </div>
 
               {/* mini availability chip */}
               <div className="absolute right-4 top-4 rounded-full border border-border bg-card/95 backdrop-blur px-3 py-1.5 shadow-md text-xs font-medium flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> 142 spots nearby
+                <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> Spots near you
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Feature blocks ── */}
-      <section className="container pb-24 md:pb-20">
-        <div className="grid gap-4 md:grid-cols-3">
-          {features.map((f, i) => (
-            <Link
-              key={f.title}
-              to="/search"
-              className="group relative rounded-3xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:shadow-lg hover:border-primary/40"
-            >
-              <span className="absolute right-5 top-5 font-display text-sm font-bold text-muted-foreground/30">0{i + 1}</span>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground transition-colors group-hover:bg-gradient-primary group-hover:text-primary-foreground">
-                <f.icon className="h-6 w-6" />
+      {/* ── How it works ── */}
+      <section className="container pb-32 md:pb-20" aria-labelledby="how-it-works">
+        <h2 id="how-it-works" className="font-display text-2xl sm:text-3xl font-bold mb-5">How it works</h2>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {steps.map((step, i) => (
+            <li key={step.title} className="relative rounded-3xl border border-border bg-card p-6">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-sm font-bold text-primary-foreground">
+                  {i + 1}
+                </span>
+                <h3 className="text-lg font-semibold">{step.title}</h3>
               </div>
-              <h3 className="mt-5 text-lg font-semibold">{f.title}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0">
-                Explore <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
+              <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{step.desc}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
     </MainLayout>
   );

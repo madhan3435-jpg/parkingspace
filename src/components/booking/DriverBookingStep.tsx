@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, Navigation, Phone, CheckCircle2, Hourglass } from "lucide-react";
+import { RateBooking } from "@/components/rating/RateBooking";
 import {
   BookingTimes, billedLabel, chargeSoFar, formatDuration, formatElapsed, formatRupees, isFreeBooking, useNow,
 } from "@/lib/booking";
@@ -20,6 +21,8 @@ interface Props {
   code: string | null;
   ownerPhone: string | null;
   onCancel: (id: string) => void;
+  /** Stars already given for this booking (null = not rated yet) */
+  ratedStars?: number | null;
 }
 
 /** The big code the driver reads out to the owner. */
@@ -38,7 +41,7 @@ const BigCode = ({ code }: { code: string | null }) => (
   </div>
 );
 
-export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Props) => {
+export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, ratedStars }: Props) => {
   const space = b.parking_spaces;
   const now = useNow(b.status === "active");
   const free = isFreeBooking(b);
@@ -171,6 +174,9 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Pr
             <p className="text-xl font-bold">Free parking — you're done</p>
             {parkedFor && <p className="text-sm text-muted-foreground">Parked {parkedFor}</p>}
           </div>
+          <div className="border-t pt-4">
+            <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
+          </div>
         </CardContent>
       </Card>
     );
@@ -186,6 +192,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Pr
             <p className="text-sm text-muted-foreground">
               Cash or UPI{parkedFor && `. Parked ${parkedFor}, charged for ${billedLabel(b)}`}.
             </p>
+            <p className="text-xs text-muted-foreground/80">Pay in the app: coming soon</p>
           </div>
         </CardContent>
       </Card>
@@ -199,6 +206,9 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Pr
         <div className="text-center space-y-2 py-2">
           <CheckCircle2 className="h-10 w-10 mx-auto text-emerald-600" />
           <p className="text-xl font-bold">Paid {formatRupees(b.total_amount)} — you're done</p>
+        </div>
+        <div className="border-t pt-4">
+          <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
         </div>
       </CardContent>
     </Card>

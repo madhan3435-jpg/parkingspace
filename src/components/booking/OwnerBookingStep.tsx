@@ -16,6 +16,7 @@ export interface OwnerBooking extends BookingTimes {
   end_time: string;
   parking_spaces: { name: string; address: string } | null;
   profiles: { full_name: string | null; phone: string | null } | null;
+  partner_rating?: { average: number; total: number } | null;
 }
 
 interface Props {
@@ -108,7 +109,10 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
           <User className="h-4 w-4 text-muted-foreground shrink-0" />
           <span className="truncate">{driverName}</span>
         </p>
-        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{b.parking_spaces?.name}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          {b.partner_rating ? `★ ${b.partner_rating.average} from ${b.partner_rating.total} rating${b.partner_rating.total > 1 ? "s" : ""}` : "New car partner"}
+        </p>
+        <p className="text-xs text-muted-foreground line-clamp-1">{b.parking_spaces?.name}</p>
         <p className="text-xs text-muted-foreground">{format(new Date(b.start_time), "d MMM, h:mm a")}</p>
       </div>
       {phone && b.status !== "completed" && (

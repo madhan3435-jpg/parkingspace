@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { rpc, tidyExpiredBookings } from "@/lib/rpc";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { AppFeedbackCard } from "./AppFeedbackCard";
 import { Calendar, IndianRupee, Wallet, Landmark, Users, UserCheck, MapPin, Loader2, TrendingUp } from "lucide-react";
 
 interface Stats {
@@ -219,6 +220,7 @@ export const AdminOverview = () => {
           </Card>
         </div>
       )}
+      <AppFeedbackCard />
     </div>
   );
 };

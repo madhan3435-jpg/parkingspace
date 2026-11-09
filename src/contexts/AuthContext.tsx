@@ -14,6 +14,8 @@ interface AuthContextType {
   preferredRole: "driver" | "owner" | null;
   loading: boolean;
   isFirstLogin: boolean;
+  /** Name from the Profile page (used for "Good morning, Madhan") */
+  profileName: string | null;
   signUp: (email: string, password: string, fullName: string, phone: string) => Promise<{ error: Error | null; needsConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -38,6 +40,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isFounder, setIsFounder] = useState(false);
   const [preferredRole, setPreferredRoleState] = useState<"driver" | "owner" | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileName, setProfileName] = useState<string | null>(null);
   const [isFirstLogin, setIsFirstLogin] = useState(false);
 
   const fetchUserRole = async (userId: string) => {
@@ -73,21 +76,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { data, error } = await supabase
         .from("profiles")
-        .select("preferred_role, is_first_login")
+        .select("preferred_role, is_first_login, full_name, closed_at")
         .eq("user_id", userId)
         .single();
 
       if (error || !data) {
-        return { preferredRole: null, isFirstLogin: true };
+        return { preferredRole: null, isFirstLogin: true, fullName: null, closed: false };
       }
 
+      const row = data as unknown as { preferred_role: string | null; is_first_login: boolean | null; full_name: string | null; closed_at: string | null };
       return {
-        preferredRole: data.preferred_role as "driver" | "owner" | null,
-        isFirstLogin: data.is_first_login ?? true
+        preferredRole: row.preferred_role as "driver" | "owner" | null,
+        isFirstLogin: row.is_first_login ?? true,
+        fullName: row.full_name,
+        closed: !!row.closed_at,
       };
     } catch (error) {
       console.error("Error fetching preferred role:", error);
-      return { preferredRole: null, isFirstLogin: true };
+      return { preferredRole: null, isFirstLogin: true, fullName: null, closed: false };
     }
   };
 
@@ -102,15 +108,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const userRole = await fetchUserRole(session.user.id);
             setRole(userRole);
             
-            const { preferredRole: prefRole, isFirstLogin: firstLogin } = await fetchPreferredRole(session.user.id);
+            const { preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed } = await fetchPreferredRole(session.user.id);
+            // A closed account never stays logged in
+            if (closed) { await supabase.auth.signOut(); return; }
             setPreferredRoleState(prefRole);
             setIsFirstLogin(firstLogin);
+            setProfileName(fullName);
           }, 0);
         } else {
           setRole(null);
           setIsFounder(false);
           setPreferredRoleState(null);
           setIsFirstLogin(false);
+          setProfileName(null);
         }
         setLoading(false);
       }
@@ -122,9 +132,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (session?.user) {
         fetchUserRole(session.user.id).then(setRole);
-        fetchPreferredRole(session.user.id).then(({ preferredRole: prefRole, isFirstLogin: firstLogin }) => {
+        fetchPreferredRole(session.user.id).then(({ preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed }) => {
+          if (closed) { supabase.auth.signOut(); return; }
           setPreferredRoleState(prefRole);
           setIsFirstLogin(firstLogin);
+          setProfileName(fullName);
         });
       }
       setLoading(false);
@@ -237,6 +249,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         preferredRole,
         loading,
         isFirstLogin,
+        profileName,
         signUp,
         signIn,
         signOut,

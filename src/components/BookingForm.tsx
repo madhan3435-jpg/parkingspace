@@ -22,6 +22,7 @@ import { toast } from "@/hooks/use-toast";
 import { CalendarCheck, Car, Bike, Clock, Loader2, IndianRupee, CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { PaymentMethods } from "@/components/booking/PaymentMethods";
 
 interface BookingFormProps {
   parkingSpaceId: string;
@@ -264,6 +265,8 @@ export const BookingForm = ({
           </p>
         )}
       </div>
+
+      <PaymentMethods free={grandTotal === 0} />
 
       {/* Terms */}
       <div className="p-3 bg-muted/50 rounded-lg">
