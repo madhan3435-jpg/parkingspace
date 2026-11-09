@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -14,22 +14,17 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { rpc, tidyExpiredBookings } from "@/lib/rpc";
-import { Calendar, Clock, MapPin, Phone, Navigation, Loader2, Search, IndianRupee, XCircle, Car } from "lucide-react";
+import { Calendar, Clock, MapPin, Loader2, Search, IndianRupee, Car } from "lucide-react";
+import { DriverBookingStep, DriverBooking } from "@/components/booking/DriverBookingStep";
+import { billedLabel, needsAction } from "@/lib/booking";
 
 type Status = "pending" | "confirmed" | "active" | "completed" | "cancelled";
 
-interface Booking {
-  id: string;
-  start_time: string;
-  end_time: string;
-  hours: number;
+interface Booking extends DriverBooking {
   amount: number;
   platform_fee: number | null;
-  total_amount: number;
   status: Status;
-  vehicle_count: number | null;
   parking_space_id: string;
-  parking_spaces: { id: string; name: string; address: string; latitude: number; longitude: number } | null;
 }
 
 const STATUS_STYLE: Record<Status, { label: string; className: string }> = {
@@ -40,30 +35,33 @@ const STATUS_STYLE: Record<Status, { label: string; className: string }> = {
   cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive border-destructive/30" },
 };
 
-const isCurrent = (b: Booking) => ["pending", "confirmed", "active"].includes(b.status);
+const isCurrent = (b: Booking) => needsAction(b);
 
 const MyBookings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [phones, setPhones] = useState<Record<string, string | null>>({});
+  const [codes, setCodes] = useState<Record<string, string>>({});
+  const firstLoad = useRef(true);
   const [loading, setLoading] = useState(true);
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
+    // Spinner only on the first load; refreshes happen quietly
+    if (firstLoad.current) setLoading(true);
     await tidyExpiredBookings();
     const { data, error } = await supabase
       .from("bookings")
-      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, parking_spaces (id, name, address, latitude, longitude)")
+      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, parking_spaces (id, name, address, latitude, longitude)")
       .eq("user_id", user.id)
       .order("start_time", { ascending: false })
       .limit(100);
 
     if (error) {
-      toast({ title: "Couldn't load bookings", description: error.message, variant: "destructive" });
+      if (firstLoad.current) toast({ title: "Couldn't load bookings", description: error.message, variant: "destructive" });
     } else {
       const list = (data ?? []) as unknown as Booking[];
       setBookings(list);
@@ -76,13 +74,33 @@ const MyBookings = () => {
         }),
       );
       setPhones(Object.fromEntries(entries));
+
+      // The code to show the owner (only this driver can read it)
+      if (list.some((b) => b.status === "confirmed" || b.status === "active")) {
+        const { data: codeRows } = await rpc("get_my_booking_codes");
+        setCodes(Object.fromEntries(((codeRows ?? []) as { booking_id: string; code: string }[]).map((r) => [r.booking_id, r.code])));
+      } else {
+        setCodes({});
+      }
     }
     setLoading(false);
+    firstLoad.current = false;
   }, [user, toast]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // While a booking is in progress, check every 10 seconds so the screen moves
+  // on by itself when the owner accepts or enters the code.
+  const hasLive = bookings.some((b) => ["pending", "confirmed", "active"].includes(b.status) || (b.status === "completed" && !b.paid_at));
+  useEffect(() => {
+    if (!hasLive) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") load();
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, [hasLive, load]);
 
   const cancelBooking = async () => {
     if (!cancelId) return;
@@ -101,6 +119,29 @@ const MyBookings = () => {
   const current = bookings.filter(isCurrent).sort((a, b) => a.start_time.localeCompare(b.start_time));
   const past = bookings.filter((b) => !isCurrent(b));
 
+  const renderCurrent = (list: Booking[]) =>
+    list.length === 0 ? (
+      <div className="text-center py-14">
+        <Calendar className="h-10 w-10 mx-auto mb-3 text-muted-foreground/30" />
+        <p className="text-sm text-muted-foreground mb-4">No bookings right now.</p>
+        <Button asChild size="sm" className="h-10 rounded-xl">
+          <Link to="/search"><Search className="mr-2 h-4 w-4" />Find Parking</Link>
+        </Button>
+      </div>
+    ) : (
+      <div className="space-y-4">
+        {list.map((b) => (
+          <DriverBookingStep
+            key={b.id}
+            booking={b}
+            code={codes[b.id] ?? null}
+            ownerPhone={phones[b.parking_space_id] ?? null}
+            onCancel={setCancelId}
+          />
+        ))}
+      </div>
+    );
+
   const renderList = (list: Booking[], empty: string) =>
     list.length === 0 ? (
       <div className="text-center py-14">
@@ -115,8 +156,6 @@ const MyBookings = () => {
         {list.map((b) => {
           const space = b.parking_spaces;
           const style = STATUS_STYLE[b.status];
-          const phone = phones[b.parking_space_id];
-          const canCancel = b.status === "pending" || (b.status === "confirmed" && new Date(b.start_time) > new Date());
           return (
             <Card key={b.id}>
               <CardContent className="p-4 space-y-3">
@@ -146,48 +185,19 @@ const MyBookings = () => {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-muted-foreground" />
-                    {format(new Date(b.start_time), "h:mm a")} – {format(new Date(b.end_time), "h:mm a")}
+                    {b.checked_in_at && b.checked_out_at
+                      ? `${format(new Date(b.checked_in_at), "h:mm a")} – ${format(new Date(b.checked_out_at), "h:mm a")}`
+                      : `${format(new Date(b.start_time), "h:mm a")} – ${format(new Date(b.end_time), "h:mm a")}`}
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Car className="h-4 w-4 text-muted-foreground" />
-                    {b.vehicle_count ?? 1} vehicle{(b.vehicle_count ?? 1) > 1 ? "s" : ""} · {b.hours}h
+                    {b.vehicle_count ?? 1} vehicle{(b.vehicle_count ?? 1) > 1 ? "s" : ""} · {b.status === "completed" && b.checked_out_at ? billedLabel(b) : `${b.hours}h`}
                   </div>
                   <div className="flex items-center gap-0.5 font-semibold">
-                    <IndianRupee className="h-4 w-4" />{Number(b.total_amount)}
+                    {b.is_free ? "Free" : <><IndianRupee className="h-4 w-4" />{Number(b.total_amount)}</>}
                   </div>
                 </div>
 
-                {b.status === "pending" && (
-                  <p className="text-xs text-muted-foreground">
-                    The owner will confirm soon. Their phone number appears here once confirmed.
-                  </p>
-                )}
-
-                {(b.status === "confirmed" || b.status === "active" || canCancel) && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {(b.status === "confirmed" || b.status === "active") && phone && (
-                      <Button asChild size="sm" variant="outline" className="h-9 rounded-lg">
-                        <a href={`tel:${phone}`}><Phone className="mr-1.5 h-4 w-4" />Call owner</a>
-                      </Button>
-                    )}
-                    {(b.status === "confirmed" || b.status === "active") && space && (
-                      <Button asChild size="sm" variant="outline" className="h-9 rounded-lg">
-                        <a
-                          href={`https://www.google.com/maps/dir/?api=1&destination=${space.latitude},${space.longitude}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Navigation className="mr-1.5 h-4 w-4" />Directions
-                        </a>
-                      </Button>
-                    )}
-                    {canCancel && (
-                      <Button size="sm" variant="ghost" className="h-9 rounded-lg text-destructive hover:text-destructive" onClick={() => setCancelId(b.id)}>
-                        <XCircle className="mr-1.5 h-4 w-4" />Cancel
-                      </Button>
-                    )}
-                  </div>
-                )}
               </CardContent>
             </Card>
           );
@@ -199,17 +209,17 @@ const MyBookings = () => {
     <MainLayout>
       <div className="container max-w-3xl py-6 px-5">
         <h1 className="text-2xl font-bold mb-1">My Bookings</h1>
-        <p className="text-sm text-muted-foreground mb-5">Track your requests and past parking.</p>
+        <p className="text-sm text-muted-foreground mb-5">Your code and next step appear here.</p>
 
         {loading ? (
           <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         ) : (
           <Tabs defaultValue="current">
             <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="current">Upcoming ({current.length})</TabsTrigger>
+              <TabsTrigger value="current">Now ({current.length})</TabsTrigger>
               <TabsTrigger value="past">Past ({past.length})</TabsTrigger>
             </TabsList>
-            <TabsContent value="current">{renderList(current, "No upcoming bookings.")}</TabsContent>
+            <TabsContent value="current">{renderCurrent(current)}</TabsContent>
             <TabsContent value="past">{renderList(past, "No past bookings yet.")}</TabsContent>
           </Tabs>
         )}

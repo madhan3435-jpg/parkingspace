@@ -255,9 +255,14 @@ export const BookingForm = ({
           </div>
         )}
         <div className="flex justify-between items-center font-semibold text-base pt-2 border-t border-border/50">
-          <span>Total</span>
-          <span className="text-primary flex items-center"><IndianRupee className="h-4 w-4" />{grandTotal}</span>
+          <span>{grandTotal === 0 ? "Free parking" : "Estimated total"}</span>
+          <span className="text-primary flex items-center">{grandTotal === 0 ? "₹0" : <><IndianRupee className="h-4 w-4" />{grandTotal}</>}</span>
         </div>
+        {grandTotal > 0 && (
+          <p className="text-xs text-muted-foreground">
+            You pay only for the time you actually park, in 30-minute steps (minimum 30 minutes), from when the owner enters your code until you leave. Pay the owner by cash or UPI.
+          </p>
+        )}
       </div>
 
       {/* Terms */}
@@ -279,7 +284,7 @@ export const BookingForm = ({
         {submitting ? (
           <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Booking...</>
         ) : (
-          <><CalendarCheck className="h-4 w-4 mr-2" />{isPreBooking ? "Pre-Book" : "Book Now"} • ₹{grandTotal}</>
+          <><CalendarCheck className="h-4 w-4 mr-2" />{isPreBooking ? "Pre-Book" : "Book"}</>
         )}
       </Button>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { rpc, tidyExpiredBookings } from "@/lib/rpc";
+import { OwnerBookingStep } from "@/components/booking/OwnerBookingStep";
 import {
   Plus,
   MapPin,
@@ -25,6 +26,7 @@ import {
   Loader2,
   History,
   Phone,
+  Timer,
   Mail
 } from "lucide-react";
 import {
@@ -57,8 +59,15 @@ interface Booking {
   hours: number;
   amount: number;
   total_amount: number;
-  status: string;
+  status: "pending" | "confirmed" | "active" | "completed" | "cancelled";
   created_at: string;
+  checked_in_at: string | null;
+  checked_out_at: string | null;
+  paid_at: string | null;
+  hourly_total: number | null;
+  fee_percent: number | null;
+  is_free: boolean | null;
+  billed_minutes: number | null;
   parking_spaces: {
     name: string;
     address: string;
@@ -92,6 +101,12 @@ interface DashboardStats {
   totalEarnings: number;
 }
 
+/** Accepted bookings that still need the owner: start, finish or collect money. */
+const isNow = (b: Booking) =>
+  b.status === "confirmed" ||
+  b.status === "active" ||
+  (b.status === "completed" && !b.paid_at && !b.is_free && Number(b.total_amount) > 0);
+
 const OwnerDashboard = () => {
   const { user } = useAuth();
   const [spaces, setSpaces] = useState<ParkingSpace[]>([]);
@@ -112,12 +127,24 @@ const OwnerDashboard = () => {
     action: 'confirm' | 'reject';
   }>({ open: false, bookingId: '', action: 'confirm' });
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [tab, setTab] = useState("pending");
+  const tabChosen = useRef(false);
 
   useEffect(() => {
     if (user) {
       fetchData();
       subscribeToNotifications();
     }
+  }, [user]);
+
+  // Keep requests and parked cars up to date (e.g. a driver cancels)
+  useEffect(() => {
+    if (!user) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") fetchBookings();
+    }, 20000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const subscribeToNotifications = () => {
@@ -208,8 +235,15 @@ const OwnerDashboard = () => {
         profiles: profilesMap.get(b.user_id) || null
       }));
 
-      setBookings(bookingsWithProfiles);
-      updateStats(spacesData, bookingsWithProfiles);
+      setBookings(bookingsWithProfiles as Booking[]);
+      updateStats(spacesData, bookingsWithProfiles as Booking[]);
+
+      // Open on "Now" when a driver is on the way or parked and there are no new requests
+      if (!tabChosen.current) {
+        const list = bookingsWithProfiles as Booking[];
+        if (!list.some(b => b.status === "pending") && list.some(isNow)) setTab("now");
+        tabChosen.current = true;
+      }
     }
   };
 
@@ -268,7 +302,9 @@ const OwnerDashboard = () => {
 
       toast({
         title: "Success",
-        description: `Booking ${action === 'confirm' ? 'confirmed' : 'rejected'} successfully`,
+        description: action === 'confirm'
+          ? 'Accepted. Ask the driver for their code when they arrive (see the Now tab).'
+          : 'Declined. The driver has been told.',
       });
       fetchBookings();
     }
@@ -294,6 +330,10 @@ const OwnerDashboard = () => {
         </Badge>;
       case "pending":
         return <Badge variant="secondary">Pending</Badge>;
+      case "active":
+        return <Badge className="bg-blue-600 text-white">Parked</Badge>;
+      case "completed":
+        return <Badge variant="outline">Completed</Badge>;
       case "rejected":
       case "cancelled":
         return <Badge variant="destructive">
@@ -420,14 +460,23 @@ const OwnerDashboard = () => {
         )}
 
         {/* Bookings Tabs */}
-        <Tabs defaultValue="pending" className="mb-6 sm:mb-8">
-          <TabsList className="w-full grid grid-cols-2 h-9 sm:h-10">
+        <Tabs value={tab} onValueChange={setTab} className="mb-6 sm:mb-8">
+          <TabsList className="w-full grid grid-cols-3 h-9 sm:h-10">
             <TabsTrigger value="pending" className="text-xs sm:text-sm gap-1 sm:gap-2">
               <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>Requests</span>
               {stats.pendingBookings > 0 && (
                 <Badge variant="destructive" className="ml-1 h-5 px-1.5 text-[10px]">
                   {stats.pendingBookings}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="now" className="text-xs sm:text-sm gap-1 sm:gap-2">
+              <Timer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>Now</span>
+              {bookings.filter(isNow).length > 0 && (
+                <Badge className="ml-1 h-5 px-1.5 text-[10px] bg-blue-600 text-white">
+                  {bookings.filter(isNow).length}
                 </Badge>
               )}
             </TabsTrigger>
@@ -483,6 +532,34 @@ const OwnerDashboard = () => {
             </Card>
           </TabsContent>
 
+          {/* Accepted bookings: check-in, parked, collect payment */}
+          <TabsContent value="now">
+            {loading ? (
+              <div className="text-center py-12">
+                <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+              </div>
+            ) : bookings.filter(isNow).length === 0 ? (
+              <Card>
+                <CardContent className="text-center py-10">
+                  <Car className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-50" />
+                  <h3 className="font-semibold mb-1 text-sm sm:text-base">No cars right now</h3>
+                  <p className="text-muted-foreground text-xs sm:text-sm">
+                    Accepted bookings show up here so you can start and finish parking.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {bookings
+                  .filter(isNow)
+                  .sort((a, b) => a.start_time.localeCompare(b.start_time))
+                  .map((booking) => (
+                    <OwnerBookingStep key={booking.id} booking={booking} onChanged={fetchBookings} />
+                  ))}
+              </div>
+            )}
+          </TabsContent>
+
           {/* Booking History */}
           <TabsContent value="history">
             <Card>
@@ -501,17 +578,17 @@ const OwnerDashboard = () => {
                     <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin mx-auto mb-3 sm:mb-4 text-primary" />
                     <p className="text-muted-foreground text-sm">Loading...</p>
                   </div>
-                ) : bookings.filter(b => b.status !== 'pending').length === 0 ? (
+                ) : bookings.filter(b => b.status !== 'pending' && !isNow(b)).length === 0 ? (
                   <div className="text-center py-8 sm:py-12">
                     <Calendar className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 text-muted-foreground opacity-50" />
                     <h3 className="font-semibold mb-1 sm:mb-2 text-sm sm:text-base">No History Yet</h3>
                     <p className="text-muted-foreground text-xs sm:text-sm">
-                      Confirmed/completed bookings will appear here
+                      Finished and cancelled bookings will appear here
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {bookings.filter(b => b.status !== 'pending').map((booking) => (
+                    {bookings.filter(b => b.status !== 'pending' && !isNow(b)).map((booking) => (
                       <BookingCard
                         key={booking.id}
                         booking={booking}
@@ -598,18 +675,18 @@ const OwnerDashboard = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirmDialog.action === 'confirm' ? 'Confirm Booking?' : 'Reject Booking?'}
+              {confirmDialog.action === 'confirm' ? 'Accept this booking?' : 'Decline this booking?'}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirmDialog.action === 'confirm' 
-                ? 'This will confirm the booking and notify the user. The parking slot will be reserved for them.'
-                : 'This will reject the booking request. The user will be notified that their booking was not accepted.'}
+                ? 'The driver gets a 4-digit code. When they arrive, enter it to start parking.'
+                : 'The driver will be told you can\'t take this booking.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={executeBookingAction}>
-              {confirmDialog.action === 'confirm' ? 'Confirm Booking' : 'Reject Booking'}
+              {confirmDialog.action === 'confirm' ? 'Accept' : 'Decline'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -686,7 +763,7 @@ const BookingDetailDialog = ({
                 <User className="h-4 w-4 text-muted-foreground" />
                 <span>{booking.profiles?.full_name || "Unknown"}</span>
               </div>
-              {booking.profiles?.phone && booking.status === 'confirmed' ? (
+              {booking.profiles?.phone && (booking.status === 'confirmed' || booking.status === 'active') ? (
                 <a
                   href={`tel:${booking.profiles.phone}`}
                   className="flex items-center gap-2 text-sm text-primary hover:underline"
@@ -811,7 +888,7 @@ const BookingCard = ({
           <User className="h-3.5 w-3.5" />
           <span className="font-medium">{booking.profiles?.full_name || "Unknown"}</span>
         </div>
-        {booking.profiles?.phone && booking.status === 'confirmed' && (
+        {booking.profiles?.phone && (booking.status === 'confirmed' || booking.status === 'active') && (
           <a href={`tel:${booking.profiles.phone}`} className="flex items-center gap-1 text-primary hover:underline">
             <Phone className="h-3 w-3" />
             <span className="text-xs">{booking.profiles.phone}</span>
@@ -854,7 +931,7 @@ const BookingCard = ({
             ) : (
               <>
                 <CheckCircle className="h-3.5 w-3.5 mr-1" />
-                Confirm
+                Accept
               </>
             )}
           </Button>
@@ -866,7 +943,7 @@ const BookingCard = ({
             disabled={updatingBooking === booking.id}
           >
             <XCircle className="h-3.5 w-3.5 mr-1" />
-            Reject
+            Decline
           </Button>
         </div>
       )}

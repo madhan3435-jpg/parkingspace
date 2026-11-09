@@ -1,0 +1,50 @@
+TheParkingSpace — OTP check-in / check-out update
+==================================================
+
+STEP 1 — Run the SQL (do this first, in this order)
+  1. Open supabase.com, go to your project, then SQL Editor.
+  2. Click "New query".
+  3. File A: supabase/migrations/20261109120000_otp_checkin_checkout.sql
+     Copy everything, paste it in, click Run.
+     You should see 7 rows: 4 functions and 3 triggers.
+     (Already ran it last time? Skip to File B. Running it again is also safe.)
+  4. Click "New query" again.
+  5. File B: supabase/migrations/20261109130000_half_hour_billing.sql
+     Copy everything, paste it in, click Run.
+     You should see 1 row: billed_minutes.
+
+STEP 2 — Put the files into GitHub
+  1. Open github.com/madhan3435-jpg/parkingspace.
+  2. For each file in this ZIP, open the same folder on GitHub and either
+     click the file, then the pencil icon, and paste the new contents,
+     or use "Add file" > "Upload files" and drop the file into the right folder.
+  3. Files in this update (same folders as in the ZIP):
+       NEW  src/components/booking/DriverBookingStep.tsx
+       NEW  src/components/booking/OwnerBookingStep.tsx
+       NEW  src/lib/booking.ts
+       NEW  supabase/migrations/20261109120000_otp_checkin_checkout.sql
+       NEW  supabase/migrations/20261109130000_half_hour_billing.sql
+       CHANGED  src/components/BookingForm.tsx
+       CHANGED  src/integrations/supabase/types.ts
+       CHANGED  src/pages/AddParkingSpace.tsx
+       CHANGED  src/pages/MyBookings.tsx
+       CHANGED  src/pages/OwnerDashboard.tsx
+       CHANGED  src/pages/ParkingDetail.tsx
+  4. Commit. Vercel redeploys by itself in about 2 minutes.
+
+STEP 3 — Test with two accounts (one owner, one driver)
+  1. Driver: book a space. My Bookings says "Waiting for owner to confirm".
+  2. Owner: Owner Dashboard > Requests > Accept.
+  3. Driver: within 10 seconds a big 4-digit code appears.
+  4. Owner: Now tab > type that code > Start parking. Timer starts on both phones.
+  5. Driver: a new code appears ("Show this code when you leave").
+  6. Owner: type it > Finish parking. Owner sees "Collect ₹X", driver sees "Pay ₹X".
+  7. Owner: tap Got the money. Booking moves to History; the slot is free again.
+
+Charging rule: 30-minute steps, rounded up, minimum 30 minutes.
+  Example at ₹30/hour:
+    10 min  -> charged 30 min  -> ₹15
+    31 min  -> charged 1 hour  -> ₹30
+    1h 10m  -> charged 1h 30m  -> ₹45
+    2h 00m  -> charged 2 hours -> ₹60
+  (Plus the platform fee, if you've set one in Admin > Settings.)

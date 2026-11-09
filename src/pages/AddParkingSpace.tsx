@@ -52,7 +52,7 @@ const AddParkingSpace = () => {
     car_capacity: "",
     bike_capacity: "",
     vehicle_type: "both" as "car" | "bike" | "both",
-    parking_type: "paid" as "paid" | "free" | "government" | "mall" | "hotel" | "highway" | "restaurant" | "others",
+    parking_type: "paid" as "paid" | "free",
     is_covered: false,
     has_cctv: false,
     has_ev_charging: false,
@@ -182,7 +182,9 @@ const AddParkingSpace = () => {
       (req.listing_title && !formData.name.trim() && "Please add a title for your parking space") ||
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
       (req.listing_photo && images.length === 0 && "Please add at least one photo") ||
-      (req.listing_hours && !formData.has_custom_hours && "Please set opening hours");
+      (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
+      (formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
+        "Please set a price per hour, or choose Free");
     if (missing) {
       toast({ title: "Missing details", description: missing, variant: "destructive" });
       return;
@@ -243,16 +245,16 @@ const AddParkingSpace = () => {
       city_id: formData.city_id,
       latitude: formData.latitude,
       longitude: formData.longitude,
-      hourly_rate: parseFloat(formData.hourly_rate) || 0,
-      bike_rate: parseFloat(formData.bike_rate) || 0,
-      car_rate: parseFloat(formData.car_rate) || 0,
+      hourly_rate: formData.parking_type === "free" ? 0 : parseFloat(formData.hourly_rate) || parseFloat(formData.car_rate) || parseFloat(formData.bike_rate) || 0,
+      bike_rate: formData.parking_type === "free" ? 0 : parseFloat(formData.bike_rate) || 0,
+      car_rate: formData.parking_type === "free" ? 0 : parseFloat(formData.car_rate) || 0,
       min_hourly_rate: formData.min_hourly_rate ? parseFloat(formData.min_hourly_rate) : null,
       max_hourly_rate: formData.max_hourly_rate ? parseFloat(formData.max_hourly_rate) : null,
       total_slots: totalSlots,
       available_slots: totalSlots,
       car_capacity: carCapacity,
       bike_capacity: bikeCapacity,
-      parking_type: formData.parking_type as any,
+      parking_type: formData.parking_type,
       is_covered: formData.is_covered,
       has_cctv: formData.has_cctv,
       has_ev_charging: formData.has_ev_charging,
@@ -484,20 +486,14 @@ const AddParkingSpace = () => {
               {/* Parking Type */}
               <div className="space-y-4">
                 <h3 className="font-semibold">Parking Type</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   {[
-                    { value: "paid", label: "Paid" },
-                    { value: "free", label: "Free" },
-                    { value: "government", label: "Government" },
-                    { value: "mall", label: "Mall" },
-                    { value: "hotel", label: "Hotel" },
-                    { value: "highway", label: "Highway" },
-                    { value: "restaurant", label: "Restaurant" },
-                    { value: "others", label: "Others" },
+                    { value: "paid", label: "Paid", hint: "Drivers pay per hour" },
+                    { value: "free", label: "Free", hint: "No charge" },
                   ].map((type) => (
                     <label
                       key={type.value}
-                      className={`flex items-center justify-center p-3 border rounded-lg cursor-pointer transition-colors ${
+                      className={`flex flex-col items-center justify-center gap-0.5 p-4 border-2 rounded-xl cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-ring ${
                         formData.parking_type === type.value
                           ? "border-primary bg-primary/5 text-primary"
                           : "border-border hover:border-primary/50"
@@ -511,7 +507,8 @@ const AddParkingSpace = () => {
                         onChange={handleChange}
                         className="sr-only"
                       />
-                      <span className="text-sm font-medium">{type.label}</span>
+                      <span className="text-base font-semibold">{type.label}</span>
+                      <span className="text-xs text-muted-foreground">{type.hint}</span>
                     </label>
                   ))}
                 </div>
@@ -519,9 +516,10 @@ const AddParkingSpace = () => {
 
               {/* Pricing & Capacity */}
               <div className="space-y-4">
-                <h3 className="font-semibold">Pricing & Capacity</h3>
+                <h3 className="font-semibold">{formData.parking_type === "paid" ? "Pricing & Capacity" : "Capacity"}</h3>
                 
-                {/* Vehicle-specific rates */}
+                {/* Vehicle-specific rates (not needed for free spaces) */}
+                {formData.parking_type === "paid" && (
                 <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
                   <p className="text-sm text-muted-foreground">Set hourly rates for each vehicle type</p>
                   
@@ -560,6 +558,7 @@ const AddParkingSpace = () => {
                   </div>
 
                 </div>
+                )}
 
                 {/* Total Slots */}
                 <div className="flex items-center justify-between gap-4">

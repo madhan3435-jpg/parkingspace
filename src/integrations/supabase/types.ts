@@ -46,11 +46,18 @@ export type Database = {
       bookings: {
         Row: {
           amount: number
+          billed_minutes: number | null
+          checked_in_at: string | null
+          checked_out_at: string | null
           created_at: string
           end_time: string
+          fee_percent: number
+          hourly_total: number | null
           hours: number
           id: string
+          is_free: boolean
           parking_space_id: string
+          paid_at: string | null
           payment_id: string | null
           platform_fee: number | null
           qr_code: string | null
@@ -64,11 +71,18 @@ export type Database = {
         }
         Insert: {
           amount: number
+          billed_minutes?: number | null
+          checked_in_at?: string | null
+          checked_out_at?: string | null
           created_at?: string
           end_time: string
+          fee_percent?: number
+          hourly_total?: number | null
           hours: number
           id?: string
+          is_free?: boolean
           parking_space_id: string
+          paid_at?: string | null
           payment_id?: string | null
           platform_fee?: number | null
           qr_code?: string | null
@@ -82,11 +96,18 @@ export type Database = {
         }
         Update: {
           amount?: number
+          billed_minutes?: number | null
+          checked_in_at?: string | null
+          checked_out_at?: string | null
           created_at?: string
           end_time?: string
+          fee_percent?: number
+          hourly_total?: number | null
           hours?: number
           id?: string
+          is_free?: boolean
           parking_space_id?: string
+          paid_at?: string | null
           payment_id?: string | null
           platform_fee?: number | null
           qr_code?: string | null

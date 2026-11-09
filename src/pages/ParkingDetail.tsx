@@ -8,13 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { ChatDialog } from "@/components/ChatDialog";
 import { BookingForm } from "@/components/BookingForm";
 import {
   ArrowLeft,
   MapPin,
   Phone,
-  MessageCircle,
   Navigation,
   Car,
   Bike,
@@ -85,7 +83,6 @@ const ParkingDetail = () => {
   const [space, setSpace] = useState<ParkingSpace | null>(null);
   const [ownerPhone, setOwnerPhone] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [chatOpen, setChatOpen] = useState(false);
   const [bookingComplete, setBookingComplete] = useState(false);
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -121,11 +118,6 @@ const ParkingDetail = () => {
 
   const handleCall = () => {
     if (ownerPhone) window.location.href = `tel:${ownerPhone}`;
-  };
-
-  const handleChat = () => {
-    if (!user) { navigate("/login"); return; }
-    setChatOpen(true);
   };
 
   const handleNavigate = () => {
@@ -313,14 +305,13 @@ const ParkingDetail = () => {
                   <span className="font-mono tracking-wider">{maskPhone(ownerPhone)}</span>
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-2.5">
-                {ownerPhone ? (
+              {!ownerPhone && (
+                <p className="text-xs text-muted-foreground">The owner's number appears here once they accept your booking.</p>
+              )}
+              <div className={`grid gap-2.5 ${ownerPhone ? "grid-cols-2" : "grid-cols-1"}`}>
+                {ownerPhone && (
                   <Button onClick={handleCall} size="sm" className="h-10">
                     <Phone className="h-4 w-4 mr-1.5" /> Call Owner
-                  </Button>
-                ) : (
-                  <Button onClick={handleChat} size="sm" className="h-10">
-                    <MessageCircle className="h-4 w-4 mr-1.5" /> Chat
                   </Button>
                 )}
                 <Button variant="outline" onClick={handleNavigate} size="sm" className="h-10">
@@ -333,7 +324,7 @@ const ParkingDetail = () => {
           <LoginPromptCard
             icon={Phone}
             title="Contact Owner"
-            description="Login to call or chat with the owner"
+            description="Log in to book and contact the owner"
           />
         )}
 
@@ -343,10 +334,10 @@ const ParkingDetail = () => {
             <Card className="border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/20">
               <CardContent className="p-5 text-center space-y-2">
                 <CalendarCheck className="h-10 w-10 mx-auto text-emerald-600" />
-                <p className="font-semibold text-emerald-700 dark:text-emerald-400">Booking Request Sent!</p>
-                <p className="text-sm text-muted-foreground">The owner will confirm shortly.</p>
-                <Button variant="outline" size="sm" onClick={() => setBookingComplete(false)} className="mt-2">
-                  Book Again
+                <p className="font-semibold text-emerald-700 dark:text-emerald-400">Booking request sent</p>
+                <p className="text-sm text-muted-foreground">Waiting for the owner to confirm. Your arrival code will appear in My Bookings.</p>
+                <Button size="lg" onClick={() => navigate("/bookings")} className="mt-2 h-11 w-full rounded-xl">
+                  Go to My Bookings
                 </Button>
               </CardContent>
             </Card>
@@ -409,17 +400,6 @@ const ParkingDetail = () => {
         <div className="h-4" />
       </div>
 
-      {/* Chat Dialog */}
-      {space && (
-        <ChatDialog
-          open={chatOpen}
-          onOpenChange={setChatOpen}
-          receiverId={space.owner_id}
-          receiverName="Owner"
-          parkingSpaceId={space.id}
-          parkingSpaceName={space.name}
-        />
-      )}
     </MainLayout>
   );
 };

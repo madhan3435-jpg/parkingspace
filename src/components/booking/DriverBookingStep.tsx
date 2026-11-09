@@ -1,0 +1,206 @@
+import { Link } from "react-router-dom";
+import { format } from "date-fns";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Loader2, MapPin, Navigation, Phone, CheckCircle2, Hourglass } from "lucide-react";
+import {
+  BookingTimes, billedLabel, chargeSoFar, formatDuration, formatElapsed, formatRupees, isFreeBooking, useNow,
+} from "@/lib/booking";
+
+export interface DriverBooking extends BookingTimes {
+  id: string;
+  start_time: string;
+  end_time: string;
+  vehicle_count: number | null;
+  parking_spaces: { id: string; name: string; address: string; latitude: number; longitude: number } | null;
+}
+
+interface Props {
+  booking: DriverBooking;
+  code: string | null;
+  ownerPhone: string | null;
+  onCancel: (id: string) => void;
+}
+
+/** The big code the driver reads out to the owner. */
+const BigCode = ({ code }: { code: string | null }) => (
+  <div
+    className="mx-auto w-fit rounded-2xl border-2 border-primary/40 bg-primary/5 px-6 py-4"
+    aria-label={code ? `Code ${code.split("").join(" ")}` : "Loading code"}
+  >
+    {code ? (
+      <span className="block text-5xl sm:text-6xl font-bold tabular-nums tracking-[0.25em] pl-[0.25em] text-foreground">
+        {code}
+      </span>
+    ) : (
+      <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+    )}
+  </div>
+);
+
+export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel }: Props) => {
+  const space = b.parking_spaces;
+  const now = useNow(b.status === "active");
+  const free = isFreeBooking(b);
+  const directions = space
+    ? `https://www.google.com/maps/dir/?api=1&destination=${space.latitude},${space.longitude}`
+    : null;
+
+  const header = (
+    <div className="min-w-0">
+      {space ? (
+        <Link to={`/parking/${space.id}`} className="font-semibold hover:text-primary line-clamp-1">
+          {space.name}
+        </Link>
+      ) : (
+        <p className="font-semibold text-muted-foreground">Listing no longer available</p>
+      )}
+      {space?.address && (
+        <p className="text-xs text-muted-foreground flex items-start gap-1 mt-0.5">
+          <MapPin className="h-3.5 w-3.5 shrink-0 mt-px" />
+          <span className="line-clamp-2">{space.address}</span>
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground mt-1">
+        {format(new Date(b.start_time), "d MMM, h:mm a")}
+        {(b.vehicle_count ?? 1) > 1 && `, ${b.vehicle_count} vehicles`}
+      </p>
+    </div>
+  );
+
+  const cancelLink = (
+    <button
+      type="button"
+      onClick={() => onCancel(b.id)}
+      className="mx-auto block text-xs text-muted-foreground underline underline-offset-4 hover:text-destructive"
+    >
+      Cancel booking
+    </button>
+  );
+
+  // 1. Waiting for the owner
+  if (b.status === "pending") {
+    return (
+      <Card>
+        <CardContent className="p-5 space-y-5">
+          {header}
+          <div className="text-center space-y-2 py-2">
+            <Hourglass className="h-8 w-8 mx-auto text-amber-500" />
+            <p className="text-lg font-semibold">Waiting for owner to confirm</p>
+            <p className="text-sm text-muted-foreground">You'll get your arrival code here once they accept.</p>
+          </div>
+          {cancelLink}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // 2. Confirmed: show the arrival code
+  if (b.status === "confirmed") {
+    return (
+      <Card className="border-primary/40">
+        <CardContent className="p-5 space-y-5">
+          {header}
+          <div className="text-center space-y-3">
+            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Booking confirmed</p>
+            <BigCode code={code} />
+            <p className="text-base font-semibold">Show this to the owner when you arrive</p>
+            <p className="text-xs text-muted-foreground">Parking time starts when the owner enters it.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {ownerPhone ? (
+              <Button asChild size="lg" variant="outline" className="h-12 rounded-xl">
+                <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call owner</a>
+              </Button>
+            ) : (
+              <Button size="lg" variant="outline" className="h-12 rounded-xl" disabled>
+                <Phone className="mr-2 h-4 w-4" />Call owner
+              </Button>
+            )}
+            {directions && (
+              <Button asChild size="lg" className="h-12 rounded-xl">
+                <a href={directions} target="_blank" rel="noopener noreferrer">
+                  <Navigation className="mr-2 h-4 w-4" />Directions
+                </a>
+              </Button>
+            )}
+          </div>
+          {cancelLink}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // 3. Parked: running timer + leaving code
+  if (b.status === "active" && b.checked_in_at) {
+    return (
+      <Card className="border-blue-500/40">
+        <CardContent className="p-5 space-y-5">
+          {header}
+          <div className="text-center space-y-1">
+            <p className="text-sm text-muted-foreground">Parked for</p>
+            <p className="text-4xl font-bold tabular-nums" aria-live="off">{formatElapsed(b.checked_in_at, now)}</p>
+            <p className="text-sm text-muted-foreground">
+              {free ? "Free parking" : `So far: ${formatRupees(chargeSoFar(b, now))}`}
+            </p>
+          </div>
+          <div className="text-center space-y-3 border-t pt-5">
+            <BigCode code={code} />
+            <p className="text-base font-semibold">Show this code when you leave</p>
+          </div>
+          {ownerPhone && (
+            <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-xl">
+              <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call owner</a>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // 4. Finished
+  const parkedFor = b.checked_in_at && b.checked_out_at ? formatDuration(b.checked_in_at, b.checked_out_at) : null;
+
+  if (free) {
+    return (
+      <Card className="border-emerald-500/40">
+        <CardContent className="p-5 space-y-4">
+          {header}
+          <div className="text-center space-y-2 py-2">
+            <CheckCircle2 className="h-10 w-10 mx-auto text-emerald-600" />
+            <p className="text-xl font-bold">Free parking — you're done</p>
+            {parkedFor && <p className="text-sm text-muted-foreground">Parked {parkedFor}</p>}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!b.paid_at) {
+    return (
+      <Card className="border-amber-500/50">
+        <CardContent className="p-5 space-y-4">
+          {header}
+          <div className="text-center space-y-2 py-2">
+            <p className="text-3xl font-bold">Pay {formatRupees(b.total_amount)} to the owner</p>
+            <p className="text-sm text-muted-foreground">
+              Cash or UPI{parkedFor && `. Parked ${parkedFor}, charged for ${billedLabel(b)}`}.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardContent className="p-5 space-y-4">
+        {header}
+        <div className="text-center space-y-2 py-2">
+          <CheckCircle2 className="h-10 w-10 mx-auto text-emerald-600" />
+          <p className="text-xl font-bold">Paid {formatRupees(b.total_amount)} — you're done</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
