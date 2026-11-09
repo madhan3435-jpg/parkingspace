@@ -250,7 +250,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       totalSpaces: spacesData?.length || 0,
       pendingSpaces: spacesData?.filter(s => s.status === "pending").length || 0,
       totalBookings: bookingsData?.length || 0,
-      totalRevenue: bookingsData?.reduce((sum, b) => sum + Number(b.total_amount), 0) || 0,
+      // Turnover = finished parking only (not requests, cancellations or cars still parked)
+      totalRevenue: bookingsData?.filter(b => b.status === "completed").reduce((sum, b) => sum + Number(b.total_amount), 0) || 0,
       openTickets: ticketsData?.filter(t => t.status === "open").length || 0,
       totalPageVisits: pageVisitsData?.length || 0,
       uniqueVisitors: uniqueIps.size,

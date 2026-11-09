@@ -24,12 +24,12 @@ import {
   X,
   ChevronRight,
   Shield,
-  Bell,
   Home,
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Brand } from "@/components/Brand";
+import { AdminNotificationBell } from "@/components/admin/AdminNotificationBell";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -81,24 +81,12 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       {/* Sidebar - Desktop */}
       <aside className="hidden lg:flex flex-col w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
         {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-sidebar-border">
-          <div className="flex items-center gap-2">
-            <div>
-              <Brand size="sm" tone="onDark" />
-              <div className="flex items-center gap-1">
-                <Shield className="h-3 w-3 text-sidebar-primary" />
-                <span className="text-xs text-sidebar-foreground/70">Admin Panel</span>
-              </div>
-            </div>
+        <div className="h-16 flex flex-col justify-center px-6 border-b border-sidebar-border">
+          <Brand size="sm" tone="onDark" />
+          <div className="flex items-center gap-1 mt-0.5">
+            <Shield className="h-3 w-3 text-sidebar-primary" />
+            <span className="text-xs text-sidebar-foreground/70">Admin Panel</span>
           </div>
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sidebar-accent/50 hover:bg-sidebar-accent text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors text-sm font-medium"
-            title="Back to Home"
-          >
-            <Home className="h-4 w-4" />
-            <span>Home</span>
-          </Link>
         </div>
 
         {/* Nav Links */}
@@ -230,11 +218,14 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           </div>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-destructive" />
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
+              <Link to="/" title="Back to the main site">
+                <Home className="h-4 w-4" />
+                <span className="hidden sm:inline">Home</span>
+              </Link>
             </Button>
+            <AdminNotificationBell />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

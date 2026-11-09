@@ -262,7 +262,8 @@ const OwnerDashboard = () => {
   };
 
   const updateStats = (spacesData: any[], bookingsData: Booking[]) => {
-    const confirmedBookings = bookingsData.filter(b => ['confirmed', 'active', 'completed'].includes(b.status));
+    // Earnings = finished parking only (real amount after check-out)
+    const confirmedBookings = bookingsData.filter(b => b.status === 'completed');
     const pendingBookings = bookingsData.filter(b => b.status === 'pending');
     const totalEarnings = confirmedBookings.reduce((sum, b) => sum + Number(b.amount), 0);
 

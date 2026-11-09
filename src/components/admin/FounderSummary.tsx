@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Crown, Loader2 } from "lucide-react";
 
 interface Slice {
-  bookings: { total: number; pending: number; revenue: number; platform_earnings: number; owner_earnings: number };
+  bookings: { total: number; pending: number; completed: number; confirmed: number; revenue: number; platform_earnings: number; owner_earnings: number };
   users: { total: number; new: number };
   owners: { with_listings_total: number };
   listings: { approved: number; pending: number };
@@ -54,9 +54,9 @@ export const FounderSummary = () => {
           <>
             <div className="grid grid-cols-3 gap-3">
               {[
-                { label: "Turnover today", value: today?.bookings.revenue ?? 0, sub: `${today?.bookings.total ?? 0} bookings` },
-                { label: "Turnover this month", value: month?.bookings.revenue ?? 0, sub: `${month?.bookings.total ?? 0} bookings` },
-                { label: "Turnover all time", value: all.bookings.revenue, sub: `${all.bookings.total} bookings` },
+                { label: "Turnover today", value: today?.bookings.revenue ?? 0, sub: `${today?.bookings.completed ?? 0} completed` },
+                { label: "Turnover this month", value: month?.bookings.revenue ?? 0, sub: `${month?.bookings.completed ?? 0} completed` },
+                { label: "Turnover all time", value: all.bookings.revenue, sub: `${all.bookings.completed} completed` },
               ].map((c) => (
                 <div key={c.label} className="rounded-xl bg-background/70 border border-border/60 p-3">
                   <p className="text-[11px] sm:text-xs text-muted-foreground">{c.label}</p>
@@ -69,7 +69,7 @@ export const FounderSummary = () => {
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-3 text-center">
               {[
                 ["Platform earnings", inr(all.bookings.platform_earnings)],
-                ["Paid to owners", inr(all.bookings.owner_earnings)],
+                ["Owner earnings", inr(all.bookings.owner_earnings)],
                 ["Users", `${all.users.total} (+${month?.users.new ?? 0} this month)`],
                 ["Owners", String(all.owners.with_listings_total)],
                 ["Live listings", `${all.listings.approved}${all.listings.pending ? ` · ${all.listings.pending} pending` : ""}`],
@@ -81,9 +81,13 @@ export const FounderSummary = () => {
               ))}
             </div>
 
-            {all.bookings.pending > 0 && (
+            {(all.bookings.pending > 0 || all.bookings.confirmed > 0) && (
               <p className="text-xs text-amber-600 dark:text-amber-400 mt-3">
-                {all.bookings.pending} booking request{all.bookings.pending > 1 ? "s are" : " is"} waiting for owners to respond.
+                Not in turnover yet:
+                {all.bookings.pending > 0 && ` ${all.bookings.pending} waiting for owner`}
+                {all.bookings.pending > 0 && all.bookings.confirmed > 0 && ","}
+                {all.bookings.confirmed > 0 && ` ${all.bookings.confirmed} accepted or parked`}.
+                {" "}They count once the driver checks out.
               </p>
             )}
           </>

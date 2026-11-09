@@ -111,7 +111,7 @@ export const Header = () => {
             { to: "/search", label: "Find Parking" },
             { to: "/about", label: "About" },
             ...(user && (preferredRole === "owner" || role === "owner") ? [{ to: "/owner/dashboard", label: "My Spaces" }] : []),
-            ...(user && (preferredRole === "driver" || role === "driver") ? [{ to: "/dashboard", label: "My Bookings" }] : []),
+            ...(user && (preferredRole === "driver" || role === "driver") ? [{ to: "/bookings", label: "My Bookings" }] : []),
           ].map((item) => (
             <Link key={item.to} to={item.to} className="relative px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground rounded-full transition-colors after:absolute after:inset-x-4 after:-bottom-px after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform hover:after:scale-x-100">
               {item.label}
