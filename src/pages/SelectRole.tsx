@@ -109,9 +109,9 @@ const SelectRole = () => {
                 <Car className="h-7 w-7 text-primary-foreground" />
               </div>
             </div>
-            <h1 className="text-3xl font-bold mb-2">How will you use TheParkingSpace?</h1>
+            <h1 className="text-3xl font-bold mb-2">What would you like to do first?</h1>
             <p className="text-muted-foreground">
-              You can always switch between roles later from your profile settings
+              One account does both. You can book parking and list your space anytime.
             </p>
           </div>
 
@@ -214,7 +214,7 @@ const SelectRole = () => {
             ) : (
               <ArrowRight className="mr-2 h-5 w-5" />
             )}
-            Continue as {selectedRole === "owner" ? "Space Partner" : selectedRole === "driver" ? "Car Partner" : "..."}
+            {selectedRole === "owner" ? "Start with listing my space" : selectedRole === "driver" ? "Start with finding parking" : "Choose one to start"}
           </Button>
         </div>
       </div>

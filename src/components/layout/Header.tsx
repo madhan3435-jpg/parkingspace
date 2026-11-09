@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Menu, X, User, LogOut, Shield, ChevronDown, Bell } from "lucide-react";
+import { Menu, X, User, LogOut, Shield, ChevronDown, Bell, Calendar, ParkingSquare, Plus } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -25,7 +25,7 @@ interface Notification {
 }
 
 export const Header = () => {
-  const { user, role, isFounder, preferredRole, signOut } = useAuth();
+  const { user, role, isFounder, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -95,11 +95,6 @@ export const Header = () => {
 
   const handleSignOut = async () => { await signOut(); navigate("/"); };
 
-  const getDashboardLink = () => {
-    if (role === "admin") return "/admin";
-    if (preferredRole === "owner" || role === "owner") return "/owner/dashboard";
-    return "/dashboard";
-  };
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl border-b border-border/60">
@@ -110,8 +105,8 @@ export const Header = () => {
           {[
             { to: "/search", label: "Find Parking" },
             { to: "/about", label: "About" },
-            ...(user && (preferredRole === "owner" || role === "owner") ? [{ to: "/owner/dashboard", label: "My Spaces" }] : []),
-            ...(user && (preferredRole === "driver" || role === "driver") ? [{ to: "/bookings", label: "My Bookings" }] : []),
+            // One account does both: book parking and list a space
+            ...(user ? [{ to: "/bookings", label: "My Bookings" }, { to: "/owner/dashboard", label: "My Spaces" }] : []),
           ].map((item) => (
             <Link key={item.to} to={item.to} className="relative px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground rounded-full transition-colors after:absolute after:inset-x-4 after:-bottom-px after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform hover:after:scale-x-100">
               {item.label}
@@ -141,7 +136,9 @@ export const Header = () => {
                     <DropdownMenuSeparator className="my-1.5" />
                   </>
                 )}
-                <DropdownMenuItem asChild className="rounded-lg"><Link to={getDashboardLink()} className="cursor-pointer gap-2"><User className="h-4 w-4" />Dashboard</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild className="rounded-lg"><Link to="/bookings" className="cursor-pointer gap-2"><Calendar className="h-4 w-4" />My Bookings</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild className="rounded-lg"><Link to="/owner/dashboard" className="cursor-pointer gap-2"><ParkingSquare className="h-4 w-4" />My Spaces</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild className="rounded-lg"><Link to="/owner/spaces/new" className="cursor-pointer gap-2"><Plus className="h-4 w-4" />List a space</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/profile" className="cursor-pointer gap-2"><User className="h-4 w-4" />Profile</Link></DropdownMenuItem>
                 <DropdownMenuSeparator className="my-1.5" />
                 <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive gap-2 rounded-lg"><LogOut className="h-4 w-4" />Sign Out</DropdownMenuItem>
@@ -175,8 +172,9 @@ export const Header = () => {
             {user ? (
               <>
                 <div className="h-px bg-border/40 my-2" />
+                <Link to="/bookings" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Bookings</Link>
                 <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
-                <Link to={getDashboardLink()} className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link>
+                <Link to="/owner/spaces/new" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>List a space</Link>
                 <Link to="/profile" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
                 <button onClick={() => { handleSignOut(); setMobileMenuOpen(false); }} className="text-sm font-medium p-3 rounded-xl hover:bg-destructive/10 text-left text-destructive transition-colors">Sign Out</button>
               </>

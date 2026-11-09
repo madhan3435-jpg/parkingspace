@@ -1,13 +1,14 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Search, Map, Calendar, User } from "lucide-react";
+import { Home, Search, Calendar, User, ParkingSquare } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const tabs = [
   { icon: Home, label: "Home", path: "/" },
   { icon: Search, label: "Search", path: "/search" },
-  { icon: Map, label: "Map", path: "/map" },
   { icon: Calendar, label: "Bookings", path: "/bookings" },
+  // Everyone can list a space too (one account does both)
+  { icon: ParkingSquare, label: "My Spaces", path: "/owner/dashboard" },
   { icon: User, label: "Profile", path: "/profile" },
 ];
 
@@ -20,7 +21,7 @@ export const BottomNav = memo(() => {
       <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-around rounded-[1.75rem] border border-border bg-card/90 backdrop-blur-xl px-2 py-2 shadow-lg">
         {tabs.map(({ icon: Icon, label, path }) => {
           const active = pathname === path || (path === "/dashboard" && pathname.startsWith("/dashboard"));
-          const needsAuth = path === "/dashboard" || path === "/bookings" || path === "/profile";
+          const needsAuth = path === "/dashboard" || path === "/bookings" || path === "/profile" || path === "/owner/dashboard";
           const href = needsAuth && !user ? "/login" : path;
 
           return (

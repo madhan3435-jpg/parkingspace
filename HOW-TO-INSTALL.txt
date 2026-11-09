@@ -1,24 +1,15 @@
-TheParkingSpace — Car Partner + Space Partner names, admin user search
-========================================================
+TheParkingSpace — one account does both (book + list)
+=====================================================
+No SQL this time.
 
-STEP 1 — SQL
-  Open supabase-sql-names.html (separate file), click "Copy SQL",
-  paste into Supabase > SQL Editor > New query, click Run.
-  You should see one row: "Names updated".
+1. Unzip this file.
+2. github.com/madhan3435-jpg/parkingspace > "Add file" > "Upload files".
+3. Drag the "src" folder onto the page.
+4. Wait for 3 files, then "Commit changes". Site updates in ~2 minutes.
 
-STEP 2 — GitHub
-  1. Unzip this file.
-  2. github.com/madhan3435-jpg/parkingspace > "Add file" > "Upload files".
-  3. Drag the "src" and "supabase" folders onto the page.
-  4. Wait until all 27 files are listed, then "Commit changes".
-  Site updates in about 2 minutes.
+Files:
+  CHANGED  src/components/layout/Header.tsx
+  CHANGED  src/components/layout/BottomNav.tsx
+  CHANGED  src/pages/SelectRole.tsx
 
-  This ZIP also contains the earlier turnover and bell files, so it's
-  complete even if an earlier upload didn't go through.
-
-What changes:
-  - "Driver" is now "Car Partner", and "Owner" is now "Space Partner", everywhere people see it:
-    My Bookings, Space Partner Dashboard, parking page, booking form, help pages,
-    admin panel and error messages.
-  - Admin > Users: search box (name, email or phone) and filter buttons
-    All / Car Partners / Space Partners / Admins.
+(Upload partner-names-update first if you haven't yet.)
