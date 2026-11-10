@@ -9,6 +9,7 @@ import { Loader2, Phone, User, CheckCircle2 } from "lucide-react";
 import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking, isMonthly, shortDate } from "@/lib/booking";
 import { InOutTimes } from "./InOutTimes";
 import { VerifiedTick } from "@/components/VerifiedTick";
+import { formatVehicleNumber } from "./VehicleDetails";
 
 export interface OwnerBooking extends BookingTimes {
   id: string;
@@ -18,6 +19,11 @@ export interface OwnerBooking extends BookingTimes {
   profiles: { full_name: string | null; phone: string | null } | null;
   partner_rating?: { average: number; total: number } | null;
   partner_verified?: boolean;
+  vehicle_type?: string | null;
+  vehicle_number?: string | null;
+  for_self?: boolean | null;
+  driver_name?: string | null;
+  driver_phone?: string | null;
 }
 
 interface Props {
@@ -70,7 +76,8 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
   const free = isFreeBooking(b);
   const monthly = isMonthly(b);
   const driverName = b.profiles?.full_name || "Car Partner";
-  const phone = b.profiles?.phone;
+  // A friend or family member is parking: call them, not the account holder
+  const phone = b.for_self === false ? (b.status === "pending" ? null : b.driver_phone) : b.profiles?.phone;
 
   const enterCode = async (fn: "owner_check_in" | "owner_check_out", code: string) => {
     setBusy(true);
@@ -114,6 +121,14 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
         <p className="text-xs text-muted-foreground mt-0.5">
           {b.partner_rating ? `★ ${b.partner_rating.average} from ${b.partner_rating.total} rating${b.partner_rating.total > 1 ? "s" : ""}` : "New car partner"}
         </p>
+        {b.vehicle_number && (
+          <p className="mt-1 inline-block rounded-md border-2 border-foreground/80 bg-background px-1.5 py-0.5 text-xs font-bold tracking-wider">
+            {b.vehicle_type === "bike" ? "Bike" : "Car"} · {formatVehicleNumber(b.vehicle_number)}
+          </p>
+        )}
+        {b.for_self === false && b.driver_name && (
+          <p className="text-xs font-medium mt-1">Parking: {b.driver_name} (friend or family)</p>
+        )}
         <p className="text-xs text-muted-foreground line-clamp-1">{b.parking_spaces?.name}</p>
         <p className="text-xs text-muted-foreground">
           {monthly ? `Monthly pass · ${formatRupees(b.total_amount)} · starts ${format(new Date(b.start_time), "d MMM")}` : format(new Date(b.start_time), "d MMM, h:mm a")}

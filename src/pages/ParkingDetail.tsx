@@ -66,6 +66,8 @@ interface ParkingSpace {
   owner_id: string;
   owner_phone?: string | null;
   monthly_enabled?: boolean | null;
+  car_available?: number | null;
+  bike_available?: number | null;
   monthly_price?: number | null;
   operating_hours_start: string | null;
   operating_hours_end: string | null;
@@ -109,7 +111,7 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
     if (!error && data) setSpace(data as unknown as ParkingSpace);
@@ -234,6 +236,20 @@ const ParkingDetail = () => {
               {space.cities && <span className="text-muted-foreground/70"> · {space.cities.name}, {space.cities.state}</span>}
             </p>
           </div>
+          {space.car_available != null && (
+            <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
+              {((space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0)) && (
+                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ${space.car_available > 0 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"}`}>
+                  <Car className="h-3.5 w-3.5" /> Cars: {space.car_available > 0 ? `${space.car_available} free` : "Full"}
+                </span>
+              )}
+              {(space.bike_capacity ?? 0) > 0 && (
+                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ${(space.bike_available ?? 0) > 0 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"}`}>
+                  <Bike className="h-3.5 w-3.5" /> Bikes: {(space.bike_available ?? 0) > 0 ? `${space.bike_available} free` : "Full"}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Quick Stats */}
@@ -377,6 +393,8 @@ const ParkingDetail = () => {
                 parkingSpaceId={space.id}
                 monthlyPrice={Number(space.monthly_price)}
                 availableSlots={space.available_slots}
+                carAvailable={space.car_available}
+                bikeAvailable={space.bike_available}
                 onBookingComplete={handleBookingComplete}
               />
             ) : (
@@ -388,6 +406,8 @@ const ParkingDetail = () => {
               carCapacity={space.car_capacity || space.total_slots}
               bikeCapacity={space.bike_capacity}
               availableSlots={space.available_slots}
+              carAvailable={space.car_available}
+              bikeAvailable={space.bike_available}
               userId={user.id}
               onBookingComplete={handleBookingComplete}
             />

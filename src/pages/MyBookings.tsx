@@ -59,7 +59,7 @@ const MyBookings = () => {
     await tidyExpiredBookings();
     const { data, error } = await supabase
       .from("bookings")
-      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, booking_type, parking_spaces (id, owner_id, name, address, latitude, longitude)")
+      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, booking_type, vehicle_type, vehicle_number, for_self, driver_name, parking_spaces (id, owner_id, name, address, latitude, longitude)")
       .eq("user_id", user.id)
       .order("start_time", { ascending: false })
       .limit(100);

@@ -23,6 +23,8 @@ import { CalendarCheck, Car, Bike, Clock, Loader2, IndianRupee, CalendarIcon } f
 import { cn } from "@/lib/utils";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { PaymentMethods } from "@/components/booking/PaymentMethods";
+import { VehicleDetails, emptyVehicleDetails, checkVehicleDetails, vehicleRpcArgs, VehicleDetailsValue } from "@/components/booking/VehicleDetails";
+import { rpc } from "@/lib/rpc";
 
 interface BookingFormProps {
   parkingSpaceId: string;
@@ -32,6 +34,8 @@ interface BookingFormProps {
   carCapacity: number;
   bikeCapacity?: number | null;
   availableSlots: number;
+  carAvailable?: number | null;
+  bikeAvailable?: number | null;
   userId: string;
   onBookingComplete?: () => void;
 }
@@ -44,13 +48,16 @@ export const BookingForm = ({
   carCapacity,
   bikeCapacity,
   availableSlots,
+  carAvailable,
+  bikeAvailable,
   userId,
   onBookingComplete,
 }: BookingFormProps) => {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [hours, setHours] = useState(1);
   const [vehicleType, setVehicleType] = useState("car");
-  const [vehicleCount, setVehicleCount] = useState(1);
+  const vehicleCount = 1; // one vehicle per booking
+  const [vehicle, setVehicle] = useState<VehicleDetailsValue>(emptyVehicleDetails);
   const [bookingDate, setBookingDate] = useState<Date | undefined>(undefined);
   const [bookingTime, setBookingTime] = useState("09:00");
   const [submitting, setSubmitting] = useState(false);
@@ -92,8 +99,13 @@ export const BookingForm = ({
       toast({ title: "Terms Required", description: "Please accept the terms and conditions.", variant: "destructive" });
       return;
     }
-    if (vehicleCount === 0) {
-      toast({ title: "Select Vehicles", description: "Please select at least one vehicle.", variant: "destructive" });
+    const problem = checkVehicleDetails(vehicle);
+    if (problem) {
+      toast({ title: "Check the vehicle details", description: problem, variant: "destructive" });
+      return;
+    }
+    if (freeOfType < 1) {
+      toast({ title: `No free ${getVehicleLabel().toLowerCase()} slot`, description: "Try the other vehicle type or another space.", variant: "destructive" });
       return;
     }
 
@@ -113,11 +125,11 @@ export const BookingForm = ({
         return;
       }
 
-      const { data, error } = await supabase.rpc("create_booking", {
+      const { error } = await rpc("book_parking", {
         _parking_space_id: parkingSpaceId,
         _hours: hours,
         _vehicle_type: vehicleType,
-        _vehicle_count: vehicleCount,
+        ...vehicleRpcArgs(vehicle),
         _start_time: startTime.toISOString(),
       });
 
@@ -147,7 +159,7 @@ export const BookingForm = ({
     timeSlots.push(`${h.toString().padStart(2, "0")}:30`);
   }
 
-  const maxCount = Math.min(getCapacity(), availableSlots, 5);
+  const freeOfType = vehicleType === "bike" ? (bikeAvailable ?? availableSlots) : (carAvailable ?? availableSlots);
 
   return (
     <div className="p-4 border rounded-lg bg-primary/5 space-y-4">
@@ -197,7 +209,7 @@ export const BookingForm = ({
       {/* Vehicle Type Tabs */}
       <div className="space-y-2">
         <Label className="text-sm font-medium">Vehicle Type</Label>
-        <Tabs value={vehicleType} onValueChange={(v) => { setVehicleType(v); setVehicleCount(1); }}>
+        <Tabs value={vehicleType} onValueChange={(v) => setVehicleType(v)}>
           <TabsList className="w-full">
             <TabsTrigger value="car" className="flex-1 gap-1.5">
               <Car className="h-4 w-4" /> Car
@@ -208,25 +220,19 @@ export const BookingForm = ({
           </TabsList>
         </Tabs>
 
-        {/* Vehicle Count */}
         <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
           <div className="flex items-center gap-2">
             {vehicleType === "bike" ? <Bike className="h-5 w-5 text-primary" /> : <Car className="h-5 w-5 text-primary" />}
-            <div>
-              <span className="text-sm font-medium">{getVehicleLabel()}</span>
-              <span className="text-xs text-muted-foreground ml-2">₹{rate}/hr</span>
-            </div>
+            <span className="text-sm font-medium">{getVehicleLabel()}</span>
+            <span className="text-xs text-muted-foreground">₹{rate}/hr</span>
           </div>
-          <Select value={vehicleCount.toString()} onValueChange={(v) => setVehicleCount(parseInt(v))}>
-            <SelectTrigger className="w-20 h-9"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Array.from({ length: Math.max(maxCount, 1) }, (_, i) => i + 1).map((num) => (
-                <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <span className={`text-xs font-semibold ${freeOfType > 0 ? "text-emerald-600" : "text-destructive"}`}>
+            {freeOfType > 0 ? `${freeOfType} free` : "Full"}
+          </span>
         </div>
       </div>
+
+      <VehicleDetails value={vehicle} onChange={setVehicle} idPrefix="hourly" />
 
       {/* Duration */}
       <div className="space-y-2">
@@ -246,7 +252,7 @@ export const BookingForm = ({
       {/* Price Summary */}
       <div className="p-3 bg-muted/50 rounded-lg space-y-2">
         <div className="flex justify-between items-center text-sm">
-          <span className="text-muted-foreground">{vehicleCount} {getVehicleLabel()} × {hours}hr × ₹{rate}</span>
+          <span className="text-muted-foreground">{getVehicleLabel()} × {hours}hr × ₹{rate}</span>
           <span className="font-medium">₹{totalAmount}</span>
         </div>
         {platformFee > 0 && (
@@ -283,7 +289,7 @@ export const BookingForm = ({
         </label>
       </div>
 
-      <Button onClick={handleBookNow} className="w-full h-11" disabled={!termsAccepted || vehicleCount === 0 || submitting}>
+      <Button onClick={handleBookNow} className="w-full h-11" disabled={!termsAccepted || freeOfType < 1 || submitting}>
         {submitting ? (
           <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Booking...</>
         ) : (

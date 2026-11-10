@@ -1,3 +1,4 @@
+import { formatVehicleNumber } from "@/components/booking/VehicleDetails";
 import { MonthlyPassSettings, MonthlySpace } from "@/components/owner/MonthlyPassSettings";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { useEffect, useRef, useState } from "react";
@@ -57,6 +58,11 @@ interface ParkingSpace {
 interface Booking {
   id: string;
   booking_type?: "hourly" | "monthly" | null;
+  vehicle_type?: string | null;
+  vehicle_number?: string | null;
+  for_self?: boolean | null;
+  driver_name?: string | null;
+  driver_phone?: string | null;
   user_id: string;
   parking_space_id: string;
   start_time: string;
@@ -793,6 +799,22 @@ const BookingDetailDialog = ({
                 <span>{booking.profiles?.full_name || "Unknown"}</span>
                 <VerifiedTick show={booking.partner_verified} />
               </div>
+              {booking.vehicle_number && (
+                <div className="flex items-center gap-2 text-sm">
+                  <Car className="h-4 w-4 text-muted-foreground" />
+                  <span className="rounded-md border-2 border-foreground/80 px-1.5 py-0.5 text-xs font-bold tracking-wider">
+                    {booking.vehicle_type === "bike" ? "Bike" : "Car"} · {formatVehicleNumber(booking.vehicle_number)}
+                  </span>
+                </div>
+              )}
+              {booking.for_self === false && booking.driver_name && (
+                <p className="text-sm">
+                  Parking: <b>{booking.driver_name}</b> (friend or family)
+                  {booking.driver_phone && (booking.status === 'confirmed' || booking.status === 'active') && (
+                    <> · <a href={`tel:${booking.driver_phone}`} className="text-primary hover:underline">{booking.driver_phone}</a></>
+                  )}
+                </p>
+              )}
               {booking.profiles?.phone && (booking.status === 'confirmed' || booking.status === 'active') ? (
                 <a
                   href={`tel:${booking.profiles.phone}`}

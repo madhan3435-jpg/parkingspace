@@ -7,9 +7,14 @@ import { RateBooking } from "@/components/rating/RateBooking";
 import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking, isMonthly, shortDate } from "@/lib/booking";
 import { InOutTimes } from "./InOutTimes";
 import { VerifiedTick } from "@/components/VerifiedTick";
+import { formatVehicleNumber } from "./VehicleDetails";
 
 export interface DriverBooking extends BookingTimes {
   id: string;
+  vehicle_type?: string | null;
+  vehicle_number?: string | null;
+  for_self?: boolean | null;
+  driver_name?: string | null;
   start_time: string;
   end_time: string;
   vehicle_count: number | null;
@@ -78,6 +83,12 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
         {monthly ? "Starts " : ""}{format(new Date(b.start_time), monthly ? "d MMM" : "d MMM, h:mm a")}
         {(b.vehicle_count ?? 1) > 1 && `, ${b.vehicle_count} vehicles`}
       </p>
+      {b.vehicle_number && (
+        <p className="text-xs text-muted-foreground mt-0.5">
+          {b.vehicle_type === "bike" ? "Bike" : "Car"} {formatVehicleNumber(b.vehicle_number)}
+          {b.for_self === false && b.driver_name ? ` · for ${b.driver_name}` : ""}
+        </p>
+      )}
     </div>
   );
 

@@ -7,24 +7,30 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/hooks/use-toast";
 import { rpc } from "@/lib/rpc";
 import { formatRupees } from "@/lib/booking";
-import { CalendarRange, Loader2 } from "lucide-react";
+import { Bike, CalendarRange, Car, Loader2 } from "lucide-react";
+import { VehicleDetails, emptyVehicleDetails, checkVehicleDetails, vehicleRpcArgs, VehicleDetailsValue } from "./VehicleDetails";
 import { useAppSettings } from "@/hooks/useAppSettings";
 
 interface Props {
   parkingSpaceId: string;
   monthlyPrice: number;
   availableSlots: number;
+  carAvailable?: number | null;
+  bikeAvailable?: number | null;
   onBookingComplete?: () => void;
 }
 
 const toInput = (d: Date) => format(d, "yyyy-MM-dd");
 
 /** Ask for a 30-day pass at a fixed price. */
-export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlots, onBookingComplete }: Props) => {
+export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlots, carAvailable, bikeAvailable, onBookingComplete }: Props) => {
   const today = new Date();
   const [start, setStart] = useState(toInput(today));
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [vehicleType, setVehicleType] = useState<"car" | "bike">("car");
+  const [vehicle, setVehicle] = useState<VehicleDetailsValue>(emptyVehicleDetails);
+  const freeOfType = vehicleType === "bike" ? (bikeAvailable ?? availableSlots) : (carAvailable ?? availableSlots);
   const { settings } = useAppSettings();
 
   const startDate = new Date(`${start}T00:00:00`);
@@ -33,8 +39,18 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
   const total = monthlyPrice + fee;
 
   const submit = async () => {
+    const problem = checkVehicleDetails(vehicle);
+    if (problem) {
+      toast({ title: "Check the vehicle details", description: problem, variant: "destructive" });
+      return;
+    }
     setBusy(true);
-    const { error } = await rpc("create_monthly_booking", { _parking_space_id: parkingSpaceId, _start_date: start });
+    const { error } = await rpc("book_monthly_pass", {
+      _parking_space_id: parkingSpaceId,
+      _start_date: start,
+      _vehicle_type: vehicleType,
+      ...vehicleRpcArgs(vehicle),
+    });
     setBusy(false);
     if (error) {
       toast({ title: "Couldn't send the request", description: error.message, variant: "destructive" });
@@ -51,6 +67,29 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
           <CalendarRange className="h-5 w-5 text-amber-500" />
           <p className="font-semibold">Monthly pass</p>
         </div>
+
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Vehicle type">
+          {(["car", "bike"] as const).map((t) => {
+            const free = t === "bike" ? (bikeAvailable ?? availableSlots) : (carAvailable ?? availableSlots);
+            return (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={vehicleType === t}
+                onClick={() => setVehicleType(t)}
+                className={`flex h-14 flex-col items-center justify-center rounded-xl border-2 text-sm font-semibold ${
+                  vehicleType === t ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"
+                }`}
+              >
+                <span className="flex items-center gap-1.5">{t === "car" ? <Car className="h-4 w-4" /> : <Bike className="h-4 w-4" />}{t === "car" ? "Car" : "Bike"}</span>
+                <span className={`text-[11px] font-medium ${free > 0 ? "text-emerald-600" : "text-destructive"}`}>{free > 0 ? `${free} free` : "Full"}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <VehicleDetails value={vehicle} onChange={setVehicle} idPrefix="monthly" />
 
         <div className="space-y-2">
           <Label htmlFor="monthly-start">Start date</Label>
@@ -88,9 +127,9 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
           </Label>
         </div>
 
-        <Button size="lg" className="h-12 w-full rounded-xl" disabled={!agreed || busy || availableSlots < 1} onClick={submit}>
+        <Button size="lg" className="h-12 w-full rounded-xl" disabled={!agreed || busy || freeOfType < 1} onClick={submit}>
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {availableSlots < 1 ? "No free slot right now" : "Request monthly pass"}
+          {freeOfType < 1 ? `No free ${vehicleType} slot right now` : "Request monthly pass"}
         </Button>
       </CardContent>
     </Card>
