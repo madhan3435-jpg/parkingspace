@@ -31,6 +31,8 @@ interface ParkingSpaceCardProps {
     parking_type?: string | null;
     owner_phone?: string | null;
     owner_verified?: boolean;
+    monthly_enabled?: boolean | null;
+    monthly_price?: number | null;
     latitude?: number;
     longitude?: number;
   };
@@ -129,6 +131,11 @@ export const ParkingSpaceCard = memo(({
             <div className="flex items-center gap-1.5 flex-wrap">
               {tc && (
                 <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${tc.class}`}>{tc.label}</span>
+              )}
+              {space.monthly_enabled && Number(space.monthly_price) > 0 && (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+                  Monthly ₹{Number(space.monthly_price).toLocaleString("en-IN")}
+                </span>
               )}
               {space.has_cctv && <Shield className="h-3.5 w-3.5 text-muted-foreground/40" />}
               {space.has_ev_charging && <Zap className="h-3.5 w-3.5 text-muted-foreground/40" />}

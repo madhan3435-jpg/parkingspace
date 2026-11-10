@@ -1,3 +1,4 @@
+import { MonthlyPassSettings, MonthlySpace } from "@/components/owner/MonthlyPassSettings";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -55,6 +56,7 @@ interface ParkingSpace {
 
 interface Booking {
   id: string;
+  booking_type?: "hourly" | "monthly" | null;
   user_id: string;
   parking_space_id: string;
   start_time: string;
@@ -193,12 +195,12 @@ const OwnerDashboard = () => {
   const fetchSpaces = async () => {
     const { data: spacesData } = await supabase
       .from("parking_spaces")
-      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity")
+      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price")
       .eq("owner_id", user?.id)
       .order("created_at", { ascending: false });
 
     if (spacesData) {
-      setSpaces(spacesData);
+      setSpaces(spacesData as unknown as ParkingSpace[]);
     }
   };
 
@@ -285,7 +287,9 @@ const OwnerDashboard = () => {
 
   const updateStats = (spacesData: any[], bookingsData: Booking[]) => {
     // Earnings = finished parking only (real amount after check-out)
-    const confirmedBookings = bookingsData.filter(b => b.status === 'completed');
+    // Monthly passes count once the money is collected
+    const confirmedBookings = bookingsData.filter(b =>
+      b.booking_type === 'monthly' ? !!b.paid_at && (b.status === 'active' || b.status === 'completed') : b.status === 'completed');
     const pendingBookings = bookingsData.filter(b => b.status === 'pending');
     const totalEarnings = confirmedBookings.reduce((sum, b) => sum + Number(b.amount), 0);
 
@@ -446,6 +450,8 @@ const OwnerDashboard = () => {
             </Card>
           ))}
         </div>
+
+        <MonthlyPassSettings spaces={spaces as unknown as MonthlySpace[]} onSaved={fetchData} />
 
         {/* Notifications */}
         {notifications.length > 0 && (
@@ -830,7 +836,7 @@ const BookingDetailDialog = ({
             </div>
             <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="h-3 w-3" />
-              <span>Duration: {booking.hours} hour{booking.hours > 1 ? "s" : ""}</span>
+              <span>{booking.booking_type === "monthly" ? "Monthly pass (30 days)" : `Duration: ${booking.hours} hour${booking.hours > 1 ? "s" : ""}`}</span>
             </div>
           </div>
 
@@ -934,7 +940,7 @@ const BookingCard = ({
         <div className="flex items-center gap-1">
           <Clock className="h-3 w-3" />
           <span>
-            {booking.hours}hr • {new Date(booking.created_at).toLocaleDateString()}
+            {booking.booking_type === "monthly" ? "Monthly" : `${booking.hours}hr`} • {new Date(booking.created_at).toLocaleDateString()}
           </span>
         </div>
         <div className="pl-4 text-[10px] sm:text-xs">

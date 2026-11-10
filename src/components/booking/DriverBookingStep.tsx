@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, MapPin, Navigation, Phone, CheckCircle2, Hourglass } from "lucide-react";
+import { Loader2, MapPin, Navigation, Phone, CheckCircle2, Hourglass, CalendarRange } from "lucide-react";
 import { RateBooking } from "@/components/rating/RateBooking";
-import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking } from "@/lib/booking";
+import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking, isMonthly, shortDate } from "@/lib/booking";
 import { InOutTimes } from "./InOutTimes";
 import { VerifiedTick } from "@/components/VerifiedTick";
 
@@ -46,6 +46,7 @@ const BigCode = ({ code }: { code: string | null }) => (
 export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, ratedStars, ownerVerified }: Props) => {
   const space = b.parking_spaces;
   const free = isFreeBooking(b);
+  const monthly = isMonthly(b);
   const directions = space
     ? `https://www.google.com/maps/dir/?api=1&destination=${space.latitude},${space.longitude}`
     : null;
@@ -68,8 +69,13 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
           <span className="line-clamp-2">{space.address}</span>
         </p>
       )}
+      {monthly && (
+        <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+          <CalendarRange className="h-3 w-3" /> Monthly pass · {formatRupees(b.total_amount)}
+        </p>
+      )}
       <p className="text-xs text-muted-foreground mt-1">
-        {format(new Date(b.start_time), "d MMM, h:mm a")}
+        {monthly ? "Starts " : ""}{format(new Date(b.start_time), monthly ? "d MMM" : "d MMM, h:mm a")}
         {(b.vehicle_count ?? 1) > 1 && `, ${b.vehicle_count} vehicles`}
       </p>
     </div>
@@ -111,8 +117,14 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
           <div className="text-center space-y-3">
             <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Booking confirmed</p>
             <BigCode code={code} />
-            <p className="text-base font-semibold">Show this to the space partner when you arrive</p>
-            <p className="text-xs text-muted-foreground">Parking time starts when the space partner enters it.</p>
+            <p className="text-base font-semibold">
+              {monthly ? "Show this on your first day" : "Show this to the space partner when you arrive"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {monthly
+                ? "Your 30 days start when the space partner enters it. After that, no code is needed."
+                : "Parking time starts when the space partner enters it."}
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {ownerPhone ? (
@@ -133,6 +145,67 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             )}
           </div>
           {cancelLink}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Monthly pass running
+  if (monthly && b.status === "active") {
+    return (
+      <Card className={b.paid_at ? "border-emerald-500/40" : "border-amber-500/50"}>
+        <CardContent className="p-5 space-y-5">
+          {header}
+          {!b.paid_at ? (
+            <div className="text-center space-y-2 py-1">
+              <p className="text-3xl font-bold">Pay {formatRupees(b.total_amount)} for the month</p>
+              <p className="text-sm text-muted-foreground">Cash or UPI to the space partner. Pay in the app: coming soon.</p>
+            </div>
+          ) : (
+            <div className="text-center space-y-2 py-1">
+              <CheckCircle2 className="h-9 w-9 mx-auto text-emerald-600" />
+              <p className="text-2xl font-bold">Valid till {shortDate(b.end_time)}</p>
+              <p className="text-sm text-muted-foreground">Come and go any time. No code needed.</p>
+            </div>
+          )}
+          <dl className="grid grid-cols-2 gap-2 text-center">
+            <div className="rounded-xl bg-muted p-3">
+              <dt className="text-xs text-muted-foreground">Started</dt>
+              <dd className="mt-0.5 text-lg font-bold">{b.checked_in_at ? shortDate(b.checked_in_at) : "–"}</dd>
+            </div>
+            <div className="rounded-xl bg-muted p-3">
+              <dt className="text-xs text-muted-foreground">Ends</dt>
+              <dd className="mt-0.5 text-lg font-bold">{shortDate(b.end_time)}</dd>
+            </div>
+          </dl>
+          {ownerPhone && (
+            <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-xl">
+              <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call space partner</a>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Monthly pass over
+  if (monthly && b.status === "completed") {
+    return (
+      <Card className={b.paid_at ? "" : "border-amber-500/50"}>
+        <CardContent className="p-5 space-y-4">
+          {header}
+          <div className="text-center space-y-2 py-1">
+            <p className="text-xl font-bold">Monthly pass ended {shortDate(b.end_time)}</p>
+            {!b.paid_at && <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">Payment of {formatRupees(b.total_amount)} is still due</p>}
+          </div>
+          {space && (
+            <Button asChild size="lg" className="h-12 w-full rounded-xl">
+              <Link to={`/parking/${space.id}?plan=monthly`}>Book next month</Link>
+            </Button>
+          )}
+          <div className="border-t pt-4">
+            <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
+          </div>
         </CardContent>
       </Card>
     );

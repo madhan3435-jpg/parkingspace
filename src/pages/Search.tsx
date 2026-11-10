@@ -138,7 +138,7 @@ const Search = () => {
 
   const fetchParkingSpaces = async () => {
     setLoading(true);
-    let query = supabase.from("parking_spaces").select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
+    let query = supabase.from("parking_spaces").select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
     if (selectedCity) query = query.eq("city_id", selectedCity);
     if (searchQuery) query = query.or(`name.ilike.%${searchQuery}%,address.ilike.%${searchQuery}%`);
     if (filters.parkingTypes.length > 0) query = query.in("parking_type", filters.parkingTypes as any);
@@ -149,7 +149,7 @@ const Search = () => {
     if (filters.amenities.includes("ev_charging")) query = query.eq("has_ev_charging", true);
     const { data } = await query.order("available_slots", { ascending: false });
     if (data) {
-      let spaces = data as ParkingSpace[];
+      let spaces = data as unknown as ParkingSpace[];
       if (useNearby && userLocation) {
         spaces = spaces.map(s => ({ ...s, distance: calculateDistance(userLocation.lat, userLocation.lng, s.latitude, s.longitude) }))
           .filter(s => s.latitude !== 0 && s.longitude !== 0)

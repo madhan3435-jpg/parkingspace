@@ -59,7 +59,7 @@ const MyBookings = () => {
     await tidyExpiredBookings();
     const { data, error } = await supabase
       .from("bookings")
-      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, parking_spaces (id, owner_id, name, address, latitude, longitude)")
+      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, booking_type, parking_spaces (id, owner_id, name, address, latitude, longitude)")
       .eq("user_id", user.id)
       .order("start_time", { ascending: false })
       .limit(100);
@@ -203,7 +203,7 @@ const MyBookings = () => {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Car className="h-4 w-4 text-muted-foreground" />
-                    {b.vehicle_count ?? 1} vehicle{(b.vehicle_count ?? 1) > 1 ? "s" : ""} · {b.status === "completed" && b.checked_out_at ? billedLabel(b) : `${b.hours}h`}
+                    {b.vehicle_count ?? 1} vehicle{(b.vehicle_count ?? 1) > 1 ? "s" : ""} · {b.booking_type === "monthly" ? "Monthly pass" : b.status === "completed" && b.checked_out_at ? billedLabel(b) : `${b.hours}h`}
                   </div>
                   <div className="flex items-center gap-0.5 font-semibold">
                     {b.is_free ? "Free" : <><IndianRupee className="h-4 w-4" />{Number(b.total_amount)}</>}

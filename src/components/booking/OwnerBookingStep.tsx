@@ -6,7 +6,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { toast } from "@/hooks/use-toast";
 import { rpc } from "@/lib/rpc";
 import { Loader2, Phone, User, CheckCircle2 } from "lucide-react";
-import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking } from "@/lib/booking";
+import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking, isMonthly, shortDate } from "@/lib/booking";
 import { InOutTimes } from "./InOutTimes";
 import { VerifiedTick } from "@/components/VerifiedTick";
 
@@ -68,6 +68,7 @@ const CodeEntry = ({
 export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
   const [busy, setBusy] = useState(false);
   const free = isFreeBooking(b);
+  const monthly = isMonthly(b);
   const driverName = b.profiles?.full_name || "Car Partner";
   const phone = b.profiles?.phone;
 
@@ -81,9 +82,9 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
       return false;
     }
     toast({
-      title: fn === "owner_check_in" ? "Parking started" : "Parking finished",
+      title: fn === "owner_check_in" ? (monthly ? "Monthly pass started" : "Parking started") : "Parking finished",
       description: fn === "owner_check_in"
-        ? "The timer is running."
+        ? monthly ? `Collect ${formatRupees(b.total_amount)} for the month.` : "In time saved."
         : result.is_free ? "Free parking. Nothing to collect." : `Collect ${formatRupees(result.total_amount ?? 0)} from the car partner.`,
     });
     onChanged();
@@ -114,7 +115,9 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
           {b.partner_rating ? `★ ${b.partner_rating.average} from ${b.partner_rating.total} rating${b.partner_rating.total > 1 ? "s" : ""}` : "New car partner"}
         </p>
         <p className="text-xs text-muted-foreground line-clamp-1">{b.parking_spaces?.name}</p>
-        <p className="text-xs text-muted-foreground">{format(new Date(b.start_time), "d MMM, h:mm a")}</p>
+        <p className="text-xs text-muted-foreground">
+          {monthly ? `Monthly pass · ${formatRupees(b.total_amount)} · starts ${format(new Date(b.start_time), "d MMM")}` : format(new Date(b.start_time), "d MMM, h:mm a")}
+        </p>
       </div>
       {phone && b.status !== "completed" && (
         <Button asChild size="sm" variant="outline" className="h-9 rounded-lg shrink-0">
@@ -130,12 +133,39 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
         <CardContent className="p-5 space-y-5">
           {header}
           <CodeEntry
-            label="Enter code to start"
-            button="Start parking"
+            label={monthly ? "Enter code to start the monthly pass" : "Enter code to start"}
+            button={monthly ? "Start monthly pass" : "Start parking"}
             busy={busy}
             onSubmit={(code) => enterCode("owner_check_in", code)}
           />
           <p className="text-xs text-center text-muted-foreground">Ask the car partner for the 4-digit code in their app.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (monthly && b.status === "active") {
+    return (
+      <Card className={b.paid_at ? "border-emerald-500/40" : "border-amber-500/50"}>
+        <CardContent className="p-5 space-y-5">
+          {header}
+          {!b.paid_at ? (
+            <>
+              <div className="text-center space-y-1">
+                <p className="text-3xl font-bold">Collect {formatRupees(b.total_amount)}</p>
+                <p className="text-sm text-muted-foreground">For the month, by cash or UPI</p>
+              </div>
+              <Button size="lg" className="h-12 w-full rounded-xl" disabled={busy} onClick={markPaid}>
+                {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                Got the money
+              </Button>
+            </>
+          ) : (
+            <div className="text-center space-y-1">
+              <p className="text-2xl font-bold">Paid · valid till {shortDate(b.end_time)}</p>
+              <p className="text-sm text-muted-foreground">They can come and go any time. No code needed.</p>
+            </div>
+          )}
         </CardContent>
       </Card>
     );
@@ -174,10 +204,10 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
             <p className="text-3xl font-bold">Collect {formatRupees(b.total_amount)}</p>
             <p className="text-sm text-muted-foreground">
               Cash or UPI
-              {b.checked_in_at && b.checked_out_at && `. Parked ${formatDuration(b.checked_in_at, b.checked_out_at)}, charged for ${billedLabel(b)}`}
+              {monthly ? " for the monthly pass" : b.checked_in_at && b.checked_out_at && `. Parked ${formatDuration(b.checked_in_at, b.checked_out_at)}, charged for ${billedLabel(b)}`}
             </p>
           </div>
-          <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />
+          {!monthly && <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />}
           <Button size="lg" className="h-12 w-full rounded-xl" disabled={busy} onClick={markPaid}>
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
             Got the money

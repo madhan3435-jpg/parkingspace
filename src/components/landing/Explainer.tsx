@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Banknote, Camera, Check, MapPin, Pause, Phone, Play, RotateCcw, Search, Star } from "lucide-react";
-import { RetroBike, RetroSedan } from "./Illustrations";
+import { TopCar } from "./AerialLot";
 
 type Track = "car" | "space";
 
@@ -170,12 +170,12 @@ const carScenes: Scene[] = [
       <div>
         <Bar><span>Parked</span><span className="text-blue-600">₹30/hr</span></Bar>
         <div className="p-4 space-y-3">
-          <div className="relative h-24 overflow-hidden rounded-xl bg-slate-700">
-            <span className="absolute inset-y-0 left-[18%] w-1 bg-amber-300" />
-            <span className="absolute inset-y-0 right-[18%] w-1 bg-amber-300" />
-            <motion.div initial={{ x: "-110%" }} animate={{ x: "0%" }} transition={{ duration: 1.4, ease: "easeOut" }} className="absolute bottom-2 left-[22%] w-[56%]">
-              <RetroSedan className="w-full" />
-            </motion.div>
+          <div className="relative h-28 overflow-hidden rounded-xl bg-[#141d30]">
+            <span className="absolute inset-y-2 left-[30%] w-0.5 bg-white/50" />
+            <span className="absolute inset-y-2 right-[30%] w-0.5 bg-white/50" />
+            <motion.svg viewBox="0 0 44 88" className="absolute left-1/2 top-2 h-24 -translate-x-1/2" initial={{ y: -110 }} animate={{ y: 0 }} transition={{ duration: 1.3, ease: "easeOut" }}>
+              <TopCar x={0} y={0} color="#f5f3ee" />
+            </motion.svg>
           </div>
           <InOut />
           <p className="text-center text-[11px] text-slate-500">Your leaving code: <b className="text-slate-800">7305</b></p>
@@ -221,10 +221,9 @@ const spaceScenes: Scene[] = [
         <Bar><span>List a space</span><span>Free to list</span></Bar>
         <div className="p-4 space-y-2.5">
           <div className="flex h-20 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="w-24">
-              <RetroBike className="w-full" />
+            <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6 }} className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <Camera className="h-5 w-5 text-slate-400" /> photo_of_gate.jpg
             </motion.div>
-            <Camera className="ml-2 h-4 w-4 text-slate-400" />
           </div>
           <div className="rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-800"><Typing text="Gate parking, Lane 4" delay={0.3} /></div>
           <div className="grid grid-cols-2 gap-2 text-xs">

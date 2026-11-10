@@ -12,7 +12,15 @@ export interface BookingTimes {
   total_amount: number;
   hours: number;
   billed_minutes?: number | null;
+  booking_type?: "hourly" | "monthly" | null;
 }
+
+/** Monthly pass (30 days, code only on the first day, paid up front) */
+export const isMonthly = (b: Pick<BookingTimes, "booking_type">) => b.booking_type === "monthly";
+
+/** "9 Dec" */
+export const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
 /** Same rule as the database: 30-minute blocks, rounded up, minimum 30 minutes. */
 export const minutesCharged = (checkedInAt: string, now = Date.now()) => {
@@ -78,6 +86,7 @@ export const needsAction = (b: BookingTimes, recentMs = 30 * 60 * 1000) => {
   if (b.status === "pending" || b.status === "confirmed" || b.status === "active") return true;
   if (b.status !== "completed") return false;
   if (!b.paid_at) return true;
+  if (b.booking_type === "monthly") return false;
   // Keep a just-finished booking visible for a little while ("you're done")
   return !!b.checked_out_at && Date.now() - new Date(b.checked_out_at).getTime() < recentMs;
 };

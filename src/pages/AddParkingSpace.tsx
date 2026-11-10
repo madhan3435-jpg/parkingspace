@@ -53,6 +53,8 @@ const AddParkingSpace = () => {
     bike_capacity: "",
     vehicle_type: "both" as "car" | "bike" | "both",
     parking_type: "paid" as "paid" | "free",
+    monthly_enabled: false,
+    monthly_price: "",
     is_covered: false,
     has_cctv: false,
     has_ev_charging: false,
@@ -184,7 +186,9 @@ const AddParkingSpace = () => {
       (req.listing_photo && images.length === 0 && "Please add at least one photo") ||
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
       (formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
-        "Please set a price per hour, or choose Free");
+        "Please set a price per hour, or choose Free") ||
+      (formData.parking_type === "paid" && formData.monthly_enabled && !(parseFloat(formData.monthly_price) > 0) &&
+        "Please set the monthly price, or switch the monthly pass off");
     if (missing) {
       toast({ title: "Missing details", description: missing, variant: "destructive" });
       return;
@@ -265,7 +269,10 @@ const AddParkingSpace = () => {
       operating_hours_start: formData.has_custom_hours ? formData.operating_hours_start : null,
       operating_hours_end: formData.has_custom_hours ? formData.operating_hours_end : null,
       status: "pending",
-    }]);
+      // Monthly pass (columns added in the monthly-pass update)
+      monthly_enabled: formData.parking_type === "paid" && formData.monthly_enabled,
+      monthly_price: formData.parking_type === "paid" && formData.monthly_enabled ? parseFloat(formData.monthly_price) : null,
+    } as never]);
 
     if (error) {
       if (error.code === "23505") {
@@ -557,6 +564,38 @@ const AddParkingSpace = () => {
                     />
                   </div>
 
+                </div>
+                )}
+
+                {/* Monthly pass (paid spaces only) */}
+                {formData.parking_type === "paid" && (
+                <div className="space-y-3 p-4 border rounded-lg bg-muted/30">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <Label htmlFor="monthly_enabled" className="font-medium">Offer monthly pass</Label>
+                      <p className="text-xs text-muted-foreground mt-0.5">30 days for one vehicle, paid at the start</p>
+                    </div>
+                    <Switch
+                      id="monthly_enabled"
+                      checked={formData.monthly_enabled}
+                      onCheckedChange={(v) => setFormData((prev) => ({ ...prev, monthly_enabled: v }))}
+                    />
+                  </div>
+                  {formData.monthly_enabled && (
+                    <div className="flex items-center justify-between gap-4">
+                      <Label htmlFor="monthly_price">Price for 30 days (₹)</Label>
+                      <Input
+                        id="monthly_price"
+                        name="monthly_price"
+                        type="number"
+                        min="1"
+                        placeholder="2500"
+                        value={formData.monthly_price}
+                        onChange={handleChange}
+                        className="max-w-[120px]"
+                      />
+                    </div>
+                  )}
                 </div>
                 )}
 

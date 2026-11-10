@@ -2,7 +2,7 @@ import { useVerifiedIds } from "@/lib/verified";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { useState, useEffect, useMemo } from "react";
 import { GOOGLE_MAPS_LIBRARIES } from "@/lib/mapLibraries";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { BookingForm } from "@/components/BookingForm";
+import { MonthlyBookingForm } from "@/components/booking/MonthlyBookingForm";
+import { formatRupees } from "@/lib/booking";
 import {
   ArrowLeft,
   MapPin,
@@ -63,6 +65,8 @@ interface ParkingSpace {
   parking_type: string | null;
   owner_id: string;
   owner_phone?: string | null;
+  monthly_enabled?: boolean | null;
+  monthly_price?: number | null;
   operating_hours_start: string | null;
   operating_hours_end: string | null;
   cities: {
@@ -87,6 +91,8 @@ const ParkingDetail = () => {
   const ownerVerified = useVerifiedIds([space?.owner_id]).size > 0;
   const [loading, setLoading] = useState(true);
   const [bookingComplete, setBookingComplete] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [plan, setPlan] = useState<"hourly" | "monthly">(searchParams.get("plan") === "monthly" ? "monthly" : "hourly");
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   const { isLoaded } = useJsApiLoader({
@@ -103,10 +109,10 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
-    if (!error && data) setSpace(data as ParkingSpace);
+    if (!error && data) setSpace(data as unknown as ParkingSpace);
     setLoading(false);
 
     // Owner phone is restricted: only returned to the owner, an admin,
@@ -342,7 +348,7 @@ const ParkingDetail = () => {
             <Card className="border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/20">
               <CardContent className="p-5 text-center space-y-2">
                 <CalendarCheck className="h-10 w-10 mx-auto text-emerald-600" />
-                <p className="font-semibold text-emerald-700 dark:text-emerald-400">Booking request sent</p>
+                <p className="font-semibold text-emerald-700 dark:text-emerald-400">{plan === "monthly" ? "Monthly pass request sent" : "Booking request sent"}</p>
                 <p className="text-sm text-muted-foreground">Waiting for the space partner to confirm. Your arrival code will appear in My Bookings.</p>
                 <Button size="lg" onClick={() => navigate("/bookings")} className="mt-2 h-11 w-full rounded-xl">
                   Go to My Bookings
@@ -350,6 +356,30 @@ const ParkingDetail = () => {
               </CardContent>
             </Card>
           ) : (
+            <div className="space-y-3">
+            {space.monthly_enabled && Number(space.monthly_price) > 0 && (
+              <div role="tablist" aria-label="Booking type" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+                {(["hourly", "monthly"] as const).map((p) => (
+                  <button
+                    key={p}
+                    role="tab"
+                    aria-selected={plan === p}
+                    onClick={() => setPlan(p)}
+                    className={`rounded-lg py-2.5 text-sm font-semibold transition-colors ${plan === p ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"}`}
+                  >
+                    {p === "hourly" ? "Hourly" : `Monthly · ${formatRupees(Number(space.monthly_price))}`}
+                  </button>
+                ))}
+              </div>
+            )}
+            {plan === "monthly" && space.monthly_enabled && Number(space.monthly_price) > 0 ? (
+              <MonthlyBookingForm
+                parkingSpaceId={space.id}
+                monthlyPrice={Number(space.monthly_price)}
+                availableSlots={space.available_slots}
+                onBookingComplete={handleBookingComplete}
+              />
+            ) : (
             <BookingForm
               parkingSpaceId={space.id}
               hourlyRate={space.hourly_rate}
@@ -361,6 +391,8 @@ const ParkingDetail = () => {
               userId={user.id}
               onBookingComplete={handleBookingComplete}
             />
+            )}
+            </div>
           )
         ) : (
           <LoginPromptCard
