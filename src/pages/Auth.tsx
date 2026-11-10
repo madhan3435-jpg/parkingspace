@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { AuthHelpDialog } from "@/components/AuthHelpDialog";
 import { AI_ENABLED } from "@/lib/features";
+import { looksLikePhone, phoneLoginEmail } from "@/lib/phoneLogin";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
@@ -23,7 +24,8 @@ const Auth = () => {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState<"login" | "signup">(location.pathname === "/signup" ? "signup" : "login");
   const [lastError, setLastError] = useState("");
   const [forgotMode, setForgotMode] = useState(false);
   const [resetSent, setResetSent] = useState(false);
@@ -43,23 +45,35 @@ const Auth = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       toast({
         title: "Missing Fields",
-        description: "Please enter both email and password",
+        description: "Enter your mobile number (or email) and password",
         variant: "destructive",
       });
       return;
     }
 
+    // A mobile number logs in with its hidden login address
+    const byPhone = looksLikePhone(email);
+    if (byPhone && !phoneSchema.safeParse(normalizeIndianPhone(email)).success) {
+      toast({ title: "Invalid Phone Number", description: PHONE_ERROR, variant: "destructive" });
+      return;
+    }
+    const loginEmail = byPhone ? phoneLoginEmail(email) : email.trim();
+
     setLoading(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(loginEmail, password);
     
     if (error) {
       setLastError(error.message || "");
       toast({
         title: "Login Failed",
-        description: error.message,
+        description: /invalid login credentials/i.test(error.message || "")
+          ? byPhone
+            ? "Wrong mobile number or password. If you signed up with an email, log in with that email."
+            : "Wrong email or password. If you signed up with only a mobile number, log in with that number."
+          : error.message,
         variant: "destructive",
       });
     } else {
@@ -91,6 +105,13 @@ const Auth = () => {
       toast({ title: "Enter your email", description: "Type the email you signed up with.", variant: "destructive" });
       return;
     }
+    if (looksLikePhone(email)) {
+      toast({
+        title: "Reset by SMS isn't available yet",
+        description: "If you signed up with only a mobile number, email support@theparkingspace.in and we'll help you set a new password.",
+      });
+      return;
+    }
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
@@ -113,17 +134,19 @@ const Auth = () => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email || !password || !fullName || (phoneRequired && !phone)) {
+    // Email is optional. Without it, the mobile number is how they log in.
+    const mobileNeeded = phoneRequired || !email.trim();
+    if (!password || !fullName || (mobileNeeded && !phone)) {
       toast({
         title: "Missing Fields",
-        description: "Please fill in all fields",
+        description: !fullName ? "Please enter your name" : !phone && mobileNeeded ? "Please enter your mobile number" : "Please choose a password",
         variant: "destructive",
       });
       return;
     }
 
     const normalizedPhone = normalizeIndianPhone(phone);
-    if ((phoneRequired || normalizedPhone) && !phoneSchema.safeParse(normalizedPhone).success) {
+    if ((mobileNeeded || normalizedPhone) && !phoneSchema.safeParse(normalizedPhone).success) {
       toast({
         title: "Invalid Phone Number",
         description: PHONE_ERROR,
@@ -142,7 +165,8 @@ const Auth = () => {
     }
 
     setLoading(true);
-    const { error, needsConfirmation } = await signUp(email, password, fullName, normalizedPhone);
+    const signupEmail = email.trim() || phoneLoginEmail(normalizedPhone);
+    const { error, needsConfirmation } = await signUp(signupEmail, password, fullName, normalizedPhone);
     
     if (error) {
       const msg = error.message || "";
@@ -150,7 +174,9 @@ const Auth = () => {
       const description = /weak|easy to guess|pwned/i.test(msg)
         ? "This password has appeared in data leaks and isn't safe. Try a longer, unique one — e.g. mix words, numbers and symbols."
         : /already registered|already exists/i.test(msg)
-        ? "An account with this email already exists. Please sign in instead."
+        ? email.trim()
+          ? "An account with this email already exists. Please sign in instead."
+          : "An account with this mobile number already exists. Please log in instead."
         : msg;
       toast({
         title: "Signup Failed",
@@ -160,7 +186,12 @@ const Auth = () => {
     } else {
       setLastError("");
       toast(
-        needsConfirmation
+        needsConfirmation && !email.trim()
+          ? {
+              title: "Account created, but it needs switching on",
+              description: "Sign-up with only a mobile number isn't fully set up yet. Please contact support@theparkingspace.in.",
+            }
+          : needsConfirmation
           ? {
               title: "Check your email",
               description: "We've sent you a confirmation link. Click it to activate your account, then sign in.",
@@ -245,13 +276,14 @@ const Auth = () => {
                 <form onSubmit={handleLogin} className="space-y-5">
                   <div className="space-y-2">
                     <Label htmlFor="login-email" className="flex items-center gap-2 text-foreground font-medium">
-                      <Mail className="h-4 w-4 text-primary" />
-                      Email
+                      <Phone className="h-4 w-4 text-primary" />
+                      Mobile number or email
                     </Label>
                     <Input
                       id="login-email"
-                      type="email"
-                      placeholder="you@example.com"
+                      type="text"
+                      autoComplete="username"
+                      placeholder="98765 43210 or you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -314,7 +346,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-phone" className="flex items-center gap-2 text-foreground font-medium">
                       <Phone className="h-4 w-4 text-primary" />
-                      Mobile Number{!phoneRequired && <span className="text-muted-foreground font-normal">(optional)</span>}
+                      Mobile Number{!phoneRequired && email.trim() && <span className="text-muted-foreground font-normal">(optional)</span>}
                     </Label>
                     <Input
                       id="signup-phone"
@@ -324,24 +356,27 @@ const Auth = () => {
                       placeholder="98765 43210"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      required={phoneRequired}
+                      required={phoneRequired || !email.trim()}
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-email" className="flex items-center gap-2 text-foreground font-medium">
                       <Mail className="h-4 w-4 text-primary" />
-                      Email
+                      Email <span className="text-muted-foreground font-normal">(optional)</span>
                     </Label>
                     <Input
                       id="signup-email"
                       type="email"
+                      autoComplete="email"
                       placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      required
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
+                    <p className="text-xs text-muted-foreground">
+                      You can skip this and log in with your mobile number.
+                    </p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-password" className="flex items-center gap-2 text-foreground font-medium">

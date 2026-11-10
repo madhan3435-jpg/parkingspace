@@ -1,3 +1,5 @@
+import { useVerifiedIds } from "@/lib/verified";
+import { VerifiedTick } from "@/components/VerifiedTick";
 import { useState, useEffect, useMemo } from "react";
 import { GOOGLE_MAPS_LIBRARIES } from "@/lib/mapLibraries";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -82,6 +84,7 @@ const ParkingDetail = () => {
   const { user } = useAuth();
   const [space, setSpace] = useState<ParkingSpace | null>(null);
   const [ownerPhone, setOwnerPhone] = useState<string | null>(null);
+  const ownerVerified = useVerifiedIds([space?.owner_id]).size > 0;
   const [loading, setLoading] = useState(true);
   const [bookingComplete, setBookingComplete] = useState(false);
 
@@ -213,6 +216,11 @@ const ParkingDetail = () => {
         {/* Title & Location */}
         <div className="space-y-1.5">
           <h1 className="text-xl font-bold tracking-tight">{space.name}</h1>
+          {ownerVerified && (
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">
+              <VerifiedTick show /> Verified space partner
+            </p>
+          )}
           <div className="flex items-start gap-1.5 text-muted-foreground">
             <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
             <p className="text-sm leading-snug">

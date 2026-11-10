@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
+import { VerifiedTick } from "@/components/VerifiedTick";
 
 interface ParkingSpaceCardProps {
   space: {
@@ -29,6 +30,7 @@ interface ParkingSpaceCardProps {
     max_hourly_rate?: number | null;
     parking_type?: string | null;
     owner_phone?: string | null;
+    owner_verified?: boolean;
     latitude?: number;
     longitude?: number;
   };
@@ -105,8 +107,9 @@ export const ParkingSpaceCard = memo(({
         {/* Details */}
         <div className="flex-1 min-w-0 flex flex-col justify-between">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-sm leading-snug truncate text-foreground">
-              {space.name}
+            <h3 className="font-semibold text-sm leading-snug text-foreground flex items-center gap-1 min-w-0">
+              <span className="truncate">{space.name}</span>
+              <VerifiedTick show={space.owner_verified} />
             </h3>
             {isLoggedIn && price && (
               <div className="flex-shrink-0 text-right">

@@ -1,3 +1,4 @@
+import { VerifiedTick } from "@/components/VerifiedTick";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -72,6 +73,7 @@ interface Booking {
   billed_minutes: number | null;
   /** Average rating other space partners gave this car partner */
   partner_rating?: { average: number; total: number } | null;
+  partner_verified?: boolean;
   /** Stars this space partner already gave for this booking */
   my_rating?: number | null;
   parking_spaces: {
@@ -238,10 +240,12 @@ const OwnerDashboard = () => {
 
       // Car partner ratings, and ratings this space partner already gave
       const userIds = [...new Set(bookingsData.map(b => b.user_id))];
-      const [{ data: ratingRows }, { data: givenRows }] = await Promise.all([
+      const [{ data: ratingRows }, { data: givenRows }, { data: verifiedRows }] = await Promise.all([
         rpc("get_car_partner_ratings", { _user_ids: userIds }),
         rpc("get_my_given_ratings"),
+        rpc("get_verified_user_ids", { _user_ids: userIds }),
       ]);
+      const verifiedSet = new Set((verifiedRows ?? []) as string[]);
       const ratingMap = new Map(((ratingRows ?? []) as { user_id: string; average: number; total: number }[]).map(r => [r.user_id, r]));
       const givenMap = new Map(((givenRows ?? []) as { booking_id: string; stars: number }[]).map(r => [r.booking_id, r.stars]));
 
@@ -249,6 +253,7 @@ const OwnerDashboard = () => {
         ...b,
         profiles: profilesMap.get(b.user_id) || null,
         partner_rating: ratingMap.get(b.user_id) || null,
+        partner_verified: verifiedSet.has(b.user_id),
         my_rating: givenMap.get(b.id) ?? null,
       }));
 
@@ -780,6 +785,7 @@ const BookingDetailDialog = ({
               <div className="flex items-center gap-2 text-sm">
                 <User className="h-4 w-4 text-muted-foreground" />
                 <span>{booking.profiles?.full_name || "Unknown"}</span>
+                <VerifiedTick show={booking.partner_verified} />
               </div>
               {booking.profiles?.phone && (booking.status === 'confirmed' || booking.status === 'active') ? (
                 <a
@@ -905,6 +911,7 @@ const BookingCard = ({
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <User className="h-3.5 w-3.5" />
           <span className="font-medium">{booking.profiles?.full_name || "Unknown"}</span>
+          <VerifiedTick show={booking.partner_verified} />
           {booking.partner_rating ? (
             <span className="inline-flex items-center gap-1 text-xs">
               <StarRating value={booking.partner_rating.average} size="sm" />

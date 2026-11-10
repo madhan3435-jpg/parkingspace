@@ -12,7 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SimpleMap from "@/components/SimpleMap";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
-import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal, Home } from "lucide-react";
+import { BadgeCheck, Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal, Home } from "lucide-react";
+import { rpc } from "@/lib/rpc";
+import { VerifiedTick } from "@/components/VerifiedTick";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,6 +51,7 @@ interface Profile {
   is_blocked?: boolean;
   blocked_at?: string;
   blocked_reason?: string;
+  is_verified?: boolean;
 }
 interface UserWarning {
   id: string;
@@ -128,6 +131,16 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const toggleVerified = async (p: Profile) => {
+    const next = !p.is_verified;
+    const { error } = await rpc("admin_set_verified", { _user_id: p.user_id, _verified: next });
+    if (error) {
+      toast({ title: "Couldn't change the badge", description: error.message, variant: "destructive" });
+      return;
+    }
+    setProfiles((list) => list.map((x) => (x.user_id === p.user_id ? { ...x, is_verified: next } : x)));
+    toast({ title: next ? `${p.full_name || "User"} is now verified` : `Badge removed from ${p.full_name || "user"}` });
+  };
   const [userSearch, setUserSearch] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState<"all" | "driver" | "owner" | "admin">("all");
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
@@ -220,7 +233,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       data: warningsData
     }] = await Promise.all([supabase.from("parking_spaces").select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity").order("created_at", {
       ascending: false
-    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, created_at, updated_at, is_blocked, blocked_at, blocked_reason, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url").order("created_at", {
+    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, created_at, updated_at, is_blocked, blocked_at, blocked_reason, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified").order("created_at", {
       ascending: false
     }), supabase.from("user_roles").select("*"), supabase.from("bookings").select("*").order("created_at", {
       ascending: false
@@ -234,7 +247,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       ascending: false
     })]);
     if (spacesData) setParkingSpaces(spacesData);
-    if (profilesData) setProfiles(profilesData);
+    if (profilesData) setProfiles(profilesData as unknown as Profile[]);
     if (rolesData) setUserRoles(rolesData);
     if (bookingsData) setBookings(bookingsData);
     if (citiesData) setCities(citiesData);
@@ -1073,7 +1086,12 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       const warningsCount = getUserWarningsCount(profile.user_id);
                       const isAdmin = ['admin', 'founder'].includes(getUserRole(profile.user_id));
                       return <TableRow key={profile.id} className="border-border hover:bg-muted/50">
-                            <TableCell className="font-medium text-foreground text-xs sm:text-sm max-w-[100px] truncate">{profile.full_name || "N/A"}</TableCell>
+                            <TableCell className="font-medium text-foreground text-xs sm:text-sm max-w-[140px]">
+                              <span className="flex items-center gap-1 min-w-0">
+                                <span className="truncate">{profile.full_name || "N/A"}</span>
+                                <VerifiedTick show={profile.is_verified} />
+                              </span>
+                            </TableCell>
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
                             <TableCell>
@@ -1103,6 +1121,17 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                               {new Date(profile.created_at).toLocaleDateString()}
                             </TableCell>
                             <TableCell>
+                              <div className="flex items-center gap-0.5 sm:gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className={`h-6 w-6 sm:h-8 sm:w-8 p-0 ${profile.is_verified ? "text-sky-500 hover:text-sky-400 hover:bg-sky-500/10" : "text-muted-foreground hover:text-sky-500 hover:bg-sky-500/10"}`}
+                                  onClick={() => toggleVerified(profile)}
+                                  title={profile.is_verified ? "Remove verified badge" : "Give verified badge"}
+                                  aria-label={profile.is_verified ? "Remove verified badge" : "Give verified badge"}
+                                >
+                                  <BadgeCheck className="h-3 w-3 sm:h-4 sm:w-4" />
+                                </Button>
                               {!isAdmin && (
                                 <div className="flex items-center gap-0.5 sm:gap-1">
                                   <Button
@@ -1143,6 +1172,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                   </Button>
                                 </div>
                               )}
+                              </div>
                             </TableCell>
                           </TableRow>;
                     })}

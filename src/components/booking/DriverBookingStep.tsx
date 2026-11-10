@@ -4,16 +4,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, Navigation, Phone, CheckCircle2, Hourglass } from "lucide-react";
 import { RateBooking } from "@/components/rating/RateBooking";
-import {
-  BookingTimes, billedLabel, chargeSoFar, formatDuration, formatElapsed, formatRupees, isFreeBooking, useNow,
-} from "@/lib/booking";
+import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking } from "@/lib/booking";
+import { InOutTimes } from "./InOutTimes";
+import { VerifiedTick } from "@/components/VerifiedTick";
 
 export interface DriverBooking extends BookingTimes {
   id: string;
   start_time: string;
   end_time: string;
   vehicle_count: number | null;
-  parking_spaces: { id: string; name: string; address: string; latitude: number; longitude: number } | null;
+  parking_spaces: { id: string; owner_id?: string; name: string; address: string; latitude: number; longitude: number } | null;
 }
 
 interface Props {
@@ -23,6 +23,8 @@ interface Props {
   onCancel: (id: string) => void;
   /** Stars already given for this booking (null = not rated yet) */
   ratedStars?: number | null;
+  /** Space partner has the admin's verified badge */
+  ownerVerified?: boolean;
 }
 
 /** The big code the driver reads out to the owner. */
@@ -41,9 +43,8 @@ const BigCode = ({ code }: { code: string | null }) => (
   </div>
 );
 
-export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, ratedStars }: Props) => {
+export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, ratedStars, ownerVerified }: Props) => {
   const space = b.parking_spaces;
-  const now = useNow(b.status === "active");
   const free = isFreeBooking(b);
   const directions = space
     ? `https://www.google.com/maps/dir/?api=1&destination=${space.latitude},${space.longitude}`
@@ -52,9 +53,12 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
   const header = (
     <div className="min-w-0">
       {space ? (
-        <Link to={`/parking/${space.id}`} className="font-semibold hover:text-primary line-clamp-1">
-          {space.name}
-        </Link>
+        <span className="flex items-center gap-1.5 min-w-0">
+          <Link to={`/parking/${space.id}`} className="font-semibold hover:text-primary line-clamp-1">
+            {space.name}
+          </Link>
+          <VerifiedTick show={ownerVerified} />
+        </span>
       ) : (
         <p className="font-semibold text-muted-foreground">Listing no longer available</p>
       )}
@@ -134,17 +138,16 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
     );
   }
 
-  // 3. Parked: running timer + leaving code
+  // 3. Parked: in time + leaving code (no running timer)
   if (b.status === "active" && b.checked_in_at) {
     return (
       <Card className="border-blue-500/40">
         <CardContent className="p-5 space-y-5">
           {header}
-          <div className="text-center space-y-1">
-            <p className="text-sm text-muted-foreground">Parked for</p>
-            <p className="text-4xl font-bold tabular-nums" aria-live="off">{formatElapsed(b.checked_in_at, now)}</p>
-            <p className="text-sm text-muted-foreground">
-              {free ? "Free parking" : `So far: ${formatRupees(chargeSoFar(b, now))}`}
+          <div className="space-y-2">
+            <InOutTimes inAt={b.checked_in_at} outAt={null} />
+            <p className="text-center text-sm text-muted-foreground">
+              {free ? "Free parking" : `${formatRupees(Number(b.hourly_total ?? 0))}/hr. You'll see the total when you leave.`}
             </p>
           </div>
           <div className="text-center space-y-3 border-t pt-5">
@@ -174,6 +177,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             <p className="text-xl font-bold">Free parking — you're done</p>
             {parkedFor && <p className="text-sm text-muted-foreground">Parked {parkedFor}</p>}
           </div>
+          <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />
           <div className="border-t pt-4">
             <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
           </div>
@@ -194,6 +198,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             </p>
             <p className="text-xs text-muted-foreground/80">Pay in the app: coming soon</p>
           </div>
+          <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />
         </CardContent>
       </Card>
     );
@@ -207,6 +212,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
           <CheckCircle2 className="h-10 w-10 mx-auto text-emerald-600" />
           <p className="text-xl font-bold">Paid {formatRupees(b.total_amount)} — you're done</p>
         </div>
+        <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />
         <div className="border-t pt-4">
           <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
         </div>

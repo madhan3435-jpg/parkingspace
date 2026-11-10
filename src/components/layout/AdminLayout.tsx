@@ -1,3 +1,4 @@
+import { realEmail } from "@/lib/phoneLogin";
 import { ReactNode, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -127,7 +128,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
                 {displayName}
               </p>
               <p className="text-xs text-sidebar-foreground/60 truncate">
-                {roleLabel} · {user?.email}
+                {roleLabel}{realEmail(user?.email) ? ` · ${realEmail(user?.email)}` : ""}
               </p>
             </div>
             <Button

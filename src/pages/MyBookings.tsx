@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { rpc, tidyExpiredBookings } from "@/lib/rpc";
 import { Calendar, Clock, MapPin, Loader2, Search, IndianRupee, Car } from "lucide-react";
 import { DriverBookingStep, DriverBooking } from "@/components/booking/DriverBookingStep";
+import { useVerifiedIds } from "@/lib/verified";
 import { billedLabel, needsAction } from "@/lib/booking";
 import { RateBooking } from "@/components/rating/RateBooking";
 
@@ -42,6 +43,7 @@ const MyBookings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const verifiedOwners = useVerifiedIds(bookings.map((b) => b.parking_spaces?.owner_id));
   const [phones, setPhones] = useState<Record<string, string | null>>({});
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [rated, setRated] = useState<Record<string, number>>({});
@@ -57,7 +59,7 @@ const MyBookings = () => {
     await tidyExpiredBookings();
     const { data, error } = await supabase
       .from("bookings")
-      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, parking_spaces (id, name, address, latitude, longitude)")
+      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, parking_spaces (id, owner_id, name, address, latitude, longitude)")
       .eq("user_id", user.id)
       .order("start_time", { ascending: false })
       .limit(100);
@@ -146,6 +148,7 @@ const MyBookings = () => {
             ownerPhone={phones[b.parking_space_id] ?? null}
             onCancel={setCancelId}
             ratedStars={rated[b.id] ?? null}
+            ownerVerified={!!b.parking_spaces?.owner_id && verifiedOwners.has(b.parking_spaces.owner_id)}
           />
         ))}
       </div>

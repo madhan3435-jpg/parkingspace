@@ -12,6 +12,8 @@ import { BrandMark } from "@/components/Brand";
 import { PushManager } from "@/components/push/PushManager";
 
 // Eagerly loaded (critical path)
+import Home from "./pages/Home";
+import Landing from "./pages/Landing";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 
@@ -64,7 +66,9 @@ const App = () => (
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 {/* Public Routes */}
-                <Route path="/" element={<Index />} />
+                <Route path="/" element={<Home />} />
+                <Route path="/welcome" element={<Landing />} />
+                <Route path="/home" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/login" element={<Auth />} />
                 <Route path="/signup" element={<Auth />} />

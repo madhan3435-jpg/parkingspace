@@ -6,9 +6,9 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { toast } from "@/hooks/use-toast";
 import { rpc } from "@/lib/rpc";
 import { Loader2, Phone, User, CheckCircle2 } from "lucide-react";
-import {
-  BookingTimes, billedLabel, chargeSoFar, formatDuration, formatElapsed, formatRupees, isFreeBooking, useNow,
-} from "@/lib/booking";
+import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking } from "@/lib/booking";
+import { InOutTimes } from "./InOutTimes";
+import { VerifiedTick } from "@/components/VerifiedTick";
 
 export interface OwnerBooking extends BookingTimes {
   id: string;
@@ -17,6 +17,7 @@ export interface OwnerBooking extends BookingTimes {
   parking_spaces: { name: string; address: string } | null;
   profiles: { full_name: string | null; phone: string | null } | null;
   partner_rating?: { average: number; total: number } | null;
+  partner_verified?: boolean;
 }
 
 interface Props {
@@ -66,7 +67,6 @@ const CodeEntry = ({
 
 export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
   const [busy, setBusy] = useState(false);
-  const now = useNow(b.status === "active");
   const free = isFreeBooking(b);
   const driverName = b.profiles?.full_name || "Car Partner";
   const phone = b.profiles?.phone;
@@ -108,6 +108,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
         <p className="font-semibold flex items-center gap-1.5">
           <User className="h-4 w-4 text-muted-foreground shrink-0" />
           <span className="truncate">{driverName}</span>
+          <VerifiedTick show={b.partner_verified} />
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
           {b.partner_rating ? `★ ${b.partner_rating.average} from ${b.partner_rating.total} rating${b.partner_rating.total > 1 ? "s" : ""}` : "New car partner"}
@@ -145,11 +146,10 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
       <Card className="border-blue-500/40">
         <CardContent className="p-5 space-y-5">
           {header}
-          <div className="text-center space-y-1">
-            <p className="text-sm text-muted-foreground">Parked for</p>
-            <p className="text-4xl font-bold tabular-nums">{formatElapsed(b.checked_in_at, now)}</p>
-            <p className="text-sm text-muted-foreground">
-              {free ? "Free parking" : `So far: ${formatRupees(chargeSoFar(b, now))}`}
+          <div className="space-y-2">
+            <InOutTimes inAt={b.checked_in_at} outAt={null} />
+            <p className="text-center text-sm text-muted-foreground">
+              {free ? "Free parking" : "The amount is worked out when you enter the leaving code."}
             </p>
           </div>
           <div className="border-t pt-5">
@@ -177,6 +177,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
               {b.checked_in_at && b.checked_out_at && `. Parked ${formatDuration(b.checked_in_at, b.checked_out_at)}, charged for ${billedLabel(b)}`}
             </p>
           </div>
+          <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />
           <Button size="lg" className="h-12 w-full rounded-xl" disabled={busy} onClick={markPaid}>
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
             Got the money

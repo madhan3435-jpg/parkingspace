@@ -1,3 +1,5 @@
+import { realEmail } from "@/lib/phoneLogin";
+import { VerifiedTick } from "@/components/VerifiedTick";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -136,13 +138,13 @@ const Profile = () => {
         full_name: data.full_name || "",
         phone: data.phone || "",
         // Always show the sign-in email from Supabase Auth (it can't be edited here)
-        email: user?.email || data.email || "",
+        email: realEmail(user?.email) || realEmail(data.email),
       });
     } else {
       // If no profile exists, use user email
       setFormData(prev => ({
         ...prev,
-        email: user?.email || "",
+        email: realEmail(user?.email),
       }));
     }
     
@@ -296,7 +298,10 @@ const Profile = () => {
             </AvatarFallback>
           </Avatar>
           <div>
-            <h1 className="text-2xl font-bold">My Profile</h1>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              My Profile
+              <VerifiedTick show={!!(profile as { is_verified?: boolean } | null)?.is_verified} label />
+            </h1>
             <p className="text-muted-foreground">
               Manage your personal information and verification
             </p>
@@ -362,11 +367,12 @@ const Profile = () => {
                         name="email"
                         type="email"
                         value={formData.email}
+                        placeholder="No email. You log in with your mobile number."
                         readOnly
                         disabled
                         className="pr-28 cursor-not-allowed"
                       />
-                      {user?.email_confirmed_at && (
+                      {user?.email_confirmed_at && formData.email && (
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
                           <BadgeCheck className="h-4 w-4" />
                           Verified
