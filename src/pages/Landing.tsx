@@ -1,45 +1,59 @@
 import { Link } from "react-router-dom";
-import { Banknote, Clock, Eye, KeyRound, Phone, Star, BadgeCheck } from "lucide-react";
+import { BadgeCheck, KeyRound, Phone, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { AerialLot } from "@/components/landing/AerialLot";
-import { Explainer } from "@/components/landing/Explainer";
+import { ApartmentScene } from "@/components/landing/ApartmentScene";
 import { EarningsCalculator } from "@/components/landing/EarningsCalculator";
 
-// Palette: midnight asphalt + sodium streetlight
+// Palette: night sky + streetlight amber.
+// White text = the parking side. Amber = the earning side. This runs through the whole page.
 const INK = "#0F1A2E";
+const NIGHT = "#0A1222";
 const AMBER = "#FFB547";
 const display = { fontFamily: "'Bricolage Grotesque', Inter, system-ui, sans-serif" };
 
+const parkSteps = [
+  { title: "Find a space near you", text: "Search your area, pick a space and send a request." },
+  { title: "Show your arrival code", text: "When the space partner accepts, you get a 4-digit code. Show it at the gate." },
+  { title: "Show your leaving code and pay", text: "You pay only for the time you parked, by cash or UPI." },
+];
+
+const earnSteps = [
+  { title: "List your space", text: "Add the location and your price per hour. You can offer a monthly pass too." },
+  { title: "Accept the requests you want", text: "You see the name, time, vehicle number and rating first." },
+  { title: "Enter the codes and collect", text: "The car partner shows a code on arrival and on leaving. You collect the money at your gate." },
+];
+
 const trust = [
-  { icon: KeyRound, title: "Two codes, every booking", text: "Parking starts only when the space partner enters the car partner's arrival code, and ends with the leaving code. Nobody can start it alone." },
-  { icon: BadgeCheck, title: "Verified badge", text: "People we have checked carry a blue tick next to their name, on listings and on requests." },
-  { icon: Star, title: "Ratings on both sides", text: "Car partners rate spaces. Space partners rate car partners. You see the rating before you accept or book." },
-  { icon: Phone, title: "Numbers shared after accepting", text: "Phone numbers appear only once a booking is accepted, never on a public listing." },
+  { icon: KeyRound, title: "Two codes, every booking", text: "Parking starts with the arrival code and ends with the leaving code. Nobody can start it alone." },
+  { icon: BadgeCheck, title: "Verified badge", text: "People we have checked carry a blue tick next to their name." },
+  { icon: Star, title: "Ratings on both sides", text: "Car partners rate spaces. Space partners rate car partners." },
+  { icon: Phone, title: "Numbers stay private", text: "Phone numbers are shared only after a booking is accepted." },
 ];
 
 const faqs = [
-  { q: "Do I need two accounts to park and to list a space?", a: "No. One account does both. You can book parking and list your own space from the same login. You just can't book your own space." },
-  { q: "Do I need an email to sign up?", a: "No. A name, a mobile number and a password are enough. You log in with your mobile number." },
-  { q: "How is the price worked out?", a: "Your in time is saved when the arrival code is entered, and your out time when the leaving code is entered. You pay for that time in 30-minute steps, rounded up, with a minimum of 30 minutes. At ₹30 an hour, 1 hour 10 minutes costs ₹45." },
-  { q: "Can I park monthly?", a: "Yes, where the space partner offers a monthly pass. You get 30 days for one vehicle at a fixed price. Show your arrival code on the first day, pay the month at the location, then come and go any time with no code." },
-  { q: "What kind of space can I list?", a: "Any safe spot where a car or bike can park: a house gate, a driveway, an empty plot, or a shop front after hours. You choose the price, or list it free." },
-  { q: "What if nobody answers, or the car partner doesn't come?", a: "A request nobody answers is cancelled 30 minutes after the booked start time. An accepted booking where the car partner never arrives is cancelled when the booked time ends. Nothing is charged." },
-  { q: "Can I pay online?", a: "Not yet. You pay at the location by cash or UPI. In-app payment is coming." },
+  { q: "Do I need two accounts to park and to list a space?", a: "No. One account does both. You just can't book your own space." },
+  { q: "Do I need an email to sign up?", a: "No. A name, a mobile number and a password are enough." },
+  { q: "How is the price worked out?", a: "You pay for the time between your arrival code and your leaving code, in 30-minute steps, rounded up. At ₹30 an hour, 1 hour 10 minutes costs ₹45." },
+  { q: "Can I park for a month?", a: "Yes, where the space partner offers a monthly pass. It covers 30 days for one vehicle at a fixed price. Show your code on the first day, pay for the month at the location, then come and go any time." },
+  { q: "What kind of space can I list?", a: "Any safe spot where a car or bike can park: an apartment slot, a house gate, a driveway, an empty plot or a shop front after hours." },
+  { q: "Can I pay online?", a: "Not yet. You pay at the location by cash or UPI. Paying in the app is coming." },
 ];
 
+const amberButton = "h-14 rounded-full text-base font-semibold hover:opacity-90";
+const ghostButton = "h-14 rounded-full border-white/30 bg-white/5 text-base font-semibold text-white hover:bg-white/10 hover:text-white";
+
 const LandingHeader = () => (
-  <header className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b border-white/10 backdrop-blur-md" style={{ background: "rgba(15,26,46,0.88)" }}>
-    <div className="container flex h-16 items-center justify-between gap-4">
+  <header className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b border-white/10 backdrop-blur-md" style={{ background: "rgba(10,18,34,0.86)" }}>
+    <div className="container flex h-16 items-center justify-between gap-3">
       <Brand size="sm" tone="onDark" />
-      <nav aria-label="Page sections" className="hidden items-center gap-7 text-sm font-medium text-white/70 md:flex">
-        <a href="#why" className="hover:text-white">Why we built it</a>
+      <nav aria-label="Page sections" className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
         <a href="#how" className="hover:text-white">How it works</a>
-        <a href="#earn" className="hover:text-white">Earn</a>
+        <a href="#earn" className="hover:text-white">What you can earn</a>
         <a href="#faq" className="hover:text-white">Questions</a>
       </nav>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 sm:gap-2">
         <Button asChild variant="ghost" size="sm" className="h-10 text-white hover:bg-white/10 hover:text-white">
           <Link to="/login">Log in</Link>
         </Button>
@@ -51,113 +65,101 @@ const LandingHeader = () => (
   </header>
 );
 
+const Steps = ({ steps, onDark = false }: { steps: { title: string; text: string }[]; onDark?: boolean }) => (
+  <ol className="mt-8 space-y-6">
+    {steps.map((s, i) => (
+      <li key={s.title} className="flex gap-4">
+        <span
+          aria-hidden
+          style={{ ...display, ...(onDark ? { background: AMBER, color: INK } : { background: INK, color: "#fff" }) }}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold"
+        >
+          {i + 1}
+        </span>
+        <div>
+          <p className={`text-lg font-semibold leading-snug ${onDark ? "text-white" : "text-foreground"}`}>{s.title}</p>
+          <p className={`mt-1 leading-relaxed ${onDark ? "text-white/65" : "text-muted-foreground"}`}>{s.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+);
+
 const Landing = () => (
   <div className="min-h-screen bg-background text-foreground">
     <LandingHeader />
 
     <main>
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden text-white" style={{ background: INK }}>
-        <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full opacity-30 blur-3xl" style={{ background: `radial-gradient(circle, ${AMBER}, transparent 65%)` }} />
-        <div className="container relative grid gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-28">
-          <div className="max-w-xl">
-            <h1 style={display} className="text-white text-[2.6rem] font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-[4.2rem] lg:text-[4.8rem]">
-              Your empty space is someone’s parking spot.
+      {/* ── Hero: the two things you can do, and the street scene ── */}
+      <section className="relative overflow-hidden text-white" style={{ background: `linear-gradient(180deg, ${NIGHT} 0%, ${INK} 62%, #16233F 100%)` }}>
+        <div className="container relative z-10 pt-8 sm:pt-14 lg:pb-[max(9.5rem,12vw)] lg:pt-10">
+          <div className="max-w-[34rem] xl:max-w-[40rem]">
+            <h1 style={display} className="text-[2.4rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-[3.3rem] xl:text-[3.65rem]">
+              <span className="block text-white">Get quick parking.</span>
+              <span className="mt-1 block" style={{ color: AMBER }}>Or earn money with your empty parking space.</span>
             </h1>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/70">
-              TheParkingSpace connects people who have parking they aren’t using with drivers who need a place to stop, by the hour or by the month.
+            <p className="mt-4 max-w-md text-base leading-relaxed text-white/70 sm:mt-5 sm:text-lg">
+              Park near you by the hour or by the month. Or list your own space and collect money every time someone parks.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="h-14 rounded-full px-8 text-base font-semibold hover:opacity-90" style={{ background: AMBER, color: INK }}>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:flex">
+              <Button asChild size="lg" className={`px-3 sm:px-8 ${amberButton}`} style={{ background: AMBER, color: INK }}>
                 <Link to="/search">Find parking</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-14 rounded-full border-white/30 bg-white/5 px-8 text-base font-semibold text-white hover:bg-white/10 hover:text-white">
-                <a href="#earn">Earn from your space</a>
+              <Button asChild size="lg" variant="outline" className={`px-3 sm:px-8 ${ghostButton}`}>
+                <Link to="/signup">List my space</Link>
               </Button>
             </div>
-            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-6 text-sm text-white/60">
-              <span>Free to join</span>
-              <span>Pay at the location</span>
-              <span>Starting in Hyderabad</span>
+            <p className="mt-5 hidden text-sm text-white/55 sm:block">Free to join. Pay at the location. Starting in Hyderabad.</p>
+          </div>
+        </div>
+        <ApartmentScene className="relative mt-6 block h-[260px] w-full sm:h-[380px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[470px] xl:h-[max(520px,32.5vw)]" />
+      </section>
+
+      {/* ── How it works: one panel for each side ── */}
+      <section id="how" className="scroll-mt-20 py-16 sm:py-24">
+        <div className="container">
+          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Three steps, either way</h2>
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            <div className="flex flex-col rounded-[2rem] border border-border bg-card p-7 sm:p-10">
+              <h3 style={display} className="text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Need parking?</h3>
+              <Steps steps={parkSteps} />
+              <Button asChild size="lg" className="mt-10 h-14 w-full rounded-full px-8 text-base font-semibold text-white hover:opacity-90 sm:w-fit" style={{ background: INK }}>
+                <Link to="/search">Find parking</Link>
+              </Button>
+            </div>
+            <div className="flex flex-col rounded-[2rem] p-7 text-white sm:p-10" style={{ background: INK }}>
+              <h3 style={{ ...display, color: AMBER }} className="text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Have an empty space?</h3>
+              <Steps steps={earnSteps} onDark />
+              <Button asChild size="lg" className={`mt-10 w-full px-8 sm:w-fit ${amberButton}`} style={{ background: AMBER, color: INK }}>
+                <Link to="/signup">List my space</Link>
+              </Button>
             </div>
           </div>
-          <div className="relative">
-            <AerialLot className="w-full drop-shadow-[0_40px_60px_rgba(0,0,0,0.5)]" />
-          </div>
         </div>
       </section>
 
-      {/* ── Why ── */}
-      <section id="why" className="scroll-mt-20 py-20 sm:py-28">
-        <div className="container grid gap-14 lg:grid-cols-[1fr_1fr] lg:items-start">
-          <h2 style={display} className="text-4xl font-bold leading-[1.05] tracking-[-0.02em] sm:text-5xl">
-            The street is full. The gate next to it is empty.
-          </h2>
-          <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
-            <p>
-              In a busy area, finding a place to stop can take longer than the errand itself. People circle the block, park on the road, and come back to a challan or a scratched door.
-            </p>
-            <p>
-              Meanwhile there is space nobody is using: a house gate while the family is at work, an empty plot, a shop front after closing.
-            </p>
-            <p className="text-foreground font-medium">
-              We built TheParkingSpace to put those two together, with simple codes so both sides know the other is real.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── How it works ── */}
-      <section id="how" className="scroll-mt-20 bg-muted/50 py-20 sm:py-28">
-        <div className="container space-y-12">
-          <div className="max-w-2xl">
-            <h2 style={display} className="text-4xl font-bold tracking-[-0.02em] sm:text-5xl">See how it works</h2>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              Pick a side and watch it play, or tap any step.
-            </p>
-          </div>
-          <Explainer />
-        </div>
-      </section>
-
-      {/* ── Earn ── */}
-      <section id="earn" className="scroll-mt-20 py-20 sm:py-28">
+      {/* ── What you can earn ── */}
+      <section id="earn" className="scroll-mt-20 bg-muted/60 py-16 sm:py-24">
         <div className="container">
-          <div className="mb-12 max-w-2xl">
-            <h2 style={display} className="text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Earn from the space you already have</h2>
+          <div className="mb-10 max-w-2xl">
+            <h2 style={display} className="text-4xl font-bold tracking-[-0.02em] sm:text-5xl">What could your space earn?</h2>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              You set the price per hour, and you can also offer a monthly pass at a fixed price. When someone parks, you collect the money at your gate. Move the sliders to try your own numbers.
+              You set the price. Move the sliders to try your own numbers.
             </p>
           </div>
           <EarningsCalculator />
-          <div className="mt-12 grid gap-8 sm:grid-cols-3">
-            {[
-              { icon: Clock, title: "Your hours", text: "Accept only the requests that suit you. Decline the rest." },
-              { icon: Eye, title: "You see who’s coming", text: "Name, time, rating and verified tick come with every request." },
-              { icon: Banknote, title: "Paid on the spot", text: "Cash or UPI in your hand before the car leaves." },
-            ].map((f) => (
-              <div key={f.title}>
-                <f.icon className="h-6 w-6" style={{ color: "#C98200" }} aria-hidden />
-                <p className="mt-3 text-lg font-semibold">{f.title}</p>
-                <p className="mt-1 leading-relaxed text-muted-foreground">{f.text}</p>
-              </div>
-            ))}
-          </div>
-          <Button asChild size="lg" className="mt-12 h-14 rounded-full px-8 text-base font-semibold text-white hover:opacity-90" style={{ background: INK }}>
-            <Link to="/signup">Sign up and list your space</Link>
-          </Button>
         </div>
       </section>
 
-      {/* ── Trust ── */}
-      <section className="py-20 text-white sm:py-28" style={{ background: INK }}>
+      {/* ── Safety ── */}
+      <section className="py-16 text-white sm:py-24" style={{ background: INK }}>
         <div className="container">
-          <h2 style={display} className="max-w-2xl text-white text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Built so both sides can trust it</h2>
-          <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-white/10 sm:grid-cols-2">
+          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] text-white sm:text-5xl">Safe for both sides</h2>
+          <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {trust.map((t) => (
-              <div key={t.title} className="p-7 sm:p-9" style={{ background: INK }}>
+              <div key={t.title}>
                 <t.icon className="h-7 w-7" style={{ color: AMBER }} aria-hidden />
-                <p className="mt-5 text-xl font-semibold">{t.title}</p>
+                <p className="mt-4 text-lg font-semibold">{t.title}</p>
                 <p className="mt-2 leading-relaxed text-white/65">{t.text}</p>
               </div>
             ))}
@@ -165,9 +167,9 @@ const Landing = () => (
         </div>
       </section>
 
-      {/* ── FAQ ── */}
-      <section id="faq" className="scroll-mt-20 py-20 sm:py-28">
-        <div className="container grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+      {/* ── Questions ── */}
+      <section id="faq" className="scroll-mt-20 py-16 sm:py-24">
+        <div className="container grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
           <h2 style={display} className="text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Questions people ask</h2>
           <Accordion type="single" collapsible className="w-full">
             {faqs.map((f, n) => (
@@ -181,19 +183,18 @@ const Landing = () => (
       </section>
 
       {/* ── Final call ── */}
-      <section className="container pb-20 sm:pb-28">
-        <div className="relative overflow-hidden rounded-[2rem] p-10 text-white sm:p-14" style={{ background: INK }}>
-          <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full opacity-40 blur-3xl" style={{ background: AMBER }} />
-          <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-lg">
-              <h2 style={display} className="text-white text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Park or earn with one account</h2>
+      <section className="container pb-16 sm:pb-24">
+        <div className="rounded-[2rem] p-8 text-white sm:p-14" style={{ background: INK }}>
+          <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl">
+              <h2 style={display} className="text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">One account to park and to earn</h2>
               <p className="mt-3 text-white/70">Sign up free with just your mobile number.</p>
             </div>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Button asChild size="lg" className="h-14 rounded-full px-9 text-base font-semibold hover:opacity-90" style={{ background: AMBER, color: INK }}>
+              <Button asChild size="lg" className={`px-9 ${amberButton}`} style={{ background: AMBER, color: INK }}>
                 <Link to="/signup">Sign up</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-14 rounded-full border-white/30 bg-transparent px-9 text-base font-semibold text-white hover:bg-white/10 hover:text-white">
+              <Button asChild size="lg" variant="outline" className={`px-9 ${ghostButton}`}>
                 <Link to="/login">Log in</Link>
               </Button>
             </div>

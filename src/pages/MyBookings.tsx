@@ -19,6 +19,8 @@ import { DriverBookingStep, DriverBooking } from "@/components/booking/DriverBoo
 import { useVerifiedIds } from "@/lib/verified";
 import { billedLabel, needsAction } from "@/lib/booking";
 import { RateBooking } from "@/components/rating/RateBooking";
+import { ViewPassButton } from "@/components/booking/BookingPass";
+import { ExtensionMap, extensionUnpaid, fetchExtensions } from "@/lib/extensions";
 
 type Status = "pending" | "confirmed" | "active" | "completed" | "cancelled";
 
@@ -37,7 +39,6 @@ const STATUS_STYLE: Record<Status, { label: string; className: string }> = {
   cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive border-destructive/30" },
 };
 
-const isCurrent = (b: Booking) => needsAction(b);
 
 const MyBookings = () => {
   const { user } = useAuth();
@@ -47,6 +48,9 @@ const MyBookings = () => {
   const [phones, setPhones] = useState<Record<string, string | null>>({});
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [rated, setRated] = useState<Record<string, number>>({});
+  const [extensions, setExtensions] = useState<ExtensionMap>({});
+  // A pass with an extension still to pay stays under "Now"
+  const isCurrent = (b: Booking) => needsAction(b) || extensionUnpaid(extensions[b.id]);
   const firstLoad = useRef(true);
   const [loading, setLoading] = useState(true);
   const [cancelId, setCancelId] = useState<string | null>(null);
@@ -59,7 +63,7 @@ const MyBookings = () => {
     await tidyExpiredBookings();
     const { data, error } = await supabase
       .from("bookings")
-      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, booking_type, vehicle_type, vehicle_number, for_self, driver_name, parking_spaces (id, owner_id, name, address, latitude, longitude)")
+      .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, booking_type, vehicle_type, vehicle_number, for_self, driver_name, listed_amount, parking_spaces (id, owner_id, name, address, latitude, longitude)")
       .eq("user_id", user.id)
       .order("start_time", { ascending: false })
       .limit(100);
@@ -69,6 +73,7 @@ const MyBookings = () => {
     } else {
       const list = (data ?? []) as unknown as Booking[];
       setBookings(list);
+      setExtensions(await fetchExtensions());
       // Owner phone is only shared once the owner has confirmed
       const confirmedSpaces = [...new Set(list.filter((b) => b.status === "confirmed" || b.status === "active").map((b) => b.parking_space_id))];
       const entries = await Promise.all(
@@ -148,6 +153,8 @@ const MyBookings = () => {
             ownerPhone={phones[b.parking_space_id] ?? null}
             onCancel={setCancelId}
             ratedStars={rated[b.id] ?? null}
+            extension={extensions[b.id] ?? null}
+            onChanged={load}
             ownerVerified={!!b.parking_spaces?.owner_id && verifiedOwners.has(b.parking_spaces.owner_id)}
           />
         ))}
@@ -209,6 +216,10 @@ const MyBookings = () => {
                     {b.is_free ? "Free" : <><IndianRupee className="h-4 w-4" />{Number(b.total_amount)}</>}
                   </div>
                 </div>
+
+                {b.status !== "cancelled" && (
+                  <ViewPassButton bookingId={b.id} className="h-10 w-full" />
+                )}
 
                 {b.status === "completed" && (b.paid_at || b.is_free) && (
                   <div className="border-t pt-3">

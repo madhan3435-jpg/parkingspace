@@ -3,6 +3,7 @@ import { addDays, format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/hooks/use-toast";
 import { rpc } from "@/lib/rpc";
@@ -35,13 +36,24 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
 
   const startDate = new Date(`${start}T00:00:00`);
   const endDate = addDays(startDate, 29);
-  const fee = Math.round(monthlyPrice * settings.commissionPercent) / 100;
-  const total = monthlyPrice + fee;
+  // Optional: offer a lower price. The space partner accepts or declines it.
+  const [offering, setOffering] = useState(false);
+  const [offer, setOffer] = useState("");
+  const offerValue = Math.round(Number(offer));
+  const hasOffer = offering && offer.trim() !== "";
+  const offerOk = offerValue >= 1 && offerValue < monthlyPrice;
+  const price = hasOffer && offerOk ? offerValue : monthlyPrice;
+  const fee = Math.round(price * settings.commissionPercent) / 100;
+  const total = price + fee;
 
   const submit = async () => {
     const problem = checkVehicleDetails(vehicle);
     if (problem) {
       toast({ title: "Check the vehicle details", description: problem, variant: "destructive" });
+      return;
+    }
+    if (hasOffer && !offerOk) {
+      toast({ title: "Check your offer", description: `Enter a price below ${formatRupees(monthlyPrice)}, or remove the offer.`, variant: "destructive" });
       return;
     }
     setBusy(true);
@@ -50,13 +62,19 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
       _start_date: start,
       _vehicle_type: vehicleType,
       ...vehicleRpcArgs(vehicle),
+      _offer_price: hasOffer ? offerValue : null,
     });
     setBusy(false);
     if (error) {
       toast({ title: "Couldn't send the request", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Monthly pass request sent", description: "The space partner will accept it, then your arrival code appears in My Bookings." });
+    toast({
+      title: hasOffer ? "Your offer was sent" : "Monthly pass request sent",
+      description: hasOffer
+        ? "If the space partner accepts it, your arrival code appears in My Bookings."
+        : "The space partner will accept it, then your arrival code appears in My Bookings.",
+    });
     onBookingComplete?.();
   };
 
@@ -112,7 +130,49 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
           <p className="mt-1 text-sm font-medium">
             {format(startDate, "d MMM")} – {format(endDate, "d MMM")}
           </p>
+          {hasOffer && offerOk && (
+            <p className="mt-1 text-xs text-muted-foreground">Your offer. The listed price is {formatRupees(monthlyPrice)}.</p>
+          )}
         </div>
+
+        {!offering ? (
+          <button
+            type="button"
+            onClick={() => setOffering(true)}
+            className="mx-auto block text-sm font-medium text-primary underline underline-offset-4"
+          >
+            Offer a different price
+          </button>
+        ) : (
+          <div className="space-y-2 rounded-2xl border p-4">
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="monthly-offer">Your offer for 30 days (₹)</Label>
+              <Input
+                id="monthly-offer"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={monthlyPrice - 1}
+                placeholder={String(Math.round(monthlyPrice * 0.9))}
+                value={offer}
+                onChange={(e) => setOffer(e.target.value)}
+                className="h-11 max-w-[130px] text-base"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {hasOffer && !offerOk
+                ? `Enter a price below ${formatRupees(monthlyPrice)}.`
+                : "The space partner can accept or decline your offer."}
+            </p>
+            <button
+              type="button"
+              onClick={() => { setOffering(false); setOffer(""); }}
+              className="text-xs text-muted-foreground underline underline-offset-4"
+            >
+              Remove offer, pay {formatRupees(monthlyPrice)}
+            </button>
+          </div>
+        )}
 
         <ul className="space-y-1.5 text-sm text-muted-foreground">
           <li>Your 30 days start when you show your arrival code on the first day.</li>
@@ -129,7 +189,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
 
         <Button size="lg" className="h-12 w-full rounded-xl" disabled={!agreed || busy || freeOfType < 1} onClick={submit}>
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {freeOfType < 1 ? `No free ${vehicleType} slot right now` : "Request monthly pass"}
+          {freeOfType < 1 ? `No free ${vehicleType} slot right now` : hasOffer && offerOk ? `Send offer of ${formatRupees(total)}` : "Request monthly pass"}
         </Button>
       </CardContent>
     </Card>

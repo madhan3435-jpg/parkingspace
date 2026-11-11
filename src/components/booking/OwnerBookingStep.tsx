@@ -10,6 +10,9 @@ import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking,
 import { InOutTimes } from "./InOutTimes";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { formatVehicleNumber } from "./VehicleDetails";
+import { ViewPassButton } from "./BookingPass";
+import { OwnerExtension } from "./ExtensionPanel";
+import { Extension, extensionUnpaid } from "@/lib/extensions";
 
 export interface OwnerBooking extends BookingTimes {
   id: string;
@@ -29,6 +32,8 @@ export interface OwnerBooking extends BookingTimes {
 interface Props {
   booking: OwnerBooking;
   onChanged: () => void;
+  /** Latest "more time" request for this booking */
+  extension?: Extension | null;
 }
 
 type CodeResult = { ok: boolean; message?: string; total_amount?: number; is_free?: boolean };
@@ -71,7 +76,7 @@ const CodeEntry = ({
   );
 };
 
-export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
+export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) => {
   const [busy, setBusy] = useState(false);
   const free = isFreeBooking(b);
   const monthly = isMonthly(b);
@@ -131,7 +136,9 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
         )}
         <p className="text-xs text-muted-foreground line-clamp-1">{b.parking_spaces?.name}</p>
         <p className="text-xs text-muted-foreground">
-          {monthly ? `Monthly pass · ${formatRupees(b.total_amount)} · starts ${format(new Date(b.start_time), "d MMM")}` : format(new Date(b.start_time), "d MMM, h:mm a")}
+          {monthly
+            ? `Monthly pass · ${formatRupees(b.total_amount)} · starts ${format(new Date(b.start_time), "d MMM")}`
+            : `${format(new Date(b.start_time), "d MMM, h:mm a")} – ${format(new Date(b.end_time), "h:mm a")}`}
         </p>
       </div>
       {phone && b.status !== "completed" && (
@@ -142,11 +149,15 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
     </div>
   );
 
+  const extensionPanel = <OwnerExtension booking={b} extension={extension} onChanged={onChanged} />;
+  const passButton = <ViewPassButton bookingId={b.id} className="h-11 w-full" />;
+
   if (b.status === "confirmed") {
     return (
       <Card className="border-primary/40">
         <CardContent className="p-5 space-y-5">
           {header}
+          {extensionPanel}
           <CodeEntry
             label={monthly ? "Enter code to start the monthly pass" : "Enter code to start"}
             button={monthly ? "Start monthly pass" : "Start parking"}
@@ -154,6 +165,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
             onSubmit={(code) => enterCode("owner_check_in", code)}
           />
           <p className="text-xs text-center text-muted-foreground">Ask the car partner for the 4-digit code in their app.</p>
+          {passButton}
         </CardContent>
       </Card>
     );
@@ -164,6 +176,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
       <Card className={b.paid_at ? "border-emerald-500/40" : "border-amber-500/50"}>
         <CardContent className="p-5 space-y-5">
           {header}
+          {extensionPanel}
           {!b.paid_at ? (
             <>
               <div className="text-center space-y-1">
@@ -181,6 +194,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
               <p className="text-sm text-muted-foreground">They can come and go any time. No code needed.</p>
             </div>
           )}
+          {passButton}
         </CardContent>
       </Card>
     );
@@ -191,6 +205,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
       <Card className="border-blue-500/40">
         <CardContent className="p-5 space-y-5">
           {header}
+          {extensionPanel}
           <div className="space-y-2">
             <InOutTimes inAt={b.checked_in_at} outAt={null} />
             <p className="text-center text-sm text-muted-foreground">
@@ -205,6 +220,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
               onSubmit={(code) => enterCode("owner_check_out", code)}
             />
           </div>
+          {passButton}
         </CardContent>
       </Card>
     );
@@ -215,6 +231,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
       <Card className="border-amber-500/50">
         <CardContent className="p-5 space-y-5">
           {header}
+          {extensionPanel}
           <div className="text-center space-y-1">
             <p className="text-3xl font-bold">Collect {formatRupees(b.total_amount)}</p>
             <p className="text-sm text-muted-foreground">
@@ -227,6 +244,20 @@ export const OwnerBookingStep = ({ booking: b, onChanged }: Props) => {
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
             Got the money
           </Button>
+          {passButton}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // A monthly pass that has ended, with an extension still to collect
+  if (extensionUnpaid(extension)) {
+    return (
+      <Card className="border-amber-500/50">
+        <CardContent className="p-5 space-y-5">
+          {header}
+          {extensionPanel}
+          {passButton}
         </CardContent>
       </Card>
     );

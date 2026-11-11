@@ -8,6 +8,9 @@ import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking,
 import { InOutTimes } from "./InOutTimes";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { formatVehicleNumber } from "./VehicleDetails";
+import { ViewPassButton } from "./BookingPass";
+import { DriverExtension } from "./ExtensionPanel";
+import { Extension } from "@/lib/extensions";
 
 export interface DriverBooking extends BookingTimes {
   id: string;
@@ -18,6 +21,8 @@ export interface DriverBooking extends BookingTimes {
   start_time: string;
   end_time: string;
   vehicle_count: number | null;
+  /** The listing price, when the car partner offered a different one */
+  listed_amount?: number | null;
   parking_spaces: { id: string; owner_id?: string; name: string; address: string; latitude: number; longitude: number } | null;
 }
 
@@ -30,6 +35,10 @@ interface Props {
   ratedStars?: number | null;
   /** Space partner has the admin's verified badge */
   ownerVerified?: boolean;
+  /** Latest "more time" request for this booking */
+  extension?: Extension | null;
+  /** Reload after a request is sent */
+  onChanged?: () => void;
 }
 
 /** The big code the driver reads out to the owner. */
@@ -48,13 +57,26 @@ const BigCode = ({ code }: { code: string | null }) => (
   </div>
 );
 
-export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, ratedStars, ownerVerified }: Props) => {
+export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, ratedStars, ownerVerified, extension, onChanged }: Props) => {
   const space = b.parking_spaces;
   const free = isFreeBooking(b);
   const monthly = isMonthly(b);
   const directions = space
     ? `https://www.google.com/maps/dir/?api=1&destination=${space.latitude},${space.longitude}`
     : null;
+  const offered = monthly && b.listed_amount != null && Number(b.listed_amount) !== Number(b.total_amount);
+  const passButton = <ViewPassButton bookingId={b.id} className="h-12 w-full" />;
+  const callAndPass = (
+    <div className={`grid gap-2 ${ownerPhone ? "grid-cols-2" : ""}`}>
+      {ownerPhone && (
+        <Button asChild size="lg" variant="outline" className="h-12 rounded-xl">
+          <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call</a>
+        </Button>
+      )}
+      {passButton}
+    </div>
+  );
+  const extensionPanel = <DriverExtension booking={b} extension={extension} onChanged={onChanged ?? (() => undefined)} />;
 
   const header = (
     <div className="min-w-0">
@@ -79,8 +101,12 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
           <CalendarRange className="h-3 w-3" /> Monthly pass · {formatRupees(b.total_amount)}
         </p>
       )}
+      {offered && b.status === "pending" && (
+        <p className="mt-1 text-xs text-muted-foreground">Your offer. The listed price is {formatRupees(Number(b.listed_amount))}.</p>
+      )}
       <p className="text-xs text-muted-foreground mt-1">
         {monthly ? "Starts " : ""}{format(new Date(b.start_time), monthly ? "d MMM" : "d MMM, h:mm a")}
+        {!monthly && b.status !== "completed" && ` – ${format(new Date(b.end_time), "h:mm a")}`}
         {(b.vehicle_count ?? 1) > 1 && `, ${b.vehicle_count} vehicles`}
       </p>
       {b.vehicle_number && (
@@ -111,7 +137,9 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
           <div className="text-center space-y-2 py-2">
             <Hourglass className="h-8 w-8 mx-auto text-amber-500" />
             <p className="text-lg font-semibold">Waiting for space partner to confirm</p>
-            <p className="text-sm text-muted-foreground">You'll get your arrival code here once they accept.</p>
+            <p className="text-sm text-muted-foreground">
+              {offered ? "They can accept or decline your offer. " : ""}You'll get your arrival code here once they accept.
+            </p>
           </div>
           {cancelLink}
         </CardContent>
@@ -155,6 +183,8 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
               </Button>
             )}
           </div>
+          {extensionPanel}
+          {passButton}
           {cancelLink}
         </CardContent>
       </Card>
@@ -189,11 +219,8 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
               <dd className="mt-0.5 text-lg font-bold">{shortDate(b.end_time)}</dd>
             </div>
           </dl>
-          {ownerPhone && (
-            <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-xl">
-              <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call space partner</a>
-            </Button>
-          )}
+          {extensionPanel}
+          {callAndPass}
         </CardContent>
       </Card>
     );
@@ -209,11 +236,13 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             <p className="text-xl font-bold">Monthly pass ended {shortDate(b.end_time)}</p>
             {!b.paid_at && <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">Payment of {formatRupees(b.total_amount)} is still due</p>}
           </div>
+          {extensionPanel}
           {space && (
             <Button asChild size="lg" className="h-12 w-full rounded-xl">
               <Link to={`/parking/${space.id}?plan=monthly`}>Book next month</Link>
             </Button>
           )}
+          {passButton}
           <div className="border-t pt-4">
             <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
           </div>
@@ -238,11 +267,8 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             <BigCode code={code} />
             <p className="text-base font-semibold">Show this code when you leave</p>
           </div>
-          {ownerPhone && (
-            <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-xl">
-              <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call space partner</a>
-            </Button>
-          )}
+          {extensionPanel}
+          {callAndPass}
         </CardContent>
       </Card>
     );
@@ -262,6 +288,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             {parkedFor && <p className="text-sm text-muted-foreground">Parked {parkedFor}</p>}
           </div>
           <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />
+          {passButton}
           <div className="border-t pt-4">
             <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
           </div>
@@ -283,6 +310,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             <p className="text-xs text-muted-foreground/80">Pay in the app: coming soon</p>
           </div>
           <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />
+          {passButton}
         </CardContent>
       </Card>
     );
@@ -297,6 +325,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
           <p className="text-xl font-bold">Paid {formatRupees(b.total_amount)} — you're done</p>
         </div>
         <InOutTimes inAt={b.checked_in_at} outAt={b.checked_out_at} />
+        {passButton}
         <div className="border-t pt-4">
           <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
         </div>

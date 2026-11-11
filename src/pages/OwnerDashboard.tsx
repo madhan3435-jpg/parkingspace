@@ -1,6 +1,10 @@
 import { formatVehicleNumber } from "@/components/booking/VehicleDetails";
 import { MonthlyPassSettings, MonthlySpace } from "@/components/owner/MonthlyPassSettings";
 import { VerifiedTick } from "@/components/VerifiedTick";
+import { SpaceClosure, closureText } from "@/components/owner/SpaceClosure";
+import { ViewPassButton } from "@/components/booking/BookingPass";
+import { ExtensionMap, extensionUnpaid, fetchExtensions } from "@/lib/extensions";
+import { formatRupees } from "@/lib/booking";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -53,6 +57,9 @@ interface ParkingSpace {
   status: string;
   available_slots: number;
   total_slots: number;
+  closed_from?: string | null;
+  closed_until?: string | null;
+  closed_for_vehicle?: string | null;
 }
 
 interface Booking {
@@ -70,6 +77,8 @@ interface Booking {
   hours: number;
   amount: number;
   total_amount: number;
+  /** The listing price, when the car partner offered a different one */
+  listed_amount?: number | null;
   status: "pending" | "confirmed" | "active" | "completed" | "cancelled";
   created_at: string;
   checked_in_at: string | null;
@@ -117,6 +126,10 @@ interface DashboardStats {
   totalEarnings: number;
 }
 
+/** The car partner offered a different monthly price */
+const isOffer = (b: Booking) =>
+  b.booking_type === "monthly" && b.listed_amount != null && Number(b.listed_amount) !== Number(b.amount);
+
 /** Accepted bookings that still need the owner: start, finish or collect money. */
 const isNow = (b: Booking) =>
   b.status === "confirmed" ||
@@ -144,6 +157,9 @@ const OwnerDashboard = () => {
   }>({ open: false, bookingId: '', action: 'confirm' });
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [tab, setTab] = useState("pending");
+  const [extensions, setExtensions] = useState<ExtensionMap>({});
+  // Also "Now": a monthly extension that is approved but not collected yet
+  const needsMe = (b: Booking) => isNow(b) || extensionUnpaid(extensions[b.id]);
   const tabChosen = useRef(false);
 
   useEffect(() => {
@@ -201,7 +217,7 @@ const OwnerDashboard = () => {
   const fetchSpaces = async () => {
     const { data: spacesData } = await supabase
       .from("parking_spaces")
-      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price")
+      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, closed_from, closed_until, closed_for_vehicle")
       .eq("owner_id", user?.id)
       .order("created_at", { ascending: false });
 
@@ -266,6 +282,7 @@ const OwnerDashboard = () => {
       }));
 
       setBookings(bookingsWithProfiles as Booking[]);
+      setExtensions(await fetchExtensions());
       updateStats(spacesData, bookingsWithProfiles as Booking[]);
 
       // Open on "Now" when a driver is on the way or parked and there are no new requests
@@ -343,6 +360,12 @@ const OwnerDashboard = () => {
     }
 
     setUpdatingBooking(null);
+  };
+
+  /** A monthly request where the car partner offered a price below the listing price */
+  const offerFor = (bookingId: string) => {
+    const b = bookings.find((x) => x.id === bookingId);
+    return b && isOffer(b) ? { offer: Number(b.total_amount), listed: Number(b.listed_amount) } : null;
   };
 
   const markNotificationRead = async (notificationId: string) => {
@@ -509,9 +532,9 @@ const OwnerDashboard = () => {
             <TabsTrigger value="now" className="text-xs sm:text-sm gap-1 sm:gap-2">
               <Timer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>Now</span>
-              {bookings.filter(isNow).length > 0 && (
+              {bookings.filter(needsMe).length > 0 && (
                 <Badge className="ml-1 h-5 px-1.5 text-[10px] bg-blue-600 text-white">
-                  {bookings.filter(isNow).length}
+                  {bookings.filter(needsMe).length}
                 </Badge>
               )}
             </TabsTrigger>
@@ -573,7 +596,7 @@ const OwnerDashboard = () => {
               <div className="text-center py-12">
                 <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
               </div>
-            ) : bookings.filter(isNow).length === 0 ? (
+            ) : bookings.filter(needsMe).length === 0 ? (
               <Card>
                 <CardContent className="text-center py-10">
                   <Car className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-50" />
@@ -586,10 +609,10 @@ const OwnerDashboard = () => {
             ) : (
               <div className="space-y-4">
                 {bookings
-                  .filter(isNow)
+                  .filter(needsMe)
                   .sort((a, b) => a.start_time.localeCompare(b.start_time))
                   .map((booking) => (
-                    <OwnerBookingStep key={booking.id} booking={booking} onChanged={fetchBookings} />
+                    <OwnerBookingStep key={booking.id} booking={booking} onChanged={fetchBookings} extension={extensions[booking.id] ?? null} />
                   ))}
               </div>
             )}
@@ -613,7 +636,7 @@ const OwnerDashboard = () => {
                     <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin mx-auto mb-3 sm:mb-4 text-primary" />
                     <p className="text-muted-foreground text-sm">Loading...</p>
                   </div>
-                ) : bookings.filter(b => b.status !== 'pending' && !isNow(b)).length === 0 ? (
+                ) : bookings.filter(b => b.status !== 'pending' && !needsMe(b)).length === 0 ? (
                   <div className="text-center py-8 sm:py-12">
                     <Calendar className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 text-muted-foreground opacity-50" />
                     <h3 className="font-semibold mb-1 sm:mb-2 text-sm sm:text-base">No History Yet</h3>
@@ -623,7 +646,7 @@ const OwnerDashboard = () => {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {bookings.filter(b => b.status !== 'pending' && !isNow(b)).map((booking) => (
+                    {bookings.filter(b => b.status !== 'pending' && !needsMe(b)).map((booking) => (
                       <BookingCard
                         key={booking.id}
                         booking={booking}
@@ -673,10 +696,8 @@ const OwnerDashboard = () => {
             ) : (
               <div className="space-y-2 sm:space-y-3">
                 {spaces.slice(0, 5).map((space) => (
-                  <div
-                    key={space.id}
-                    className="flex items-center justify-between gap-2 p-2.5 sm:p-4 border rounded-lg hover:bg-muted/50 transition-colors"
-                  >
+                  <div key={space.id} className="border rounded-lg p-2.5 sm:p-4">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
                       <div className="h-9 w-9 sm:h-12 sm:w-12 bg-muted rounded-lg flex items-center justify-center shrink-0">
                         <MapPin className="h-4 w-4 sm:h-6 sm:w-6 text-muted-foreground" />
@@ -696,6 +717,15 @@ const OwnerDashboard = () => {
                       {getStatusBadge(space.status)}
                     </div>
                   </div>
+                  {space.status === "approved" && (
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+                      <p className={`text-sm ${closureText(space) ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+                        {closureText(space) ?? "Open for bookings"}
+                      </p>
+                      <SpaceClosure space={space} onSaved={fetchSpaces} />
+                    </div>
+                  )}
+                  </div>
                 ))}
               </div>
             )}
@@ -710,10 +740,16 @@ const OwnerDashboard = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirmDialog.action === 'confirm' ? 'Accept this booking?' : 'Decline this booking?'}
+              {confirmDialog.action === 'confirm'
+                ? (offerFor(confirmDialog.bookingId)
+                    ? `Accept ${formatRupees(offerFor(confirmDialog.bookingId)!.offer)} for the month?`
+                    : 'Accept this booking?')
+                : 'Decline this booking?'}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {confirmDialog.action === 'confirm' 
+              {confirmDialog.action === 'confirm' && offerFor(confirmDialog.bookingId)
+                ? `Your price is ${formatRupees(offerFor(confirmDialog.bookingId)!.listed)}. If you accept, the pass costs ${formatRupees(offerFor(confirmDialog.bookingId)!.offer)}. The car partner gets a 4-digit code for the first day.`
+                : confirmDialog.action === 'confirm' 
                 ? 'The car partner gets a 4-digit code. When they arrive, enter it to start parking.'
                 : 'The car partner will be told you can\'t take this booking.'}
             </AlertDialogDescription>
@@ -878,8 +914,17 @@ const BookingDetailDialog = ({
                   <span>₹{booking.total_amount}</span>
                 </div>
               )}
+              {isOffer(booking) && booking.status === "pending" && (
+                <p className="text-xs text-muted-foreground">
+                  The car partner's offer. Your price is {formatRupees(Number(booking.listed_amount))}.
+                </p>
+              )}
             </div>
           </div>
+
+          {["confirmed", "active", "completed"].includes(booking.status) && (
+            <ViewPassButton bookingId={booking.id} className="h-11 w-full" />
+          )}
 
           {/* Booking meta */}
           <div className="text-[10px] text-muted-foreground text-right">
@@ -956,6 +1001,21 @@ const BookingCard = ({
           </a>
         )}
       </div>
+
+      {(booking.vehicle_number || (isOffer(booking) && booking.status === "pending")) && (
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          {booking.vehicle_number && (
+            <span className="rounded-md border-2 border-foreground/80 px-1.5 py-0.5 text-xs font-bold tracking-wider">
+              {booking.vehicle_type === "bike" ? "Bike" : "Car"} · {formatVehicleNumber(booking.vehicle_number)}
+            </span>
+          )}
+          {isOffer(booking) && booking.status === "pending" && (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+              Offers {formatRupees(Number(booking.amount))} · your price {formatRupees(Number(booking.listed_amount))}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Time Info */}
       <div className="text-xs text-muted-foreground mb-2 space-y-0.5">

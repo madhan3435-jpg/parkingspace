@@ -13,6 +13,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { BookingForm } from "@/components/BookingForm";
 import { MonthlyBookingForm } from "@/components/booking/MonthlyBookingForm";
 import { formatRupees } from "@/lib/booking";
+import { closureState } from "@/components/owner/SpaceClosure";
+import { format as formatDate } from "date-fns";
 import {
   ArrowLeft,
   MapPin,
@@ -69,6 +71,9 @@ interface ParkingSpace {
   car_available?: number | null;
   bike_available?: number | null;
   monthly_price?: number | null;
+  closed_from?: string | null;
+  closed_until?: string | null;
+  closed_for_vehicle?: string | null;
   operating_hours_start: string | null;
   operating_hours_end: string | null;
   cities: {
@@ -111,7 +116,7 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
     if (!error && data) setSpace(data as unknown as ParkingSpace);
@@ -371,8 +376,26 @@ const ParkingDetail = () => {
                 </Button>
               </CardContent>
             </Card>
+          ) : closureState(space) === "closed" && !space.closed_for_vehicle ? (
+            <Card className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
+              <CardContent className="p-5 text-center space-y-1">
+                <p className="text-lg font-semibold">This space is closed for now</p>
+                <p className="text-sm text-muted-foreground">
+                  {space.closed_until
+                    ? `It opens again on ${formatDate(new Date(space.closed_until), "d MMM")}.`
+                    : "The space partner will open it again later."}
+                </p>
+              </CardContent>
+            </Card>
           ) : (
             <div className="space-y-3">
+            {closureState(space) !== "open" && (
+              <p className="rounded-xl border border-amber-500/50 bg-amber-50 px-4 py-3 text-sm dark:bg-amber-950/20">
+                {closureState(space) === "closed"
+                  ? `This space is kept for one vehicle${space.closed_until ? ` until ${formatDate(new Date(space.closed_until), "d MMM")}` : ""}. Only that vehicle number can book it.`
+                  : `This space is closed from ${formatDate(new Date(space.closed_from!), "d MMM")}${space.closed_until ? ` and opens again on ${formatDate(new Date(space.closed_until), "d MMM")}` : ""}. You can't book it for those days.`}
+              </p>
+            )}
             {space.monthly_enabled && Number(space.monthly_price) > 0 && (
               <div role="tablist" aria-label="Booking type" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
                 {(["hourly", "monthly"] as const).map((p) => (
