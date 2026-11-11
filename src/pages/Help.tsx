@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     q: "How do I contact a space partner?",
-    a: "After the space partner accepts your booking, their number appears on the parking page and in My Bookings. Use the Call Space Partner button.",
+    a: "Log in and open the space. The space partner's name and number are shown there and in My Bookings. Tap Call.",
   },
   {
     q: "What if I face an issue during parking?",

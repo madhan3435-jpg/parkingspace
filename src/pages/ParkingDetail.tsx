@@ -14,6 +14,7 @@ import { BookingForm } from "@/components/BookingForm";
 import { MonthlyBookingForm } from "@/components/booking/MonthlyBookingForm";
 import { formatRupees } from "@/lib/booking";
 import { closureState } from "@/components/owner/SpaceClosure";
+import { useSpacePartners, formatPhone } from "@/lib/spacePartner";
 import { format as formatDate } from "date-fns";
 import {
   ArrowLeft,
@@ -96,6 +97,7 @@ const ParkingDetail = () => {
   const [space, setSpace] = useState<ParkingSpace | null>(null);
   const [ownerPhone, setOwnerPhone] = useState<string | null>(null);
   const ownerVerified = useVerifiedIds([space?.owner_id]).size > 0;
+  const partner = useSpacePartners([space?.id], !!user)[space?.id ?? ""];
   const [loading, setLoading] = useState(true);
   const [bookingComplete, setBookingComplete] = useState(false);
   const [searchParams] = useSearchParams();
@@ -157,9 +159,6 @@ const ParkingDetail = () => {
       alert("Link copied to clipboard!");
     }
   };
-
-  const maskPhone = (phone: string) =>
-    phone.slice(0, -4).replace(/./g, "•") + phone.slice(-4);
 
   if (loading) {
     return (
@@ -333,16 +332,20 @@ const ParkingDetail = () => {
         {user ? (
           <Card className="border-border/60">
             <CardContent className="p-4 space-y-3">
-              <h3 className="text-sm font-semibold">Contact Space Partner</h3>
-              {ownerPhone && (
-                <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
-                  <Phone className="h-4 w-4" />
-                  <span className="font-mono tracking-wider">{maskPhone(ownerPhone)}</span>
-                </div>
-              )}
-              {!ownerPhone && (
-                <p className="text-xs text-muted-foreground">The space partner's number appears here once they accept your booking.</p>
-              )}
+              <h3 className="text-sm font-semibold">Space partner</h3>
+              <div>
+                <p className="flex items-center gap-1.5 text-base font-semibold">
+                  {partner?.name || "Space partner"}
+                  <VerifiedTick show={ownerVerified} />
+                </p>
+                {ownerPhone ? (
+                  <a href={`tel:${ownerPhone}`} className="mt-0.5 flex items-center gap-2 text-sm tabular-nums text-muted-foreground hover:text-primary">
+                    <Phone className="h-4 w-4" />{formatPhone(ownerPhone)}
+                  </a>
+                ) : (
+                  <p className="mt-0.5 text-xs text-muted-foreground">No phone number on this listing.</p>
+                )}
+              </div>
               <div className={`grid gap-2.5 ${ownerPhone ? "grid-cols-2" : "grid-cols-1"}`}>
                 {ownerPhone && (
                   <Button onClick={handleCall} size="sm" className="h-10">
@@ -358,8 +361,8 @@ const ParkingDetail = () => {
         ) : (
           <LoginPromptCard
             icon={Phone}
-            title="Contact Space Partner"
-            description="Log in to book and contact the space partner"
+            title="Space partner"
+            description="Log in to see the space partner's name and number, and to book"
           />
         )}
 

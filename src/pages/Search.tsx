@@ -1,4 +1,5 @@
 import { useVerifiedIds } from "@/lib/verified";
+import { useSpacePartners } from "@/lib/spacePartner";
 import { useState, useEffect, useCallback } from "react";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import PullToRefreshIndicator from "@/components/PullToRefreshIndicator";
@@ -43,6 +44,7 @@ const Search = () => {
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const verifiedOwners = useVerifiedIds(parkingSpaces.map((p) => p.owner_id));
+  const partners = useSpacePartners(parkingSpaces.map((p) => p.id), !!user);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
@@ -300,7 +302,12 @@ const Search = () => {
                     {parkingSpaces.map(space => (
                       <ParkingSpaceCard
                         key={space.id}
-                        space={{ ...space, owner_verified: verifiedOwners.has(space.owner_id) }}
+                        space={{
+                          ...space,
+                          owner_verified: verifiedOwners.has(space.owner_id),
+                          owner_name: partners[space.id]?.name ?? null,
+                          owner_phone: partners[space.id]?.phone ?? null,
+                        }}
                         isLoggedIn={!!user}
                         isSelected={selectedSpaceId === space.id}
                         onMouseEnter={() => setSelectedSpaceId(space.id)}

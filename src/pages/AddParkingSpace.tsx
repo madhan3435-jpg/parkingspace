@@ -716,7 +716,7 @@ const AddParkingSpace = () => {
                     required={req.listing_phone}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Shared only with car partners whose booking you've confirmed.
+                    Shown with your name to car partners who are logged in, so they can call you before booking.
                   </p>
                 </div>
               </div>

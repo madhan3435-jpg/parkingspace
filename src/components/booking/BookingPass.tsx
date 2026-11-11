@@ -6,6 +6,7 @@ import { Loader2, MapPin, Navigation, Ticket } from "lucide-react";
 import { rpc } from "@/lib/rpc";
 import { formatMinutes, formatRupees } from "@/lib/booking";
 import { formatVehicleNumber } from "./VehicleDetails";
+import { formatPhone } from "@/lib/spacePartner";
 
 interface Pass {
   id: string;
@@ -30,6 +31,7 @@ interface Pass {
   longitude: number | null;
   car_partner_name: string | null;
   space_partner_name: string | null;
+  space_partner_phone?: string | null;
   extended: boolean;
 }
 
@@ -115,7 +117,14 @@ const PassBody = ({ pass: p }: { pass: Pass }) => {
               <span className="block text-xs font-normal text-muted-foreground">Parking: {p.driver_name}</span>
             )}
           </Field>
-          <Field label="Space partner">{p.space_partner_name || "Space partner"}</Field>
+          <Field label="Space partner">
+            {p.space_partner_name || "Space partner"}
+            {p.space_partner_phone && (
+              <a href={`tel:${p.space_partner_phone}`} className="block text-sm font-medium text-primary tabular-nums">
+                {formatPhone(p.space_partner_phone)}
+              </a>
+            )}
+          </Field>
         </dl>
       </div>
 

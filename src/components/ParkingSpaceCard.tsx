@@ -31,6 +31,7 @@ interface ParkingSpaceCardProps {
     parking_type?: string | null;
     owner_phone?: string | null;
     owner_verified?: boolean;
+    owner_name?: string | null;
     monthly_enabled?: boolean | null;
     monthly_price?: number | null;
     latitude?: number;
@@ -125,6 +126,9 @@ export const ParkingSpaceCard = memo(({
             <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />
             {space.address}
           </p>
+          {isLoggedIn && space.owner_name && (
+            <p className="text-xs truncate text-muted-foreground mt-0.5">Space partner: <span className="font-medium text-foreground">{space.owner_name}</span></p>
+          )}
 
           {/* Badges + Availability */}
           <div className="flex items-center justify-between mt-2.5">

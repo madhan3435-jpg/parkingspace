@@ -29,7 +29,7 @@ const trust = [
   { icon: KeyRound, title: "Two codes, every booking", text: "Parking starts with the arrival code and ends with the leaving code. Nobody can start it alone." },
   { icon: BadgeCheck, title: "Verified badge", text: "People we have checked carry a blue tick next to their name." },
   { icon: Star, title: "Ratings on both sides", text: "Car partners rate spaces. Space partners rate car partners." },
-  { icon: Phone, title: "Numbers stay private", text: "Phone numbers are shared only after a booking is accepted." },
+  { icon: Phone, title: "Know who you're dealing with", text: "Car partners see the space partner's name and number before booking. The car partner's number is shared only after accepting." },
 ];
 
 const faqs = [

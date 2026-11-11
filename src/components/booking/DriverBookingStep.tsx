@@ -8,6 +8,7 @@ import { BookingTimes, billedLabel, formatDuration, formatRupees, isFreeBooking,
 import { InOutTimes } from "./InOutTimes";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { formatVehicleNumber } from "./VehicleDetails";
+import { SpacePartnerLine } from "./SpacePartnerLine";
 import { ViewPassButton } from "./BookingPass";
 import { DriverExtension } from "./ExtensionPanel";
 import { Extension } from "@/lib/extensions";
@@ -30,6 +31,8 @@ interface Props {
   booking: DriverBooking;
   code: string | null;
   ownerPhone: string | null;
+  /** Space partner's name (shown before and after accepting) */
+  ownerName?: string | null;
   onCancel: (id: string) => void;
   /** Stars already given for this booking (null = not rated yet) */
   ratedStars?: number | null;
@@ -57,7 +60,7 @@ const BigCode = ({ code }: { code: string | null }) => (
   </div>
 );
 
-export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, ratedStars, ownerVerified, extension, onChanged }: Props) => {
+export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onCancel, ratedStars, ownerVerified, extension, onChanged }: Props) => {
   const space = b.parking_spaces;
   const free = isFreeBooking(b);
   const monthly = isMonthly(b);
@@ -66,16 +69,6 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
     : null;
   const offered = monthly && b.listed_amount != null && Number(b.listed_amount) !== Number(b.total_amount);
   const passButton = <ViewPassButton bookingId={b.id} className="h-12 w-full" />;
-  const callAndPass = (
-    <div className={`grid gap-2 ${ownerPhone ? "grid-cols-2" : ""}`}>
-      {ownerPhone && (
-        <Button asChild size="lg" variant="outline" className="h-12 rounded-xl">
-          <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call</a>
-        </Button>
-      )}
-      {passButton}
-    </div>
-  );
   const extensionPanel = <DriverExtension booking={b} extension={extension} onChanged={onChanged ?? (() => undefined)} />;
 
   const header = (
@@ -114,6 +107,11 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
           {b.vehicle_type === "bike" ? "Bike" : "Car"} {formatVehicleNumber(b.vehicle_number)}
           {b.for_self === false && b.driver_name ? ` · for ${b.driver_name}` : ""}
         </p>
+      )}
+      {space && b.status !== "cancelled" && (
+        <div className="mt-3">
+          <SpacePartnerLine name={ownerName} phone={ownerPhone} verified={ownerVerified} compact />
+        </div>
       )}
     </div>
   );
@@ -165,16 +163,8 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
                 : "Parking time starts when the space partner enters it."}
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            {ownerPhone ? (
-              <Button asChild size="lg" variant="outline" className="h-12 rounded-xl">
-                <a href={`tel:${ownerPhone}`}><Phone className="mr-2 h-4 w-4" />Call space partner</a>
-              </Button>
-            ) : (
-              <Button size="lg" variant="outline" className="h-12 rounded-xl" disabled>
-                <Phone className="mr-2 h-4 w-4" />Call space partner
-              </Button>
-            )}
+          {extensionPanel}
+          <div className={`grid gap-2 ${directions ? "grid-cols-2" : ""}`}>
             {directions && (
               <Button asChild size="lg" className="h-12 rounded-xl">
                 <a href={directions} target="_blank" rel="noopener noreferrer">
@@ -182,9 +172,8 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
                 </a>
               </Button>
             )}
+            {passButton}
           </div>
-          {extensionPanel}
-          {passButton}
           {cancelLink}
         </CardContent>
       </Card>
@@ -220,7 +209,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             </div>
           </dl>
           {extensionPanel}
-          {callAndPass}
+          {passButton}
         </CardContent>
       </Card>
     );
@@ -268,7 +257,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, onCancel, rate
             <p className="text-base font-semibold">Show this code when you leave</p>
           </div>
           {extensionPanel}
-          {callAndPass}
+          {passButton}
         </CardContent>
       </Card>
     );

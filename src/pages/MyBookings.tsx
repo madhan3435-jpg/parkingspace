@@ -21,6 +21,8 @@ import { billedLabel, needsAction } from "@/lib/booking";
 import { RateBooking } from "@/components/rating/RateBooking";
 import { ViewPassButton } from "@/components/booking/BookingPass";
 import { ExtensionMap, extensionUnpaid, fetchExtensions } from "@/lib/extensions";
+import { SpacePartner, fetchSpacePartners } from "@/lib/spacePartner";
+import { SpacePartnerLine } from "@/components/booking/SpacePartnerLine";
 
 type Status = "pending" | "confirmed" | "active" | "completed" | "cancelled";
 
@@ -45,7 +47,8 @@ const MyBookings = () => {
   const { toast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const verifiedOwners = useVerifiedIds(bookings.map((b) => b.parking_spaces?.owner_id));
-  const [phones, setPhones] = useState<Record<string, string | null>>({});
+  // Space partner name + number for every booking's space (before and after accepting)
+  const [partners, setPartners] = useState<Record<string, SpacePartner>>({});
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [rated, setRated] = useState<Record<string, number>>({});
   const [extensions, setExtensions] = useState<ExtensionMap>({});
@@ -74,15 +77,7 @@ const MyBookings = () => {
       const list = (data ?? []) as unknown as Booking[];
       setBookings(list);
       setExtensions(await fetchExtensions());
-      // Owner phone is only shared once the owner has confirmed
-      const confirmedSpaces = [...new Set(list.filter((b) => b.status === "confirmed" || b.status === "active").map((b) => b.parking_space_id))];
-      const entries = await Promise.all(
-        confirmedSpaces.map(async (id) => {
-          const { data: phone } = await rpc("get_owner_phone", { _parking_space_id: id });
-          return [id, (phone as string | null) ?? null] as const;
-        }),
-      );
-      setPhones(Object.fromEntries(entries));
+      setPartners(await fetchSpacePartners([...new Set(list.map((b) => b.parking_space_id))]));
 
       // Ratings already given (so finished bookings show "You rated ★4")
       if (list.some((b) => b.status === "completed")) {
@@ -150,7 +145,8 @@ const MyBookings = () => {
             key={b.id}
             booking={b}
             code={codes[b.id] ?? null}
-            ownerPhone={phones[b.parking_space_id] ?? null}
+            ownerPhone={partners[b.parking_space_id]?.phone ?? null}
+            ownerName={partners[b.parking_space_id]?.name ?? null}
             onCancel={setCancelId}
             ratedStars={rated[b.id] ?? null}
             extension={extensions[b.id] ?? null}
@@ -216,6 +212,13 @@ const MyBookings = () => {
                     {b.is_free ? "Free" : <><IndianRupee className="h-4 w-4" />{Number(b.total_amount)}</>}
                   </div>
                 </div>
+
+                <SpacePartnerLine
+                  name={partners[b.parking_space_id]?.name}
+                  phone={partners[b.parking_space_id]?.phone}
+                  verified={partners[b.parking_space_id]?.verified}
+                  compact
+                />
 
                 {b.status !== "cancelled" && (
                   <ViewPassButton bookingId={b.id} className="h-10 w-full" />
