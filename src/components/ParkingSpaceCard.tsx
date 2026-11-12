@@ -1,3 +1,4 @@
+import { tidyText } from "@/lib/utils";
 import { memo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -117,7 +118,7 @@ export const ParkingSpaceCard = memo(({
         <div className="flex-1 min-w-0 flex flex-col justify-between">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-semibold text-sm leading-snug text-foreground flex items-center gap-1 min-w-0">
-              <span className="truncate">{space.name}</span>
+              <span className="truncate">{tidyText(space.name)}</span>
               <VerifiedTick show={space.owner_verified} />
             </h3>
             {isLoggedIn && price && (
@@ -130,7 +131,7 @@ export const ParkingSpaceCard = memo(({
 
           <p className="text-xs truncate text-muted-foreground mt-1">
             <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />
-            {space.address}
+            {tidyText(space.address)}
           </p>
           {isLoggedIn && space.owner_name && (
             <p className="text-xs truncate text-muted-foreground mt-0.5">Space partner: <span className="font-medium text-foreground">{space.owner_name}</span></p>

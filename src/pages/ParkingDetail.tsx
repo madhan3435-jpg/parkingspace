@@ -1,3 +1,4 @@
+import { tidyText } from "@/lib/utils";
 import { useVerifiedIds } from "@/lib/verified";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { useState, useEffect, useMemo } from "react";
@@ -76,6 +77,7 @@ interface ParkingSpace {
   closed_from?: string | null;
   closed_until?: string | null;
   closed_for_vehicle?: string | null;
+  is_available?: boolean | null;
   operating_hours_start: string | null;
   operating_hours_end: string | null;
   cities: {
@@ -235,7 +237,7 @@ const ParkingDetail = () => {
 
         {/* Title & Location */}
         <div className="space-y-1.5">
-          <h1 className="text-xl font-bold tracking-tight">{space.name}</h1>
+          <h1 className="text-xl font-bold tracking-tight">{tidyText(space.name)}</h1>
           {ownerVerified && (
             <p className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">
               <VerifiedTick show /> Verified space partner
@@ -244,7 +246,7 @@ const ParkingDetail = () => {
           <div className="flex items-start gap-1.5 text-muted-foreground">
             <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
             <p className="text-sm leading-snug">
-              {space.address}
+              {tidyText(space.address)}
               {space.cities && <span className="text-muted-foreground/70"> · {space.cities.name}, {space.cities.state}</span>}
             </p>
           </div>
@@ -359,7 +361,7 @@ const ParkingDetail = () => {
               <div className={`grid gap-2.5 ${ownerPhone ? "grid-cols-2" : "grid-cols-1"}`}>
                 {ownerPhone && (
                   <Button onClick={handleCall} size="sm" className="h-10">
-                    <Phone className="h-4 w-4 mr-1.5" /> Call Space Partner
+                    <Phone className="h-4 w-4 mr-1.5" /> Call
                   </Button>
                 )}
                 <Button variant="outline" onClick={handleNavigate} size="sm" className="h-10">
@@ -387,6 +389,13 @@ const ParkingDetail = () => {
                 <Button size="lg" onClick={() => navigate("/bookings")} className="mt-2 h-11 w-full rounded-xl">
                   Go to My Bookings
                 </Button>
+              </CardContent>
+            </Card>
+          ) : space.is_available === false ? (
+            <Card className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
+              <CardContent className="p-5 text-center space-y-1">
+                <p className="text-lg font-semibold">Not taking bookings right now</p>
+                <p className="text-sm text-muted-foreground">The space partner has paused new bookings. Please check again later.</p>
               </CardContent>
             </Card>
           ) : closureState(space) === "closed" && !space.closed_for_vehicle ? (

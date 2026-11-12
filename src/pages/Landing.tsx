@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BadgeCheck, KeyRound, Phone, Star } from "lucide-react";
+import { BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -30,6 +30,14 @@ const trust = [
   { icon: BadgeCheck, title: "Verified badge", text: "People we have checked carry a blue tick next to their name." },
   { icon: Star, title: "Ratings on both sides", text: "Car partners rate spaces. Space partners rate car partners." },
   { icon: Phone, title: "Know who you're dealing with", text: "Car partners see the space partner's name and number before booking. The car partner's number is shared only after accepting." },
+];
+
+// What the app is, said plainly
+const promisesList = [
+  { title: "We show only what we know", text: "Real places and real prices. No made-up numbers." },
+  { title: "We say when we're not sure", text: "A place we haven't checked is marked \"Parking not confirmed yet\"." },
+  { title: "You pay at the location", text: "Cash or UPI to the space partner. There is no platform fee right now." },
+  { title: "Public parking is not ours", text: "We show it to help you. Its fees and rules belong to the metro, the mall or whoever runs it." },
 ];
 
 const faqs = [
@@ -117,13 +125,38 @@ const Landing = () => (
         <ApartmentScene className="relative mt-6 block h-[260px] w-full sm:h-[380px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[470px] xl:h-[max(520px,32.5vw)]" />
       </section>
 
+      {/* ── Two ways to park ── */}
+      <section id="ways" className="scroll-mt-20 pt-16 sm:pt-24">
+        <div className="container">
+          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Two ways to park</h2>
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            <div className="rounded-[2rem] border border-border bg-card p-7 sm:p-10">
+              <Navigation className="h-8 w-8 text-sky-600" aria-hidden />
+              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Public parking near you</h3>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                Metro stations, railway and bus stations, the airport, malls and more. See if they take cars or bikes and get directions.
+                You park and pay there as usual. We don't book it.
+              </p>
+            </div>
+            <div className="rounded-[2rem] border border-border bg-card p-7 sm:p-10">
+              <CalendarRange className="h-8 w-8" style={{ color: "#B7791F" }} aria-hidden />
+              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">A monthly pass in a private space</h3>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                A fixed place for your car or bike for 30 days, in an apartment slot, a house gate or an empty plot near you.
+                One price, agreed with the space partner and paid at the location.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── How it works: one panel for each side ── */}
       <section id="how" className="scroll-mt-20 py-16 sm:py-24">
         <div className="container">
           <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Three steps, either way</h2>
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             <div className="flex flex-col rounded-[2rem] border border-border bg-card p-7 sm:p-10">
-              <h3 style={display} className="text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Need parking?</h3>
+              <h3 style={display} className="text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Need a monthly pass?</h3>
               <Steps steps={parkSteps} />
               <Button asChild size="lg" className="mt-10 h-14 w-full rounded-full px-8 text-base font-semibold text-white hover:opacity-90 sm:w-fit" style={{ background: INK }}>
                 <Link to="/search">Find parking</Link>
@@ -150,6 +183,21 @@ const Landing = () => (
             </p>
           </div>
           <EarningsCalculator />
+        </div>
+      </section>
+
+      {/* ── What we promise ── */}
+      <section id="promise" className="scroll-mt-20 py-16 sm:py-24">
+        <div className="container">
+          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">What we promise</h2>
+          <div className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+            {promisesList.map((pr) => (
+              <div key={pr.title} className="border-l-4 pl-5" style={{ borderColor: AMBER }}>
+                <p className="text-xl font-semibold">{pr.title}</p>
+                <p className="mt-1.5 text-lg leading-relaxed text-muted-foreground">{pr.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

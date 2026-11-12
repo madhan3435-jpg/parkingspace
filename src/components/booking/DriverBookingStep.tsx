@@ -1,3 +1,4 @@
+import { tidyText } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -76,7 +77,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
       {space ? (
         <span className="flex items-center gap-1.5 min-w-0">
           <Link to={`/parking/${space.id}`} className="font-semibold hover:text-primary line-clamp-1">
-            {space.name}
+            {tidyText(space.name)}
           </Link>
           <VerifiedTick show={ownerVerified} />
         </span>
@@ -86,7 +87,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
       {space?.address && (
         <p className="text-xs text-muted-foreground flex items-start gap-1 mt-0.5">
           <MapPin className="h-3.5 w-3.5 shrink-0 mt-px" />
-          <span className="line-clamp-2">{space.address}</span>
+          <span className="line-clamp-2">{tidyText(space.address)}</span>
         </p>
       )}
       {monthly && (
@@ -151,7 +152,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
       <Card className="border-primary/40">
         <CardContent className="p-5 space-y-5">
           {header}
-          <div className="text-center space-y-3">
+          <div className="text-center space-y-3 border-t pt-5">
             <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Booking confirmed</p>
             <BigCode code={code} />
             <p className="text-base font-semibold">

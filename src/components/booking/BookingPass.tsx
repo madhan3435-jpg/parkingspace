@@ -1,3 +1,4 @@
+import { tidyText } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -149,7 +150,7 @@ const PassBody = ({ pass: p }: { pass: Pass }) => {
             {p.space_name || "Parking space"}
             {p.address && (
               <span className="mt-0.5 flex items-start gap-1 text-sm font-normal text-muted-foreground">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />{p.address}
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />{tidyText(p.address)}
               </span>
             )}
           </Field>

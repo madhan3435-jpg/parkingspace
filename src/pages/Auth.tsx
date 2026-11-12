@@ -38,7 +38,9 @@ const Auth = () => {
 
   useEffect(() => {
     if (user) {
-      navigate("/select-role");
+      // After sign-up or login, everyone lands on the home screen.
+      // (Admins can open Admin from the menu.)
+      navigate("/", { replace: true });
     }
   }, [user, navigate]);
 

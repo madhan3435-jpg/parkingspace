@@ -1,30 +1,104 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { usePublicPlaces, hasPin, KIND_LABEL, directionsUrl, yesNoText, PublicPlace } from "@/lib/publicPlaces";
+import { tidyText } from "@/lib/utils";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { firstName, timeGreeting } from "@/lib/greeting";
-import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet } from "lucide-react";
+import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet, Navigation, LocateFixed } from "lucide-react";
 
 // Promises we can keep today (real numbers will replace these later)
 const promises = [
   { icon: Banknote, label: "Pay at the location" },
-  { icon: KeyRound, label: "Code check-in" },
+  { icon: KeyRound, label: "Code on day one" },
   { icon: BadgeIndianRupee, label: "Free to list" },
 ];
 
 // How it works: a real sequence, so the steps are numbered
 const steps = [
-  { icon: Search, title: "Find and book", desc: "Search near where you're going and send a booking request. The space partner accepts it." },
-  { icon: KeyRound, title: "Show your code", desc: "When you arrive, show the 4-digit code from My Bookings. Parking time starts only then." },
-  { icon: Wallet, title: "Park and pay", desc: "Show your second code when you leave and pay the space partner by cash or UPI. Only for the time you parked." },
+  { icon: Search, title: "Find a space", desc: "Search near your home or office and ask for a monthly pass. The space partner accepts it." },
+  { icon: KeyRound, title: "Show your code", desc: "On the first day, show the 4-digit code from My Bookings. Your 30 days start then." },
+  { icon: Wallet, title: "Pay and park", desc: "Pay the space partner for the 30 days by cash or UPI. After that, come and go without a code." },
 ];
+
+interface HomeSpace {
+  id: string; name: string; address: string; latitude: number; longitude: number; monthly_price: number | null;
+}
+type Nearest =
+  | { type: "space"; space: HomeSpace; km: number | null }
+  | { type: "place"; place: PublicPlace; km: number | null }
+  | null;
+
+const kmBetween = (a: { lat: number; lng: number }, lat: number, lng: number) => {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (lat - a.lat) * rad, dLon = (lng - a.lng) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(lat * rad) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+};
+const away = (km: number | null) => (km == null ? null : km < 1 ? `${Math.max(50, Math.round(km * 20) * 50)} m away` : `${km.toFixed(1)} km away`);
+
+/** The nearest real private space (or public parking) for the card on the home picture. */
+const useNearest = (loggedIn: boolean) => {
+  const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
+  const [asked, setAsked] = useState(false);
+
+  const locate = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => setAsked(true),
+      { timeout: 10000 },
+    );
+  };
+
+  // Use the location straight away only when the person has already allowed it
+  useEffect(() => {
+    navigator.permissions?.query({ name: "geolocation" as PermissionName })
+      .then((st) => { if (st.state === "granted") locate(); })
+      .catch(() => undefined);
+  }, []);
+
+  const { data: spaces = [], isLoading } = useQuery({
+    queryKey: ["home-spaces"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const now = new Date().toISOString();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (supabase.from("parking_spaces") as any)
+        .select("id, name, address, latitude, longitude, monthly_price")
+        .eq("status", "approved").eq("is_available", true).eq("monthly_enabled", true).gt("monthly_price", 0)
+        .or(`closed_from.is.null,closed_from.gt."${now}",closed_until.lte."${now}"`)
+        .order("created_at", { ascending: false })
+        .limit(300);
+      return (data ?? []) as HomeSpace[];
+    },
+  });
+  const { places } = usePublicPlaces(loggedIn);
+
+  const nearest = useMemo<Nearest>(() => {
+    const pinned = spaces.filter((sp) => sp.latitude && sp.longitude);
+    if (!loc) return spaces[0] ? { type: "space", space: spaces[0], km: null } : null;
+    const bySpace = pinned.map((space) => ({ space, km: kmBetween(loc, space.latitude, space.longitude) })).sort((a, b) => a.km - b.km)[0];
+    const byPlace = places.filter((pl) => !pl.is_hidden && pl.confirmed).filter(hasPin)
+      .map((place) => ({ place, km: kmBetween(loc, place.latitude, place.longitude) })).sort((a, b) => a.km - b.km)[0];
+    // A private space within 15 km comes first; otherwise the nearest public parking
+    if (bySpace && bySpace.km <= 15) return { type: "space", ...bySpace };
+    if (byPlace) return { type: "place", ...byPlace };
+    return bySpace ? { type: "space", ...bySpace } : null;
+  }, [spaces, places, loc]);
+
+  return { nearest, loading: isLoading, hasLocation: !!loc, asked, locate };
+};
 
 const Index = () => {
   const { user, profileName } = useAuth();
   const navigate = useNavigate();
   const [where, setWhere] = useState("");
   const name = firstName(profileName, user?.email);
+  const { nearest, loading: nearestLoading, hasLocation, asked, locate } = useNearest(!!user);
 
   const goSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +119,7 @@ const Index = () => {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-primary animate-pulse-soft" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
               </span>
-              Parking near you, paid at the spot
+              Public parking and monthly passes near you
             </div>
 
             {user && name && (
@@ -55,13 +129,13 @@ const Index = () => {
             )}
 
             <h1 className="font-display text-[2.15rem] leading-[1.02] sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-balance">
-              Parking near you,
+              Find parking
               <br />
-              <span className="text-gradient-primary">booked in minutes.</span>
+              <span className="text-gradient-primary">near you.</span>
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
-              Find a spot, show your code when you arrive, and pay the space partner directly. You pay only for the time you park.
+              See public parking with directions, or get a monthly pass in a private space and pay the space partner directly.
             </p>
 
             {/* Search straight from the home page */}
@@ -101,9 +175,9 @@ const Index = () => {
               </Button>
             </div>
 
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+            <ul className="grid max-w-md grid-cols-3 gap-2 pt-1">
               {promises.map((p) => (
-                <li key={p.label} className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <li key={p.label} className="flex flex-col items-center gap-1 text-center text-xs leading-tight text-muted-foreground">
                   <p.icon className="h-4 w-4 text-primary" />
                   {p.label}
                 </li>
@@ -134,27 +208,63 @@ const Index = () => {
               <span className="absolute left-[74%] top-[24%] h-3 w-3 rounded-full bg-foreground/30 ring-4 ring-background" />
               <span className="absolute left-[68%] top-[72%] h-3 w-3 rounded-full bg-foreground/30 ring-4 ring-background" />
 
-              {/* floating spot card */}
-              <div className="absolute left-4 bottom-4 right-4 sm:left-5 sm:right-auto sm:w-56 rounded-2xl border border-border bg-card/95 backdrop-blur p-3.5 shadow-lg animate-float">
-                <div className="flex items-center justify-between">
-                  <p className="font-display font-semibold text-sm">Banjara Hills Lot</p>
-                  <span className="text-xs font-bold text-primary">₹40<span className="text-[10px] text-muted-foreground font-normal">/hr</span></span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                  <MapPin className="h-3 w-3" /> 350m · 2 min walk
-                </p>
-                <div className="mt-2.5 flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Example spot</span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                    <span className="h-2 w-2 rounded-full bg-success" /> Open now
-                  </span>
-                </div>
+              {/* The nearest real space (or public parking). Never an example. */}
+              <div className="absolute left-4 bottom-4 right-4 rounded-2xl border border-border bg-card/95 backdrop-blur p-3.5 shadow-lg">
+                {nearestLoading ? (
+                  <div className="space-y-2 animate-pulse">
+                    <div className="h-4 w-2/3 rounded bg-muted" />
+                    <div className="h-3 w-1/2 rounded bg-muted" />
+                  </div>
+                ) : nearest?.type === "space" ? (
+                  <Link to={`/parking/${nearest.space.id}`} className="block">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="font-display font-semibold text-sm leading-snug line-clamp-1">{tidyText(nearest.space.name)}</p>
+                      <span className="shrink-0 text-right text-xs font-bold text-primary">
+                        ₹{Number(nearest.space.monthly_price).toLocaleString("en-IN")}
+                        <span className="block text-[10px] font-normal text-muted-foreground">for 30 days</span>
+                      </span>
+                    </div>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                      <MapPin className="h-3 w-3 shrink-0" />
+                      <span className="line-clamp-1">{away(nearest.km) ?? tidyText(nearest.space.address)}</span>
+                    </p>
+                    <div className="mt-2.5 flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">{hasLocation ? "Nearest private space" : "A private space"}</span>
+                      <span className="text-xs font-semibold text-primary">Monthly pass ›</span>
+                    </div>
+                  </Link>
+                ) : nearest?.type === "place" ? (
+                  <a href={directionsUrl(nearest.place)} target="_blank" rel="noopener noreferrer" className="block">
+                    <span className="inline-block rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                      {KIND_LABEL[nearest.place.kind]} · public parking
+                    </span>
+                    <p className="mt-1 font-display font-semibold text-sm leading-snug line-clamp-1">{nearest.place.name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {away(nearest.km)} · Car: {yesNoText(nearest.place.car)} · Bike: {yesNoText(nearest.place.bike)}
+                    </p>
+                    <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-primary">
+                      <Navigation className="h-3.5 w-3.5" /> Directions (not booked here)
+                    </p>
+                  </a>
+                ) : (
+                  <div>
+                    <p className="font-display font-semibold text-sm">No private spaces near you yet</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">You can still see public parking with directions.</p>
+                    <Link to="/search" className="mt-2 inline-block text-xs font-semibold text-primary">See public parking ›</Link>
+                  </div>
+                )}
+                {!hasLocation && !nearestLoading && (
+                  <button type="button" onClick={locate} className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border py-2 text-xs font-medium text-foreground">
+                    <LocateFixed className="h-3.5 w-3.5 text-primary" />
+                    {asked ? "Location is off. Allow it in your browser to see what's near you" : "Turn on location to see what's near you"}
+                  </button>
+                )}
               </div>
 
-              {/* mini availability chip */}
-              <div className="absolute right-4 top-4 rounded-full border border-border bg-card/95 backdrop-blur px-3 py-1.5 shadow-md text-xs font-medium flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> Spots near you
-              </div>
+              {/* opens the real map */}
+              <Link to="/map" className="absolute right-4 top-4 rounded-full border border-border bg-card/95 backdrop-blur px-3 py-1.5 shadow-md text-xs font-medium flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> Open the map
+              </Link>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { tidyText } from "@/lib/utils";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleMap, useJsApiLoader, Marker, MarkerClusterer, TrafficLayer } from "@react-google-maps/api";
@@ -512,7 +513,7 @@ const MapExplore = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-display font-bold text-base leading-tight truncate">{selected.name}</h3>
+                        <h3 className="font-display font-bold text-base leading-tight truncate">{tidyText(selected.name)}</h3>
                         {user && (
                           <div className="text-right flex-shrink-0">
                             <span className="font-bold text-base text-primary">{priceLabel(selected)}</span>
@@ -521,7 +522,7 @@ const MapExplore = () => {
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground truncate mt-0.5">
-                        <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />{selected.address}
+                        <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />{tidyText(selected.address)}
                       </p>
                       <div className="flex items-center gap-2.5 mt-1.5 text-xs">
                         {selected.rating != null && (

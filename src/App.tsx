@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
@@ -26,8 +26,6 @@ const OwnerDashboard = lazy(() => import("./pages/OwnerDashboard"));
 const AddParkingSpace = lazy(() => import("./pages/AddParkingSpace"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Profile = lazy(() => import("./pages/Profile"));
-const HowItWorks = lazy(() => import("./pages/HowItWorks"));
-const About = lazy(() => import("./pages/About"));
 const ParkingDetail = lazy(() => import("./pages/ParkingDetail"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
@@ -75,8 +73,9 @@ const App = () => (
                 <Route path="/search" element={<Search />} />
                 <Route path="/map" element={<MapExplore />} />
                 <Route path="/parking/:id" element={<ParkingDetail />} />
-                <Route path="/how-it-works" element={<HowItWorks />} />
-                <Route path="/about" element={<About />} />
+                {/* The old About and How It Works pages are replaced by the business page */}
+                <Route path="/how-it-works" element={<Navigate to="/welcome" replace />} />
+                <Route path="/about" element={<Navigate to="/welcome" replace />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/help" element={<Help />} />

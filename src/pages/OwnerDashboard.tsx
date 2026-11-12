@@ -1,3 +1,4 @@
+import { Switch } from "@/components/ui/switch";
 import { formatVehicleNumber } from "@/components/booking/VehicleDetails";
 import { MonthlyPassSettings, MonthlySpace } from "@/components/owner/MonthlyPassSettings";
 import { useAppSettings } from "@/hooks/useAppSettings";
@@ -57,6 +58,7 @@ interface ParkingSpace {
   hourly_rate: number;
   monthly_enabled?: boolean | null;
   monthly_price?: number | null;
+  is_available?: boolean | null;
   status: string;
   available_slots: number;
   total_slots: number;
@@ -142,6 +144,7 @@ const isNow = (b: Booking) =>
 const OwnerDashboard = () => {
   const { user } = useAuth();
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [spaces, setSpaces] = useState<ParkingSpace[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -216,6 +219,19 @@ const OwnerDashboard = () => {
     setLoading(true);
     await Promise.all([fetchSpaces(), fetchBookings(), fetchNotifications()]);
     setLoading(false);
+  };
+
+  /** One-tap switch: stop or start new bookings for a space. Running passes are not touched. */
+  const setTakingBookings = async (spaceId: string, on: boolean) => {
+    setTogglingId(spaceId);
+    const { error } = await supabase.from("parking_spaces").update({ is_available: on }).eq("id", spaceId);
+    setTogglingId(null);
+    if (error) {
+      toast({ title: "Couldn't change it", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: on ? "Taking bookings again" : "Bookings switched off", description: on ? "Your space is back in search." : "Your space is hidden from search until you switch it on." });
+    fetchSpaces();
   };
 
   const fetchSpaces = async () => {
@@ -728,6 +744,24 @@ const OwnerDashboard = () => {
                     </div>
                   </div>
                   {space.status === "approved" && (
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">Taking bookings</p>
+                        <p className={`text-xs ${space.is_available === false ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+                          {space.is_available === false
+                            ? "Off: hidden from search, no new requests. Running passes continue."
+                            : "On: car partners can find this space and ask for a pass."}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={space.is_available !== false}
+                        disabled={togglingId === space.id}
+                        onCheckedChange={(on) => setTakingBookings(space.id, on)}
+                        aria-label={`Taking bookings at ${space.name}`}
+                      />
+                    </div>
+                  )}
+                  {space.status === "approved" && space.is_available !== false && (
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
                       <p className={`text-sm ${closureText(space) ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
                         {closureText(space) ?? "Open for bookings"}

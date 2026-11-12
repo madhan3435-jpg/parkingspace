@@ -23,9 +23,8 @@ export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   // Redirect to role selection if first login (except for the select-role page itself)
-  if (isFirstLogin && location.pathname !== "/select-role" && role !== "admin") {
-    return <Navigate to="/select-role" replace />;
-  }
+  // One account does both (park and list), so nobody is sent to pick a role any more.
+  void isFirstLogin;
 
   if (allowedRoles && role && !allowedRoles.includes(role)) {
     // Redirect to appropriate dashboard based on role
