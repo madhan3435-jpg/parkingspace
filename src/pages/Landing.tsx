@@ -5,6 +5,7 @@ import { Brand } from "@/components/Brand";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ApartmentScene } from "@/components/landing/ApartmentScene";
 import { EarningsCalculator } from "@/components/landing/EarningsCalculator";
+import { DemandAreasLanding } from "@/components/DemandAreas";
 
 // Palette: night sky + streetlight amber.
 // White text = the parking side. Amber = the earning side. This runs through the whole page.
@@ -185,6 +186,9 @@ const Landing = () => (
           <EarningsCalculator />
         </div>
       </section>
+
+      {/* ── Where people are looking (hidden until there is real data) ── */}
+      <DemandAreasLanding ink={INK} amber={AMBER} display={display} />
 
       {/* ── What we promise ── */}
       <section id="promise" className="scroll-mt-20 py-16 sm:py-24">

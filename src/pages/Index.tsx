@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePublicPlaces, hasPin, KIND_LABEL, directionsUrl, yesNoText, PublicPlace } from "@/lib/publicPlaces";
 import { tidyText } from "@/lib/utils";
+import { DemandAreasHome } from "@/components/DemandAreas";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -269,6 +270,9 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* ── Where people are looking (hidden until there is real data) ── */}
+      <DemandAreasHome />
 
       {/* ── How it works ── */}
       <section className="container pb-32 md:pb-20" aria-labelledby="how-it-works">

@@ -26,6 +26,7 @@ import { AdminOverview } from "@/components/admin/AdminOverview";
 import { FounderSummary } from "@/components/admin/FounderSummary";
 import { PlatformSettings } from "@/components/admin/PlatformSettings";
 import { PublicPlacesAdmin } from "@/components/admin/PublicPlacesAdmin";
+import { SearchDemandAdmin } from "@/components/admin/SearchDemandAdmin";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
 interface ParkingSpace {
   id: string;
@@ -1378,6 +1379,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           <TabsContent value="settings">
             <PlatformSettings />
             <div className="mt-6"><PublicPlacesAdmin /></div>
+            <div className="mt-6"><SearchDemandAdmin /></div>
           </TabsContent>
         </Tabs>
 

@@ -14,6 +14,7 @@ import { Search as SearchIcon, MapPin, Navigation, LogIn, UserPlus, SlidersHoriz
 import { BrandMark } from "@/components/Brand";
 import SearchFilters, { ActiveFilters, FilterState, priceMaxFor } from "@/components/SearchFilters";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { rpc } from "@/lib/rpc";
 import { usePublicPlaces, hasPin, PublicPlace } from "@/lib/publicPlaces";
 import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import MapView from "@/components/MapView";
@@ -182,7 +183,19 @@ const Search = () => {
     setLoading(false);
   };
 
-  const handleSearch = (e: React.FormEvent) => { e.preventDefault(); fetchParkingSpaces(); };
+  /** Notes the search (city + typed text) so we can show where people are looking. Logged-in people only. */
+  const noteSearch = (text: string, cityName: string | null) => {
+    if (!user || text.trim().length < 3) return;
+    rpc("record_search", { _city: cityName, _query: text }).then(() => undefined, () => undefined);
+  };
+  // A search typed on the home screen arrives as ?q=
+  useEffect(() => { noteSearch(searchParams.get("q") ?? "", null); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchParkingSpaces();
+    noteSearch(searchQuery, useNearby ? null : cities.find((c) => c.id === selectedCity)?.name ?? null);
+  };
 
   const handleRemoveFilter = (type: string, value?: string) => {
     const nf = { ...filters };
