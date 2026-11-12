@@ -34,6 +34,8 @@ const AddParkingSpace = () => {
   const [cities, setCities] = useState<City[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const { settings } = useAppSettings();
+  // Hourly booking off: a listing has one price, for 30 days
+  const monthlyOnly = !settings.hourlyEnabled;
   const req = settings.requiredFields;
   
   const [formData, setFormData] = useState({
@@ -185,9 +187,10 @@ const AddParkingSpace = () => {
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
       (req.listing_photo && images.length === 0 && "Please add at least one photo") ||
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
-      (formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
+      (monthlyOnly && !(parseFloat(formData.monthly_price) > 0) && "Please set the price for 30 days") ||
+      (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
         "Please set a price per hour, or choose Free") ||
-      (formData.parking_type === "paid" && formData.monthly_enabled && !(parseFloat(formData.monthly_price) > 0) &&
+      (!monthlyOnly && formData.parking_type === "paid" && formData.monthly_enabled && !(parseFloat(formData.monthly_price) > 0) &&
         "Please set the monthly price, or switch the monthly pass off");
     if (missing) {
       toast({ title: "Missing details", description: missing, variant: "destructive" });
@@ -249,16 +252,16 @@ const AddParkingSpace = () => {
       city_id: formData.city_id,
       latitude: formData.latitude,
       longitude: formData.longitude,
-      hourly_rate: formData.parking_type === "free" ? 0 : parseFloat(formData.hourly_rate) || parseFloat(formData.car_rate) || parseFloat(formData.bike_rate) || 0,
-      bike_rate: formData.parking_type === "free" ? 0 : parseFloat(formData.bike_rate) || 0,
-      car_rate: formData.parking_type === "free" ? 0 : parseFloat(formData.car_rate) || 0,
+      hourly_rate: monthlyOnly || formData.parking_type === "free" ? 0 : parseFloat(formData.hourly_rate) || parseFloat(formData.car_rate) || parseFloat(formData.bike_rate) || 0,
+      bike_rate: monthlyOnly || formData.parking_type === "free" ? 0 : parseFloat(formData.bike_rate) || 0,
+      car_rate: monthlyOnly || formData.parking_type === "free" ? 0 : parseFloat(formData.car_rate) || 0,
       min_hourly_rate: formData.min_hourly_rate ? parseFloat(formData.min_hourly_rate) : null,
       max_hourly_rate: formData.max_hourly_rate ? parseFloat(formData.max_hourly_rate) : null,
       total_slots: totalSlots,
       available_slots: totalSlots,
       car_capacity: carCapacity,
       bike_capacity: bikeCapacity,
-      parking_type: formData.parking_type,
+      parking_type: monthlyOnly ? "paid" : formData.parking_type,
       is_covered: formData.is_covered,
       has_cctv: formData.has_cctv,
       has_ev_charging: formData.has_ev_charging,
@@ -270,8 +273,8 @@ const AddParkingSpace = () => {
       operating_hours_end: formData.has_custom_hours ? formData.operating_hours_end : null,
       status: "pending",
       // Monthly pass (columns added in the monthly-pass update)
-      monthly_enabled: formData.parking_type === "paid" && formData.monthly_enabled,
-      monthly_price: formData.parking_type === "paid" && formData.monthly_enabled ? parseFloat(formData.monthly_price) : null,
+      monthly_enabled: monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled),
+      monthly_price: monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled) ? parseFloat(formData.monthly_price) : null,
     } as never]);
 
     if (error) {
@@ -490,7 +493,8 @@ const AddParkingSpace = () => {
                 />
               </div>
 
-              {/* Parking Type */}
+              {/* Parking Type (only when hourly booking is on) */}
+              {!monthlyOnly && (
               <div className="space-y-4">
                 <h3 className="font-semibold">Parking Type</h3>
                 <div className="grid grid-cols-2 gap-3">
@@ -520,13 +524,14 @@ const AddParkingSpace = () => {
                   ))}
                 </div>
               </div>
+              )}
 
               {/* Pricing & Capacity */}
               <div className="space-y-4">
-                <h3 className="font-semibold">{formData.parking_type === "paid" ? "Pricing & Capacity" : "Capacity"}</h3>
+                <h3 className="font-semibold">{monthlyOnly ? "Price & Capacity" : formData.parking_type === "paid" ? "Pricing & Capacity" : "Capacity"}</h3>
                 
                 {/* Vehicle-specific rates (not needed for free spaces) */}
-                {formData.parking_type === "paid" && (
+                {!monthlyOnly && formData.parking_type === "paid" && (
                 <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
                   <p className="text-sm text-muted-foreground">Set hourly rates for each vehicle type</p>
                   
@@ -567,8 +572,30 @@ const AddParkingSpace = () => {
                 </div>
                 )}
 
+                {/* Monthly pass only: one price, for 30 days */}
+                {monthlyOnly && (
+                <div className="space-y-2 p-4 border rounded-lg bg-muted/30">
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="monthly_price" className="font-medium">Price for 30 days (₹) *</Label>
+                    <Input
+                      id="monthly_price"
+                      name="monthly_price"
+                      type="number"
+                      min="1"
+                      placeholder="2500"
+                      value={formData.monthly_price}
+                      onChange={handleChange}
+                      className="max-w-[120px]"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    A monthly pass is 30 days for one vehicle. The car partner pays you the full amount on the first day.
+                  </p>
+                </div>
+                )}
+
                 {/* Monthly pass (paid spaces only) */}
-                {formData.parking_type === "paid" && (
+                {!monthlyOnly && formData.parking_type === "paid" && (
                 <div className="space-y-3 p-4 border rounded-lg bg-muted/30">
                   <div className="flex items-center justify-between gap-4">
                     <div>

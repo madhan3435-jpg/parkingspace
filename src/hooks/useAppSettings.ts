@@ -15,12 +15,15 @@ export interface AppSettings {
   commissionPercent: number;
   autoApproveListings: boolean;
   requiredFields: RequiredFields;
+  /** Hourly booking. Off = private spaces are booked with a monthly pass only. */
+  hourlyEnabled: boolean;
 }
 
 // Same defaults as the database, used until settings load (or if loading fails)
 export const DEFAULT_SETTINGS: AppSettings = {
   commissionPercent: 0,
   autoApproveListings: true,
+  hourlyEnabled: false,
   requiredFields: {
     profile_phone: true,
     listing_phone: true,
@@ -49,6 +52,7 @@ function parse(rows: Row[] | null): AppSettings {
   const commission = Number(get("commission").percent);
   const autoApprove = get("auto_approve").listings;
   return {
+    hourlyEnabled: get("booking_modes").hourly === true,
     commissionPercent: Number.isFinite(commission) ? Math.min(Math.max(commission, 0), 50) : 0,
     autoApproveListings: typeof autoApprove === "boolean" ? autoApprove : DEFAULT_SETTINGS.autoApproveListings,
     requiredFields: { ...DEFAULT_SETTINGS.requiredFields, ...(get("required_fields") as Partial<RequiredFields>) },

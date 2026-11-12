@@ -32,24 +32,22 @@ const Row = ({
 );
 
 export const EarningsCalculator = () => {
-  const [price, setPrice] = useState(30);
-  const [hours, setHours] = useState(4);
-  const [days, setDays] = useState(20);
-  const monthly = price * hours * days;
+  const [price, setPrice] = useState(2500);
+  const [spaces, setSpaces] = useState(1);
+  const monthly = price * spaces;
 
   return (
     <div className="grid gap-8 rounded-[2rem] border border-border bg-card p-6 sm:p-8 md:grid-cols-[1.2fr_1fr] md:items-center">
       <div className="space-y-7">
-        <Row id="calc-price" label="Your price per hour" value={price} shown={inr(price)} min={10} max={100} step={5} onChange={setPrice} />
-        <Row id="calc-hours" label="Hours booked per day" value={hours} shown={`${hours} hr`} min={1} max={12} step={1} onChange={setHours} />
-        <Row id="calc-days" label="Days booked per month" value={days} shown={`${days} days`} min={1} max={30} step={1} onChange={setDays} />
+        <Row id="calc-price" label="Your price for 30 days" value={price} shown={inr(price)} min={500} max={6000} step={100} onChange={setPrice} />
+        <Row id="calc-spaces" label="Vehicles with a monthly pass" value={spaces} shown={`${spaces}`} min={1} max={10} step={1} onChange={setSpaces} />
       </div>
       <div className="rounded-2xl bg-[#0F1A2E] p-7 text-white">
         <p className="text-sm text-white/70">In this example you would collect</p>
         <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight text-[#FFB547]" aria-live="polite">{inr(monthly)}</p>
-        <p className="text-sm text-white/70">a month</p>
+        <p className="text-sm text-white/70">every 30 days</p>
         <p className="mt-5 border-t border-white/15 pt-4 text-xs leading-relaxed text-white/60">
-          This is an example, not a promise. What you earn depends on your area and how often people book. Listing is free, and there is no platform fee right now.
+          This is an example, not a promise. What you earn depends on your area and how many people take a pass. Listing is free, and there is no platform fee right now.
         </p>
       </div>
     </div>

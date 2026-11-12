@@ -26,7 +26,12 @@ interface SearchFiltersProps {
   filters: FilterState;
   onFiltersChange: (filters: FilterState) => void;
   onClearFilters: () => void;
+  /** Monthly passes only: price is for 30 days and the Paid/Free types are hidden. */
+  monthly?: boolean;
 }
+
+/** Top of the price slider: per hour, or for 30 days. */
+export const priceMaxFor = (monthly?: boolean) => (monthly ? 10000 : 500);
 
 const parkingTypeOptions = [
   { value: "paid", label: "Paid", icon: Car },
@@ -45,7 +50,8 @@ const amenityOptions = [
   { value: "ev_charging", label: "EV Charging", icon: Zap },
 ];
 
-const SearchFilters = ({ filters, onFiltersChange, onClearFilters }: SearchFiltersProps) => {
+const SearchFilters = ({ filters, onFiltersChange, onClearFilters, monthly }: SearchFiltersProps) => {
+  const priceMax = priceMaxFor(monthly);
   const [open, setOpen] = useState(false);
   const [localFilters, setLocalFilters] = useState<FilterState>(filters);
 
@@ -76,7 +82,7 @@ const SearchFilters = ({ filters, onFiltersChange, onClearFilters }: SearchFilte
     const clearedFilters: FilterState = {
       parkingTypes: [],
       amenities: [],
-      priceRange: [0, 500],
+      priceRange: [0, priceMax],
       onlyAvailable: false,
     };
     setLocalFilters(clearedFilters);
@@ -88,10 +94,10 @@ const SearchFilters = ({ filters, onFiltersChange, onClearFilters }: SearchFilte
     filters.parkingTypes.length +
     filters.amenities.length +
     (filters.onlyAvailable ? 1 : 0) +
-    (filters.priceRange[0] > 0 || filters.priceRange[1] < 500 ? 1 : 0);
+    (filters.priceRange[0] > 0 || filters.priceRange[1] < priceMax ? 1 : 0);
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={(o) => { if (o) setLocalFilters(filters); setOpen(o); }}>
       <SheetTrigger asChild>
         <Button type="button" variant="outline" size="icon" className="relative">
           <Filter className="h-4 w-4" />
@@ -112,6 +118,7 @@ const SearchFilters = ({ filters, onFiltersChange, onClearFilters }: SearchFilte
 
         <div className="py-6 space-y-8">
           {/* Parking Type */}
+          {!monthly && (
           <div className="space-y-4">
             <Label className="text-base font-semibold">Parking Type</Label>
             <div className="grid grid-cols-2 gap-3">
@@ -136,6 +143,7 @@ const SearchFilters = ({ filters, onFiltersChange, onClearFilters }: SearchFilte
               ))}
             </div>
           </div>
+          )}
 
           {/* Amenities */}
           <div className="space-y-4">
@@ -166,7 +174,7 @@ const SearchFilters = ({ filters, onFiltersChange, onClearFilters }: SearchFilte
           {/* Price Range */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <Label className="text-base font-semibold">Price Range (₹/hr)</Label>
+              <Label className="text-base font-semibold">{monthly ? "Price for 30 days (₹)" : "Price Range (₹/hr)"}</Label>
               <span className="text-sm text-muted-foreground">
                 ₹{localFilters.priceRange[0]} - ₹{localFilters.priceRange[1]}
               </span>
@@ -175,8 +183,8 @@ const SearchFilters = ({ filters, onFiltersChange, onClearFilters }: SearchFilte
               value={localFilters.priceRange}
               onValueChange={handlePriceChange}
               min={0}
-              max={500}
-              step={10}
+              max={priceMax}
+              step={monthly ? 250 : 10}
               className="py-4"
             />
           </div>
@@ -217,17 +225,20 @@ export default SearchFilters;
 // Active filter badges component
 export const ActiveFilters = ({ 
   filters, 
-  onRemoveFilter 
+  onRemoveFilter,
+  monthly,
 }: { 
   filters: FilterState; 
   onRemoveFilter: (type: string, value?: string) => void;
+  monthly?: boolean;
 }) => {
+  const priceMax = priceMaxFor(monthly);
   const hasActiveFilters =
     filters.parkingTypes.length > 0 ||
     filters.amenities.length > 0 ||
     filters.onlyAvailable ||
     filters.priceRange[0] > 0 ||
-    filters.priceRange[1] < 500;
+    filters.priceRange[1] < priceMax;
 
   if (!hasActiveFilters) return null;
 
@@ -257,7 +268,7 @@ export const ActiveFilters = ({
           </button>
         </Badge>
       )}
-      {(filters.priceRange[0] > 0 || filters.priceRange[1] < 500) && (
+      {(filters.priceRange[0] > 0 || filters.priceRange[1] < priceMax) && (
         <Badge variant="secondary" className="gap-1">
           ₹{filters.priceRange[0]}-₹{filters.priceRange[1]}
           <button onClick={() => onRemoveFilter("price")}>

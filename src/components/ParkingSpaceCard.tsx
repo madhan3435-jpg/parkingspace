@@ -38,6 +38,8 @@ interface ParkingSpaceCardProps {
     longitude?: number;
   };
   isLoggedIn: boolean;
+  /** Hourly booking is off: show the price for 30 days instead of the hourly rate. */
+  monthlyOnly?: boolean;
   isSelected?: boolean;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
@@ -61,6 +63,7 @@ const typeConfig: Record<string, { label: string; class: string }> = {
 export const ParkingSpaceCard = memo(({
   space,
   isLoggedIn,
+  monthlyOnly = false,
   isSelected = false,
   onMouseEnter,
   onMouseLeave,
@@ -71,13 +74,16 @@ export const ParkingSpaceCard = memo(({
   showActions = true,
 }: ParkingSpaceCardProps) => {
   const isAdmin = variant === "admin";
-  const tc = space.parking_type ? typeConfig[space.parking_type] : null;
+  const tc = !monthlyOnly && space.parking_type ? typeConfig[space.parking_type] : null;
+  const hasMonthly = !!space.monthly_enabled && Number(space.monthly_price) > 0;
   const available = space.available_slots ?? 0;
   const total = space.total_slots ?? 0;
   const hasSlots = available > 0;
   const [loginOpen, setLoginOpen] = useState(false);
 
-  const price = space.min_hourly_rate && space.max_hourly_rate
+  const price = monthlyOnly
+    ? (hasMonthly ? `₹${Number(space.monthly_price).toLocaleString("en-IN")}` : null)
+    : space.min_hourly_rate && space.max_hourly_rate
     ? `₹${space.min_hourly_rate}–${space.max_hourly_rate}`
     : space.hourly_rate
     ? `₹${space.hourly_rate}`
@@ -117,7 +123,7 @@ export const ParkingSpaceCard = memo(({
             {isLoggedIn && price && (
               <div className="flex-shrink-0 text-right">
                 <span className="font-bold text-sm text-primary">{price}</span>
-                <span className="text-[10px] block text-muted-foreground">/hr</span>
+                <span className="text-[10px] block text-muted-foreground">{monthlyOnly ? "for 30 days" : "/hr"}</span>
               </div>
             )}
           </div>
@@ -136,7 +142,12 @@ export const ParkingSpaceCard = memo(({
               {tc && (
                 <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${tc.class}`}>{tc.label}</span>
               )}
-              {space.monthly_enabled && Number(space.monthly_price) > 0 && (
+              {monthlyOnly && (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+                  {hasMonthly ? "Monthly pass" : "No monthly price yet"}
+                </span>
+              )}
+              {!monthlyOnly && hasMonthly && (
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
                   Monthly ₹{Number(space.monthly_price).toLocaleString("en-IN")}
                 </span>

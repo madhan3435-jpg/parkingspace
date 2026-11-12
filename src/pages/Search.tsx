@@ -12,7 +12,8 @@ import { AI_ENABLED } from "@/lib/features";
 import { useAuth } from "@/contexts/AuthContext";
 import { Search as SearchIcon, MapPin, Navigation, LogIn, UserPlus, SlidersHorizontal, Sparkles, Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
-import SearchFilters, { ActiveFilters, FilterState } from "@/components/SearchFilters";
+import SearchFilters, { ActiveFilters, FilterState, priceMaxFor } from "@/components/SearchFilters";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
@@ -29,9 +30,10 @@ interface ParkingSpace {
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[];
   parking_type: string | null; parking_category: string | null; owner_id: string;
   owner_phone?: string | null; is_available: boolean; cities: City; distance?: number;
+  monthly_enabled?: boolean | null; monthly_price?: number | null;
 }
 
-const defaultFilters: FilterState = { parkingTypes: [], amenities: [], priceRange: [0, 500], onlyAvailable: false };
+const filtersFor = (monthly: boolean): FilterState => ({ parkingTypes: [], amenities: [], priceRange: [0, priceMaxFor(monthly)], onlyAvailable: false });
 
 const Search = () => {
   const { user } = useAuth();
@@ -46,7 +48,12 @@ const Search = () => {
   const verifiedOwners = useVerifiedIds(parkingSpaces.map((p) => p.owner_id));
   const partners = useSpacePartners(parkingSpaces.map((p) => p.id), !!user);
   const [loading, setLoading] = useState(false);
+  // Hourly booking off = monthly passes only: search shows spaces with a price for 30 days
+  const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
+  const priceMax = priceMaxFor(monthlyOnly);
+  const defaultFilters = filtersFor(monthlyOnly);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
+  useEffect(() => { setFilters(filtersFor(monthlyOnly)); }, [monthlyOnly]);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
   const [useNearby, setUseNearby] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
@@ -140,14 +147,18 @@ const Search = () => {
 
   const fetchParkingSpaces = async () => {
     setLoading(true);
-    let query = supabase.from("parking_spaces").select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let query: any = supabase.from("parking_spaces").select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
     // Leave out spaces the space partner has closed for now
     const nowIso = new Date().toISOString();
     query = query.or(`closed_from.is.null,closed_from.gt."${nowIso}",closed_until.lte."${nowIso}"`);
     if (selectedCity) query = query.eq("city_id", selectedCity);
     if (searchQuery) query = query.or(`name.ilike.%${searchQuery}%,address.ilike.%${searchQuery}%`);
     if (filters.parkingTypes.length > 0) query = query.in("parking_type", filters.parkingTypes as any);
-    query = query.gte("hourly_rate", filters.priceRange[0]).lte("hourly_rate", filters.priceRange[1]);
+    const priceCol = monthlyOnly ? "monthly_price" : "hourly_rate";
+    if (monthlyOnly) query = query.eq("monthly_enabled", true).gt("monthly_price", 0);
+    if (filters.priceRange[0] > 0) query = query.gte(priceCol, filters.priceRange[0]);
+    if (filters.priceRange[1] < priceMax || !monthlyOnly) query = query.lte(priceCol, filters.priceRange[1]);
     if (filters.onlyAvailable) query = query.gt("available_slots", 0);
     if (filters.amenities.includes("covered")) query = query.eq("is_covered", true);
     if (filters.amenities.includes("cctv")) query = query.eq("has_cctv", true);
@@ -172,7 +183,7 @@ const Search = () => {
     if (type === "parkingType") nf.parkingTypes = nf.parkingTypes.filter(t => t !== value);
     else if (type === "amenity") nf.amenities = nf.amenities.filter(a => a !== value);
     else if (type === "available") nf.onlyAvailable = false;
-    else if (type === "price") nf.priceRange = [0, 500];
+    else if (type === "price") nf.priceRange = [0, priceMax];
     setFilters(nf);
   };
 
@@ -243,9 +254,9 @@ const Search = () => {
                   <SearchIcon className="h-4 w-4" />
                 </Button>
 
-                <SearchFilters filters={filters} onFiltersChange={setFilters} onClearFilters={() => setFilters(defaultFilters)} />
+                <SearchFilters filters={filters} onFiltersChange={setFilters} onClearFilters={() => setFilters(defaultFilters)} monthly={monthlyOnly} />
               </div>
-              <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} />
+              <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} monthly={monthlyOnly} />
             </form>
           </div>
 
@@ -309,6 +320,7 @@ const Search = () => {
                           owner_phone: partners[space.id]?.phone ?? null,
                         }}
                         isLoggedIn={!!user}
+                        monthlyOnly={monthlyOnly}
                         isSelected={selectedSpaceId === space.id}
                         onMouseEnter={() => setSelectedSpaceId(space.id)}
                         onMouseLeave={() => setSelectedSpaceId(null)}
@@ -323,7 +335,7 @@ const Search = () => {
             </div>
 
             <div className="hidden lg:block">
-              <MapView parkingSpaces={parkingSpaces} selectedSpaceId={selectedSpaceId} onMarkerClick={setSelectedSpaceId} />
+              <MapView parkingSpaces={parkingSpaces} selectedSpaceId={selectedSpaceId} onMarkerClick={setSelectedSpaceId} monthlyOnly={monthlyOnly} />
             </div>
           </div>
         </div>

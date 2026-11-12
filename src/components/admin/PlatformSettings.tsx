@@ -18,6 +18,7 @@ export const PlatformSettings = () => {
 
   const [commission, setCommission] = useState("0");
   const [autoApprove, setAutoApprove] = useState(true);
+  const [hourly, setHourly] = useState(false);
   const [required, setRequired] = useState<RequiredFields>(settings.requiredFields);
   const [saving, setSaving] = useState(false);
 
@@ -25,6 +26,7 @@ export const PlatformSettings = () => {
     if (loading) return;
     setCommission(String(settings.commissionPercent));
     setAutoApprove(settings.autoApproveListings);
+    setHourly(settings.hourlyEnabled);
     setRequired(settings.requiredFields);
   }, [loading, settings]);
 
@@ -38,6 +40,7 @@ export const PlatformSettings = () => {
     const results = await Promise.all([
       saveAppSetting("commission", { percent: Math.round(pct * 100) / 100 }),
       saveAppSetting("auto_approve", { listings: autoApprove }),
+      saveAppSetting("booking_modes", { hourly }),
       saveAppSetting("required_fields", { ...required }),
     ]);
     setSaving(false);
@@ -101,6 +104,17 @@ export const PlatformSettings = () => {
                 </p>
               </div>
               <Switch checked={autoApprove} onCheckedChange={setAutoApprove} aria-label="Auto-approve new listings" />
+            </div>
+
+            {/* Hourly booking */}
+            <div className="flex items-center justify-between gap-4 p-3 bg-muted/50 rounded-lg">
+              <div>
+                <p className="font-medium text-sm">Hourly booking</p>
+                <p className="text-xs text-muted-foreground">
+                  Off: spaces are booked with a monthly pass only. On: car partners can also book by the hour.
+                </p>
+              </div>
+              <Switch checked={hourly} onCheckedChange={setHourly} aria-label="Hourly booking" />
             </div>
 
             {/* Mandatory fields */}

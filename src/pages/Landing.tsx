@@ -14,19 +14,19 @@ const AMBER = "#FFB547";
 const display = { fontFamily: "'Bricolage Grotesque', Inter, system-ui, sans-serif" };
 
 const parkSteps = [
-  { title: "Find a space near you", text: "Search your area, pick a space and send a request." },
-  { title: "Show your arrival code", text: "When the space partner accepts, you get a 4-digit code. Show it at the gate." },
-  { title: "Show your leaving code and pay", text: "You pay only for the time you parked, by cash or UPI." },
+  { title: "Find a space near you", text: "Search your area, pick a space and ask for a monthly pass." },
+  { title: "Show your arrival code", text: "When the space partner accepts, you get a 4-digit code. Show it at the gate on the first day." },
+  { title: "Pay for 30 days, then come and go", text: "Pay the space partner by cash or UPI on the first day. After that you need no code." },
 ];
 
 const earnSteps = [
-  { title: "List your space", text: "Add the location and your price per hour. You can offer a monthly pass too." },
-  { title: "Accept the requests you want", text: "You see the name, time, vehicle number and rating first." },
-  { title: "Enter the codes and collect", text: "The car partner shows a code on arrival and on leaving. You collect the money at your gate." },
+  { title: "List your space", text: "Add the location and your price for 30 days." },
+  { title: "Accept the requests you want", text: "You see the name, start date, vehicle number and rating first." },
+  { title: "Enter the code and collect", text: "The car partner shows a code on the first day. You collect the full 30 days at your gate." },
 ];
 
 const trust = [
-  { icon: KeyRound, title: "Two codes, every booking", text: "Parking starts with the arrival code and ends with the leaving code. Nobody can start it alone." },
+  { icon: KeyRound, title: "A code starts every pass", text: "A pass starts only when the space partner enters the car partner's arrival code. Nobody can start it alone." },
   { icon: BadgeCheck, title: "Verified badge", text: "People we have checked carry a blue tick next to their name." },
   { icon: Star, title: "Ratings on both sides", text: "Car partners rate spaces. Space partners rate car partners." },
   { icon: Phone, title: "Know who you're dealing with", text: "Car partners see the space partner's name and number before booking. The car partner's number is shared only after accepting." },
@@ -35,8 +35,9 @@ const trust = [
 const faqs = [
   { q: "Do I need two accounts to park and to list a space?", a: "No. One account does both. You just can't book your own space." },
   { q: "Do I need an email to sign up?", a: "No. A name, a mobile number and a password are enough." },
-  { q: "How is the price worked out?", a: "You pay for the time between your arrival code and your leaving code, in 30-minute steps, rounded up. At ₹30 an hour, 1 hour 10 minutes costs ₹45." },
-  { q: "Can I park for a month?", a: "Yes, where the space partner offers a monthly pass. It covers 30 days for one vehicle at a fixed price. Show your code on the first day, pay for the month at the location, then come and go any time." },
+  { q: "How does a monthly pass work?", a: "It covers 30 days for one vehicle. Show your code on the first day, pay for the 30 days at the location, then come and go any time. You can ask for 30 more days when you need them." },
+  { q: "How is the price worked out?", a: "The space partner sets one price for 30 days. You can offer a lower price, and the space partner accepts or declines it." },
+  { q: "Can I park for just an hour?", a: "Not through the app for now. Spaces are booked with a 30-day pass." },
   { q: "What kind of space can I list?", a: "Any safe spot where a car or bike can park: an apartment slot, a house gate, a driveway, an empty plot or a shop front after hours." },
   { q: "Can I pay online?", a: "Not yet. You pay at the location by cash or UPI. Paying in the app is coming." },
 ];
@@ -95,11 +96,11 @@ const Landing = () => (
         <div className="container relative z-10 pt-8 sm:pt-14 lg:pb-[max(9.5rem,12vw)] lg:pt-10">
           <div className="max-w-[34rem] xl:max-w-[40rem]">
             <h1 style={display} className="text-[2.4rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-[3.3rem] xl:text-[3.65rem]">
-              <span className="block text-white">Get quick parking.</span>
-              <span className="mt-1 block" style={{ color: AMBER }}>Or earn money with your empty parking space.</span>
+              <span className="block text-white">Find parking near you.</span>
+              <span className="mt-1 block" style={{ color: AMBER }}>Or earn every month from your empty parking space.</span>
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/70 sm:mt-5 sm:text-lg">
-              Park near you by the hour or by the month. Or list your own space and collect money every time someone parks.
+              Get a monthly pass for a space near your home or office. Or list your own space and collect 30 days of parking money at the start.
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:flex">
               <Button asChild size="lg" className={`px-3 sm:px-8 ${amberButton}`} style={{ background: AMBER, color: INK }}>

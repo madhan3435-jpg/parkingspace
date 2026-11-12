@@ -16,6 +16,7 @@ import { formatRupees } from "@/lib/booking";
 import { closureState } from "@/components/owner/SpaceClosure";
 import { useSpacePartners, formatPhone } from "@/lib/spacePartner";
 import { format as formatDate } from "date-fns";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import {
   ArrowLeft,
   MapPin,
@@ -101,7 +102,11 @@ const ParkingDetail = () => {
   const [loading, setLoading] = useState(true);
   const [bookingComplete, setBookingComplete] = useState(false);
   const [searchParams] = useSearchParams();
-  const [plan, setPlan] = useState<"hourly" | "monthly">(searchParams.get("plan") === "monthly" ? "monthly" : "hourly");
+  const { settings } = useAppSettings();
+  const hourlyOn = settings.hourlyEnabled;
+  const [planChoice, setPlan] = useState<"hourly" | "monthly">(searchParams.get("plan") === "monthly" ? "monthly" : "hourly");
+  // With hourly booking off, every booking is a monthly pass
+  const plan = hourlyOn ? planChoice : "monthly";
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   const { isLoaded } = useJsApiLoader({
@@ -190,6 +195,7 @@ const ParkingDetail = () => {
   const availabilityPercent = Math.round((space.available_slots / space.total_slots) * 100);
   const isAvailable = space.available_slots > 0;
   const primaryRate = space.car_rate || space.hourly_rate;
+  const hasMonthly = !!space.monthly_enabled && Number(space.monthly_price) > 0;
 
   const amenities = [
     space.is_covered && { icon: Umbrella, label: "Covered Parking" },
@@ -208,7 +214,9 @@ const ParkingDetail = () => {
         {/* Image Gallery */}
         <ImageGallery images={space.images} name={space.name}>
           <div className="absolute top-3 left-3 z-10">
-            <ParkingTypeBadge type={space.parking_type} />
+            {hourlyOn ? <ParkingTypeBadge type={space.parking_type} /> : (
+              <Badge className="bg-primary text-primary-foreground border-0 shadow-lg text-xs">Monthly pass</Badge>
+            )}
           </div>
           <div className="absolute top-3 right-3 z-10 flex gap-2">
             <Button
@@ -259,7 +267,9 @@ const ParkingDetail = () => {
         {/* Quick Stats */}
         {user ? (
           <div className="grid grid-cols-3 gap-3">
-            <StatCard icon={IndianRupee} label="Per hour" value={`₹${primaryRate}`} accent />
+            {hourlyOn
+              ? <StatCard icon={IndianRupee} label="Per hour" value={`₹${primaryRate}`} accent />
+              : <StatCard icon={IndianRupee} label="For 30 days" value={hasMonthly ? formatRupees(Number(space.monthly_price)) : "Not set"} accent />}
             <StatCard
               icon={Car}
               label="Available"
@@ -399,7 +409,7 @@ const ParkingDetail = () => {
                   : `This space is closed from ${formatDate(new Date(space.closed_from!), "d MMM")}${space.closed_until ? ` and opens again on ${formatDate(new Date(space.closed_until), "d MMM")}` : ""}. You can't book it for those days.`}
               </p>
             )}
-            {space.monthly_enabled && Number(space.monthly_price) > 0 && (
+            {hourlyOn && hasMonthly && (
               <div role="tablist" aria-label="Booking type" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
                 {(["hourly", "monthly"] as const).map((p) => (
                   <button
@@ -414,7 +424,16 @@ const ParkingDetail = () => {
                 ))}
               </div>
             )}
-            {plan === "monthly" && space.monthly_enabled && Number(space.monthly_price) > 0 ? (
+            {!hourlyOn && !hasMonthly ? (
+              <Card className="border-border/60">
+                <CardContent className="p-5 text-center space-y-1">
+                  <p className="text-lg font-semibold">No monthly pass here yet</p>
+                  <p className="text-sm text-muted-foreground">
+                    The space partner hasn't set a price for 30 days. Call them, or pick another space.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : plan === "monthly" && hasMonthly ? (
               <MonthlyBookingForm
                 parkingSpaceId={space.id}
                 monthlyPrice={Number(space.monthly_price)}
@@ -443,8 +462,8 @@ const ParkingDetail = () => {
         ) : (
           <LoginPromptCard
             icon={CalendarCheck}
-            title="Book This Space"
-            description="Login to reserve a parking spot"
+            title={hourlyOn ? "Book This Space" : "Get a monthly pass"}
+            description={hourlyOn ? "Login to reserve a parking spot" : "Log in to ask for a monthly pass at this space"}
           />
         )}
 

@@ -1,5 +1,6 @@
 import { formatVehicleNumber } from "@/components/booking/VehicleDetails";
 import { MonthlyPassSettings, MonthlySpace } from "@/components/owner/MonthlyPassSettings";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { SpaceClosure, closureText } from "@/components/owner/SpaceClosure";
 import { ViewPassButton } from "@/components/booking/BookingPass";
@@ -54,6 +55,8 @@ interface ParkingSpace {
   name: string;
   address: string;
   hourly_rate: number;
+  monthly_enabled?: boolean | null;
+  monthly_price?: number | null;
   status: string;
   available_slots: number;
   total_slots: number;
@@ -138,6 +141,7 @@ const isNow = (b: Booking) =>
 
 const OwnerDashboard = () => {
   const { user } = useAuth();
+  const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
   const [spaces, setSpaces] = useState<ParkingSpace[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -709,7 +713,13 @@ const OwnerDashboard = () => {
                     </div>
                     <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                       <div className="text-right hidden sm:block">
-                        <p className="font-medium text-sm">₹{space.hourly_rate}/hr</p>
+                        <p className="font-medium text-sm">
+                          {monthlyOnly
+                            ? (space.monthly_enabled && Number(space.monthly_price) > 0
+                                ? `₹${Number(space.monthly_price).toLocaleString("en-IN")} / 30 days`
+                                : "No price yet")
+                            : `₹${space.hourly_rate}/hr`}
+                        </p>
                         <p className="text-xs text-muted-foreground">
                           {space.available_slots}/{space.total_slots} slots
                         </p>

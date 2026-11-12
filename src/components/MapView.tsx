@@ -20,6 +20,8 @@ interface ParkingSpace {
   has_cctv: boolean;
   has_ev_charging: boolean;
   parking_type?: string;
+  monthly_enabled?: boolean | null;
+  monthly_price?: number | null;
 }
 
 interface MapViewProps {
@@ -27,6 +29,8 @@ interface MapViewProps {
   selectedSpaceId?: string | null;
   onMarkerClick?: (spaceId: string) => void;
   center?: { lat: number; lng: number };
+  /** Hourly booking is off: show the price for 30 days. */
+  monthlyOnly?: boolean;
 }
 
 const containerStyle = {
@@ -40,7 +44,7 @@ const defaultCenter = {
   lng: 78.4867,
 };
 
-const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapViewProps) => {
+const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthlyOnly }: MapViewProps) => {
   const { user } = useAuth();
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [selectedMarker, setSelectedMarker] = useState<ParkingSpace | null>(null);
@@ -239,7 +243,9 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapV
                       </span>
                     </div>
                     <span className="font-bold text-primary text-sm">
-                      ₹{selectedMarker.hourly_rate}/hr
+                      {monthlyOnly
+                        ? `₹${Number(selectedMarker.monthly_price ?? 0).toLocaleString("en-IN")} for 30 days`
+                        : `₹${selectedMarker.hourly_rate}/hr`}
                     </span>
                   </div>
                   <div className="flex gap-1 mb-2">
@@ -248,7 +254,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center }: MapV
                         Covered
                       </Badge>
                     )}
-                    {selectedMarker.parking_type && (
+                    {!monthlyOnly && selectedMarker.parking_type && (
                       <Badge variant="outline" className="text-xs py-0 capitalize">
                         {selectedMarker.parking_type}
                       </Badge>
