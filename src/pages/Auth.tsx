@@ -137,11 +137,12 @@ const Auth = () => {
     e.preventDefault();
     
     // Email is optional. Without it, the mobile number is how they log in.
-    const mobileNeeded = phoneRequired || !email.trim();
-    if (!password || !fullName || (mobileNeeded && !phone)) {
+    // Full name, mobile number and password are always required. Email stays optional.
+    const mobileNeeded = true;
+    if (!password || !fullName.trim() || fullName.trim().length < 2 || (mobileNeeded && !phone)) {
       toast({
         title: "Missing Fields",
-        description: !fullName ? "Please enter your name" : !phone && mobileNeeded ? "Please enter your mobile number" : "Please choose a password",
+        description: fullName.trim().length < 2 ? "Please enter your full name" : !phone && mobileNeeded ? "Please enter your mobile number" : "Please choose a password",
         variant: "destructive",
       });
       return;
@@ -269,6 +270,10 @@ const Auth = () => {
                         {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
                         Send reset link
                       </Button>
+                      <p className="text-center text-xs text-muted-foreground">
+                        Signed up with only a mobile number? A reset link can't reach you yet. Write to{" "}
+                        <a href="mailto:support@theparkingspace.in" className="font-medium text-primary">support@theparkingspace.in</a> from your phone and we'll help.
+                      </p>
                       <button type="button" onClick={() => setForgotMode(false)} className="w-full text-sm text-muted-foreground hover:text-foreground">
                         Back to sign in
                       </button>
@@ -348,7 +353,7 @@ const Auth = () => {
                   <div className="space-y-2">
                     <Label htmlFor="signup-phone" className="flex items-center gap-2 text-foreground font-medium">
                       <Phone className="h-4 w-4 text-primary" />
-                      Mobile Number{!phoneRequired && email.trim() && <span className="text-muted-foreground font-normal">(optional)</span>}
+                      Mobile Number *
                     </Label>
                     <Input
                       id="signup-phone"
@@ -358,7 +363,7 @@ const Auth = () => {
                       placeholder="98765 43210"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      required={phoneRequired || !email.trim()}
+                      required
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>

@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
  * city parking, malls and tourist places. They are shown for information only.
  * Nothing is booked or paid through the app for these.
  */
-export type PlaceKind = "metro" | "railway" | "bus" | "airport" | "city" | "mall" | "tourist";
+export type PlaceKind = "metro" | "railway" | "bus" | "airport" | "city" | "mall" | "tourist" | "worship";
 export type YesNo = "yes" | "no" | "unknown";
 
 export interface PublicPlace {
@@ -27,7 +27,7 @@ export interface PublicPlace {
   distance?: number;
 }
 
-export const PLACE_KINDS: PlaceKind[] = ["metro", "railway", "bus", "airport", "city", "mall", "tourist"];
+export const PLACE_KINDS: PlaceKind[] = ["metro", "railway", "bus", "airport", "city", "mall", "tourist", "worship"];
 
 export const KIND_LABEL: Record<PlaceKind, string> = {
   metro: "Metro",
@@ -37,6 +37,7 @@ export const KIND_LABEL: Record<PlaceKind, string> = {
   city: "City parking",
   mall: "Mall",
   tourist: "Tourist place",
+  worship: "Place of worship",
 };
 
 /** The honest one-liner under every public place. */
@@ -49,6 +50,7 @@ export const kindNote = (kind: PlaceKind) =>
     city: "City-run parking. Check the rate board at the gate.",
     mall: "Parking for mall visitors. Fees and rules are set by the mall. Not connected with TheParkingSpace.",
     tourist: "Parking for visitors. Fees and rules are set by the place.",
+    worship: "Parking for visitors. Rules are set by the place. May be full or closed on festival days.",
   })[kind];
 
 export const NOT_CONFIRMED = "Parking not confirmed yet. Please check at the place.";

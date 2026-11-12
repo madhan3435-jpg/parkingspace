@@ -473,6 +473,17 @@ const MapExplore = () => {
         )}
 
         {/* Bottom sheet */}
+        {!user && (
+          <div className="absolute bottom-20 md:bottom-4 left-1/2 z-30 w-[94%] max-w-md -translate-x-1/2 rounded-3xl border border-border bg-card p-5 text-center shadow-2xl">
+            <p className="font-display text-lg font-bold">Parking places show after you sign up</p>
+            <p className="mt-1 text-sm text-muted-foreground">It's free and takes under a minute.</p>
+            <div className="mt-3 flex justify-center gap-2">
+              <Button className="h-10 rounded-xl px-5" onClick={() => navigate("/signup")}>Sign up free</Button>
+              <Button variant="outline" className="h-10 rounded-xl px-5" onClick={() => navigate("/login")}>Log in</Button>
+            </div>
+          </div>
+        )}
+
         {selectedPlace && !selected && (
           <div className="absolute bottom-20 md:bottom-4 left-1/2 z-30 w-[94%] max-w-md -translate-x-1/2">
             <div className="relative rounded-3xl bg-card p-2 shadow-2xl">

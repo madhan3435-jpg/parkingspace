@@ -34,6 +34,8 @@ interface MapViewProps {
   monthlyOnly?: boolean;
   /** Public parking places (information only), drawn as blue dots. */
   publicPlaces?: PublicPlace[];
+  /** Ask the browser for the person's location when the map opens (default yes). */
+  askLocation?: boolean;
 }
 
 const containerStyle = {
@@ -47,7 +49,7 @@ const defaultCenter = {
   lng: 78.4867,
 };
 
-const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthlyOnly, publicPlaces = [] }: MapViewProps) => {
+const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthlyOnly, publicPlaces = [], askLocation = true }: MapViewProps) => {
   const [selectedPlace, setSelectedPlace] = useState<PublicPlace | null>(null);
   const { user } = useAuth();
   const [map, setMap] = useState<google.maps.Map | null>(null);
@@ -64,7 +66,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
 
   // Get user location
   useEffect(() => {
-    if (navigator.geolocation) {
+    if (askLocation && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           setUserLocation({

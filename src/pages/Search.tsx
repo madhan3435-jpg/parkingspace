@@ -15,7 +15,8 @@ import { BrandMark } from "@/components/Brand";
 import SearchFilters, { ActiveFilters, FilterState, priceMaxFor } from "@/components/SearchFilters";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { rpc } from "@/lib/rpc";
-import { usePublicPlaces, hasPin, PublicPlace } from "@/lib/publicPlaces";
+import { usePublicPlaces, hasPin, PublicPlace, PlaceKind, PLACE_KINDS, KIND_LABEL } from "@/lib/publicPlaces";
+import { CityCountsPublic } from "@/components/CityCounts";
 import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
@@ -60,6 +61,8 @@ const Search = () => {
   // All · Public parking (information only) · Private spaces (monthly pass)
   const [scope, setScope] = useState<"all" | "public" | "private">("all");
   const [vehicle, setVehicle] = useState<"any" | "car" | "bike">("any");
+  // One type of public place at a time: Metro, Railway, Mall…
+  const [placeKind, setPlaceKind] = useState<PlaceKind | "all">("all");
   const { places: allPlaces } = usePublicPlaces(!!user);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
   const [useNearby, setUseNearby] = useState(false);
@@ -235,6 +238,7 @@ const Search = () => {
     const text = searchQuery.trim().toLowerCase();
     let list: PublicPlace[] = allPlaces.filter((pl) =>
       !pl.is_hidden &&
+      (placeKind === "all" || pl.kind === placeKind) &&
       (!cityName || useNearby || pl.city.toLowerCase() === cityName) &&
       (!text || pl.name.toLowerCase().includes(text) || (pl.where_text ?? "").toLowerCase().includes(text)) &&
       (vehicle === "any" || pl[vehicle] !== "no"));
@@ -247,7 +251,13 @@ const Search = () => {
     }
     return list;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allPlaces, cities, selectedCity, searchQuery, vehicle, useNearby, userLocation]);
+  }, [allPlaces, cities, selectedCity, searchQuery, vehicle, useNearby, userLocation, placeKind]);
+  // Only offer the types that exist in the chosen city
+  const kindsHere = useMemo(() => {
+    const cityName = cities.find((c) => c.id === selectedCity)?.name.toLowerCase();
+    const present = new Set(allPlaces.filter((pl) => !pl.is_hidden && (!cityName || useNearby || pl.city.toLowerCase() === cityName)).map((pl) => pl.kind));
+    return PLACE_KINDS.filter((k) => present.has(k));
+  }, [allPlaces, cities, selectedCity, useNearby]);
 
   return (
     <>
@@ -328,6 +338,21 @@ const Search = () => {
                   </button>
                 ))}
               </div>
+              {user && scope !== "private" && kindsHere.length > 1 && (
+                <div className="mt-2 flex items-center gap-1.5 overflow-x-auto scrollbar-hide" role="group" aria-label="Type of public parking">
+                  {(["all", ...kindsHere] as const).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={placeKind === k}
+                      onClick={() => setPlaceKind(k)}
+                      className={`flex-shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${placeKind === k ? "border-sky-600 bg-sky-600 text-white" : "border-input text-muted-foreground"}`}
+                    >
+                      {k === "all" ? "All types" : KIND_LABEL[k]}
+                    </button>
+                  ))}
+                </div>
+              )}
             </form>
           </div>
 
@@ -336,7 +361,20 @@ const Search = () => {
             <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide pb-20 md:pb-0">
               <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
               <div className="p-5 space-y-3">
-                {scope !== "public" && (loading ? (
+                {!user && (
+                  <div className="rounded-3xl border border-border bg-card p-6 text-center">
+                    <h2 className="font-display text-xl font-bold">Parking places in the app</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Sign up free to see where they are, with names, prices and directions.</p>
+                    <div className="mt-4 flex justify-center"><CityCountsPublic /></div>
+                    <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+                      <Button asChild className="h-11 rounded-xl px-6 font-semibold"><Link to="/signup"><UserPlus className="mr-2 h-4 w-4" />Sign up free</Link></Button>
+                      <Button asChild variant="outline" className="h-11 rounded-xl px-6 font-semibold"><Link to="/login"><LogIn className="mr-2 h-4 w-4" />Log in</Link></Button>
+                    </div>
+                    <p className="mt-3 text-xs text-muted-foreground">Takes under a minute: full name, mobile number and a password.</p>
+                  </div>
+                )}
+
+                {user && scope !== "public" && (loading ? (
                   <div className="space-y-3">
                     {[1, 2, 3, 4].map((i) => (
                       <div key={i} className="rounded-2xl bg-card border border-border/40 p-4 animate-pulse">
@@ -422,25 +460,23 @@ const Search = () => {
                     ) : scope === "public" ? (
                       <p className="px-1 py-10 text-center text-sm text-muted-foreground">No public parking found for this search.</p>
                     ) : null
-                  ) : scope === "public" ? (
-                    <div className="rounded-2xl border border-dashed p-6 text-center">
-                      <p className="text-sm font-semibold">Public parking places</p>
-                      <p className="mt-1 text-xs text-muted-foreground">Log in to see metro, railway, bus station, mall and other parking near you.</p>
-                      <Button asChild size="sm" className="mt-3 rounded-xl"><Link to="/login">Log in</Link></Button>
-                    </div>
                   ) : null
                 )}
               </div>
             </div>
 
             <div className="hidden lg:block">
-              <MapView
+              {user ? <MapView
                 parkingSpaces={scope === "public" ? [] : shownSpaces}
                 publicPlaces={scope === "private" ? [] : shownPlaces}
                 selectedSpaceId={selectedSpaceId}
                 onMarkerClick={setSelectedSpaceId}
                 monthlyOnly={monthlyOnly}
-              />
+              /> : (
+                <div className="flex h-full items-center justify-center bg-muted/40 p-8 text-center text-sm text-muted-foreground">
+                  The map shows parking places after you sign up or log in.
+                </div>
+              )}
             </div>
           </div>
         </div>

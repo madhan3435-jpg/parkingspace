@@ -23,6 +23,14 @@ export const SearchDemandAdmin = () => {
       return error ? null : (data as Stats);
     },
   });
+  // "Tell me when it opens" taps, by city
+  const { data: interest = [] } = useQuery({
+    queryKey: ["admin-city-interest"],
+    queryFn: async () => {
+      const { data, error } = await rpc("admin_city_interest");
+      return error || !data ? [] : (data as { city: string; people: number }[]);
+    },
+  });
   const [minPeople, setMinPeople] = useState("3");
   const [saving, setSaving] = useState(false);
   useEffect(() => { if (data) setMinPeople(String(data.min_people)); }, [data]);
@@ -99,6 +107,21 @@ export const SearchDemandAdmin = () => {
                 </table>
               </div>
             )}
+
+            <div>
+              <p className="text-sm font-medium">People waiting for monthly passes ("Tell me when it opens")</p>
+              {interest.length === 0 ? (
+                <p className="text-xs text-muted-foreground">Nobody has asked yet.</p>
+              ) : (
+                <ul className="mt-1 flex flex-wrap gap-2">
+                  {interest.map((c) => (
+                    <li key={c.city} className="rounded-full bg-muted px-3 py-1 text-xs">
+                      {c.city} <span className="text-muted-foreground">· {c.people} {c.people === 1 ? "person" : "people"}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
             {data.unmatched.length > 0 && (
               <div>

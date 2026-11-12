@@ -6,6 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ApartmentScene } from "@/components/landing/ApartmentScene";
 import { EarningsCalculator } from "@/components/landing/EarningsCalculator";
 import { DemandAreasLanding } from "@/components/DemandAreas";
+import { AreaCheck, CityCountsPublic } from "@/components/CityCounts";
 
 // Palette: night sky + streetlight amber.
 // White text = the parking side. Amber = the earning side. This runs through the whole page.
@@ -124,6 +125,29 @@ const Landing = () => (
           </div>
         </div>
         <ApartmentScene className="relative mt-6 block h-[260px] w-full sm:h-[380px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[470px] xl:h-[max(520px,32.5vw)]" />
+      </section>
+
+      {/* ── How many near you: real numbers; names and locations only after sign-up ── */}
+      <section id="near" className="scroll-mt-20 py-14 text-white sm:py-20" style={{ background: INK }}>
+        <div className="container grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <h2 style={display} className="text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">How many parking places are near you?</h2>
+            <p className="mt-3 max-w-md text-lg leading-relaxed text-white/70">
+              Type your area and see the number. Sign up free to see where they are and get directions.
+            </p>
+            <div className="mt-6"><AreaCheck /></div>
+          </div>
+          <div>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-wide" style={{ color: AMBER }}>In the app today</p>
+            <CityCountsPublic tone="dark" />
+            <p className="mt-5 text-white/70">
+              Signing up takes under a minute: your full name, a mobile number and a password. No email needed, and it's free.
+            </p>
+            <Button asChild size="lg" className={`mt-5 px-8 ${amberButton}`} style={{ background: AMBER, color: INK }}>
+              <Link to="/signup">Sign up free</Link>
+            </Button>
+          </div>
+        </div>
       </section>
 
       {/* ── Two ways to park ── */}

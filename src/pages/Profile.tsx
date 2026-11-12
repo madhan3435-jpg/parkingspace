@@ -171,18 +171,21 @@ const Profile = () => {
     setSaving(true);
 
     // Email is deliberately not sent: it is read-only and managed by Supabase Auth.
-    const { error } = await supabase
+    // upsert: an old account with no profile record gets one now, instead of saving nothing
+    const { data: saved, error } = await supabase
       .from("profiles")
-      .update({
+      .upsert({
+        user_id: user!.id,
         full_name: formData.full_name.trim(),
         phone: phone || null,
-      })
-      .eq("user_id", user?.id);
+      } as never, { onConflict: "user_id" })
+      .select("full_name, phone")
+      .maybeSingle();
 
-    if (error) {
+    if (error || !saved) {
       toast({
-        title: "Error",
-        description: error.message,
+        title: "Couldn't save your details",
+        description: error?.message ?? "Nothing was saved. Please try again, or contact support@theparkingspace.in.",
         variant: "destructive",
       });
     } else {
@@ -332,6 +335,13 @@ const Profile = () => {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* What is really stored, so a failed save can never look like a success */}
+                  <div className="rounded-lg bg-muted/60 p-3 text-sm">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Saved details</p>
+                    <p>Name: <span className="font-medium">{profile?.full_name?.trim() || "not added"}</span></p>
+                    <p>Mobile: <span className="font-medium tabular-nums">{profile?.phone ? profile.phone.replace(/^\+91/, "").replace(/(\d{5})(\d{5})/, "$1 $2") : "not added"}</span></p>
+                    <p>Email: <span className="font-medium">{formData.email || "not added"}</span></p>
+                  </div>
                   {phoneRequired && !profile?.phone && (
                     <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
                       <AlertTriangle className="h-4 w-4 mt-0.5 text-amber-600 shrink-0" />

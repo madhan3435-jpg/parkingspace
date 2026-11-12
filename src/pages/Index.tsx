@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePublicPlaces, hasPin, KIND_LABEL, directionsUrl, yesNoText, PublicPlace } from "@/lib/publicPlaces";
 import { tidyText } from "@/lib/utils";
 import { DemandAreasHome } from "@/components/DemandAreas";
+import { CityCards } from "@/components/CityCounts";
+import MapView from "@/components/MapView";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -27,6 +29,8 @@ const steps = [
 
 interface HomeSpace {
   id: string; name: string; address: string; latitude: number; longitude: number; monthly_price: number | null;
+  monthly_enabled: boolean; hourly_rate: number; available_slots: number; total_slots: number;
+  is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean;
 }
 type Nearest =
   | { type: "space"; space: HomeSpace; km: number | null }
@@ -69,7 +73,7 @@ const useNearest = (loggedIn: boolean) => {
       const now = new Date().toISOString();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data } = await (supabase.from("parking_spaces") as any)
-        .select("id, name, address, latitude, longitude, monthly_price")
+        .select("id, name, address, latitude, longitude, monthly_price, monthly_enabled, hourly_rate, available_slots, total_slots, is_covered, has_cctv, has_ev_charging")
         .eq("status", "approved").eq("is_available", true).eq("monthly_enabled", true).gt("monthly_price", 0)
         .or(`closed_from.is.null,closed_from.gt."${now}",closed_until.lte."${now}"`)
         .order("created_at", { ascending: false })
@@ -91,7 +95,7 @@ const useNearest = (loggedIn: boolean) => {
     return bySpace ? { type: "space", ...bySpace } : null;
   }, [spaces, places, loc]);
 
-  return { nearest, loading: isLoading, hasLocation: !!loc, asked, locate };
+  return { nearest, loading: isLoading, hasLocation: !!loc, asked, locate, loc, spaces, places };
 };
 
 const Index = () => {
@@ -99,7 +103,10 @@ const Index = () => {
   const navigate = useNavigate();
   const [where, setWhere] = useState("");
   const name = firstName(profileName, user?.email);
-  const { nearest, loading: nearestLoading, hasLocation, asked, locate } = useNearest(!!user);
+  const { nearest, loading: nearestLoading, hasLocation, asked, locate, loc, spaces, places } = useNearest(!!user);
+  // The home map centres on the person, or on the nearest thing we can show
+  const mapCenter = loc
+    ?? (nearest?.type === "space" && nearest.space.latitude ? { lat: nearest.space.latitude, lng: nearest.space.longitude } : undefined);
 
   const goSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -188,29 +195,23 @@ const Index = () => {
 
           {/* Right — live map visual */}
           <div className="relative">
-            <div className="relative aspect-[4/5] sm:aspect-square lg:aspect-[5/6] w-full rounded-[2rem] border border-border bg-gradient-surface shadow-xl overflow-hidden">
-              <div className="absolute inset-0 grid-texture opacity-60" />
-              {/* roads */}
-              <div className="absolute left-0 right-0 top-1/3 h-3 bg-muted/70" />
-              <div className="absolute top-0 bottom-0 left-1/2 w-3 bg-muted/70" />
-
-              {/* primary pin */}
-              <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2">
-                <div className="relative flex h-14 w-14 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary/20 animate-pulse-soft" />
-                  <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-gradient-primary shadow-primary">
-                    <MapPin className="h-5 w-5 text-primary-foreground" />
-                  </span>
-                </div>
-              </div>
-
-              {/* secondary pins */}
-              <span className="absolute left-[22%] top-[64%] h-3 w-3 rounded-full bg-foreground/30 ring-4 ring-background" />
-              <span className="absolute left-[74%] top-[24%] h-3 w-3 rounded-full bg-foreground/30 ring-4 ring-background" />
-              <span className="absolute left-[68%] top-[72%] h-3 w-3 rounded-full bg-foreground/30 ring-4 ring-background" />
+            {/* A real map: zoom and move it; green dots are private spaces, blue dots are public parking */}
+            <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] w-full rounded-[2rem] border border-border shadow-xl overflow-hidden bg-muted">
+              <MapView
+                parkingSpaces={spaces.filter((sp) => sp.latitude && sp.longitude)}
+                publicPlaces={places.filter((pl) => !pl.is_hidden)}
+                center={mapCenter}
+                monthlyOnly
+                askLocation={false}
+              />
+              {/* opens the full map */}
+              <Link to="/map" className="absolute right-3 bottom-3 rounded-full border border-border bg-card/95 backdrop-blur px-3 py-1.5 shadow-md text-xs font-medium flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> Open the full map
+              </Link>
+            </div>
 
               {/* The nearest real space (or public parking). Never an example. */}
-              <div className="absolute left-4 bottom-4 right-4 rounded-2xl border border-border bg-card/95 backdrop-blur p-3.5 shadow-lg">
+              <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
                 {nearestLoading ? (
                   <div className="space-y-2 animate-pulse">
                     <div className="h-4 w-2/3 rounded bg-muted" />
@@ -262,14 +263,12 @@ const Index = () => {
                 )}
               </div>
 
-              {/* opens the real map */}
-              <Link to="/map" className="absolute right-4 top-4 rounded-full border border-border bg-card/95 backdrop-blur px-3 py-1.5 shadow-md text-xs font-medium flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> Open the map
-              </Link>
-            </div>
           </div>
         </div>
       </section>
+
+      {/* ── Real counts for each city, and "coming soon" where passes are not open yet ── */}
+      <CityCards />
 
       {/* ── Where people are looking (hidden until there is real data) ── */}
       <DemandAreasHome />
