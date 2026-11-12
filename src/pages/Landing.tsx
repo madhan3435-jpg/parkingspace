@@ -37,7 +37,8 @@ const faqs = [
   { q: "Do I need an email to sign up?", a: "No. A name, a mobile number and a password are enough." },
   { q: "How does a monthly pass work?", a: "It covers 30 days for one vehicle. Show your code on the first day, pay for the 30 days at the location, then come and go any time. You can ask for 30 more days when you need them." },
   { q: "How is the price worked out?", a: "The space partner sets one price for 30 days. You can offer a lower price, and the space partner accepts or declines it." },
-  { q: "Can I park for just an hour?", a: "Not through the app for now. Spaces are booked with a 30-day pass." },
+  { q: "Can I park for just an hour?", a: "Not in a partner's space for now. Those are booked with a 30-day pass. For a short stop, the app shows public parking near you, such as metro stations, malls and bus stations, with directions." },
+  { q: "Can I book the public parking shown in the app?", a: "No. Metro, railway, bus station, mall and other public parking is shown for information, with a Directions button. You park and pay there as usual. Their fees and rules are their own." },
   { q: "What kind of space can I list?", a: "Any safe spot where a car or bike can park: an apartment slot, a house gate, a driveway, an empty plot or a shop front after hours." },
   { q: "Can I pay online?", a: "Not yet. You pay at the location by cash or UPI. Paying in the app is coming." },
 ];

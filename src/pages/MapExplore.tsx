@@ -6,6 +6,8 @@ import { GOOGLE_MAPS_LIBRARIES } from "@/lib/mapLibraries";
 import { AnimatePresence, motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { usePublicPlaces, hasPin, PublicPlace } from "@/lib/publicPlaces";
+import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { Header } from "@/components/layout/Header";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -79,6 +81,10 @@ const MapExplore = () => {
   const { user } = useAuth();
   // Hourly booking off = monthly passes only
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
+  // Public parking places (information only): blue dots on the map
+  const { places: publicPlaces } = usePublicPlaces(!!user);
+  const [showPublic, setShowPublic] = useState(true);
+  const [selectedPlace, setSelectedPlace] = useState<PublicPlace | null>(null);
   const navigate = useNavigate();
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
@@ -312,12 +318,29 @@ const MapExplore = () => {
                       clusterer={clusterer}
                       animation={selected?.id === s.id ? google.maps.Animation.BOUNCE : undefined}
                       zIndex={selected?.id === s.id ? 500 : undefined}
-                      onClick={() => { setSelected(s); mapRef.current?.panTo({ lat: s.latitude, lng: s.longitude }); }}
+                      onClick={() => { setSelectedPlace(null); setSelected(s); mapRef.current?.panTo({ lat: s.latitude, lng: s.longitude }); }}
                     />
                   ))}
                 </>
               )}
             </MarkerClusterer>
+            {showPublic && publicPlaces.filter((pl) => !pl.is_hidden).filter(hasPin).map((pl) => (
+              <Marker
+                key={`pp-${pl.id}`}
+                position={{ lat: pl.latitude, lng: pl.longitude }}
+                title={pl.name}
+                icon={{
+                  path: google.maps.SymbolPath.CIRCLE,
+                  fillColor: "#0284C7",
+                  fillOpacity: pl.confirmed ? 0.95 : 0.4,
+                  strokeColor: "#ffffff",
+                  strokeWeight: 2,
+                  scale: selectedPlace?.id === pl.id ? 10 : 7,
+                }}
+                zIndex={selectedPlace?.id === pl.id ? 400 : 1}
+                onClick={() => { setSelected(null); setSelectedPlace(pl); mapRef.current?.panTo({ lat: pl.latitude, lng: pl.longitude }); }}
+              />
+            ))}
           </GoogleMap>
         ) : (
           <div className="h-full w-full flex items-center justify-center bg-muted/40">
@@ -328,6 +351,18 @@ const MapExplore = () => {
         {/* Filter chips */}
         <div className="absolute top-3 inset-x-0 z-20 pointer-events-none">
           <div className="flex gap-2 overflow-x-auto scrollbar-hide px-4 pb-1 pointer-events-auto">
+            {user && publicPlaces.length > 0 && (
+              <button
+                onClick={() => { setShowPublic((v) => !v); setSelectedPlace(null); }}
+                aria-pressed={showPublic}
+                className={`flex-shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all shadow-sm border ${
+                  showPublic ? "bg-sky-600 text-white border-transparent" : "bg-card/95 backdrop-blur-md text-foreground border-border/60"
+                }`}
+              >
+                <span className="h-2.5 w-2.5 rounded-full border border-white bg-sky-400" />
+                Public parking
+              </button>
+            )}
             {FILTERS.map(({ key, label, icon: Icon }) => {
               const on = activeFilters.has(key);
               return (
@@ -437,6 +472,17 @@ const MapExplore = () => {
         )}
 
         {/* Bottom sheet */}
+        {selectedPlace && !selected && (
+          <div className="absolute bottom-20 md:bottom-4 left-1/2 z-30 w-[94%] max-w-md -translate-x-1/2">
+            <div className="relative rounded-3xl bg-card p-2 shadow-2xl">
+              <button onClick={() => setSelectedPlace(null)} className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-accent/80 hover:bg-accent" aria-label="Close">
+                <X className="h-4 w-4" />
+              </button>
+              <PublicPlaceCard place={selectedPlace} />
+            </div>
+          </div>
+        )}
+
         <AnimatePresence>
           {selected && (
             <motion.div

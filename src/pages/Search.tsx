@@ -1,6 +1,6 @@
 import { useVerifiedIds } from "@/lib/verified";
 import { useSpacePartners } from "@/lib/spacePartner";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import PullToRefreshIndicator from "@/components/PullToRefreshIndicator";
 import { useSearchParams, Link } from "react-router-dom";
@@ -14,6 +14,8 @@ import { Search as SearchIcon, MapPin, Navigation, LogIn, UserPlus, SlidersHoriz
 import { BrandMark } from "@/components/Brand";
 import SearchFilters, { ActiveFilters, FilterState, priceMaxFor } from "@/components/SearchFilters";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { usePublicPlaces, hasPin, PublicPlace } from "@/lib/publicPlaces";
+import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
@@ -54,6 +56,10 @@ const Search = () => {
   const defaultFilters = filtersFor(monthlyOnly);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   useEffect(() => { setFilters(filtersFor(monthlyOnly)); }, [monthlyOnly]);
+  // All · Public parking (information only) · Private spaces (monthly pass)
+  const [scope, setScope] = useState<"all" | "public" | "private">("all");
+  const [vehicle, setVehicle] = useState<"any" | "car" | "bike">("any");
+  const { places: allPlaces } = usePublicPlaces(!!user);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
   const [useNearby, setUseNearby] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
@@ -205,6 +211,31 @@ const Search = () => {
 
   const selectedCityName = cities.find(c => c.id === selectedCity)?.name || "Location";
 
+  // Private spaces after the Car / Bike choice
+  const shownSpaces = useMemo(() => parkingSpaces.filter((sp) =>
+    vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : (sp.bike_capacity ?? 0) > 0,
+  ), [parkingSpaces, vehicle]);
+
+  // Public places: same city and search text; "No" for the chosen vehicle is left out
+  const shownPlaces = useMemo(() => {
+    const cityName = cities.find((c) => c.id === selectedCity)?.name.toLowerCase();
+    const text = searchQuery.trim().toLowerCase();
+    let list: PublicPlace[] = allPlaces.filter((pl) =>
+      !pl.is_hidden &&
+      (!cityName || useNearby || pl.city.toLowerCase() === cityName) &&
+      (!text || pl.name.toLowerCase().includes(text) || (pl.where_text ?? "").toLowerCase().includes(text)) &&
+      (vehicle === "any" || pl[vehicle] !== "no"));
+    if (useNearby && userLocation) {
+      list = list
+        .map((pl) => ({ ...pl, distance: hasPin(pl) ? calculateDistance(userLocation.lat, userLocation.lng, pl.latitude, pl.longitude) : undefined }))
+        .sort((a, b) => (a.distance ?? 1e9) - (b.distance ?? 1e9));
+    } else {
+      list = [...list].sort((a, b) => Number(b.confirmed) - Number(a.confirmed) || a.name.localeCompare(b.name));
+    }
+    return list;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allPlaces, cities, selectedCity, searchQuery, vehicle, useNearby, userLocation]);
+
   return (
     <>
       <div className="fixed inset-0 bg-background -z-10" />
@@ -257,6 +288,33 @@ const Search = () => {
                 <SearchFilters filters={filters} onFiltersChange={setFilters} onClearFilters={() => setFilters(defaultFilters)} monthly={monthlyOnly} />
               </div>
               <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} monthly={monthlyOnly} />
+              <div className="mt-2.5 flex items-center gap-2 overflow-x-auto scrollbar-hide">
+                <div role="tablist" aria-label="What to show" className="flex flex-shrink-0 gap-1 rounded-full bg-muted p-1">
+                  {([["all", "All"], ["public", "Public parking"], ["private", "Private spaces"]] as const).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={scope === key}
+                      onClick={() => setScope(key)}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${scope === key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {([["car", "Car"], ["bike", "Bike"]] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={vehicle === key}
+                    onClick={() => setVehicle((v) => (v === key ? "any" : key))}
+                    className={`flex-shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${vehicle === key ? "border-primary bg-primary text-primary-foreground" : "border-input text-foreground"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </form>
           </div>
 
@@ -265,7 +323,7 @@ const Search = () => {
             <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide pb-20 md:pb-0">
               <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
               <div className="p-5 space-y-3">
-                {loading ? (
+                {scope !== "public" && (loading ? (
                   <div className="space-y-3">
                     {[1, 2, 3, 4].map((i) => (
                       <div key={i} className="rounded-2xl bg-card border border-border/40 p-4 animate-pulse">
@@ -283,7 +341,10 @@ const Search = () => {
                       </div>
                     ))}
                   </div>
-                ) : parkingSpaces.length === 0 ? (
+                ) : shownSpaces.length === 0 ? (
+                  scope === "all" && shownPlaces.length > 0 ? (
+                    <p className="px-1 text-sm text-muted-foreground">No private spaces here yet. Public parking is listed below.</p>
+                  ) :
                   <div className="flex flex-col items-center justify-center py-20">
                     <div className="h-16 w-16 rounded-2xl bg-accent flex items-center justify-center mb-4">
                       <MapPin className="h-7 w-7 text-accent-foreground" />
@@ -297,7 +358,7 @@ const Search = () => {
                   <>
                     <div className="flex items-center justify-between px-1">
                       <p className="text-xs text-muted-foreground font-medium">
-                        {parkingSpaces.length} spot{parkingSpaces.length !== 1 ? "s" : ""} found
+                        {shownSpaces.length} private space{shownSpaces.length !== 1 ? "s" : ""} · monthly pass
                       </p>
                       {AI_ENABLED && (
                       <button
@@ -310,7 +371,7 @@ const Search = () => {
                       </button>
                       )}
                     </div>
-                    {parkingSpaces.map(space => (
+                    {shownSpaces.map(space => (
                       <ParkingSpaceCard
                         key={space.id}
                         space={{
@@ -330,12 +391,42 @@ const Search = () => {
                       />
                     ))}
                   </>
+                ))}
+
+                {/* Public parking: information and Directions only */}
+                {scope !== "private" && (
+                  user ? (
+                    shownPlaces.length > 0 ? (
+                      <>
+                        <div className="px-1 pt-2">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {shownPlaces.length} public parking place{shownPlaces.length !== 1 ? "s" : ""} · directions only, not booked here
+                          </p>
+                        </div>
+                        {shownPlaces.map((pl) => <PublicPlaceCard key={pl.id} place={pl} />)}
+                      </>
+                    ) : scope === "public" ? (
+                      <p className="px-1 py-10 text-center text-sm text-muted-foreground">No public parking found for this search.</p>
+                    ) : null
+                  ) : scope === "public" ? (
+                    <div className="rounded-2xl border border-dashed p-6 text-center">
+                      <p className="text-sm font-semibold">Public parking places</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Log in to see metro, railway, bus station, mall and other parking near you.</p>
+                      <Button asChild size="sm" className="mt-3 rounded-xl"><Link to="/login">Log in</Link></Button>
+                    </div>
+                  ) : null
                 )}
               </div>
             </div>
 
             <div className="hidden lg:block">
-              <MapView parkingSpaces={parkingSpaces} selectedSpaceId={selectedSpaceId} onMarkerClick={setSelectedSpaceId} monthlyOnly={monthlyOnly} />
+              <MapView
+                parkingSpaces={scope === "public" ? [] : shownSpaces}
+                publicPlaces={scope === "private" ? [] : shownPlaces}
+                selectedSpaceId={selectedSpaceId}
+                onMarkerClick={setSelectedSpaceId}
+                monthlyOnly={monthlyOnly}
+              />
             </div>
           </div>
         </div>

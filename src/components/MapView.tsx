@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Navigation, Loader2, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { PublicPlace, hasPin, KIND_LABEL, NOT_CONFIRMED, directionsUrl, yesNoText } from "@/lib/publicPlaces";
 interface ParkingSpace {
   id: string;
   name: string;
@@ -31,6 +32,8 @@ interface MapViewProps {
   center?: { lat: number; lng: number };
   /** Hourly booking is off: show the price for 30 days. */
   monthlyOnly?: boolean;
+  /** Public parking places (information only), drawn as blue dots. */
+  publicPlaces?: PublicPlace[];
 }
 
 const containerStyle = {
@@ -44,7 +47,8 @@ const defaultCenter = {
   lng: 78.4867,
 };
 
-const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthlyOnly }: MapViewProps) => {
+const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthlyOnly, publicPlaces = [] }: MapViewProps) => {
+  const [selectedPlace, setSelectedPlace] = useState<PublicPlace | null>(null);
   const { user } = useAuth();
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [selectedMarker, setSelectedMarker] = useState<ParkingSpace | null>(null);
@@ -207,6 +211,38 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
           }
         />
       ))}
+
+      {/* Public parking places: blue dots, lighter when not confirmed */}
+      {publicPlaces.filter(hasPin).map((pl) => (
+        <Marker
+          key={`pp-${pl.id}`}
+          position={{ lat: pl.latitude, lng: pl.longitude }}
+          title={pl.name}
+          icon={{
+            path: google.maps.SymbolPath.CIRCLE,
+            fillColor: "#0284C7",
+            fillOpacity: pl.confirmed ? 0.95 : 0.4,
+            strokeColor: "#ffffff",
+            strokeWeight: 2,
+            scale: 7,
+          }}
+          onClick={() => { setSelectedMarker(null); setSelectedPlace(pl); }}
+        />
+      ))}
+      {selectedPlace && hasPin(selectedPlace) && (
+        <InfoWindow position={{ lat: selectedPlace.latitude, lng: selectedPlace.longitude }} onCloseClick={() => setSelectedPlace(null)}>
+          <div className="min-w-[200px] max-w-[240px] p-1 text-foreground">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-sky-700">{KIND_LABEL[selectedPlace.kind]} · public parking</p>
+            <p className="mt-0.5 text-sm font-semibold">{selectedPlace.name}</p>
+            {selectedPlace.where_text && <p className="text-xs text-muted-foreground">{selectedPlace.where_text}</p>}
+            <p className="mt-1 text-xs">Car: {yesNoText(selectedPlace.car)} · Bike: {yesNoText(selectedPlace.bike)}</p>
+            {!selectedPlace.confirmed && <p className="mt-1 text-xs text-amber-700">{NOT_CONFIRMED}</p>}
+            <a href={directionsUrl(selectedPlace)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-semibold text-primary underline">
+              Directions
+            </a>
+          </div>
+        </InfoWindow>
+      )}
 
       {/* Info window for selected marker */}
       {selectedMarker && (
