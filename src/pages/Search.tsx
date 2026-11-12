@@ -417,6 +417,7 @@ const Search = () => {
                           </p>
                         </div>
                         {shownPlaces.map((pl) => <PublicPlaceCard key={pl.id} place={pl} />)}
+                        <p className="px-1 text-[11px] text-muted-foreground">Some station locations © OpenStreetMap contributors.</p>
                       </>
                     ) : scope === "public" ? (
                       <p className="px-1 py-10 text-center text-sm text-muted-foreground">No public parking found for this search.</p>

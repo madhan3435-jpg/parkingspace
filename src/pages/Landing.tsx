@@ -120,7 +120,7 @@ const Landing = () => (
                 <Link to="/signup">List my space</Link>
               </Button>
             </div>
-            <p className="mt-5 hidden text-sm text-white/55 sm:block">Free to join. Pay at the location. Starting in Hyderabad.</p>
+            <p className="mt-5 hidden text-sm text-white/55 sm:block">Free to join. Pay at the location. Monthly passes are starting in Hyderabad.</p>
           </div>
         </div>
         <ApartmentScene className="relative mt-6 block h-[260px] w-full sm:h-[380px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[470px] xl:h-[max(520px,32.5vw)]" />
