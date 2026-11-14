@@ -110,7 +110,7 @@ export const AdminNotificationBell = () => {
                 <p className="text-sm font-medium">
                   {pendingListings} listing{pendingListings > 1 ? "s" : ""} waiting for approval
                 </p>
-                <p className="text-xs text-muted-foreground">Open Parking Spaces to review</p>
+                <p className="text-xs text-muted-foreground">Open Private spaces to review</p>
               </div>
             </DropdownMenuItem>
             <DropdownMenuSeparator className="m-0" />

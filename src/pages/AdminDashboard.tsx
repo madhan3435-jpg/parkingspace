@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SimpleMap from "@/components/SimpleMap";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
-import { BadgeCheck, Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal, Home } from "lucide-react";
+import { BadgeCheck, Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal, Home, MapPinned, Building2 } from "lucide-react";
 import { rpc } from "@/lib/rpc";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -26,6 +26,7 @@ import { AdminOverview } from "@/components/admin/AdminOverview";
 import { FounderSummary } from "@/components/admin/FounderSummary";
 import { PlatformSettings } from "@/components/admin/PlatformSettings";
 import { PublicPlacesAdmin } from "@/components/admin/PublicPlacesAdmin";
+import { PrivateSpacesAdmin } from "@/components/admin/PrivateSpacesAdmin";
 import { SearchDemandAdmin } from "@/components/admin/SearchDemandAdmin";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
 interface ParkingSpace {
@@ -768,7 +769,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
 
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-muted border border-border w-full justify-start mb-4">
+          <TabsList className="bg-muted border border-border w-full justify-start mb-4 overflow-x-auto">
             <TabsTrigger value="overview" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
               <IndianRupee className="h-4 w-4" />
               <span className="hidden sm:inline">Overview</span>
@@ -777,9 +778,13 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
               <Activity className="h-4 w-4" />
               <span className="hidden sm:inline">Analytics</span>
             </TabsTrigger>
-            <TabsTrigger value="spaces" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
-              <MapPin className="h-4 w-4" />
-              <span className="hidden sm:inline">Spaces</span>
+            <TabsTrigger value="spaces" aria-label="Private spaces" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <Home className="h-4 w-4" />
+              <span className="hidden sm:inline">Private spaces</span>
+            </TabsTrigger>
+            <TabsTrigger value="places" aria-label="Public places" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
+              <MapPinned className="h-4 w-4" />
+              <span className="hidden sm:inline">Public places</span>
             </TabsTrigger>
             <TabsTrigger value="users" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
               <Users className="h-4 w-4" />
@@ -794,7 +799,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
               <span className="hidden sm:inline">Map</span>
             </TabsTrigger>
             <TabsTrigger value="cities" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
-              <Home className="h-4 w-4" />
+              <Building2 className="h-4 w-4" />
               <span className="hidden sm:inline">Cities</span>
             </TabsTrigger>
             <TabsTrigger value="settings" className="text-xs sm:text-sm px-2 sm:px-3 gap-1 sm:gap-2">
@@ -948,80 +953,14 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           </TabsContent>
 
           {/* Spaces Tab */}
+          {/* Private spaces: listed by space partners */}
           <TabsContent value="spaces">
-            <Card className="bg-card border-border">
-              <CardHeader className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
-                <div>
-                  <CardTitle className="text-foreground text-base sm:text-lg">All Parking Spaces</CardTitle>
-                  <CardDescription className="text-muted-foreground text-sm">Manage and approve listings</CardDescription>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">
-                    {stats.pendingSpaces} pending
-                  </Badge>
-                  {stats.pendingSpaces > 0 && (
-                    <Button size="sm" variant="destructive" onClick={clearAllPendingSpaces} disabled={clearingPending}>
-                      {clearingPending ? "Clearing..." : "Reject All Pending"}
-                    </Button>
-                  )}
-                  <Button size="sm" onClick={() => setShowAddSpaceDialog(true)}>
-                    <Plus className="h-4 w-4 sm:mr-2" />
-                    <span className="hidden sm:inline">Add New Place</span>
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="p-0 sm:p-6">
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-border">
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Name</TableHead>
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Space Partner</TableHead>
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Type</TableHead>
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Rate</TableHead>
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Created</TableHead>
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {parkingSpaces.map(space => <TableRow key={space.id} className="border-border hover:bg-muted/50">
-                          <TableCell className="font-medium text-foreground text-xs sm:text-sm max-w-[120px] truncate">{space.name}</TableCell>
-                          <TableCell className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">{getOwnerName(space.owner_id)}</TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className="capitalize text-muted-foreground text-[10px] sm:text-xs">
-                              {space.parking_type || 'paid'}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground text-xs sm:text-sm">₹{space.hourly_rate}</TableCell>
-                          <TableCell>{getStatusBadge(space.status)}</TableCell>
-                          <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">
-                            {new Date(space.created_at).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex gap-1 sm:gap-2">
-                              <Button size="sm" variant="outline" className="border-border h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => {
-                            setSelectedSpace(space);
-                            setShowSpaceDialog(true);
-                          }}>
-                                <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
-                              </Button>
-                              {space.status === "pending" && <>
-                                  <Button size="sm" className="bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => updateSpaceStatus(space.id, "approved")}>
-                                    <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4" />
-                                  </Button>
-                                  <Button size="sm" className="bg-red-500/10 text-red-400 hover:bg-red-500/20 h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => updateSpaceStatus(space.id, "rejected")}>
-                                    <XCircle className="h-3 w-3 sm:h-4 sm:w-4" />
-                                  </Button>
-                                </>}
-                            </div>
-                          </TableCell>
-                        </TableRow>)}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
+            <PrivateSpacesAdmin onChanged={fetchAllData} />
+          </TabsContent>
+
+          {/* Public places: shown for information with a Directions button */}
+          <TabsContent value="places">
+            <PublicPlacesAdmin />
           </TabsContent>
 
           {/* Users Tab */}
@@ -1378,7 +1317,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           {/* Settings Tab */}
           <TabsContent value="settings">
             <PlatformSettings />
-            <div className="mt-6"><PublicPlacesAdmin /></div>
             <div className="mt-6"><SearchDemandAdmin /></div>
           </TabsContent>
         </Tabs>

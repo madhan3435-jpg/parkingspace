@@ -1,6 +1,7 @@
 import { tidyText } from "@/lib/utils";
 import { useVerifiedIds } from "@/lib/verified";
 import { VerifiedTick } from "@/components/VerifiedTick";
+import { CheckedBadge } from "@/components/CheckedBadge";
 import { useState, useEffect, useMemo } from "react";
 import { GOOGLE_MAPS_LIBRARIES } from "@/lib/mapLibraries";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
@@ -46,6 +47,7 @@ import {
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 
 interface ParkingSpace {
+  admin_checked?: boolean | null;
   id: string;
   name: string;
   address: string;
@@ -125,7 +127,7 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, admin_checked, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
     if (!error && data) setSpace(data as unknown as ParkingSpace);
@@ -238,6 +240,7 @@ const ParkingDetail = () => {
         {/* Title & Location */}
         <div className="space-y-1.5">
           <h1 className="text-xl font-bold tracking-tight">{tidyText(space.name)}</h1>
+          {space.admin_checked && <p><CheckedBadge show /></p>}
           {ownerVerified && (
             <p className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">
               <VerifiedTick show /> Verified space partner

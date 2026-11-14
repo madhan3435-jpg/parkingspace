@@ -753,7 +753,7 @@ const AddParkingSpace = () => {
                 <div>
                   <h3 className="font-semibold">Photos {req.listing_photo ? "*" : "(Optional)"}</h3>
                   <p className="text-xs text-muted-foreground">
-                    Add up to 5 clear photos of the entrance and parking area. The first photo is the cover.
+                    {req.listing_photo ? "At least one photo is needed. " : ""}Add up to 5 clear photos. The first photo is the cover car partners see in search.
                   </p>
                 </div>
                 {user && <ImageUploader userId={user.id} value={images} onChange={setImages} />}

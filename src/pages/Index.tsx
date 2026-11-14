@@ -74,7 +74,7 @@ const useNearest = (loggedIn: boolean) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data } = await (supabase.from("parking_spaces") as any)
         .select("id, name, address, latitude, longitude, monthly_price, monthly_enabled, hourly_rate, available_slots, total_slots, is_covered, has_cctv, has_ev_charging")
-        .eq("status", "approved").eq("is_available", true).eq("monthly_enabled", true).gt("monthly_price", 0)
+        .eq("status", "approved").eq("is_available", true).eq("has_photo", true).eq("monthly_enabled", true).gt("monthly_price", 0)
         .or(`closed_from.is.null,closed_from.gt."${now}",closed_until.lte."${now}"`)
         .order("created_at", { ascending: false })
         .limit(300);

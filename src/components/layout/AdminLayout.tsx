@@ -39,7 +39,8 @@ interface AdminLayoutProps {
 const sidebarLinks = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/admin/spaces", label: "Parking Spaces", icon: MapPin },
+  { href: "/admin/spaces", label: "Private spaces", icon: Home },
+  { href: "/admin/places", label: "Public places", icon: MapPin },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/bookings", label: "Bookings", icon: Calendar },
   { href: "/admin/cities", label: "Cities", icon: Building },

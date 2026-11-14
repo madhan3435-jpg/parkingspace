@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { Camera, Images, Loader2, X } from "lucide-react";
 
 const BUCKET = "parking-images";
 const MAX_SIDE = 1600; // px — phone photos are shrunk to this before upload
@@ -37,7 +37,8 @@ interface Props {
 
 export const ImageUploader = ({ userId, value, onChange, max = 5 }: Props) => {
   const { toast } = useToast();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
 
   const handleFiles = async (files: FileList | null) => {
@@ -70,7 +71,8 @@ export const ImageUploader = ({ userId, value, onChange, max = 5 }: Props) => {
       setUploading((n) => n - 1);
     }
     if (uploaded.length) onChange([...value, ...uploaded]);
-    if (inputRef.current) inputRef.current.value = "";
+    if (cameraRef.current) cameraRef.current.value = "";
+    if (galleryRef.current) galleryRef.current.value = "";
   };
 
   const remove = async (url: string) => {
@@ -104,33 +106,53 @@ export const ImageUploader = ({ userId, value, onChange, max = 5 }: Props) => {
 
       {value.length < max && (
         <>
+          {/* capture opens the phone camera; on a laptop it opens the file picker */}
           <input
-            ref={inputRef}
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => handleFiles(e.target.files)}
+          />
+          <input
+            ref={galleryRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             multiple
             className="hidden"
             onChange={(e) => handleFiles(e.target.files)}
           />
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full h-20 border-dashed rounded-xl flex-col gap-1"
-            onClick={() => inputRef.current?.click()}
-            disabled={uploading > 0}
-          >
-            {uploading > 0 ? (
-              <>
-                <Loader2 className="h-5 w-5 animate-spin" />
-                <span className="text-xs">Uploading {uploading} photo{uploading > 1 ? "s" : ""}…</span>
-              </>
-            ) : (
-              <>
-                <ImagePlus className="h-5 w-5" />
-                <span className="text-xs">Add photos ({value.length}/{max})</span>
-              </>
-            )}
-          </Button>
+          {uploading > 0 ? (
+            <div className="flex h-20 w-full items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground" role="status">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Uploading {uploading} photo{uploading > 1 ? "s" : ""}…
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-20 flex-col gap-1 rounded-xl border-dashed"
+                onClick={() => cameraRef.current?.click()}
+              >
+                <Camera className="h-5 w-5" />
+                <span className="text-xs">Take a photo</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-20 flex-col gap-1 rounded-xl border-dashed"
+                onClick={() => galleryRef.current?.click()}
+              >
+                <Images className="h-5 w-5" />
+                <span className="text-xs">Choose from gallery</span>
+              </Button>
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">
+            {value.length} of {max} photos. Show the parking spot itself and the way in. Avoid faces and other people’s number plates.
+          </p>
         </>
       )}
     </div>

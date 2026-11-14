@@ -12,6 +12,7 @@ import {
 import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
 import { VerifiedTick } from "@/components/VerifiedTick";
+import { CheckedBadge } from "@/components/CheckedBadge";
 
 interface ParkingSpaceCardProps {
   space: {
@@ -32,6 +33,7 @@ interface ParkingSpaceCardProps {
     parking_type?: string | null;
     owner_phone?: string | null;
     owner_verified?: boolean;
+    admin_checked?: boolean | null;
     owner_name?: string | null;
     monthly_enabled?: boolean | null;
     monthly_price?: number | null;
@@ -140,6 +142,7 @@ export const ParkingSpaceCard = memo(({
           {/* Badges + Availability */}
           <div className="flex items-center justify-between mt-2.5">
             <div className="flex items-center gap-1.5 flex-wrap">
+              <CheckedBadge show={space.admin_checked} small />
               {tc && (
                 <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${tc.class}`}>{tc.label}</span>
               )}

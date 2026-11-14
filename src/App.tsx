@@ -94,6 +94,7 @@ const App = () => (
                 <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="overview" /></ProtectedRoute>} />
                 <Route path="/admin/analytics" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="analytics" /></ProtectedRoute>} />
                 <Route path="/admin/spaces" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="spaces" /></ProtectedRoute>} />
+                <Route path="/admin/places" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="places" /></ProtectedRoute>} />
                 <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="users" /></ProtectedRoute>} />
                 <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="bookings" /></ProtectedRoute>} />
                 <Route path="/admin/cities" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="cities" /></ProtectedRoute>} />

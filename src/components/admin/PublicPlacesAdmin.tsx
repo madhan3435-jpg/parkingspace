@@ -5,7 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
+import { rpc } from "@/lib/rpc";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, MapPinned, Plus } from "lucide-react";
 import {
@@ -40,7 +45,7 @@ const parsePin = (text: string): { lat: number; lng: number } | null | "bad" => 
 
 const selectClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 
-/** Admin: confirm, edit, add and hide public parking places. */
+/** Admin: confirm, edit, add, hide and delete public parking places. */
 export const PublicPlacesAdmin = () => {
   const { toast } = useToast();
   const { places, loading } = usePublicPlaces(true);
@@ -49,6 +54,22 @@ export const PublicPlacesAdmin = () => {
   const [onlyToCheck, setOnlyToCheck] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
+  const [askDelete, setAskDelete] = useState(false);
+
+  const remove = async () => {
+    if (!draft?.id) return;
+    setAskDelete(false);
+    setSaving(true);
+    const { error } = await rpc("admin_delete_public_place", { _place_id: draft.id });
+    setSaving(false);
+    if (error) {
+      toast({ title: "Couldn't delete", description: error.message, variant: "destructive" });
+      return;
+    }
+    invalidate();
+    toast({ title: "Place deleted", description: "It stays deleted. You can add it again with “Add a place”." });
+    setDraft(null);
+  };
 
   const shown = useMemo(() => {
     const t = query.trim().toLowerCase();
@@ -232,10 +253,35 @@ export const PublicPlacesAdmin = () => {
                 </Button>
                 <Button variant="ghost" onClick={() => setDraft(null)} className="h-11">Cancel</Button>
               </div>
+              {draft.id && (
+                <div className="space-y-2 border-t pt-4">
+                  <Button variant="destructive" onClick={() => setAskDelete(true)} disabled={saving} className="h-11 w-full">
+                    Delete this place
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    Use Delete for a place that should not be in the list at all. Use “Hide this place” if it may come back.
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={askDelete} onOpenChange={setAskDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete “{draft?.name}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              People will no longer see this place in the list or on the map. It can’t be undone, but you can add the place again later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={remove}>Delete place</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };

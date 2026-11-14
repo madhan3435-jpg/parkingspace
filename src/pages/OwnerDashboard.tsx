@@ -3,6 +3,7 @@ import { formatVehicleNumber } from "@/components/booking/VehicleDetails";
 import { MonthlyPassSettings, MonthlySpace } from "@/components/owner/MonthlyPassSettings";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { VerifiedTick } from "@/components/VerifiedTick";
+import { SpacePhotos } from "@/components/owner/SpacePhotos";
 import { SpaceClosure, closureText } from "@/components/owner/SpaceClosure";
 import { ViewPassButton } from "@/components/booking/BookingPass";
 import { ExtensionMap, extensionUnpaid, fetchExtensions } from "@/lib/extensions";
@@ -58,6 +59,7 @@ interface ParkingSpace {
   hourly_rate: number;
   monthly_enabled?: boolean | null;
   monthly_price?: number | null;
+  images?: string[] | null;
   is_available?: boolean | null;
   status: string;
   available_slots: number;
@@ -239,6 +241,8 @@ const OwnerDashboard = () => {
       .from("parking_spaces")
       .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, closed_from, closed_until, closed_for_vehicle")
       .eq("owner_id", user?.id)
+      // Spaces removed by the admin are not shown here
+      .is("deleted_at" as never, null)
       .order("created_at", { ascending: false });
 
     if (spacesData) {
@@ -719,8 +723,10 @@ const OwnerDashboard = () => {
                   <div key={space.id} className="border rounded-lg p-2.5 sm:p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-                      <div className="h-9 w-9 sm:h-12 sm:w-12 bg-muted rounded-lg flex items-center justify-center shrink-0">
-                        <MapPin className="h-4 w-4 sm:h-6 sm:w-6 text-muted-foreground" />
+                      <div className="h-9 w-9 sm:h-12 sm:w-12 bg-muted rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
+                        {space.images?.[0]
+                          ? <img src={space.images[0]} alt="" className="h-full w-full object-cover" />
+                          : <MapPin className="h-4 w-4 sm:h-6 sm:w-6 text-muted-foreground" />}
                       </div>
                       <div className="min-w-0">
                         <h4 className="font-semibold text-sm sm:text-base truncate">{space.name}</h4>
@@ -743,6 +749,16 @@ const OwnerDashboard = () => {
                       {getStatusBadge(space.status)}
                     </div>
                   </div>
+                  {user && (
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+                      <p className={`text-sm ${(space.images ?? []).length === 0 ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+                        {(space.images ?? []).length === 0
+                          ? "No photo yet: hidden from search until you add one."
+                          : "Photos car partners see"}
+                      </p>
+                      <SpacePhotos space={space} userId={user.id} onSaved={fetchSpaces} />
+                    </div>
+                  )}
                   {space.status === "approved" && (
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
                       <div className="min-w-0">
