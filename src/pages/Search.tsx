@@ -17,6 +17,7 @@ import { useAppSettings } from "@/hooks/useAppSettings";
 import { rpc } from "@/lib/rpc";
 import { usePublicPlaces, hasPin, PublicPlace, PlaceKind, PLACE_KINDS, KIND_LABEL } from "@/lib/publicPlaces";
 import { CityCountsPublic } from "@/components/CityCounts";
+import { LockedMap } from "@/components/LockedMap";
 import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
@@ -365,6 +366,7 @@ const Search = () => {
                   <div className="rounded-3xl border border-border bg-card p-6 text-center">
                     <h2 className="font-display text-xl font-bold">Parking places in the app</h2>
                     <p className="mt-1 text-sm text-muted-foreground">Sign up free to see where they are, with names, prices and directions.</p>
+                    <LockedMap className="mt-4 text-left" />
                     <div className="mt-4 flex justify-center"><CityCountsPublic /></div>
                     <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
                       <Button asChild className="h-11 rounded-xl px-6 font-semibold"><Link to="/signup"><UserPlus className="mr-2 h-4 w-4" />Sign up free</Link></Button>

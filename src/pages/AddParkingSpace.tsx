@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,18 @@ const AddParkingSpace = () => {
   const monthlyOnly = !settings.hourlyEnabled;
   const req = settings.requiredFields;
   
+  // Numbers carried over from the "See what you could earn" calculator on the home screen
+  const [params] = useSearchParams();
+  const fromCalc = (() => {
+    const price = Number(params.get("price")), spaces = Number(params.get("spaces"));
+    const vehicle = params.get("vehicle");
+    return {
+      price: price >= 1 && price <= 100000 ? String(Math.round(price)) : "",
+      spaces: spaces >= 1 && spaces <= 50 ? String(Math.round(spaces)) : "1",
+      vehicle: (vehicle === "car" || vehicle === "bike" ? vehicle : "both") as "car" | "bike" | "both",
+    };
+  })();
+
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -50,13 +62,13 @@ const AddParkingSpace = () => {
     car_rate: "",
     min_hourly_rate: "",
     max_hourly_rate: "",
-    total_slots: "1",
+    total_slots: fromCalc.spaces,
     car_capacity: "",
     bike_capacity: "",
-    vehicle_type: "both" as "car" | "bike" | "both",
+    vehicle_type: fromCalc.vehicle,
     parking_type: "paid" as "paid" | "free",
     monthly_enabled: false,
-    monthly_price: "",
+    monthly_price: fromCalc.price,
     is_covered: false,
     has_cctv: false,
     has_ev_charging: false,

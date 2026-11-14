@@ -7,6 +7,7 @@ import { ApartmentScene } from "@/components/landing/ApartmentScene";
 import { EarningsCalculator } from "@/components/landing/EarningsCalculator";
 import { DemandAreasLanding } from "@/components/DemandAreas";
 import { AreaCheck, CityCountsPublic } from "@/components/CityCounts";
+import { LockedMap } from "@/components/LockedMap";
 
 // Palette: night sky + streetlight amber.
 // White text = the parking side. Amber = the earning side. This runs through the whole page.
@@ -139,6 +140,7 @@ const Landing = () => (
           </div>
           <div>
             <p className="mb-3 text-sm font-semibold uppercase tracking-wide" style={{ color: AMBER }}>In the app today</p>
+            <LockedMap className="mb-4" />
             <CityCountsPublic tone="dark" />
             <p className="mt-5 text-white/70">
               Signing up takes under a minute: your full name, a mobile number and a password. No email needed, and it's free.
@@ -204,7 +206,7 @@ const Landing = () => (
           <div className="mb-10 max-w-2xl">
             <h2 style={display} className="text-4xl font-bold tracking-[-0.02em] sm:text-5xl">What could your space earn?</h2>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              You set the price. Move the sliders to try your own numbers.
+              You set the price. Pick car or bike and try your own numbers.
             </p>
           </div>
           <EarningsCalculator />

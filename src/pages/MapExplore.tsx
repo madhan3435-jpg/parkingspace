@@ -12,6 +12,7 @@ import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { Header } from "@/components/layout/Header";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { LockedMap } from "@/components/LockedMap";
 import { Button } from "@/components/ui/button";
 import {
   MapPin, Navigation, Locate, Plus, Minus, Crosshair, Layers, Car,
@@ -78,7 +79,7 @@ const FILTERS: { key: FilterKey; label: string; icon: typeof Zap }[] = [
   { key: "nearby", label: "Nearby <1km", icon: Locate },
 ];
 
-const MapExplore = () => {
+const FullMap = () => {
   const { user } = useAuth();
   // Hourly booking off = monthly passes only
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
@@ -605,6 +606,31 @@ const MapExplore = () => {
         </AnimatePresence>
       </div>
 
+      <BottomNav />
+    </div>
+  );
+};
+
+/**
+ * The full map is for people who are logged in. Visitors get the locked map:
+ * one number per city, no pins, and Google Maps is not loaded for them.
+ */
+const MapExplore = () => {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-screen bg-background" />;
+  if (user) return <FullMap />;
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Header />
+      <main className="flex-1 p-5 pb-24 md:pb-8">
+        <div className="mx-auto max-w-xl">
+          <h1 className="font-display text-2xl font-bold">Parking on the map</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Sign up free to see every place on the map, with names, prices and directions.
+          </p>
+          <LockedMap className="mt-4" />
+        </div>
+      </main>
       <BottomNav />
     </div>
   );

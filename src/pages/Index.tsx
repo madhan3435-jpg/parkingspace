@@ -5,6 +5,7 @@ import { usePublicPlaces, hasPin, KIND_LABEL, directionsUrl, yesNoText, PublicPl
 import { tidyText } from "@/lib/utils";
 import { DemandAreasHome } from "@/components/DemandAreas";
 import { CityCards } from "@/components/CityCounts";
+import { EarnCard } from "@/components/home/EarnCard";
 import MapView from "@/components/MapView";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -269,6 +270,9 @@ const Index = () => {
 
       {/* ── Real counts for each city, and "coming soon" where passes are not open yet ── */}
       <CityCards />
+
+      {/* ── Earn from an empty space (with the calculator), and what a monthly pass is ── */}
+      {user && <EarnCard />}
 
       {/* ── Where people are looking (hidden until there is real data) ── */}
       <DemandAreasHome />
