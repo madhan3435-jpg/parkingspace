@@ -14,10 +14,11 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { 
-  Phone, 
-  CheckCircle2, 
-  XCircle, 
-  Loader2, 
+  Phone,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Loader2,
   Shield,
   CreditCard
 } from "lucide-react";
@@ -50,102 +51,9 @@ const OwnerVerification = ({
   onUpdate,
 }: OwnerVerificationProps) => {
   const { toast } = useToast();
-  const [phoneNumber, setPhoneNumber] = useState(phone || "");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [sendingOtp, setSendingOtp] = useState(false);
-  const [verifyingOtp, setVerifyingOtp] = useState(false);
-  
   const [selectedIdType, setSelectedIdType] = useState(govtIdType || "");
   const [idNumber, setIdNumber] = useState(govtIdNumber || "");
   const [savingId, setSavingId] = useState(false);
-
-  const handleSendOtp = async () => {
-    if (!phoneNumber || phoneNumber.length < 10) {
-      toast({
-        title: "Invalid Phone Number",
-        description: "Please enter a valid phone number",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setSendingOtp(true);
-
-    // Generate a 6-digit OTP
-    const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    
-    // Use secure database function to store hashed OTP
-    const { error } = await supabase.rpc("create_phone_verification", {
-      _user_id: userId,
-      _phone: phoneNumber,
-      _otp_code: generatedOtp,
-    });
-
-    if (error) {
-      toast({
-        title: "Error",
-        description: "Failed to send OTP. Please try again.",
-        variant: "destructive",
-      });
-    } else {
-      // In production, send SMS via an SMS gateway like Twilio, MSG91, etc.
-      // SECURITY: Never display OTP in UI/toast/logs in production
-      toast({
-        title: "OTP Sent!",
-        description: "A verification code has been sent to your phone number.",
-      });
-      setOtpSent(true);
-      
-      // TODO: Integrate SMS gateway here
-      // For development only - log to console (remove in production)
-      if (import.meta.env.DEV) {
-        console.info("[DEV ONLY] OTP for testing:", generatedOtp);
-      }
-    }
-
-    setSendingOtp(false);
-  };
-
-  const handleVerifyOtp = async () => {
-    if (!otp || otp.length !== 6) {
-      toast({
-        title: "Invalid OTP",
-        description: "Please enter a valid 6-digit OTP",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setVerifyingOtp(true);
-
-    // Use secure database function to verify OTP (compares hashes server-side)
-    const { data: isValid, error: verifyError } = await supabase.rpc("verify_phone_otp", {
-      _user_id: userId,
-      _phone: phoneNumber,
-      _otp_code: otp,
-    });
-
-    if (verifyError || !isValid) {
-      toast({
-        title: "Invalid OTP",
-        description: "The OTP is incorrect or has expired",
-        variant: "destructive",
-      });
-      setVerifyingOtp(false);
-      return;
-    }
-
-    toast({
-      title: "Phone Verified!",
-      description: "Your phone number has been verified successfully.",
-    });
-
-    setOtpSent(false);
-    setOtp("");
-    onUpdate();
-    setVerifyingOtp(false);
-  };
 
   const handleSaveGovtId = async () => {
     if (!selectedIdType || !idNumber) {
@@ -208,17 +116,17 @@ const OwnerVerification = ({
 
   return (
     <div className="space-y-6">
-      {/* Phone Verification */}
+      {/* Mobile number verification: not built yet, and we say so */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center">
                 <Phone className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <CardTitle className="text-lg">Phone Verification</CardTitle>
-                <CardDescription>Verify your phone number for notifications</CardDescription>
+                <CardTitle className="text-lg">Mobile number verification</CardTitle>
+                <CardDescription>A code by SMS to confirm your number</CardDescription>
               </div>
             </div>
             {phoneVerified ? (
@@ -227,9 +135,9 @@ const OwnerVerification = ({
                 Verified
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-muted-foreground">
-                <XCircle className="h-3 w-3 mr-1" />
-                Not Verified
+              <Badge variant="outline" className="text-muted-foreground whitespace-nowrap">
+                <Clock className="h-3 w-3 mr-1" />
+                Coming soon
               </Badge>
             )}
           </div>
@@ -237,50 +145,13 @@ const OwnerVerification = ({
         <CardContent>
           {phoneVerified ? (
             <p className="text-sm text-muted-foreground">
-              Your phone number <strong>{phone}</strong> is verified.
+              Your mobile number <strong>{phone}</strong> is verified.
             </p>
           ) : (
-            <div className="space-y-4">
-              <div className="flex gap-2">
-                <Input
-                  placeholder="+91 98765 43210"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  disabled={otpSent}
-                />
-                <Button 
-                  onClick={handleSendOtp} 
-                  disabled={sendingOtp || otpSent}
-                  variant={otpSent ? "outline" : "default"}
-                >
-                  {sendingOtp ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : otpSent ? (
-                    "OTP Sent"
-                  ) : (
-                    "Send OTP"
-                  )}
-                </Button>
-              </div>
-              
-              {otpSent && (
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Enter 6-digit OTP"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    maxLength={6}
-                  />
-                  <Button onClick={handleVerifyOtp} disabled={verifyingOtp}>
-                    {verifyingOtp ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Verify"
-                    )}
-                  </Button>
-                </div>
-              )}
-            </div>
+            <p className="text-sm text-muted-foreground">
+              We don’t send codes by SMS yet. You can book and list a space without it.
+              {phone ? <> Your saved number is <strong>{phone}</strong>.</> : null}
+            </p>
           )}
         </CardContent>
       </Card>

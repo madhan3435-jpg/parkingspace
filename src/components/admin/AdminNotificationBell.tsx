@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
-import { Bell, MapPin, CheckCheck } from "lucide-react";
+import { Bell, MapPin, CheckCheck, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
@@ -12,6 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 interface Notif {
   id: string;
+  type: string | null;
   title: string;
   message: string;
   is_read: boolean | null;
@@ -19,7 +20,8 @@ interface Notif {
 }
 
 /**
- * Admin bell: the admin's own notifications plus listings waiting for approval.
+ * Admin bell: the admin's own notifications (new sign-ups included) plus
+ * listings waiting for approval. Tapping a new sign-up opens Users.
  * The red dot shows only when there's something new, and clears when opened.
  */
 export const AdminNotificationBell = () => {
@@ -36,7 +38,7 @@ export const AdminNotificationBell = () => {
     if (!user) return;
     const [{ data }, { count }] = await Promise.all([
       supabase.from("notifications")
-        .select("id, title, message, is_read, created_at")
+        .select("id, type, title, message, is_read, created_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(15),
@@ -122,17 +124,31 @@ export const AdminNotificationBell = () => {
               You're all caught up
             </div>
           ) : (
-            items.map((n) => (
-              <div key={n.id} className="px-3 py-2.5 border-b last:border-b-0">
-                <p className="text-sm font-medium">{n.title}</p>
-                <p className="text-xs text-muted-foreground">{n.message}</p>
-                {n.created_at && (
-                  <p className="text-[11px] text-muted-foreground/70 mt-0.5">
-                    {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
-                  </p>
-                )}
-              </div>
-            ))
+            items.map((n) => {
+              const body = (
+                <>
+                  <p className="text-sm font-medium">{n.title}</p>
+                  <p className="text-xs text-muted-foreground break-words">{n.message}</p>
+                  {n.created_at && (
+                    <p className="text-[11px] text-muted-foreground/70 mt-0.5">
+                      {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
+                    </p>
+                  )}
+                </>
+              );
+              return n.type === "new_signup" ? (
+                <DropdownMenuItem
+                  key={n.id}
+                  className="flex items-start gap-2.5 px-3 py-2.5 border-b last:border-b-0 rounded-none cursor-pointer"
+                  onClick={() => navigate("/admin/users")}
+                >
+                  <UserPlus className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                  <div className="min-w-0">{body}</div>
+                </DropdownMenuItem>
+              ) : (
+                <div key={n.id} className="px-3 py-2.5 border-b last:border-b-0">{body}</div>
+              );
+            })
           )}
         </div>
       </DropdownMenuContent>

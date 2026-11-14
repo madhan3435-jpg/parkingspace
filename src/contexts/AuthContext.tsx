@@ -45,6 +45,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchUserRole = async (userId: string) => {
     try {
+      // Account check at login: a missing profile or role is put back, and the
+      // founder's admin role is restored. Harmless if the database function
+      // is not installed yet.
+      try { await rpc("ensure_my_account"); } catch { /* older database */ }
+
       // Founders always count as admin (checked in the database)
       const { data: founder } = await rpc("is_founder");
       setIsFounder(founder === true);
@@ -131,8 +136,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(session?.user ?? null);
 
       if (session?.user) {
-        fetchUserRole(session.user.id).then(setRole);
-        fetchPreferredRole(session.user.id).then(({ preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed }) => {
+        // Role first: it also repairs the account, so the profile read after it finds a record
+        fetchUserRole(session.user.id).then((userRole) => {
+          setRole(userRole);
+          return fetchPreferredRole(session.user.id);
+        }).then(({ preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed }) => {
           if (closed) { supabase.auth.signOut(); return; }
           setPreferredRoleState(prefRole);
           setIsFirstLogin(firstLogin);
