@@ -224,7 +224,8 @@ const MyBookings = () => {
                   <ViewPassButton bookingId={b.id} className="h-10 w-full" />
                 )}
 
-                {b.status === "completed" && (b.paid_at || b.is_free) && (
+                {(b.status === "completed" && (b.paid_at || b.is_free)
+                  || (b.booking_type === "monthly" && b.status === "active" && !!b.paid_at)) && (
                   <div className="border-t pt-3">
                     <RateBooking bookingId={b.id} title="Rate this space" given={rated[b.id] ?? null} />
                   </div>

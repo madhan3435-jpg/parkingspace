@@ -18,6 +18,7 @@ import { rpc } from "@/lib/rpc";
 import { usePublicPlaces, hasPin, PublicPlace, PlaceKind, PLACE_KINDS, KIND_LABEL } from "@/lib/publicPlaces";
 import { CityCountsPublic } from "@/components/CityCounts";
 import { LockedMap } from "@/components/LockedMap";
+import { useSpaceRatings } from "@/lib/ratings";
 import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
@@ -52,6 +53,7 @@ const Search = () => {
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const verifiedOwners = useVerifiedIds(parkingSpaces.map((p) => p.owner_id));
   const partners = useSpacePartners(parkingSpaces.map((p) => p.id), !!user);
+  const { ratings, loaded: ratingsLoaded } = useSpaceRatings(parkingSpaces.map((p) => p.id), !!user);
   const [loading, setLoading] = useState(false);
   // Hourly booking off = monthly passes only: search shows spaces with a price for 30 days
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
@@ -430,6 +432,7 @@ const Search = () => {
                         space={{
                           ...space,
                           owner_verified: verifiedOwners.has(space.owner_id),
+                          rating: ratingsLoaded ? ratings[space.id] ?? null : undefined,
                           owner_name: partners[space.id]?.name ?? null,
                           owner_phone: partners[space.id]?.phone ?? null,
                         }}

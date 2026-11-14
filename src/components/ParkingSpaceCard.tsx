@@ -13,6 +13,8 @@ import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, User
 import { BrandMark } from "@/components/Brand";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { CheckedBadge } from "@/components/CheckedBadge";
+import { RatingLine } from "@/components/rating/RatingLine";
+import type { RatingSummary } from "@/lib/ratings";
 
 interface ParkingSpaceCardProps {
   space: {
@@ -34,6 +36,8 @@ interface ParkingSpaceCardProps {
     owner_phone?: string | null;
     owner_verified?: boolean;
     admin_checked?: boolean | null;
+    /** undefined = not known, null = no ratings yet */
+    rating?: RatingSummary | null;
     owner_name?: string | null;
     monthly_enabled?: boolean | null;
     monthly_price?: number | null;
@@ -135,6 +139,7 @@ export const ParkingSpaceCard = memo(({
             <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />
             {tidyText(space.address)}
           </p>
+          {isLoggedIn && <RatingLine rating={space.rating} className="mt-1" />}
           {isLoggedIn && space.owner_name && (
             <p className="text-xs truncate text-muted-foreground mt-0.5">Space partner: <span className="font-medium text-foreground">{space.owner_name}</span></p>
           )}

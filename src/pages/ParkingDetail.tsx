@@ -2,6 +2,8 @@ import { tidyText } from "@/lib/utils";
 import { useVerifiedIds } from "@/lib/verified";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { CheckedBadge } from "@/components/CheckedBadge";
+import { RatingLine } from "@/components/rating/RatingLine";
+import { useSpaceRatings } from "@/lib/ratings";
 import { useState, useEffect, useMemo } from "react";
 import { GOOGLE_MAPS_LIBRARIES } from "@/lib/mapLibraries";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
@@ -99,6 +101,7 @@ const ParkingDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { ratings, loaded: ratingsLoaded } = useSpaceRatings(id ? [id] : [], !!user);
   const [space, setSpace] = useState<ParkingSpace | null>(null);
   const [ownerPhone, setOwnerPhone] = useState<string | null>(null);
   const ownerVerified = useVerifiedIds([space?.owner_id]).size > 0;
@@ -240,6 +243,7 @@ const ParkingDetail = () => {
         {/* Title & Location */}
         <div className="space-y-1.5">
           <h1 className="text-xl font-bold tracking-tight">{tidyText(space.name)}</h1>
+          {user && ratingsLoaded && <p><RatingLine rating={ratings[space.id] ?? null} className="text-sm" /></p>}
           {space.admin_checked && <p><CheckedBadge show /></p>}
           {ownerVerified && (
             <p className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">

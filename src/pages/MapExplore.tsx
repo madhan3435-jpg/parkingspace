@@ -538,11 +538,16 @@ const FullMap = () => {
                         <MapPin className="inline h-3 w-3 mr-0.5 -mt-px" />{tidyText(selected.address)}
                       </p>
                       <div className="flex items-center gap-2.5 mt-1.5 text-xs">
-                        {selected.rating != null && (
+                        {selected.rating != null ? (
                           <span className="inline-flex items-center gap-0.5 font-semibold">
                             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                             {selected.rating.toFixed(1)}
                             <span className="text-muted-foreground font-normal">({selected.review_count})</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-0.5 text-muted-foreground">
+                            <Star className="h-3.5 w-3.5 text-muted-foreground/40" />
+                            No ratings yet
                           </span>
                         )}
                         {selected.distance != null && (

@@ -11,6 +11,7 @@ import { InOutTimes } from "./InOutTimes";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { formatVehicleNumber } from "./VehicleDetails";
 import { ViewPassButton } from "./BookingPass";
+import { RateBooking } from "@/components/rating/RateBooking";
 import { OwnerExtension } from "./ExtensionPanel";
 import { Extension, extensionUnpaid } from "@/lib/extensions";
 
@@ -21,6 +22,8 @@ export interface OwnerBooking extends BookingTimes {
   parking_spaces: { name: string; address: string } | null;
   profiles: { full_name: string | null; phone: string | null } | null;
   partner_rating?: { average: number; total: number } | null;
+  /** Stars this space partner already gave for this booking */
+  my_rating?: number | null;
   partner_verified?: boolean;
   vehicle_type?: string | null;
   vehicle_number?: string | null;
@@ -124,7 +127,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
           <VerifiedTick show={b.partner_verified} />
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {b.partner_rating ? `★ ${b.partner_rating.average} from ${b.partner_rating.total} rating${b.partner_rating.total > 1 ? "s" : ""}` : "New car partner"}
+          {b.partner_rating ? `★ ${b.partner_rating.average} from ${b.partner_rating.total} rating${b.partner_rating.total > 1 ? "s" : ""}` : "No ratings yet"}
         </p>
         {b.vehicle_number && (
           <p className="mt-1 inline-block rounded-md border-2 border-foreground/80 bg-background px-1.5 py-0.5 text-xs font-bold tracking-wider">
@@ -195,6 +198,12 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
             </div>
           )}
           {passButton}
+          {/* The pass is running and paid: the space partner can rate now */}
+          {b.paid_at && (
+            <div className="border-t pt-4">
+              <RateBooking bookingId={b.id} title="Rate this car partner" given={b.my_rating} />
+            </div>
+          )}
         </CardContent>
       </Card>
     );

@@ -1051,7 +1051,7 @@ const BookingCard = ({
               {booking.partner_rating.average} ({booking.partner_rating.total})
             </span>
           ) : (
-            <span className="text-xs text-muted-foreground">New car partner</span>
+            <span className="text-xs text-muted-foreground">No ratings yet</span>
           )}
         </div>
         {booking.profiles?.phone && (booking.status === 'confirmed' || booking.status === 'active') && (
@@ -1099,7 +1099,8 @@ const BookingCard = ({
       </div>
 
       {/* Rate the car partner after a finished, paid booking */}
-      {booking.status === "completed" && (booking.paid_at || booking.is_free || Number(booking.total_amount) === 0) && (
+      {(booking.status === "completed" && (booking.paid_at || booking.is_free || Number(booking.total_amount) === 0)
+        || (booking.booking_type === "monthly" && booking.status === "active" && !!booking.paid_at)) && (
         <div className="pt-3 mt-1 border-t">
           <RateBooking bookingId={booking.id} title="Rate this car partner" given={booking.my_rating} />
         </div>
