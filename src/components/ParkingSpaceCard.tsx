@@ -9,7 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus } from "lucide-react";
+import { Car, MapPin, Shield, Zap, Phone, Navigation, LogIn, UserPlus } from "lucide-react";
+import { detailLabels } from "@/lib/spaceDetails";
 import { BrandMark } from "@/components/Brand";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { CheckedBadge } from "@/components/CheckedBadge";
@@ -34,6 +35,10 @@ interface ParkingSpaceCardProps {
     max_hourly_rate?: number | null;
     parking_type?: string | null;
     owner_phone?: string | null;
+    /** Kind of space, biggest car that fits, who sees the number (update 25) */
+    space_kind?: string | null;
+    max_car_size?: string | null;
+    phone_visibility?: string | null;
     owner_verified?: boolean;
     admin_checked?: boolean | null;
     /** undefined = not known, null = no ratings yet */
@@ -75,7 +80,6 @@ export const ParkingSpaceCard = memo(({
   onMouseEnter,
   onMouseLeave,
   onCallOwner,
-  onChatOwner,
   onNavigate,
   variant = "default",
   showActions = true,
@@ -87,6 +91,8 @@ export const ParkingSpaceCard = memo(({
   const total = space.total_slots ?? 0;
   const hasSlots = available > 0;
   const [loginOpen, setLoginOpen] = useState(false);
+  // "Residential", "Covered", "Fits up to Sedan"
+  const details = detailLabels(space, { cars: (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0) });
 
   const price = monthlyOnly
     ? (hasMonthly ? `₹${Number(space.monthly_price).toLocaleString("en-IN")}` : null)
@@ -144,6 +150,10 @@ export const ParkingSpaceCard = memo(({
             <p className="text-xs truncate text-muted-foreground mt-0.5">Space partner: <span className="font-medium text-foreground">{space.owner_name}</span></p>
           )}
 
+          {details.length > 0 && (
+            <p className="text-xs text-muted-foreground mt-0.5">{details.join(" · ")}</p>
+          )}
+
           {/* Badges + Availability */}
           <div className="flex items-center justify-between mt-2.5">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -163,9 +173,6 @@ export const ParkingSpaceCard = memo(({
               )}
               {space.has_cctv && <Shield className="h-3.5 w-3.5 text-muted-foreground/40" />}
               {space.has_ev_charging && <Zap className="h-3.5 w-3.5 text-muted-foreground/40" />}
-              {space.is_covered && (
-                <span className="text-[10px] text-muted-foreground/50 font-medium">Covered</span>
-              )}
             </div>
 
             {isLoggedIn && total > 0 && (
@@ -202,15 +209,10 @@ export const ParkingSpaceCard = memo(({
                   Call
                 </Button>
               ) : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="flex-1 h-10 text-xs rounded-xl"
-                  onClick={(e) => onChatOwner?.(e)}
-                >
-                  <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
-                  Chat
-                </Button>
+                // The space partner shares the number only after accepting a request
+                <span className="flex flex-1 items-center justify-center rounded-xl bg-muted px-2 text-center text-[11px] leading-tight text-muted-foreground">
+                  Number after your request is accepted
+                </span>
               )}
               <Button
                 size="sm"

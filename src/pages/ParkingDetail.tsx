@@ -21,6 +21,7 @@ import { closureState } from "@/components/owner/SpaceClosure";
 import { useSpacePartners, formatPhone } from "@/lib/spacePartner";
 import { format as formatDate } from "date-fns";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { carSizeLabel, kindLabel } from "@/lib/spaceDetails";
 import {
   ArrowLeft,
   MapPin,
@@ -40,7 +41,6 @@ import {
   CalendarCheck,
   MoreHorizontal,
   IndianRupee,
-  Umbrella,
   Star,
   Share2,
   ChevronLeft,
@@ -74,6 +74,9 @@ interface ParkingSpace {
   parking_type: string | null;
   owner_id: string;
   owner_phone?: string | null;
+  space_kind?: string | null;
+  max_car_size?: string | null;
+  phone_visibility?: string | null;
   monthly_enabled?: boolean | null;
   car_available?: number | null;
   bike_available?: number | null;
@@ -130,7 +133,7 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, admin_checked, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
     if (!error && data) setSpace(data as unknown as ParkingSpace);
@@ -204,8 +207,15 @@ const ParkingDetail = () => {
   const primaryRate = space.car_rate || space.hourly_rate;
   const hasMonthly = !!space.monthly_enabled && Number(space.monthly_price) > 0;
 
+  const takesCars = (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0);
+  // Answers the space partner gave. "Open to sky" is only said once they have answered.
+  const aboutRows = [
+    kindLabel(space.space_kind) && { label: "Kind of space", value: kindLabel(space.space_kind)! },
+    (space.is_covered || space.space_kind) && { label: "Covered", value: space.is_covered ? "Covered" : "Open to sky" },
+    takesCars && carSizeLabel(space.max_car_size) && { label: "Biggest car that fits", value: carSizeLabel(space.max_car_size)! },
+  ].filter(Boolean) as { label: string; value: string }[];
+
   const amenities = [
-    space.is_covered && { icon: Umbrella, label: "Covered Parking" },
     space.has_cctv && { icon: Shield, label: "CCTV Surveillance" },
     space.has_ev_charging && { icon: Zap, label: "EV Charging" },
   ].filter(Boolean) as { icon: typeof Shield; label: string }[];
@@ -337,12 +347,27 @@ const ParkingDetail = () => {
           </Card>
         )}
 
-        {/* Description */}
-        {space.description && (
+        {/* About the space: kind, covered, car size, and the space partner's note */}
+        {(aboutRows.length > 0 || space.description) && (
           <Card className="border-border/60">
-            <CardContent className="p-4">
-              <h3 className="text-sm font-semibold mb-2">About</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{space.description}</p>
+            <CardContent className="p-4 space-y-3">
+              <h3 className="text-sm font-semibold">About this space</h3>
+              {aboutRows.length > 0 && (
+                <dl className="space-y-1.5 text-sm">
+                  {aboutRows.map((r) => (
+                    <div key={r.label} className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">{r.label}</dt>
+                      <dd className="font-medium text-right">{r.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {space.description && (
+                <div>
+                  <p className="text-xs text-muted-foreground">From the space partner</p>
+                  <p className="text-sm leading-relaxed whitespace-pre-line">{space.description}</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
@@ -362,7 +387,11 @@ const ParkingDetail = () => {
                     <Phone className="h-4 w-4" />{formatPhone(ownerPhone)}
                   </a>
                 ) : (
-                  <p className="mt-0.5 text-xs text-muted-foreground">No phone number on this listing.</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {space.phone_visibility === "all"
+                      ? "No phone number on this listing."
+                      : "The number shows here after the space partner accepts your request."}
+                  </p>
                 )}
               </div>
               <div className={`grid gap-2.5 ${ownerPhone ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -445,7 +474,7 @@ const ParkingDetail = () => {
                 <CardContent className="p-5 text-center space-y-1">
                   <p className="text-lg font-semibold">No monthly pass here yet</p>
                   <p className="text-sm text-muted-foreground">
-                    The space partner hasn't set a price for 30 days. Call them, or pick another space.
+                    The space partner hasn't set a price for 30 days. Please pick another space.
                   </p>
                 </CardContent>
               </Card>
@@ -456,6 +485,7 @@ const ParkingDetail = () => {
                 availableSlots={space.available_slots}
                 carAvailable={space.car_available}
                 bikeAvailable={space.bike_available}
+                maxCarSize={space.max_car_size}
                 onBookingComplete={handleBookingComplete}
               />
             ) : (

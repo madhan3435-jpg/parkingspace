@@ -35,7 +35,7 @@ interface ParkingSpace {
   available_slots: number; total_slots: number; car_capacity: number; bike_capacity: number;
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[];
   parking_type: string | null; parking_category: string | null; owner_id: string;
-  owner_phone?: string | null; is_available: boolean; cities: City; distance?: number;
+  owner_phone?: string | null; space_kind?: string | null; max_car_size?: string | null; phone_visibility?: string | null; is_available: boolean; cities: City; distance?: number;
   monthly_enabled?: boolean | null; monthly_price?: number | null; admin_checked?: boolean | null;
 }
 
@@ -161,7 +161,7 @@ const Search = () => {
   const fetchParkingSpaces = async () => {
     setLoading(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, admin_checked, cities (id, name, state)`).eq("status", "approved").eq("is_available", true).eq("has_photo", true);
+    let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`).eq("status", "approved").eq("is_available", true).eq("has_photo", true);
     // Leave out spaces the space partner has closed for now
     const nowIso = new Date().toISOString();
     query = query.or(`closed_from.is.null,closed_from.gt."${nowIso}",closed_until.lte."${nowIso}"`);

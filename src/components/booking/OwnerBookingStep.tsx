@@ -1,3 +1,4 @@
+import { carSizeLabel } from "@/lib/spaceDetails";
 import { useState } from "react";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +28,7 @@ export interface OwnerBooking extends BookingTimes {
   partner_verified?: boolean;
   vehicle_type?: string | null;
   vehicle_number?: string | null;
+  car_size?: string | null;
   for_self?: boolean | null;
   driver_name?: string | null;
   driver_phone?: string | null;
@@ -131,7 +133,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
         </p>
         {b.vehicle_number && (
           <p className="mt-1 inline-block rounded-md border-2 border-foreground/80 bg-background px-1.5 py-0.5 text-xs font-bold tracking-wider">
-            {b.vehicle_type === "bike" ? "Bike" : "Car"} · {formatVehicleNumber(b.vehicle_number)}
+            {b.vehicle_type === "bike" ? "Bike" : carSizeLabel(b.car_size) ?? "Car"} · {formatVehicleNumber(b.vehicle_number)}
           </p>
         )}
         {b.for_self === false && b.driver_name && (

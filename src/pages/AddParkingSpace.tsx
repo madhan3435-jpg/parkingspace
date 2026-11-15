@@ -17,6 +17,11 @@ import { parkingSpaceSchema, normalizeIndianPhone } from "@/lib/validation";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { ImageUploader } from "@/components/ImageUploader";
 import { AI_ENABLED } from "@/lib/features";
+import { NOTE_MAX } from "@/lib/spaceDetails";
+import {
+  SpaceDetailFields, PhoneVisibilityChoice, checkSpaceDetails, spaceDetailColumns, emptySpaceDetailDraft,
+  type SpaceDetailDraft,
+} from "@/components/owner/SpaceDetailFields";
 
 interface City {
   id: string;
@@ -34,6 +39,8 @@ const AddParkingSpace = () => {
   const [cities, setCities] = useState<City[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const { settings } = useAppSettings();
+  // Kind of space, covered or not, biggest car that fits, who sees the number
+  const [details, setDetails] = useState<SpaceDetailDraft>(emptySpaceDetailDraft);
   // Hourly booking off: a listing has one price, for 30 days
   const monthlyOnly = !settings.hourlyEnabled;
   const req = settings.requiredFields;
@@ -69,7 +76,6 @@ const AddParkingSpace = () => {
     parking_type: "paid" as "paid" | "free",
     monthly_enabled: false,
     monthly_price: fromCalc.price,
-    is_covered: false,
     has_cctv: false,
     has_ev_charging: false,
     is_available: true,
@@ -140,7 +146,7 @@ const AddParkingSpace = () => {
           city: cities.find((c) => c.id === formData.city_id)?.name,
           parkingType: formData.parking_type,
           vehicleType: formData.vehicle_type === "both" ? "cars and bikes" : `${formData.vehicle_type}s`,
-          covered: formData.is_covered,
+          covered: details.covered === true,
           cctv: formData.has_cctv,
           ev: formData.has_ev_charging,
           slots: parseInt(formData.total_slots) || null,
@@ -198,6 +204,7 @@ const AddParkingSpace = () => {
       (req.listing_title && !formData.name.trim() && "Please add a title for your parking space") ||
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
       (req.listing_photo && images.length === 0 && "Please add at least one photo") ||
+      checkSpaceDetails(details, formData.vehicle_type !== "bike") ||
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
       (monthlyOnly && !(parseFloat(formData.monthly_price) > 0) && "Please set the price for 30 days") ||
       (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
@@ -274,7 +281,7 @@ const AddParkingSpace = () => {
       car_capacity: carCapacity,
       bike_capacity: bikeCapacity,
       parking_type: monthlyOnly ? "paid" : formData.parking_type,
-      is_covered: formData.is_covered,
+      ...spaceDetailColumns(details, formData.vehicle_type !== "bike"),
       has_cctv: formData.has_cctv,
       has_ev_charging: formData.has_ev_charging,
       is_available: formData.is_available,
@@ -395,7 +402,7 @@ const AddParkingSpace = () => {
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="description">Description {req.listing_description ? "*" : "(Optional)"}</Label>
+                    <Label htmlFor="description">Anything else to tell car partners? {req.listing_description ? "*" : "(optional)"}</Label>
                     {AI_ENABLED && (
                     <Button
                       type="button"
@@ -422,11 +429,13 @@ const AddParkingSpace = () => {
                   <Textarea
                     id="description"
                     name="description"
-                    placeholder="Describe your parking space..."
+                    placeholder="For example: gate closes at 11 pm, narrow lane, security guard at night."
                     value={formData.description}
-                    onChange={handleChange}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value.slice(0, NOTE_MAX) }))}
+                    maxLength={NOTE_MAX}
                     rows={3}
                   />
+                  <p className="text-right text-xs text-muted-foreground">{formData.description.length}/{NOTE_MAX}</p>
                 </div>
 
                 <div className="space-y-2">
@@ -486,6 +495,18 @@ const AddParkingSpace = () => {
                     </label>
                   ))}
                 </div>
+              </div>
+
+              {/* About the space */}
+              <div className="space-y-4">
+                <h3 className="font-semibold">About the space</h3>
+                <SpaceDetailFields
+                  value={details}
+                  onChange={setDetails}
+                  takesCars={formData.vehicle_type !== "bike"}
+                  showPhoneChoice={false}
+                  idPrefix="new-space"
+                />
               </div>
 
               {/* Availability Toggle */}
@@ -754,10 +775,12 @@ const AddParkingSpace = () => {
                     onChange={handleChange}
                     required={req.listing_phone}
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Shown with your name to car partners who are logged in, so they can call you before booking.
-                  </p>
                 </div>
+                <PhoneVisibilityChoice
+                  value={details.phoneVisibility}
+                  onChange={(phoneVisibility) => setDetails((d) => ({ ...d, phoneVisibility }))}
+                  idPrefix="new-space"
+                />
               </div>
 
               {/* Photos */}
@@ -775,18 +798,6 @@ const AddParkingSpace = () => {
               <div className="space-y-4">
                 <h3 className="font-semibold">Amenities</h3>
                 <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="is_covered"
-                      checked={formData.is_covered}
-                      onCheckedChange={(checked) =>
-                        setFormData((prev) => ({ ...prev, is_covered: checked as boolean }))
-                      }
-                    />
-                    <label htmlFor="is_covered" className="text-sm">
-                      Covered Parking
-                    </label>
-                  </div>
                   <div className="flex items-center space-x-2">
                     <Checkbox
                       id="has_cctv"

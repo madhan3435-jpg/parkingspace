@@ -11,6 +11,7 @@ import { formatRupees } from "@/lib/booking";
 import { Bike, CalendarRange, Car, Loader2 } from "lucide-react";
 import { VehicleDetails, emptyVehicleDetails, checkVehicleDetails, vehicleRpcArgs, VehicleDetailsValue } from "./VehicleDetails";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { CAR_SIZES, carSizeLabel, carTooBig, type CarSize } from "@/lib/spaceDetails";
 
 interface Props {
   parkingSpaceId: string;
@@ -18,19 +19,23 @@ interface Props {
   availableSlots: number;
   carAvailable?: number | null;
   bikeAvailable?: number | null;
+  /** The biggest car the space partner says fits (small, sedan, big) */
+  maxCarSize?: string | null;
   onBookingComplete?: () => void;
 }
 
 const toInput = (d: Date) => format(d, "yyyy-MM-dd");
 
 /** Ask for a 30-day pass at a fixed price. */
-export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlots, carAvailable, bikeAvailable, onBookingComplete }: Props) => {
+export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlots, carAvailable, bikeAvailable, maxCarSize, onBookingComplete }: Props) => {
   const today = new Date();
   const [start, setStart] = useState(toInput(today));
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [vehicleType, setVehicleType] = useState<"car" | "bike">("car");
   const [vehicle, setVehicle] = useState<VehicleDetailsValue>(emptyVehicleDetails);
+  const [carSize, setCarSize] = useState<CarSize | "">("");
+  const tooBig = vehicleType === "car" && carTooBig(carSize, maxCarSize);
   const freeOfType = vehicleType === "bike" ? (bikeAvailable ?? availableSlots) : (carAvailable ?? availableSlots);
   const { settings } = useAppSettings();
 
@@ -52,12 +57,16 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
       toast({ title: "Check the vehicle details", description: problem, variant: "destructive" });
       return;
     }
+    if (vehicleType === "car" && !carSize) {
+      toast({ title: "Which size is your car?", description: "Choose Small car, Sedan or Big car.", variant: "destructive" });
+      return;
+    }
     if (hasOffer && !offerOk) {
       toast({ title: "Check your offer", description: `Enter a price below ${formatRupees(monthlyPrice)}, or remove the offer.`, variant: "destructive" });
       return;
     }
     setBusy(true);
-    const { error } = await rpc("book_monthly_pass", {
+    const { data: bookingId, error } = await rpc("book_monthly_pass", {
       _parking_space_id: parkingSpaceId,
       _start_date: start,
       _vehicle_type: vehicleType,
@@ -68,6 +77,16 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
     if (error) {
       toast({ title: "Couldn't send the request", description: error.message, variant: "destructive" });
       return;
+    }
+    // The car size goes on the request so the space partner sees it. If this
+    // one step fails the request itself is still sent, so say so plainly.
+    let sizeSaved = true;
+    if (vehicleType === "car" && carSize && typeof bookingId === "string") {
+      const res = await rpc("set_booking_car_size", { _booking_id: bookingId, _car_size: carSize });
+      sizeSaved = !res.error;
+    }
+    if (!sizeSaved) {
+      toast({ title: "Request sent, car size not saved", description: "The space partner will see your request without the car size." });
     }
     toast({
       title: hasOffer ? "Your offer was sent" : "Monthly pass request sent",
@@ -106,6 +125,34 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
             );
           })}
         </div>
+
+        {vehicleType === "car" && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium" id="monthly-car-size">Which size is your car?</p>
+            <div role="radiogroup" aria-labelledby="monthly-car-size" className="grid grid-cols-3 gap-2">
+              {CAR_SIZES.map((sz) => (
+                <button
+                  key={sz.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={carSize === sz.value}
+                  onClick={() => setCarSize(sz.value)}
+                  className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border-2 px-1 text-center transition-colors ${
+                    carSize === sz.value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"
+                  }`}
+                >
+                  <span className="text-sm font-semibold leading-tight">{sz.label}</span>
+                  <span className="text-[11px] leading-tight">{sz.hint}</span>
+                </button>
+              ))}
+            </div>
+            {tooBig && (
+              <p className="rounded-xl border border-amber-500/50 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/20">
+                This space says it fits up to {carSizeLabel(maxCarSize)}. You can still ask, but the space partner may say no.
+              </p>
+            )}
+          </div>
+        )}
 
         <VehicleDetails value={vehicle} onChange={setVehicle} idPrefix="monthly" />
 

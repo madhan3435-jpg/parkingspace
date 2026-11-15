@@ -14,6 +14,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { rpc } from "@/lib/rpc";
 import { CheckedBadge } from "@/components/CheckedBadge";
 import { Car, Home, Loader2, Plus, X } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { NOTE_MAX, type CarSize, type PhoneVisibility, type SpaceKind } from "@/lib/spaceDetails";
+import { SpaceDetailFields, emptySpaceDetailDraft, type SpaceDetailDraft } from "@/components/owner/SpaceDetailFields";
 
 interface AdminSpace {
   id: string;
@@ -39,6 +42,13 @@ interface AdminSpace {
 }
 
 type Draft = { name: string; address: string; price: string; pin: string };
+
+/** The answers the space partner gave about the space (read when a space is opened) */
+type DetailRow = {
+  space_kind: string | null; is_covered: boolean | null; max_car_size: string | null;
+  phone_visibility: string | null; description: string | null;
+  car_capacity: number | null; bike_capacity: number | null;
+};
 
 const hasPrice = (s: AdminSpace) => s.monthly_enabled && Number(s.monthly_price) > 0;
 const hasPin = (s: AdminSpace) => !!Number(s.latitude) && !!Number(s.longitude);
@@ -95,6 +105,11 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<null | { kind: "remove" } | { kind: "photo"; url: string }>(null);
+  // Details of the open space: kind, covered, car size, note, who sees the number
+  const [details, setDetails] = useState<SpaceDetailDraft | null>(null);
+  const [note, setNote] = useState("");
+  const [takesCars, setTakesCars] = useState(true);
+  const [detailsError, setDetailsError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { data, error } = await rpc("admin_list_spaces");
@@ -119,8 +134,35 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
       (!t || [s.name, s.address, s.city, s.partner_name, s.partner_phone].some((v) => (v ?? "").toLowerCase().includes(t))));
   }, [spaces, query, showRemoved]);
 
-  const openSpace = (s: AdminSpace) => { setOpenId(s.id); setDraft(toDraft(s)); };
-  const close = () => { setOpenId(null); setDraft(null); };
+  const loadDetails = useCallback(async (id: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.from("parking_spaces") as any)
+      .select("space_kind, is_covered, max_car_size, phone_visibility, description, car_capacity, bike_capacity")
+      .eq("id", id).maybeSingle();
+    if (error || !data) {
+      setDetails(null);
+      setDetailsError(error?.message ?? "Not found");
+      return;
+    }
+    const d = data as DetailRow;
+    setDetailsError(null);
+    setTakesCars((d.car_capacity ?? 0) > 0 || !((d.bike_capacity ?? 0) > 0));
+    setNote(d.description ?? "");
+    setDetails({
+      ...emptySpaceDetailDraft,
+      kind: (d.space_kind as SpaceKind) || "",
+      covered: d.space_kind ? !!d.is_covered : d.is_covered ? true : null,
+      maxCarSize: (d.max_car_size as CarSize) || "",
+      phoneVisibility: (d.phone_visibility as PhoneVisibility) === "all" ? "all" : "after_accept",
+    });
+  }, []);
+
+  const openSpace = (s: AdminSpace) => {
+    setOpenId(s.id); setDraft(toDraft(s));
+    setDetails(null); setDetailsError(null); setNote("");
+    if (!s.deleted_at) loadDetails(s.id);
+  };
+  const close = () => { setOpenId(null); setDraft(null); setDetails(null); };
 
   /** Runs one admin action, shows what happened, and reloads the list. */
   const run = async (action: () => PromiseLike<{ error: { message: string } | null; data?: unknown }>, done: string | ((data: unknown) => string)) => {
@@ -156,6 +198,22 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
       }),
       (data) => (typeof data === "string" ? data : "Saved"),
     );
+  };
+
+  const saveDetails = async () => {
+    if (!open || !details) return;
+    const ok = await run(
+      () => rpc("admin_set_space_details", {
+        _space_id: open.id,
+        _kind: details.kind || null,
+        _covered: details.covered,
+        _max_car_size: takesCars ? details.maxCarSize || null : null,
+        _note: note.trim(),
+        _phone_visibility: details.phoneVisibility,
+      }),
+      (data) => (typeof data === "string" ? data : "Saved"),
+    );
+    if (ok) loadDetails(open.id);
   };
 
   const setStatus = (status: "approved" | "rejected") => open && run(
@@ -310,6 +368,36 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
                 <Button onClick={save} disabled={busy} className="h-11 w-full">
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save changes
                 </Button>
+              </div>
+
+              {/* Details the space partner gave */}
+              <div className="space-y-3 border-t pt-4">
+                <p className="text-sm font-medium">Details of the space</p>
+                {detailsError ? (
+                  <p className="text-xs text-muted-foreground">
+                    The details could not be loaded ({detailsError}). If update 25 SQL has not been run in Supabase yet, run it and refresh.
+                  </p>
+                ) : !details ? (
+                  <div className="flex justify-center py-3"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>
+                ) : (
+                  <>
+                    {!details.kind && (
+                      <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                        The space partner has not answered these yet. You can fill them in, or leave them.
+                      </p>
+                    )}
+                    <SpaceDetailFields value={details} onChange={setDetails} takesCars={takesCars} idPrefix="admin-space" />
+                    <div className="space-y-1.5">
+                      <Label htmlFor="ps-note">Note from the space partner</Label>
+                      <Textarea id="ps-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))} maxLength={NOTE_MAX} rows={3} placeholder="No note" />
+                      <p className="text-right text-xs text-muted-foreground">{note.length}/{NOTE_MAX}</p>
+                    </div>
+                    <Button onClick={saveDetails} disabled={busy} variant="outline" className="h-11 w-full">
+                      {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save details
+                    </Button>
+                    <p className="text-xs text-muted-foreground">The space partner gets a message saying what you changed.</p>
+                  </>
+                )}
               </div>
 
               {/* Photos */}

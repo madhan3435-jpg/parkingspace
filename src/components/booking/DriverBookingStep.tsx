@@ -1,3 +1,4 @@
+import { carSizeLabel } from "@/lib/spaceDetails";
 import { tidyText } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
@@ -18,6 +19,7 @@ export interface DriverBooking extends BookingTimes {
   id: string;
   vehicle_type?: string | null;
   vehicle_number?: string | null;
+  car_size?: string | null;
   for_self?: boolean | null;
   driver_name?: string | null;
   start_time: string;
@@ -105,13 +107,19 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
       </p>
       {b.vehicle_number && (
         <p className="text-xs text-muted-foreground mt-0.5">
-          {b.vehicle_type === "bike" ? "Bike" : "Car"} {formatVehicleNumber(b.vehicle_number)}
+          {b.vehicle_type === "bike" ? "Bike" : carSizeLabel(b.car_size) ?? "Car"} {formatVehicleNumber(b.vehicle_number)}
           {b.for_self === false && b.driver_name ? ` · for ${b.driver_name}` : ""}
         </p>
       )}
       {space && b.status !== "cancelled" && (
         <div className="mt-3">
-          <SpacePartnerLine name={ownerName} phone={ownerPhone} verified={ownerVerified} compact />
+          <SpacePartnerLine
+            name={ownerName}
+            phone={ownerPhone}
+            verified={ownerVerified}
+            compact
+            note={b.status === "pending" ? "The number shows here after your request is accepted." : undefined}
+          />
         </div>
       )}
     </div>

@@ -4,6 +4,8 @@ import { MonthlyPassSettings, MonthlySpace } from "@/components/owner/MonthlyPas
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { SpacePhotos } from "@/components/owner/SpacePhotos";
+import { SpaceDetails, detailsMissing, detailsLine } from "@/components/owner/SpaceDetails";
+import { carSizeLabel } from "@/lib/spaceDetails";
 import { SpaceClosure, closureText } from "@/components/owner/SpaceClosure";
 import { ViewPassButton } from "@/components/booking/BookingPass";
 import { ExtensionMap, extensionUnpaid, fetchExtensions } from "@/lib/extensions";
@@ -67,6 +69,13 @@ interface ParkingSpace {
   closed_from?: string | null;
   closed_until?: string | null;
   closed_for_vehicle?: string | null;
+  description?: string | null;
+  car_capacity?: number | null;
+  bike_capacity?: number | null;
+  is_covered?: boolean | null;
+  space_kind?: string | null;
+  max_car_size?: string | null;
+  phone_visibility?: string | null;
 }
 
 interface Booking {
@@ -74,6 +83,8 @@ interface Booking {
   booking_type?: "hourly" | "monthly" | null;
   vehicle_type?: string | null;
   vehicle_number?: string | null;
+  /** Size of the car, as the car partner said when asking */
+  car_size?: string | null;
   for_self?: boolean | null;
   driver_name?: string | null;
   driver_phone?: string | null;
@@ -239,7 +250,7 @@ const OwnerDashboard = () => {
   const fetchSpaces = async () => {
     const { data: spacesData } = await supabase
       .from("parking_spaces")
-      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, closed_from, closed_until, closed_for_vehicle")
+      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, closed_from, closed_until, closed_for_vehicle, space_kind, max_car_size, phone_visibility")
       .eq("owner_id", user?.id)
       // Spaces removed by the admin are not shown here
       .is("deleted_at" as never, null)
@@ -759,6 +770,14 @@ const OwnerDashboard = () => {
                       <SpacePhotos space={space} userId={user.id} onSaved={fetchSpaces} />
                     </div>
                   )}
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+                    <p className={`text-sm ${detailsMissing(space) ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+                      {detailsMissing(space)
+                        ? "Tell car partners more: kind of space, covered or not, car size."
+                        : detailsLine(space)}
+                    </p>
+                    <SpaceDetails space={space} onSaved={fetchSpaces} />
+                  </div>
                   {space.status === "approved" && (
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
                       <div className="min-w-0">
@@ -899,7 +918,7 @@ const BookingDetailDialog = ({
                 <div className="flex items-center gap-2 text-sm">
                   <Car className="h-4 w-4 text-muted-foreground" />
                   <span className="rounded-md border-2 border-foreground/80 px-1.5 py-0.5 text-xs font-bold tracking-wider">
-                    {booking.vehicle_type === "bike" ? "Bike" : "Car"} · {formatVehicleNumber(booking.vehicle_number)}
+                    {booking.vehicle_type === "bike" ? "Bike" : carSizeLabel(booking.car_size) ?? "Car"} · {formatVehicleNumber(booking.vehicle_number)}
                   </span>
                 </div>
               )}
@@ -1066,7 +1085,7 @@ const BookingCard = ({
         <div className="flex flex-wrap items-center gap-2 mb-2">
           {booking.vehicle_number && (
             <span className="rounded-md border-2 border-foreground/80 px-1.5 py-0.5 text-xs font-bold tracking-wider">
-              {booking.vehicle_type === "bike" ? "Bike" : "Car"} · {formatVehicleNumber(booking.vehicle_number)}
+              {booking.vehicle_type === "bike" ? "Bike" : carSizeLabel(booking.car_size) ?? "Car"} · {formatVehicleNumber(booking.vehicle_number)}
             </span>
           )}
           {isOffer(booking) && booking.status === "pending" && (
