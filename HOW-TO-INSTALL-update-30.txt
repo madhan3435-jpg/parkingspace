@@ -1,0 +1,36 @@
+TheParkingSpace — update 30: fixes from the bug review
+======================================================
+
+Do the steps in this order. The app keeps working between steps.
+
+STEP 1 — Supabase SQL (do this first)
+  Supabase → SQL Editor → New query.
+  Open  supabase/migrations/20261128120000_review_fixes.sql  from this folder,
+  copy everything, paste, Run.
+  Result row: "Update 30 installed".
+  It is safe to run twice.
+
+STEP 2 — GitHub
+  Repository → "Add file" > "Upload files" → drag the "src" and "supabase"
+  folders from this folder → wait for 25 files → "Commit changes".
+  Vercel deploys by itself.
+
+STEP 3 — Only if the AI helpers are switched on (VITE_ENABLE_AI=true)
+  In a terminal:
+    supabase functions deploy listing-description auth-help parking-match
+  Keep "Verify JWT" ON for these three functions (it is on by default).
+  If you don't use the AI helpers, skip this step.
+
+STEP 4 — Quick test
+  1. Log in. Open Profile, type something in Name, switch to another tab or
+     app, come back: what you typed is still there.
+  2. Log out. Open a link to a parking space: it asks you to log in, and
+     after login you land back on that space.
+  3. Bell → "Clear all" → refresh the page: the list stays empty.
+  4. My Spaces → "List a space" with 1 slot and "Both": after saving, the
+     space shows a free car slot and a free bike slot.
+  5. Admin → Users → the red button now says "Close account".
+
+Files in this update
+  NEW      supabase/migrations/20261128120000_review_fixes.sql
+  CHANGED  everything else in the "src" and "supabase" folders here

@@ -92,7 +92,35 @@ export const BookingForm = ({
   // Must match create_booking() in the database
   const platformFee = Math.round(totalAmount * settings.commissionPercent) / 100;
   const grandTotal = totalAmount + platformFee;
-  const isPreBooking = bookingDate && bookingDate > new Date();
+  // The chosen start (date + time), or null for "Book Now"
+  const chosenStart = (() => {
+    if (!bookingDate) return null;
+    const [bh, bm] = bookingTime.split(":").map(Number);
+    const d = new Date(bookingDate);
+    d.setHours(bh, bm, 0, 0);
+    return d;
+  })();
+  const isPreBooking = !!chosenStart && chosenStart.getTime() > Date.now();
+
+  /** Pre-Book opens on the next half hour today, or tomorrow morning when it is late */
+  const startPreBook = () => {
+    const now = new Date();
+    const next = new Date(now.getTime() + 30 * 60 * 1000);
+    next.setMinutes(next.getMinutes() < 30 ? 30 : 60, 0, 0);
+    const sameDay = next.toDateString() === now.toDateString();
+    if (sameDay && next.getHours() >= 6) {
+      setBookingDate(now);
+      setBookingTime(`${String(next.getHours()).padStart(2, "0")}:${next.getMinutes() === 0 ? "00" : "30"}`);
+    } else {
+      const day = new Date(now);
+      if (!sameDay || now.getHours() >= 6) day.setDate(day.getDate() + 1);
+      setBookingDate(day);
+      setBookingTime("09:00");
+    }
+  };
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
 
   const handleBookNow = async () => {
     if (!termsAccepted) {
@@ -173,7 +201,7 @@ export const BookingForm = ({
         <Button type="button" variant={!bookingDate ? "default" : "outline"} size="sm" className="flex-1" onClick={() => setBookingDate(undefined)}>
           Book Now
         </Button>
-        <Button type="button" variant={bookingDate ? "default" : "outline"} size="sm" className="flex-1" onClick={() => setBookingDate(new Date())}>
+        <Button type="button" variant={bookingDate ? "default" : "outline"} size="sm" className="flex-1" onClick={startPreBook}>
           <CalendarIcon className="h-4 w-4 mr-1.5" />Pre-Book
         </Button>
       </div>
@@ -191,7 +219,7 @@ export const BookingForm = ({
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar mode="single" selected={bookingDate} onSelect={setBookingDate} disabled={(date) => date < new Date()} initialFocus className="pointer-events-auto" />
+                <Calendar mode="single" selected={bookingDate} onSelect={setBookingDate} disabled={(date) => date < startOfToday} initialFocus className="pointer-events-auto" />
               </PopoverContent>
             </Popover>
             <Select value={bookingTime} onValueChange={setBookingTime}>

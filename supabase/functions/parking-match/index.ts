@@ -1,9 +1,9 @@
-import { askClaude, AiError, cors, json } from "../_shared/claude.ts";
+import { askClaude, AiError, callerId, cors, json, tooMany } from "../_shared/claude.ts";
 
 const INSTRUCTIONS = `You are the parking concierge for TheParkingSpace, an Indian parking booking app (prices in ₹ / Indian Rupees).
 You receive a driver's destination, schedule and needs, plus a list of AVAILABLE parking spaces pulled from live data (the list may be empty).
 Recommend the best-fitting spaces FROM THE LIST ONLY — never invent a space that isn't there.
-For each pick (at most 3, in order of fit) give on its own line: name, short area, ₹ per hour, available slots, and one short reason why it fits (distance, covered/open, EV, CCTV, timing fit).
+For each pick (at most 3, in order of fit) give on its own line: name, short area, the price exactly as given (₹ for 30 days, or ₹ per hour), available slots, and one short reason why it fits (distance, covered/open, EV, CCTV, timing fit).
 If nothing in the list fits, say so plainly and suggest what to change (different city, filters, or timing). If a stated need can't be verified from the data, say you can't confirm it.
 Plain, friendly language, no jargon. Under 180 words.`;
 
@@ -13,6 +13,8 @@ function clean(value: unknown, min: number, max: number) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (!callerId(req)) return json({ error: "Please log in to use the assistant." }, 401);
+  if (tooMany(req)) return json({ error: "Too many requests. Please wait a minute and try again." }, 429);
   try {
     const body = await req.json();
     const destination = clean(body?.destination, 3, 200);
@@ -32,6 +34,7 @@ Deno.serve(async (req) => {
           name,
           area,
           rate: Number.isFinite(c?.rate) ? Number(c.rate) : null,
+          monthly: Number.isFinite(c?.monthly) && Number(c.monthly) > 0 ? Number(c.monthly) : null,
           slots: Number.isInteger(c?.slots) ? Number(c.slots) : null,
           type: clean(c?.type, 0, 40) ?? "",
           covered: c?.covered === true,
@@ -51,7 +54,7 @@ Deno.serve(async (req) => {
       needs ? `Needs: ${needs}` : "Needs: not specified",
       "Available spaces:",
       ...candidates.map((c) =>
-        `- ${c.name} | ${c.area} | ₹${c.rate ?? "?"}/hr | ${c.slots ?? "?"} slots | ${c.type || "type n/a"} | covered: ${c.covered} | EV: ${c.ev} | CCTV: ${c.cctv}${c.distance != null ? ` | ~${c.distance.toFixed(1)} km away` : ""}`
+        `- ${c.name} | ${c.area} | ${c.monthly ? `₹${c.monthly} for 30 days` : `₹${c.rate ?? "?"}/hr`} | ${c.slots ?? "?"} slots | ${c.type || "type n/a"} | covered: ${c.covered} | EV: ${c.ev} | CCTV: ${c.cctv}${c.distance != null ? ` | ~${c.distance.toFixed(1)} km away` : ""}`
       ),
     ].join("\n");
 

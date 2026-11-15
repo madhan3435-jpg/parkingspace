@@ -46,7 +46,7 @@ const faqs = [
   },
   {
     q: "Can I get a refund?",
-    a: "Refunds depend on the cancellation policy. If you cancelled within the allowed window, the refund will be processed automatically. For disputes, contact support.",
+    a: "You pay the space partner directly, by cash or UPI, so the app does not hold your money. If you paid and something went wrong, talk to the space partner first. If that doesn't settle it, send us a support ticket from this page and we'll help.",
   },
 ];
 
@@ -62,7 +62,7 @@ const issues = [
 const solutions = [
   "Check your internet connection and try again",
   "Enable GPS / Location services on your device",
-  "Retry the payment or use a different method",
+  "Pay the space partner by cash or UPI at the space",
   "Clear app cache or refresh the page",
   "Log out and log back in",
   "Make sure you have an active booking to contact the space partner",

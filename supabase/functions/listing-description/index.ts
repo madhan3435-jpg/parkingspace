@@ -1,4 +1,4 @@
-import { askClaude, AiError, cors, json } from "../_shared/claude.ts";
+import { askClaude, AiError, callerId, cors, json, tooMany } from "../_shared/claude.ts";
 
 // Owner contact details must never reach a public listing — strip them
 // from anything the owner typed before the model sees it.
@@ -24,6 +24,8 @@ const clean = (value: unknown, min: number, max: number) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (!callerId(req)) return json({ error: "Please log in to use the assistant." }, 401);
+  if (tooMany(req)) return json({ error: "Too many requests. Please wait a minute and try again." }, 429);
   try {
     const body = await req.json();
 

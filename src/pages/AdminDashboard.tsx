@@ -274,7 +274,10 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       pendingSpaces: spacesData?.filter(s => s.status === "pending").length || 0,
       totalBookings: bookingsData?.length || 0,
       // Turnover = finished parking only (not requests, cancellations or cars still parked)
-      totalRevenue: bookingsData?.filter(b => b.status === "completed").reduce((sum, b) => sum + Number(b.total_amount), 0) || 0,
+      // Monthly passes count once the money is collected (same rule as the space partner's earnings)
+      totalRevenue: bookingsData?.filter(b => (b as { booking_type?: string }).booking_type === "monthly"
+        ? !!(b as { paid_at?: string | null }).paid_at && (b.status === "active" || b.status === "completed")
+        : b.status === "completed").reduce((sum, b) => sum + Number(b.total_amount), 0) || 0,
       openTickets: ticketsData?.filter(t => t.status === "open").length || 0,
       totalPageVisits: pageVisitsData?.length || 0,
       uniqueVisitors: uniqueIps.size,
@@ -607,7 +610,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     } else {
       toast({
         title: "Success",
-        description: "Warning sent to user"
+        description: "Warning sent. They see it in their notifications."
       });
       setShowWarningDialog(false);
       setWarningMessage("");
@@ -616,47 +619,30 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     }
     setProcessingAction(false);
   };
+  // Closes the account. Nothing is deleted: bookings, ratings and chats of other
+  // people stay. Open requests are cancelled, their spaces are hidden, their
+  // personal details are removed and they can no longer log in.
   const handleDeleteUser = async () => {
     if (!selectedUser) return;
     setProcessingAction(true);
-
-    // First delete user's parking locations
-    const { error: locationsError } = await supabase
-      .from("parking_spaces")
-      .delete()
-      .eq("owner_id", selectedUser.user_id);
-
-    if (locationsError) {
+    const { error } = await rpc("admin_close_account", { _user_id: selectedUser.user_id, _reason: null });
+    setProcessingAction(false);
+    if (error) {
       toast({
-        title: "Error",
-        description: "Failed to delete user's parking locations",
+        title: "Account not closed",
+        description: /admin_close_account|schema cache/i.test(error.message)
+          ? "Run the update 30 SQL in Supabase first, then try again."
+          : error.message,
         variant: "destructive"
       });
-      setProcessingAction(false);
       return;
     }
-
-    // Then delete user's profile
-    const { error: profileError } = await supabase
-      .from("profiles")
-      .delete()
-      .eq("user_id", selectedUser.user_id);
-
-    if (profileError) {
-      toast({
-        title: "Error",
-        description: "Failed to delete user profile",
-        variant: "destructive"
-      });
-    } else {
-      toast({
-        title: "Success",
-        description: "User and their parking locations deleted successfully"
-      });
-      setShowDeleteDialog(false);
-      fetchAllData();
-    }
-    setProcessingAction(false);
+    toast({
+      title: "Account closed",
+      description: "They can no longer log in. Their spaces are hidden and open requests are cancelled."
+    });
+    setShowDeleteDialog(false);
+    fetchAllData();
   };
   const getUserWarningsCount = (userId: string) => {
     return userWarnings.filter(w => w.user_id === userId).length;
@@ -1118,7 +1104,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                       setSelectedUser(profile);
                                       setShowDeleteDialog(true);
                                     }}
-                                    title="Delete User"
+                                    title="Close account"
                                   >
                                     <UserX className="h-3 w-3 sm:h-4 sm:w-4" />
                                   </Button>
@@ -1687,11 +1673,12 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             <AlertDialogHeader>
               <AlertDialogTitle className="text-foreground flex items-center gap-2">
                 <UserX className="h-5 w-5 text-red-400" />
-                Delete User
+                Close account
               </AlertDialogTitle>
               <AlertDialogDescription className="text-muted-foreground">
-                Are you sure you want to permanently delete {selectedUser?.full_name || selectedUser?.email}? 
-                This action cannot be undone and will remove all associated data.
+                Close the account of {selectedUser?.full_name || selectedUser?.email}? They will not be able to log in,
+                their spaces are hidden, their open requests are cancelled and their personal details are removed.
+                Finished bookings, ratings and chats of other people are kept. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -1699,7 +1686,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 Cancel
               </AlertDialogCancel>
               <AlertDialogAction onClick={handleDeleteUser} disabled={processingAction} className="bg-red-500 hover:bg-red-600">
-                {processingAction ? "Deleting..." : "Delete User"}
+                {processingAction ? "Closing..." : "Close account"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

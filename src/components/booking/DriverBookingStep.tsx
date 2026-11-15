@@ -94,7 +94,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
       )}
       {monthly && (
         <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-          <CalendarRange className="h-3 w-3" /> Monthly pass · {formatRupees(b.total_amount)}
+          <CalendarRange className="h-3 w-3" /> Monthly pass · {formatRupees(b.total_amount)}{extension?.status === "approved" && extension.paid_at ? " in all" : ""}
         </p>
       )}
       {offered && b.status === "pending" && (

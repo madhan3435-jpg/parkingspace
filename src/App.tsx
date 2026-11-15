@@ -10,6 +10,10 @@ import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
 import { PushManager } from "@/components/push/PushManager";
+import { useAnalytics } from "@/hooks/useAnalytics";
+
+/** Notes each page a logged-in person opens, for Admin → Analytics */
+const PageVisitTracker = () => { useAnalytics(); return null; };
 
 // Eagerly loaded (critical path)
 import Home from "./pages/Home";
@@ -62,6 +66,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <PushManager />
+            <PageVisitTracker />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 {/* Public Routes */}

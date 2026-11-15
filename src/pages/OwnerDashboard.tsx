@@ -182,12 +182,13 @@ const OwnerDashboard = () => {
   const needsMe = (b: Booking) => isNow(b) || extensionUnpaid(extensions[b.id]);
   const tabChosen = useRef(false);
 
+  // By account id, so coming back to the tab doesn't reload the page (and lose a half-typed code)
   useEffect(() => {
-    if (user) {
-      fetchData();
-      subscribeToNotifications();
-    }
-  }, [user]);
+    if (!user) return;
+    fetchData();
+    return subscribeToNotifications();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   // Keep requests and parked cars up to date (e.g. a driver cancels)
   useEffect(() => {
@@ -197,7 +198,7 @@ const OwnerDashboard = () => {
     }, 20000);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user?.id]);
 
   const subscribeToNotifications = () => {
     const channel = supabase

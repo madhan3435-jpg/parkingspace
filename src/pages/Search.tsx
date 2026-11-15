@@ -1,6 +1,6 @@
 import { useVerifiedIds } from "@/lib/verified";
 import { useSpacePartners } from "@/lib/spacePartner";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import PullToRefreshIndicator from "@/components/PullToRefreshIndicator";
 import { useSearchParams, Link } from "react-router-dom";
@@ -51,6 +51,7 @@ const Search = () => {
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") ?? "");
   const [cities, setCities] = useState<City[]>([]);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const fetchSeq = useRef(0);
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const verifiedOwners = useVerifiedIds(parkingSpaces.map((p) => p.owner_id));
   const partners = useSpacePartners(parkingSpaces.map((p) => p.id), !!user);
@@ -91,7 +92,7 @@ const Search = () => {
         schedule,
         needs: match.needs.trim(),
         candidates: parkingSpaces.slice(0, 40).map((s) => ({
-          name: s.name, area: s.address, rate: s.hourly_rate, slots: s.available_slots,
+          name: s.name, area: (s.address || "").slice(0, 160), rate: s.hourly_rate, monthly: s.monthly_enabled ? Number(s.monthly_price) || null : null, slots: s.available_slots,
           type: s.parking_type, covered: s.is_covered, ev: s.has_ev_charging, cctv: s.has_cctv,
           distance: s.distance ?? null,
         })),
@@ -160,6 +161,8 @@ const Search = () => {
   };
 
   const fetchParkingSpaces = async () => {
+    // Several searches can be running at once (city, filters): only the newest one is shown
+    const mine = ++fetchSeq.current;
     setLoading(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`).eq("status", "approved").eq("is_available", true).eq("has_photo", true);
@@ -167,7 +170,9 @@ const Search = () => {
     const nowIso = new Date().toISOString();
     query = query.or(`closed_from.is.null,closed_from.gt."${nowIso}",closed_until.lte."${nowIso}"`);
     if (selectedCity) query = query.eq("city_id", selectedCity);
-    if (searchQuery) query = query.or(`name.ilike.%${searchQuery}%,address.ilike.%${searchQuery}%`);
+    // Commas and brackets in the typed text would break the filter, so the text goes in quotes
+    const text = searchQuery.trim().replace(/["\\%*]/g, " ").replace(/\s+/g, " ").trim();
+    if (text) query = query.or(`name.ilike."%${text}%",address.ilike."%${text}%"`);
     if (filters.parkingTypes.length > 0) query = query.in("parking_type", filters.parkingTypes as any);
     const priceCol = monthlyOnly ? "monthly_price" : "hourly_rate";
     if (monthlyOnly) query = query.eq("monthly_enabled", true).gt("monthly_price", 0);
@@ -178,6 +183,7 @@ const Search = () => {
     if (filters.amenities.includes("cctv")) query = query.eq("has_cctv", true);
     if (filters.amenities.includes("ev_charging")) query = query.eq("has_ev_charging", true);
     const { data } = await query.order("available_slots", { ascending: false });
+    if (mine !== fetchSeq.current) return;
     if (data) {
       let spaces = data as unknown as ParkingSpace[];
       if (useNearby && userLocation) {
@@ -196,7 +202,7 @@ const Search = () => {
     rpc("record_search", { _city: cityName, _query: text }).then(() => undefined, () => undefined);
   };
   // A search typed on the home screen arrives as ?q=
-  useEffect(() => { noteSearch(searchParams.get("q") ?? "", null); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user]);
+  useEffect(() => { noteSearch(searchParams.get("q") ?? "", null); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user?.id]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

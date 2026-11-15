@@ -72,7 +72,7 @@ const ResetPassword = () => {
       return;
     }
     toast({ title: "Password updated", description: "You're signed in with your new password." });
-    navigate("/select-role");
+    navigate("/", { replace: true });
   };
 
   return (

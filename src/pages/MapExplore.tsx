@@ -167,7 +167,7 @@ const FullMap = () => {
     if (activeFilters.has("ev")) list = list.filter((s) => s.has_ev_charging);
     if (activeFilters.has("covered")) list = list.filter((s) => s.is_covered);
     if (activeFilters.has("two")) list = list.filter((s) => (s.bike_capacity ?? 0) > 0);
-    if (activeFilters.has("four")) list = list.filter((s) => (s.car_capacity ?? 0) > 0);
+    if (activeFilters.has("four")) list = list.filter((s) => (s.car_capacity ?? 0) > 0 || !((s.bike_capacity ?? 0) > 0));
     if (activeFilters.has("nearby")) list = list.filter((s) => (s.distance ?? Infinity) < 1);
     const priceOf = (s: Space) => (monthlyOnly ? Number(s.monthly_price) : s.hourly_rate) ?? 1e9;
     if (activeFilters.has("lowest")) list.sort((a, b) => priceOf(a) - priceOf(b));

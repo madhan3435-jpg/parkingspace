@@ -11,6 +11,7 @@ export const useAnalytics = () => {
   // Track page visits
   useEffect(() => {
     const trackPageVisit = async () => {
+      if (!user?.id) return;   // visits are saved for logged-in people only
       try {
         const insertData: {
           page_path: string;

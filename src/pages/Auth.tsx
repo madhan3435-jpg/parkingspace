@@ -40,8 +40,13 @@ const Auth = () => {
     if (user) {
       // After sign-up or login, everyone lands on the home screen.
       // (Admins can open Admin from the menu.)
-      navigate("/", { replace: true });
+      const from = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
+      const back = from?.pathname && !["/auth", "/login", "/signup"].includes(from.pathname)
+        ? `${from.pathname}${from.search ?? ""}`
+        : "/";
+      navigate(back, { replace: true });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -169,7 +174,7 @@ const Auth = () => {
 
     setLoading(true);
     const signupEmail = email.trim() || phoneLoginEmail(normalizedPhone);
-    const { error, needsConfirmation } = await signUp(signupEmail, password, fullName, normalizedPhone);
+    const { error, needsConfirmation } = await signUp(signupEmail, password, fullName.trim(), normalizedPhone);
     
     if (error) {
       const msg = error.message || "";
@@ -258,7 +263,9 @@ const Auth = () => {
                         </Label>
                         <Input
                           id="forgot-email"
-                          type="email"
+                          type="text"
+                          inputMode="email"
+                          autoComplete="email"
                           placeholder="you@example.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}

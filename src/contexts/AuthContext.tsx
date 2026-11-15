@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { rpc } from "@/lib/rpc";
@@ -13,6 +13,8 @@ interface AuthContextType {
   isFounder: boolean;
   preferredRole: "driver" | "owner" | null;
   loading: boolean;
+  /** true until the role of the logged-in person is known (admin pages wait for this) */
+  roleLoading: boolean;
   isFirstLogin: boolean;
   /** Name from the Profile page (used for "Good morning, Madhan") */
   profileName: string | null;
@@ -21,6 +23,8 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   updateProfile: (data: { full_name?: string; phone?: string }) => Promise<{ error: Error | null }>;
   setPreferredRole: (role: "driver" | "owner") => Promise<{ error: Error | null }>;
+  /** Reads the name from the profile again (after it is edited) */
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -42,6 +46,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
   const [profileName, setProfileName] = useState<string | null>(null);
   const [isFirstLogin, setIsFirstLogin] = useState(false);
+  const [roleLoading, setRoleLoading] = useState(false);
+  // The account whose role and profile are loaded (or loading) right now
+  const loadedFor = useRef<string | null>(null);
 
   const fetchUserRole = async (userId: string) => {
     try {
@@ -102,55 +109,71 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  // Role and profile are read once per account, not on every auth event.
+  // (Supabase sends "signed in" again each time the tab comes back into view.)
+  const loadAccount = useCallback(async (userId: string) => {
+    if (loadedFor.current === userId) return;
+    loadedFor.current = userId;
+    setRoleLoading(true);
+    try {
+      // Role first: it also repairs the account, so the profile read after it finds a record
+      const userRole = await fetchUserRole(userId);
+      if (loadedFor.current !== userId) return;
+      setRole(userRole);
+
+      const { preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed } = await fetchPreferredRole(userId);
+      if (loadedFor.current !== userId) return;
+      // A closed account never stays logged in
+      if (closed) { await supabase.auth.signOut(); return; }
+      setPreferredRoleState(prefRole);
+      setIsFirstLogin(firstLogin);
+      setProfileName(fullName);
+    } finally {
+      if (loadedFor.current === userId) setRoleLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
+    const apply = (next: Session | null, event?: string) => {
+      setSession(next);
+      // Keep the same user object while the same person is logged in, so pages
+      // don't reload (and lose what was typed) when the tab comes back into view.
+      setUser((prev) => {
+        const nextUser = next?.user ?? null;
+        if (prev && nextUser && prev.id === nextUser.id && event !== "USER_UPDATED") return prev;
+        return nextUser;
+      });
 
-        if (session?.user) {
-          setTimeout(async () => {
-            const userRole = await fetchUserRole(session.user.id);
-            setRole(userRole);
-            
-            const { preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed } = await fetchPreferredRole(session.user.id);
-            // A closed account never stays logged in
-            if (closed) { await supabase.auth.signOut(); return; }
-            setPreferredRoleState(prefRole);
-            setIsFirstLogin(firstLogin);
-            setProfileName(fullName);
-          }, 0);
-        } else {
-          setRole(null);
-          setIsFounder(false);
-          setPreferredRoleState(null);
-          setIsFirstLogin(false);
-          setProfileName(null);
-        }
-        setLoading(false);
-      }
-    );
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-
-      if (session?.user) {
-        // Role first: it also repairs the account, so the profile read after it finds a record
-        fetchUserRole(session.user.id).then((userRole) => {
-          setRole(userRole);
-          return fetchPreferredRole(session.user.id);
-        }).then(({ preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed }) => {
-          if (closed) { supabase.auth.signOut(); return; }
-          setPreferredRoleState(prefRole);
-          setIsFirstLogin(firstLogin);
-          setProfileName(fullName);
-        });
+      if (next?.user) {
+        const id = next.user.id;
+        if (loadedFor.current !== id) setRoleLoading(true);
+        // Outside the auth callback, as Supabase asks
+        setTimeout(() => { loadAccount(id); }, 0);
+      } else {
+        loadedFor.current = null;
+        setRole(null);
+        setIsFounder(false);
+        setPreferredRoleState(null);
+        setIsFirstLogin(false);
+        setProfileName(null);
+        setRoleLoading(false);
       }
       setLoading(false);
-    });
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => apply(session, event));
+    supabase.auth.getSession().then(({ data: { session } }) => apply(session));
 
     return () => subscription.unsubscribe();
+  }, [loadAccount]);
+
+  const refreshProfile = useCallback(async () => {
+    const id = loadedFor.current;
+    if (!id) return;
+    const { fullName } = await fetchPreferredRole(id);
+    if (loadedFor.current === id) setProfileName(fullName);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const signUp = async (email: string, password: string, fullName: string, phone: string) => {
@@ -216,11 +239,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (profileError) return { error: profileError };
 
-      // Update user_roles table
+      // An admin keeps the admin role: only the preference above changes
+      if (role === "admin") {
+        setPreferredRoleState(newRole);
+        setIsFirstLogin(false);
+        return { error: null };
+      }
+
+      // Update user_roles table (never an admin row)
       const { error: roleError } = await supabase
         .from("user_roles")
         .update({ role: newRole })
-        .eq("user_id", user.id);
+        .eq("user_id", user.id)
+        .neq("role", "admin");
 
       if (roleError) {
         // If update fails, try insert
@@ -239,9 +270,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    loadedFor.current = null;
     setUser(null);
     setSession(null);
     setRole(null);
+    setRoleLoading(false);
+    setProfileName(null);
     setIsFounder(false);
     setPreferredRoleState(null);
     setIsFirstLogin(false);
@@ -256,6 +290,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isFounder,
         preferredRole,
         loading,
+        roleLoading,
         isFirstLogin,
         profileName,
         signUp,
@@ -263,6 +298,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signOut,
         updateProfile,
         setPreferredRole,
+        refreshProfile,
       }}
     >
       {children}

@@ -18,7 +18,7 @@ const sections = [
     title: "3. Payments",
     items: [
       "All payments must be completed before or at the time of booking",
-      "Refund policy may apply depending on cancellation timing",
+      "Payment is made directly to the space partner. Any refund is settled between you and the space partner",
     ],
   },
   {

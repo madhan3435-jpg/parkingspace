@@ -61,7 +61,8 @@ export const Header = () => {
       setUnreadCount((c) => c + 1);
     }).subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const markAllRead = async () => {
     if (!user || unreadCount === 0) return;
@@ -72,7 +73,8 @@ export const Header = () => {
 
   const clearAllNotifs = async () => {
     if (!user) return;
-    await supabase.from("notifications").delete().eq("user_id", user.id);
+    const { error } = await supabase.from("notifications").delete().eq("user_id", user.id);
+    if (error) return;   // keep the list if it could not be cleared
     setNotifications([]);
     setUnreadCount(0);
   };
@@ -93,9 +95,13 @@ export const Header = () => {
     if (notif.type === "chat_message") navigate(data?.parking_space_id && data?.chat_with ? `/messages?space=${data.parking_space_id}&with=${data.chat_with}` : "/messages");
     else if (notif.type === "new_booking") navigate("/owner/dashboard");
     else if (notif.type === "booking_confirmed" || notif.type === "booking_rejected") navigate("/bookings");
-    else if (notif.type === "booking_status_update") navigate("/owner/dashboard");
+    else if (notif.type === "booking_status_update" || notif.type === "extension_request") navigate("/owner/dashboard");
+    else if (notif.type === "extension_answer") navigate("/bookings");
+    else if (notif.type.startsWith("space_")) navigate("/owner/dashboard");
+    else if (notif.type === "new_signup") navigate("/admin/users");
+    else if (notif.type === "admin_warning") navigate("/help");
     else if (data?.parking_space_id) navigate(`/parking/${data.parking_space_id}`);
-    else navigate("/dashboard");
+    else navigate("/");
   }, [navigate]);
 
   const handleSignOut = async () => { await signOut(); navigate("/"); };

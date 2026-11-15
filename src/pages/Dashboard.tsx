@@ -41,7 +41,8 @@ const Dashboard = () => {
         .limit(3);
       setUpcoming((data ?? []) as unknown as typeof upcoming);
     })();
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   useEffect(() => {
     if (user) {
@@ -54,7 +55,8 @@ const Dashboard = () => {
         .subscribe();
       return () => { supabase.removeChannel(channel); };
     }
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const fetchNotifications = async () => {
     if (!user) return;
@@ -82,8 +84,8 @@ const Dashboard = () => {
   const quickActions = [
     { icon: Search, title: "Find Parking", description: "Search nearby spots", link: "/search" },
     { icon: Calendar, title: "My Bookings", description: "View booking history", link: "/bookings" },
-    { icon: Car, title: "My Vehicles", description: "Manage saved vehicles", link: "/profile" },
-    { icon: Heart, title: "Favorites", description: "Saved parking spots", link: "/search" },
+    { icon: Car, title: "My Spaces", description: "List or manage your space", link: "/owner/dashboard" },
+    { icon: Heart, title: "Messages", description: "Chats about a space", link: "/messages" },
   ];
 
   return (

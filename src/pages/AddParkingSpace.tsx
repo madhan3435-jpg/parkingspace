@@ -124,7 +124,7 @@ const AddParkingSpace = () => {
       ...prev,
       latitude: lat,
       longitude: lng,
-      address: address || prev.address,
+      address: prev.address.trim() ? prev.address : address,
     }));
   };
 
@@ -247,21 +247,39 @@ const AddParkingSpace = () => {
       return;
     }
 
-    setLoading(true);
-
     // Set capacities based on vehicle type
     let carCapacity = 0;
     let bikeCapacity = 0;
     const totalSlots = parseInt(formData.total_slots);
-    
+    if (!(totalSlots >= 1)) {
+      toast({ title: "Missing details", description: "Enter how many slots the space has", variant: "destructive" });
+      return;
+    }
+
     if (formData.vehicle_type === "car") {
       carCapacity = totalSlots;
     } else if (formData.vehicle_type === "bike") {
       bikeCapacity = totalSlots;
     } else {
-      carCapacity = formData.car_capacity ? parseInt(formData.car_capacity) : Math.floor(totalSlots / 2);
-      bikeCapacity = formData.bike_capacity ? parseInt(formData.bike_capacity) : totalSlots - carCapacity;
+      // Cars and bikes share the slots. With no limit typed, any slot can take either
+      // (so a one-slot space takes a car OR a bike, not "0 cars and 1 bike").
+      carCapacity = formData.car_capacity !== "" ? parseInt(formData.car_capacity) : totalSlots;
+      bikeCapacity = formData.bike_capacity !== "" ? parseInt(formData.bike_capacity) : totalSlots;
+      const bad =
+        (!(carCapacity >= 0) || !(bikeCapacity >= 0) || carCapacity > totalSlots || bikeCapacity > totalSlots)
+          ? `Cars and bikes can each be 0 to ${totalSlots} (the total slots)`
+          : carCapacity === 0 && bikeCapacity === 0
+          ? "Allow at least one car or one bike"
+          : carCapacity + bikeCapacity < totalSlots
+          ? `Cars and bikes together should cover all ${totalSlots} slots`
+          : null;
+      if (bad) {
+        toast({ title: "Check the slots", description: bad, variant: "destructive" });
+        return;
+      }
     }
+
+    setLoading(true);
 
     const { error } = await supabase.from("parking_spaces").insert([{
       owner_id: user?.id,
@@ -675,9 +693,12 @@ const AddParkingSpace = () => {
                   />
                 </div>
 
-                {/* Vehicle Capacities */}
+                {/* Vehicle Capacities: only when the space takes both */}
+                {formData.vehicle_type === "both" && (
                 <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
-                  <p className="text-sm text-muted-foreground">Set capacity for each vehicle type</p>
+                  <p className="text-sm text-muted-foreground">
+                    Optional. Leave empty if any slot can take a car or a bike. Fill in to limit how many of each.
+                  </p>
                   
                   <div className="flex items-center justify-between gap-4">
                     <Label htmlFor="bike_capacity" className="flex items-center gap-2 min-w-fit">
@@ -689,7 +710,7 @@ const AddParkingSpace = () => {
                       name="bike_capacity"
                       type="number"
                       min="0"
-                      placeholder="20"
+                      placeholder="Any"
                       value={formData.bike_capacity}
                       onChange={handleChange}
                       className="max-w-[120px]"
@@ -706,7 +727,7 @@ const AddParkingSpace = () => {
                       name="car_capacity"
                       type="number"
                       min="0"
-                      placeholder="10"
+                      placeholder="Any"
                       value={formData.car_capacity}
                       onChange={handleChange}
                       className="max-w-[120px]"
@@ -714,6 +735,7 @@ const AddParkingSpace = () => {
                   </div>
 
                 </div>
+                )}
 
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <div>

@@ -1,4 +1,4 @@
-import { realEmail } from "@/lib/phoneLogin";
+import { isPhoneLoginEmail, realEmail } from "@/lib/phoneLogin";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -38,7 +38,9 @@ interface ProfileData {
 }
 
 const Profile = () => {
-  const { user, role, preferredRole, setPreferredRole, signOut } = useAuth();
+  const { user, role, preferredRole, setPreferredRole, signOut, refreshProfile } = useAuth();
+  // Signed up with only a mobile number: that number is the login, so it is not edited here
+  const phoneIsLogin = isPhoneLoginEmail(user?.email);
   const [rateOpen, setRateOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
   const [closeText, setCloseText] = useState("");
@@ -88,11 +90,13 @@ const Profile = () => {
     confirmPassword: "",
   });
 
+  // By account id, so coming back to the tab doesn't reload the form and lose edits
   useEffect(() => {
     if (user) {
       fetchProfile();
     }
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   useEffect(() => {
     if (preferredRole) {
@@ -123,8 +127,8 @@ const Profile = () => {
     setSwitchingRole(false);
   };
 
-  const fetchProfile = async () => {
-    setLoading(true);
+  const fetchProfile = async (quiet = false) => {
+    if (!quiet) setLoading(true);
     
     const { data, error } = await supabase
       .from("profiles")
@@ -154,7 +158,7 @@ const Profile = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const phone = normalizeIndianPhone(formData.phone);
+    const phone = normalizeIndianPhone(phoneIsLogin ? profile?.phone || formData.phone : formData.phone);
     // Phone may be left empty only when the admin has made it optional
     const skipPhone = !phoneRequired && !phone;
     const schema = skipPhone ? profileSchema.pick({ full_name: true }) : profileSchema;
@@ -195,7 +199,8 @@ const Profile = () => {
         title: "Success!",
         description: "Your profile has been updated.",
       });
-      fetchProfile();
+      fetchProfile(true);
+      refreshProfile();
     }
 
     setSaving(false);
@@ -410,7 +415,14 @@ const Profile = () => {
                       value={formData.phone}
                       onChange={handleChange}
                       required={phoneRequired}
+                      disabled={phoneIsLogin}
                     />
+                    {phoneIsLogin && (
+                      <p className="text-xs text-muted-foreground">
+                        You log in with this number. To change it, write to{" "}
+                        <a href="mailto:support@theparkingspace.in" className="font-medium text-primary">support@theparkingspace.in</a>.
+                      </p>
+                    )}
                     {profile?.phone_verified && formData.phone !== profile.phone && (
                       <p className="text-xs text-amber-600">
                         Changing your number will remove its verified status.

@@ -6,7 +6,7 @@ import { RatingLine } from "@/components/rating/RatingLine";
 import { useSpaceRatings } from "@/lib/ratings";
 import { useState, useEffect, useMemo } from "react";
 import { GOOGLE_MAPS_LIBRARIES } from "@/lib/mapLibraries";
-import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, Link, useSearchParams, useLocation } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -105,7 +105,8 @@ const mapContainerStyle = {
 const ParkingDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const location = useLocation();
+  const { user, loading: authLoading } = useAuth();
   const { ratings, loaded: ratingsLoaded } = useSpaceRatings(id ? [id] : [], !!user);
   const [space, setSpace] = useState<ParkingSpace | null>(null);
   const [ownerPhone, setOwnerPhone] = useState<string | null>(null);
@@ -128,9 +129,11 @@ const ParkingDetail = () => {
     libraries: GOOGLE_MAPS_LIBRARIES,
   });
 
+  // Again after login or logout: a visitor can't read spaces, a logged-in person can
   useEffect(() => {
-    if (id) fetchParkingSpace();
-  }, [id]);
+    if (id && !authLoading) fetchParkingSpace();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, authLoading, user?.id]);
 
   const fetchParkingSpace = async () => {
     setLoading(true);
@@ -139,7 +142,7 @@ const ParkingDetail = () => {
       .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
-    if (!error && data) setSpace(data as unknown as ParkingSpace);
+    if (!error) setSpace(data ? (data as unknown as ParkingSpace) : null);
     setLoading(false);
 
     // Owner phone is restricted: only returned to the owner, an admin,
@@ -171,18 +174,43 @@ const ParkingDetail = () => {
     const url = window.location.href;
     const title = space?.name || "Parking Space";
     if (navigator.share) {
-      try { await navigator.share({ title, url }); } catch {}
+      try { await navigator.share({ title, url }); } catch { /* sharing was cancelled */ }
     } else {
-      await navigator.clipboard.writeText(url);
-      alert("Link copied to clipboard!");
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("Link copied to clipboard!");
+      } catch {
+        alert(url);
+      }
     }
   };
 
-  if (loading) {
+  if (loading || authLoading) {
     return (
       <MainLayout>
         <div className="flex items-center justify-center min-h-[60vh]">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Visitors can't read spaces. Someone opening a shared link is asked to log in, then comes back here.
+  if (!space && !user) {
+    return (
+      <MainLayout>
+        <div className="container max-w-lg py-8 px-4">
+          <div className="rounded-3xl border border-border bg-card p-8 text-center space-y-3">
+            <Lock className="h-10 w-10 mx-auto text-muted-foreground/40" />
+            <h2 className="text-lg font-semibold">Log in to see this parking space</h2>
+            <p className="text-sm text-muted-foreground">
+              The price, the location and the space partner are shown to people who are logged in.
+            </p>
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              <Button asChild className="h-11 rounded-xl"><Link to="/login" state={{ from: location }}>Log in</Link></Button>
+              <Button asChild variant="outline" className="h-11 rounded-xl"><Link to="/signup" state={{ from: location }}>Sign up</Link></Button>
+            </div>
+          </div>
         </div>
       </MainLayout>
     );

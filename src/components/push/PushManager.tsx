@@ -32,7 +32,8 @@ export const PushManager = () => {
       getPushState().then((s) => setShow(s === "default"));
     }, 4000);
     return () => window.clearTimeout(t);
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   if (!show || pathname.startsWith("/admin")) return null;
 
