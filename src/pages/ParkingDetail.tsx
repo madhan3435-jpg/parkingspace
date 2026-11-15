@@ -22,6 +22,7 @@ import { useSpacePartners, formatPhone } from "@/lib/spacePartner";
 import { format as formatDate } from "date-fns";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { carSizeLabel, kindLabel } from "@/lib/spaceDetails";
+import { ChatDialog } from "@/components/ChatDialog";
 import {
   ArrowLeft,
   MapPin,
@@ -37,6 +38,7 @@ import {
   Route,
   UtensilsCrossed,
   Loader2,
+  MessageCircle,
   Lock,
   CalendarCheck,
   MoreHorizontal,
@@ -111,6 +113,7 @@ const ParkingDetail = () => {
   const partner = useSpacePartners([space?.id], !!user)[space?.id ?? ""];
   const [loading, setLoading] = useState(true);
   const [bookingComplete, setBookingComplete] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const { settings } = useAppSettings();
   const hourlyOn = settings.hourlyEnabled;
@@ -390,13 +393,18 @@ const ParkingDetail = () => {
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {space.phone_visibility === "all"
                       ? "No phone number on this listing."
-                      : "The number shows here after the space partner accepts your request."}
+                      : "The number shows here after the space partner accepts your request. You can chat now."}
                   </p>
                 )}
               </div>
+              {space.owner_id !== user.id && (
+                <Button onClick={() => setChatOpen(true)} className="h-11 w-full">
+                  <MessageCircle className="h-4 w-4 mr-1.5" /> Chat with the space partner
+                </Button>
+              )}
               <div className={`grid gap-2.5 ${ownerPhone ? "grid-cols-2" : "grid-cols-1"}`}>
                 {ownerPhone && (
-                  <Button onClick={handleCall} size="sm" className="h-10">
+                  <Button variant="outline" onClick={handleCall} size="sm" className="h-10">
                     <Phone className="h-4 w-4 mr-1.5" /> Call
                   </Button>
                 )}
@@ -550,6 +558,17 @@ const ParkingDetail = () => {
         {/* Bottom spacer for mobile */}
         <div className="h-4" />
       </div>
+
+      {user && space.owner_id !== user.id && (
+        <ChatDialog
+          open={chatOpen}
+          onOpenChange={setChatOpen}
+          receiverId={space.owner_id}
+          receiverName={partner?.name || "Space partner"}
+          parkingSpaceId={space.id}
+          parkingSpaceName={tidyText(space.name)}
+        />
+      )}
 
     </MainLayout>
   );

@@ -226,7 +226,9 @@ const Search = () => {
   const handleChatOwner = (space: ParkingSpace, e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     if (!user) { window.location.href = "/login"; return; }
-    setChatDialog({ open: true, receiverId: space.owner_id, receiverName: "Owner", parkingSpaceId: space.id, parkingSpaceName: space.name });
+    // My own space: open my chats instead of a chat with myself
+    if (space.owner_id === user.id) { window.location.href = "/messages"; return; }
+    setChatDialog({ open: true, receiverId: space.owner_id, receiverName: partners[space.id]?.name || "Space partner", parkingSpaceId: space.id, parkingSpaceName: space.name });
   };
 
   const selectedCityName = cities.find(c => c.id === selectedCity)?.name || "Location";

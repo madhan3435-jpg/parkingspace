@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Car, MapPin, Shield, Zap, Phone, Navigation, LogIn, UserPlus } from "lucide-react";
+import { Car, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus } from "lucide-react";
 import { detailLabels } from "@/lib/spaceDetails";
 import { BrandMark } from "@/components/Brand";
 import { VerifiedTick } from "@/components/VerifiedTick";
@@ -80,6 +80,7 @@ export const ParkingSpaceCard = memo(({
   onMouseEnter,
   onMouseLeave,
   onCallOwner,
+  onChatOwner,
   onNavigate,
   variant = "default",
   showActions = true,
@@ -150,6 +151,9 @@ export const ParkingSpaceCard = memo(({
             <p className="text-xs truncate text-muted-foreground mt-0.5">Space partner: <span className="font-medium text-foreground">{space.owner_name}</span></p>
           )}
 
+          {isLoggedIn && !isAdmin && showActions && !space.owner_phone && (
+            <p className="text-[11px] text-muted-foreground mt-0.5">Number shows after your request is accepted. You can chat now.</p>
+          )}
           {details.length > 0 && (
             <p className="text-xs text-muted-foreground mt-0.5">{details.join(" · ")}</p>
           )}
@@ -198,21 +202,27 @@ export const ParkingSpaceCard = memo(({
         <div className="flex gap-2.5 mt-3.5 pt-3.5 border-t border-border/30">
           {isLoggedIn ? (
             <>
-              {space.owner_phone ? (
+              {space.owner_phone && (
                 <Button
                   size="sm"
                   variant="outline"
-                  className="flex-1 h-10 text-xs rounded-xl"
+                  className="flex-1 h-10 text-xs rounded-xl px-2"
                   onClick={(e) => onCallOwner?.(space.owner_phone!, e)}
                 >
                   <Phone className="h-3.5 w-3.5 mr-1.5" />
                   Call
                 </Button>
-              ) : (
-                // The space partner shares the number only after accepting a request
-                <span className="flex flex-1 items-center justify-center rounded-xl bg-muted px-2 text-center text-[11px] leading-tight text-muted-foreground">
-                  Number after your request is accepted
-                </span>
+              )}
+              {onChatOwner && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1 h-10 text-xs rounded-xl px-2"
+                  onClick={(e) => onChatOwner(e)}
+                >
+                  <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
+                  Chat
+                </Button>
               )}
               <Button
                 size="sm"

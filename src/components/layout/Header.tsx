@@ -2,7 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Menu, X, User, LogOut, Shield, ChevronDown, Bell, Calendar, ParkingSquare, Plus, Star } from "lucide-react";
+import { Menu, X, User, LogOut, Shield, ChevronDown, Bell, Calendar, ParkingSquare, Plus, Star, MessageCircle } from "lucide-react";
+import { useUnreadChats } from "@/lib/chat";
 import { RateAppDialog } from "@/components/rating/RateAppDialog";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
@@ -27,6 +28,7 @@ interface Notification {
 
 export const Header = () => {
   const { user, role, isFounder, signOut } = useAuth();
+  const unreadChats = useUnreadChats(!!user);
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [rateOpen, setRateOpen] = useState(false);
@@ -88,7 +90,8 @@ export const Header = () => {
     }
     setNotifOpen(false);
     const data = notif.data as Record<string, any> | null;
-    if (notif.type === "new_booking") navigate("/owner/dashboard");
+    if (notif.type === "chat_message") navigate(data?.parking_space_id && data?.chat_with ? `/messages?space=${data.parking_space_id}&with=${data.chat_with}` : "/messages");
+    else if (notif.type === "new_booking") navigate("/owner/dashboard");
     else if (notif.type === "booking_confirmed" || notif.type === "booking_rejected") navigate("/bookings");
     else if (notif.type === "booking_status_update") navigate("/owner/dashboard");
     else if (data?.parking_space_id) navigate(`/parking/${data.parking_space_id}`);
@@ -118,6 +121,16 @@ export const Header = () => {
 
         <div className="hidden md:flex items-center gap-1.5">
           <ThemeToggle />
+          {user && (
+            <Link to="/messages" aria-label={unreadChats > 0 ? `Messages, ${unreadChats} new` : "Messages"} className="relative rounded-lg p-2 hover:bg-muted/50 transition-colors">
+              <MessageCircle className="h-4 w-4" />
+              {unreadChats > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                  {unreadChats > 9 ? "9+" : unreadChats}
+                </span>
+              )}
+            </Link>
+          )}
           {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} onClearAll={clearAllNotifs} onNotificationClick={handleNotificationClick} />}
           {user ? (
             <DropdownMenu>
@@ -140,6 +153,7 @@ export const Header = () => {
                 )}
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/bookings" className="cursor-pointer gap-2"><Calendar className="h-4 w-4" />My Bookings</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/owner/dashboard" className="cursor-pointer gap-2"><ParkingSquare className="h-4 w-4" />My Spaces</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild className="rounded-lg"><Link to="/messages" className="cursor-pointer gap-2"><MessageCircle className="h-4 w-4" />Messages{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/owner/spaces/new" className="cursor-pointer gap-2"><Plus className="h-4 w-4" />List a space</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/profile" className="cursor-pointer gap-2"><User className="h-4 w-4" />Profile</Link></DropdownMenuItem>
                 <DropdownMenuSeparator className="my-1.5" />
@@ -157,6 +171,16 @@ export const Header = () => {
         </div>
 
         <div className="md:hidden flex items-center gap-0.5">
+          {user && (
+            <Link to="/messages" aria-label={unreadChats > 0 ? `Messages, ${unreadChats} new` : "Messages"} className="relative rounded-lg p-2 hover:bg-muted/50 transition-colors">
+              <MessageCircle className="h-4 w-4" />
+              {unreadChats > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                  {unreadChats > 9 ? "9+" : unreadChats}
+                </span>
+              )}
+            </Link>
+          )}
           {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} onClearAll={clearAllNotifs} onNotificationClick={handleNotificationClick} />}
           <ThemeToggle />
           <button className="p-2 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
@@ -177,6 +201,7 @@ export const Header = () => {
               <>
                 <div className="h-px bg-border/40 my-2" />
                 <Link to="/bookings" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Bookings</Link>
+                <Link to="/messages" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Messages{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link>
                 <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
                 <Link to="/owner/spaces/new" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>List a space</Link>
                 <Link to="/profile" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
