@@ -47,7 +47,7 @@ export const kindNote = (kind: PlaceKind) =>
     railway: "Fees and rules are set by the railway. Check at the gate.",
     bus: "Fees and rules are set by the bus station. Check at the gate.",
     airport: "Paid parking at the airport. Rates are set by the airport.",
-    city: "City-run parking. Check the rate board at the gate.",
+    city: "Public parking in the city. Check the fee and the rules at the place.",
     mall: "Parking for mall visitors. Fees and rules are set by the mall. Not connected with TheParkingSpace.",
     tourist: "Parking for visitors. Fees and rules are set by the place.",
     worship: "Parking for visitors. Rules are set by the place. May be full or closed on festival days.",
