@@ -28,6 +28,7 @@ import { PlatformSettings } from "@/components/admin/PlatformSettings";
 import { PublicPlacesAdmin } from "@/components/admin/PublicPlacesAdmin";
 import { EventParkingAdmin } from "@/components/admin/EventParkingAdmin";
 import { PrivateSpacesAdmin } from "@/components/admin/PrivateSpacesAdmin";
+import { UserDetailsDialog } from "@/components/admin/UserDetailsDialog";
 import { SearchDemandAdmin } from "@/components/admin/SearchDemandAdmin";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
 interface ParkingSpace {
@@ -175,6 +176,9 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   // User management states
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
+  // The person whose details are open (update 29)
+  const [detailsUserId, setDetailsUserId] = useState<string | null>(null);
+  const detailsProfile = profiles.find(p => p.user_id === detailsUserId);
   const [showWarningDialog, setShowWarningDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showUserWarningsDialog, setShowUserWarningsDialog] = useState(false);
@@ -970,7 +974,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground text-base sm:text-lg">All Users</CardTitle>
-                <CardDescription className="text-muted-foreground text-sm">Search, then block, warn, or delete</CardDescription>
+                <CardDescription className="text-muted-foreground text-sm">Tap a name to see the person's details. Search, then block, warn, or delete.</CardDescription>
                 <div className="flex flex-col sm:flex-row gap-2 pt-3">
                   <Input
                     type="search"
@@ -1030,10 +1034,15 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       const isAdmin = ['admin', 'founder'].includes(getUserRole(profile.user_id));
                       return <TableRow key={profile.id} className="border-border hover:bg-muted/50">
                             <TableCell className="font-medium text-foreground text-xs sm:text-sm max-w-[140px]">
-                              <span className="flex items-center gap-1 min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => setDetailsUserId(profile.user_id)}
+                                title="See this person's details"
+                                className="flex w-full min-w-0 items-center gap-1 py-1 text-left text-primary underline-offset-2 hover:underline"
+                              >
                                 <span className="truncate">{profile.full_name || "N/A"}</span>
                                 <VerifiedTick show={profile.is_verified} />
-                              </span>
+                              </button>
                             </TableCell>
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
@@ -1589,6 +1598,21 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
         </Dialog>
 
         {/* Block User Dialog */}
+        {/* One person's details. The founder also sees money and the ID number. */}
+        <UserDetailsDialog
+          userId={detailsUserId}
+          onClose={() => setDetailsUserId(null)}
+          stamp={detailsProfile ? `${detailsProfile.is_blocked}-${detailsProfile.is_verified}-${userWarnings.filter(w => w.user_id === detailsProfile.user_id).length}` : undefined}
+          onWarn={(id) => {
+            const person = profiles.find(p => p.user_id === id);
+            if (person) { setSelectedUser(person); setShowWarningDialog(true); }
+          }}
+          onBlock={(id) => {
+            const person = profiles.find(p => p.user_id === id);
+            if (person) { setSelectedUser(person); setShowBlockDialog(true); }
+          }}
+        />
+
         <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
           <AlertDialogContent className="bg-slate-900 border-border">
             <AlertDialogHeader>

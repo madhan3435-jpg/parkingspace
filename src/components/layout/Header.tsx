@@ -200,6 +200,11 @@ export const Header = () => {
             {user ? (
               <>
                 <div className="h-px bg-border/40 my-2" />
+                {role === "admin" && (
+                  <Link to="/admin" className="flex items-center gap-2 text-sm font-semibold text-primary p-3 rounded-xl bg-primary/5 hover:bg-primary/10 transition-colors" onClick={() => setMobileMenuOpen(false)}>
+                    <Shield className="h-4 w-4" />{isFounder ? "Founder Dashboard" : "Admin Dashboard"}
+                  </Link>
+                )}
                 <Link to="/bookings" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Bookings</Link>
                 <Link to="/messages" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Messages{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link>
                 <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
