@@ -1,0 +1,37 @@
+TheParkingSpace — update 31: space partners can edit or remove a space
+======================================================================
+
+Needs update 30 (already installed).
+
+STEP 1 — Supabase SQL (do this first)
+  Open  supabase-sql-update-31.html  → Copy SQL →
+  Supabase → SQL Editor → New query → paste → Run.
+  Result row: "Update 31 installed". Safe to run twice.
+
+STEP 2 — GitHub
+  "Add file" > "Upload files" → drag the "src" and "supabase" folders
+  from this folder → wait for 4 files → "Commit changes".
+
+STEP 3 — Test
+  1. Log in as a space partner → My Spaces. Each space has a new "Edit" button.
+  2. Edit → change the name → Save. The new name shows in My Spaces.
+  3. Edit → change "Total slots" → Save. The free-slot numbers follow.
+  4. Edit → "Remove this space" (try it on a test space with no open
+     bookings). It leaves My Spaces, and the admin gets a notification.
+
+What a space partner can change
+  Name, full address, the map pin, the mobile number on the space,
+  how many slots, and whether it takes cars, bikes or both.
+
+Rules the database keeps
+  - A change is refused if it would leave an open booking without a slot.
+  - A new address or map pin removes the "Checked" badge until you check again.
+  - A space with a waiting, accepted or running booking cannot be removed.
+  - Removing keeps finished bookings, ratings and chats. In Admin → Spaces
+    the space appears as removed and can be put back.
+
+Files
+  NEW      supabase/migrations/20261129120000_owner_edit_space.sql
+  NEW      src/components/owner/SpaceEdit.tsx
+  CHANGED  src/pages/OwnerDashboard.tsx
+  CHANGED  src/components/layout/Header.tsx

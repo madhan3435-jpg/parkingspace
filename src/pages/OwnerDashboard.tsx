@@ -4,6 +4,7 @@ import { MonthlyPassSettings, MonthlySpace } from "@/components/owner/MonthlyPas
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { SpacePhotos } from "@/components/owner/SpacePhotos";
+import { SpaceEdit } from "@/components/owner/SpaceEdit";
 import { SpaceDetails, detailsMissing, detailsLine } from "@/components/owner/SpaceDetails";
 import { carSizeLabel } from "@/lib/spaceDetails";
 import { SpaceClosure, closureText } from "@/components/owner/SpaceClosure";
@@ -62,6 +63,8 @@ interface ParkingSpace {
   monthly_enabled?: boolean | null;
   monthly_price?: number | null;
   images?: string[] | null;
+  latitude?: number | null;
+  longitude?: number | null;
   is_available?: boolean | null;
   status: string;
   available_slots: number;
@@ -760,6 +763,15 @@ const OwnerDashboard = () => {
                       </div>
                       {getStatusBadge(space.status)}
                     </div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+                    <p className="text-sm text-muted-foreground">
+                      {space.total_slots} slot{space.total_slots === 1 ? "" : "s"} ·{" "}
+                      {(space.car_capacity ?? 0) > 0 && (space.bike_capacity ?? 0) > 0
+                        ? "cars and bikes"
+                        : (space.bike_capacity ?? 0) > 0 ? "bikes only" : "cars only"}
+                    </p>
+                    <SpaceEdit space={space} onSaved={() => { fetchSpaces(); fetchBookings(); }} />
                   </div>
                   {user && (
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">

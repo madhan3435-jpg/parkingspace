@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update 31 SQL – TheParkingSpace</title>
+<style>
+  :root { --bg:#f5f6f9; --card:#ffffff; --ink:#111827; --muted:#5b6478; --line:#d9dde6; --brand:#1d4ed8; --brand-ink:#ffffff; --ok:#13795b; --code:#f3f5f9; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --bg:#0b1020; --card:#141a2e; --ink:#eef1f7; --muted:#a3acc0; --line:#2a3350; --brand:#5b8cff; --brand-ink:#0b1020; --ok:#4fd1a5; --code:#0f1528; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; }
+  ol { margin:0; padding-left:22px; }
+  li { margin:6px 0; }
+  button { width:100%; min-height:52px; border:0; border-radius:12px; background:var(--brand); color:var(--brand-ink); font:600 17px system-ui, sans-serif; cursor:pointer; }
+  button.done { background:var(--ok); }
+  #msg { min-height:24px; margin:10px 0 0; color:var(--muted); font-size:14px; text-align:center; }
+  textarea { width:100%; height:260px; margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--code); color:var(--ink); font:12px/1.45 ui-monospace, Menlo, Consolas, monospace; resize:vertical; }
+  b.res { color:var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Update 31: edit or remove a space</h1>
+  <p class="sub">TheParkingSpace · run once in Supabase · safe to run twice</p>
+
+  <div class="card">
+    <ol>
+      <li>Tap <b>Copy SQL</b> below.</li>
+      <li>Open Supabase → your project → <b>SQL Editor</b> → <b>New query</b>.</li>
+      <li>Paste, then press <b>Run</b>.</li>
+      <li>The result should say <b class="res">Update 31 installed</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <button id="copy" type="button">Copy SQL</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <textarea id="sql" readonly spellcheck="false" aria-label="Update 31 SQL">-- =====================================================================
+-- Update 31: a space partner can change or remove their own space
+--
+--  owner_update_space  name, address, map pin, mobile number, how many
+--                      slots, and whether it takes cars, bikes or both.
+--  owner_remove_space  takes the space off the app. Finished bookings,
+--                      ratings and chats are kept.
+--
+-- Both check that the caller owns the space, and neither can break a
+-- booking that is waiting, accepted or running.
+--
+-- Safe to run more than once.
+-- =====================================================================
+
+
+-- ---------------------------------------------------------------------
+-- 1. Change a space
+--    _car_capacity / _bike_capacity: how many of the slots may be used by
+--    cars / bikes. 0 = that vehicle is not taken. Both equal to the total
+--    = any slot can take either.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.owner_update_space(
+  _space_id      uuid,
+  _name          text,
+  _address       text,
+  _owner_phone   text,
+  _total_slots   integer,
+  _car_capacity  integer,
+  _bike_capacity integer,
+  _latitude      numeric DEFAULT NULL,
+  _longitude     numeric DEFAULT NULL
+)
+RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  _s      public.parking_spaces;
+  _name2  text := NULLIF(trim(regexp_replace(COALESCE(_name, &#x27;&#x27;), &#x27;\s+&#x27;, &#x27; &#x27;, &#x27;g&#x27;)), &#x27;&#x27;);
+  _addr2  text := NULLIF(trim(COALESCE(_address, &#x27;&#x27;)), &#x27;&#x27;);
+  _phone2 text := NULLIF(trim(COALESCE(_owner_phone, &#x27;&#x27;)), &#x27;&#x27;);
+  _open int; _open_car int; _open_bike int;
+  _moved boolean;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION &#x27;Not authenticated&#x27;; END IF;
+
+  SELECT * INTO _s FROM public.parking_spaces WHERE id = _space_id FOR UPDATE;
+  IF NOT FOUND OR _s.owner_id &lt;&gt; auth.uid() THEN RAISE EXCEPTION &#x27;Space not found&#x27;; END IF;
+  IF _s.deleted_at IS NOT NULL THEN
+    RAISE EXCEPTION &#x27;This space was removed. Write to support@theparkingspace.in.&#x27;;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.profiles p
+             WHERE p.user_id = auth.uid() AND (p.is_blocked OR p.closed_at IS NOT NULL)) THEN
+    RAISE EXCEPTION &#x27;Your account is blocked. Please write to support@theparkingspace.in.&#x27;;
+  END IF;
+
+  -- Name (optional, as when listing)
+  _name2 := COALESCE(_name2, &#x27;Parking Space&#x27;);
+  IF length(_name2) &gt; 120 THEN RAISE EXCEPTION &#x27;The name can be up to 120 letters&#x27;; END IF;
+
+  -- Address
+  IF _addr2 IS NULL OR length(_addr2) &lt; 15 THEN
+    RAISE EXCEPTION &#x27;Please enter the full address, with building, street, area and PIN code&#x27;;
+  END IF;
+  IF length(_addr2) &gt; 500 THEN RAISE EXCEPTION &#x27;The address is too long&#x27;; END IF;
+
+  -- Mobile number
+  IF _phone2 IS NOT NULL AND _phone2 !~ &#x27;^\+91[6-9][0-9]{9}$&#x27; THEN
+    RAISE EXCEPTION &#x27;A valid 10-digit Indian mobile number is required&#x27;;
+  END IF;
+  IF _phone2 IS NULL AND public.setting_flag(&#x27;required_fields&#x27;, &#x27;listing_phone&#x27;, true) THEN
+    RAISE EXCEPTION &#x27;A valid 10-digit Indian mobile number is required&#x27;;
+  END IF;
+
+  -- Slots
+  IF _total_slots IS NULL OR _total_slots &lt; 1 OR _total_slots &gt; 1000 THEN
+    RAISE EXCEPTION &#x27;Slots must be between 1 and 1000&#x27;;
+  END IF;
+  _car_capacity  := COALESCE(_car_capacity, 0);
+  _bike_capacity := COALESCE(_bike_capacity, 0);
+  IF _car_capacity &lt; 0 OR _bike_capacity &lt; 0
+     OR _car_capacity &gt; _total_slots OR _bike_capacity &gt; _total_slots THEN
+    RAISE EXCEPTION &#x27;Cars and bikes can each be 0 to % (the total slots)&#x27;, _total_slots;
+  END IF;
+  IF _car_capacity = 0 AND _bike_capacity = 0 THEN
+    RAISE EXCEPTION &#x27;Allow at least one car or one bike&#x27;;
+  END IF;
+  IF _car_capacity + _bike_capacity &lt; _total_slots THEN
+    RAISE EXCEPTION &#x27;Cars and bikes together should cover all % slots&#x27;, _total_slots;
+  END IF;
+
+  -- Bookings that are waiting, accepted or running keep their slot
+  SELECT COALESCE(sum(COALESCE(vehicle_count, 1)), 0),
+         COALESCE(sum(COALESCE(vehicle_count, 1)) FILTER (WHERE COALESCE(vehicle_type, &#x27;car&#x27;) = &#x27;car&#x27;), 0),
+         COALESCE(sum(COALESCE(vehicle_count, 1)) FILTER (WHERE vehicle_type = &#x27;bike&#x27;), 0)
+  INTO _open, _open_car, _open_bike
+  FROM public.bookings
+  WHERE parking_space_id = _space_id AND status IN (&#x27;pending&#x27;, &#x27;confirmed&#x27;, &#x27;active&#x27;);
+
+  IF _total_slots &lt; _open THEN
+    RAISE EXCEPTION &#x27;You have % open booking(s) here, so the space needs at least % slot(s). Decline or finish them first.&#x27;, _open, _open;
+  END IF;
+  IF _car_capacity &lt; _open_car THEN
+    RAISE EXCEPTION &#x27;A car is booked here (% open). Keep at least % car slot(s) until it finishes.&#x27;, _open_car, _open_car;
+  END IF;
+  IF _bike_capacity &lt; _open_bike THEN
+    RAISE EXCEPTION &#x27;A bike is booked here (% open). Keep at least % bike slot(s) until it finishes.&#x27;, _open_bike, _open_bike;
+  END IF;
+
+  -- Map pin (optional: left as it is when not given)
+  IF (_latitude IS NULL) &lt;&gt; (_longitude IS NULL) THEN RAISE EXCEPTION &#x27;Check the map pin&#x27;; END IF;
+  IF _latitude IS NULL THEN
+    _latitude := _s.latitude; _longitude := _s.longitude;
+  ELSIF abs(_latitude) &gt; 90 OR abs(_longitude) &gt; 180 OR (_latitude = 0 AND _longitude = 0) THEN
+    RAISE EXCEPTION &#x27;Check the map pin&#x27;;
+  END IF;
+
+  -- A new address or pin has to be checked by TheParkingSpace again
+  _moved := _addr2 IS DISTINCT FROM _s.address
+         OR _latitude IS DISTINCT FROM _s.latitude
+         OR _longitude IS DISTINCT FROM _s.longitude;
+
+  BEGIN
+    UPDATE public.parking_spaces
+    SET name = _name2,
+        address = _addr2,
+        owner_phone = _phone2,
+        latitude = _latitude,
+        longitude = _longitude,
+        total_slots = _total_slots,
+        car_capacity = _car_capacity,
+        bike_capacity = _bike_capacity,
+        -- a space that no longer takes cars has no &quot;biggest car that fits&quot;
+        max_car_size = CASE WHEN _car_capacity = 0 THEN NULL ELSE max_car_size END,
+        admin_checked = CASE WHEN _moved THEN false ELSE admin_checked END,
+        admin_checked_at = CASE WHEN _moved THEN NULL ELSE admin_checked_at END
+    WHERE id = _space_id;       -- free slots are recounted by the trigger
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION &#x27;You already have a parking space at this place on the map.&#x27;;
+  END;
+
+  RETURN CASE WHEN _moved AND _s.admin_checked
+    THEN &#x27;Saved. The &quot;Checked&quot; badge is removed until we check the new address.&#x27;
+    ELSE &#x27;Saved&#x27; END;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.owner_update_space(uuid, text, text, text, integer, integer, integer, numeric, numeric) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.owner_update_space(uuid, text, text, text, integer, integer, integer, numeric, numeric) TO authenticated;
+
+
+-- ---------------------------------------------------------------------
+-- 2. Remove a space
+--    Not while a booking is waiting, accepted or running. The space goes
+--    off the app; its finished bookings, ratings and chats are kept.
+--    The admins are told.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.owner_remove_space(_space_id uuid)
+RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE _s public.parking_spaces; _open integer;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION &#x27;Not authenticated&#x27;; END IF;
+
+  SELECT * INTO _s FROM public.parking_spaces WHERE id = _space_id FOR UPDATE;
+  IF NOT FOUND OR _s.owner_id &lt;&gt; auth.uid() THEN RAISE EXCEPTION &#x27;Space not found&#x27;; END IF;
+  IF _s.deleted_at IS NOT NULL THEN RETURN; END IF;
+
+  SELECT count(*) INTO _open FROM public.bookings
+  WHERE parking_space_id = _space_id AND status IN (&#x27;pending&#x27;, &#x27;confirmed&#x27;, &#x27;active&#x27;);
+  IF _open &gt; 0 THEN
+    RAISE EXCEPTION &#x27;This space has % open booking(s). Decline or finish them first, then remove the space.&#x27;, _open;
+  END IF;
+
+  UPDATE public.parking_spaces
+  SET deleted_at = now(), status = &#x27;rejected&#x27;, is_available = false,
+      admin_checked = false, admin_checked_at = NULL
+  WHERE id = _space_id;
+
+  PERFORM public.tell_admins(
+    &#x27;owner_removed_space&#x27;, &#x27;A space partner removed a space&#x27;,
+    &#x27;&quot;&#x27; || _s.name || &#x27;&quot; · &#x27; || left(_s.address, 120),
+    &#x27;/admin/spaces&#x27;, jsonb_build_object(&#x27;parking_space_id&#x27;, _space_id), auth.uid());
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.owner_remove_space(uuid) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.owner_remove_space(uuid) TO authenticated;
+
+
+-- ---------------------------------------------------------------------
+-- Result row
+-- ---------------------------------------------------------------------
+SELECT &#x27;Update 31 installed&#x27; AS status;
+</textarea>
+  </div>
+</main>
+<script>
+  const btn = document.getElementById("copy"), box = document.getElementById("sql"), msg = document.getElementById("msg");
+  btn.addEventListener("click", async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(box.value); ok = true; } catch (e) {
+      box.focus(); box.select();
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    }
+    if (ok) {
+      btn.textContent = "Copied"; btn.classList.add("done");
+      msg.textContent = "Now paste it into the Supabase SQL Editor and press Run.";
+    } else {
+      msg.textContent = "Couldn’t copy by itself. The text is selected: press Ctrl+C (or long-press → Copy).";
+    }
+  });
+</script>
+</body>
+</html>

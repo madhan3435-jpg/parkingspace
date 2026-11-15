@@ -99,6 +99,7 @@ export const Header = () => {
     else if (notif.type === "extension_answer") navigate("/bookings");
     else if (notif.type.startsWith("space_")) navigate("/owner/dashboard");
     else if (notif.type === "new_signup") navigate("/admin/users");
+    else if (notif.type === "owner_removed_space") navigate("/admin/spaces");
     else if (notif.type === "admin_warning") navigate("/help");
     else if (data?.parking_space_id) navigate(`/parking/${data.parking_space_id}`);
     else navigate("/");
