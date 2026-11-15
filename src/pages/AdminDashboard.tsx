@@ -26,6 +26,7 @@ import { AdminOverview } from "@/components/admin/AdminOverview";
 import { FounderSummary } from "@/components/admin/FounderSummary";
 import { PlatformSettings } from "@/components/admin/PlatformSettings";
 import { PublicPlacesAdmin } from "@/components/admin/PublicPlacesAdmin";
+import { EventParkingAdmin } from "@/components/admin/EventParkingAdmin";
 import { PrivateSpacesAdmin } from "@/components/admin/PrivateSpacesAdmin";
 import { SearchDemandAdmin } from "@/components/admin/SearchDemandAdmin";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
@@ -959,8 +960,9 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           </TabsContent>
 
           {/* Public places: shown for information with a Directions button */}
-          <TabsContent value="places">
+          <TabsContent value="places" className="space-y-4">
             <PublicPlacesAdmin />
+            <EventParkingAdmin />
           </TabsContent>
 
           {/* Users Tab */}

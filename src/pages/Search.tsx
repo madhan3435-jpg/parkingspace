@@ -20,6 +20,7 @@ import { CityCountsPublic } from "@/components/CityCounts";
 import { LockedMap } from "@/components/LockedMap";
 import { useSpaceRatings } from "@/lib/ratings";
 import { PublicPlaceCard } from "@/components/PublicPlaceCard";
+import { EventParkingSection, EventParkingTeaser } from "@/components/EventParking";
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
@@ -368,6 +369,7 @@ const Search = () => {
                   <div className="rounded-3xl border border-border bg-card p-6 text-center">
                     <h2 className="font-display text-xl font-bold">Parking places in the app</h2>
                     <p className="mt-1 text-sm text-muted-foreground">Sign up free to see where they are, with names, prices and directions.</p>
+                    <div className="mt-4"><EventParkingTeaser /></div>
                     <LockedMap className="mt-4 text-left" />
                     <div className="mt-4 flex justify-center"><CityCountsPublic /></div>
                     <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
@@ -376,6 +378,11 @@ const Search = () => {
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">Takes under a minute: full name, mobile number and a password.</p>
                   </div>
+                )}
+
+                {/* Event parking on now, for the chosen city (or every city) */}
+                {user && scope !== "private" && (
+                  <EventParkingSection mode="live" city={selectedCity ? cities.find((c) => c.id === selectedCity)?.name : null} />
                 )}
 
                 {user && scope !== "public" && (loading ? (

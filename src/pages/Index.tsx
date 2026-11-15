@@ -6,6 +6,7 @@ import { tidyText } from "@/lib/utils";
 import { DemandAreasHome } from "@/components/DemandAreas";
 import { CityCards } from "@/components/CityCounts";
 import { EarnCard } from "@/components/home/EarnCard";
+import { EventParkingSection } from "@/components/EventParking";
 import MapView from "@/components/MapView";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -268,6 +269,9 @@ const Index = () => {
         </div>
       </section>
 
+      {/* ── Event parking on now (from police advisories). Nothing when there is none. ── */}
+      <EventParkingSection mode="live" layout="home" />
+
       {/* ── Real counts for each city, and "coming soon" where passes are not open yet ── */}
       <CityCards />
 
@@ -276,6 +280,9 @@ const Index = () => {
 
       {/* ── Where people are looking (hidden until there is real data) ── */}
       <DemandAreasHome />
+
+      {/* ── Event parking that is over: shown as "was available" for 30 days ── */}
+      <EventParkingSection mode="past" layout="home" />
 
       {/* ── How it works ── */}
       <section className="container pb-32 md:pb-20" aria-labelledby="how-it-works">
