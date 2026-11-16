@@ -38,6 +38,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
   const [carSize, setCarSize] = useState<CarSize | "">("");
   const tooBig = vehicleType === "car" && carTooBig(carSize, maxCarSize);
   const showBikeOption = Number(bikeCapacity ?? 0) > 0;
+  const vehicleTypes: ("car" | "bike")[] = showBikeOption ? ["car", "bike"] : ["car"];
   const { settings } = useAppSettings();
 
   const startDate = new Date(`${start}T00:00:00`);
@@ -107,7 +108,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
         </div>
 
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Vehicle type">
-          {(["car", ...(showBikeOption ? ["bike" as const] : [])] as const).map((t) => {
+          {vehicleTypes.map((t) => {
             const free = t === "bike" ? (bikeAvailable ?? availableSlots) : (carAvailable ?? availableSlots);
             return (
               <button
