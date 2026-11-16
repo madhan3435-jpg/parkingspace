@@ -330,9 +330,10 @@ const ParkingDetail = () => {
               icon={Clock}
               label="Hours"
               value={
-                space.operating_hours_start && space.operating_hours_end
-                  ? `${space.operating_hours_start.slice(0, 5)}-${space.operating_hours_end.slice(0, 5)}`
-                  : "24/7"
+                !space.operating_hours_start || !space.operating_hours_end ||
+                (space.operating_hours_start.slice(0, 5) === "00:00" && space.operating_hours_end.slice(0, 5) === "23:59")
+                  ? "24/7"
+                  : `${space.operating_hours_start.slice(0, 5)}-${space.operating_hours_end.slice(0, 5)}`
               }
             />
           </div>
@@ -521,6 +522,7 @@ const ParkingDetail = () => {
                 availableSlots={space.available_slots}
                 carAvailable={space.car_available}
                 bikeAvailable={space.bike_available}
+                bikeCapacity={space.bike_capacity}
                 maxCarSize={space.max_car_size}
                 onBookingComplete={handleBookingComplete}
               />
