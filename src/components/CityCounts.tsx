@@ -46,8 +46,8 @@ export const AreaCheck = () => {
   };
 
   return (
-    <div className="max-w-md">
-      <form onSubmit={check} role="search" className="flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 p-1.5 pl-4 focus-within:border-white/60">
+    <div className="w-full min-w-0 max-w-md">
+      <form onSubmit={check} role="search" className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-white/25 bg-white/10 p-1.5 pl-3 sm:pl-4 focus-within:border-white/60">
         <MapPin className="h-5 w-5 shrink-0 text-white/60" />
         <input
           value={text}
@@ -55,9 +55,9 @@ export const AreaCheck = () => {
           placeholder="Type your area, e.g. Madhapur"
           aria-label="Check parking in your area"
           maxLength={60}
-          className="min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-white/50"
+          className="min-w-0 flex-1 bg-transparent text-sm sm:text-base text-white outline-none placeholder:text-white/50"
         />
-        <Button type="submit" size="sm" disabled={busy || text.trim().length < 3} className="h-11 rounded-xl bg-white px-4 text-[#0F1A2E] hover:bg-white/90">
+        <Button type="submit" size="sm" disabled={busy || text.trim().length < 3} className="h-11 shrink-0 whitespace-nowrap rounded-xl bg-white px-3 sm:px-4 text-[#0F1A2E] hover:bg-white/90">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Search className="mr-1.5 h-4 w-4" />Check</>}
         </Button>
       </form>
