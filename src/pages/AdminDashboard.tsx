@@ -136,16 +136,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const toggleVerified = async (p: Profile) => {
-    const next = !p.is_verified;
-    const { error } = await rpc("admin_set_verified", { _user_id: p.user_id, _verified: next });
-    if (error) {
-      toast({ title: "Couldn't change the badge", description: error.message, variant: "destructive" });
-      return;
-    }
-    setProfiles((list) => list.map((x) => (x.user_id === p.user_id ? { ...x, is_verified: next } : x)));
-    toast({ title: next ? `${p.full_name || "User"} is now verified` : `Badge removed from ${p.full_name || "user"}` });
-  };
   const [userSearch, setUserSearch] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState<"all" | "driver" | "owner" | "admin">("all");
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
