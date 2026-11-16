@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SimpleMap from "@/components/SimpleMap";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
-import { BadgeCheck, Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal, Home, MapPinned, Building2 } from "lucide-react";
+import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal, Home, MapPinned, Building2 } from "lucide-react";
 import { rpc } from "@/lib/rpc";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -136,16 +136,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const toggleVerified = async (p: Profile) => {
-    const next = !p.is_verified;
-    const { error } = await rpc("admin_set_verified", { _user_id: p.user_id, _verified: next });
-    if (error) {
-      toast({ title: "Couldn't change the badge", description: error.message, variant: "destructive" });
-      return;
-    }
-    setProfiles((list) => list.map((x) => (x.user_id === p.user_id ? { ...x, is_verified: next } : x)));
-    toast({ title: next ? `${p.full_name || "User"} is now verified` : `Badge removed from ${p.full_name || "user"}` });
-  };
   const [userSearch, setUserSearch] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState<"all" | "driver" | "owner" | "admin">("all");
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
@@ -566,13 +556,11 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     if (!selectedUser) return;
     setProcessingAction(true);
     const isCurrentlyBlocked = selectedUser.is_blocked;
-    const {
-      error
-    } = await supabase.from("profiles").update({
-      is_blocked: !isCurrentlyBlocked,
-      blocked_at: isCurrentlyBlocked ? null : new Date().toISOString(),
-      blocked_reason: isCurrentlyBlocked ? null : blockReason
-    }).eq("user_id", selectedUser.user_id);
+    const { error } = await rpc("admin_set_user_blocked", {
+      _user_id: selectedUser.user_id,
+      _blocked: !isCurrentlyBlocked,
+      _reason: isCurrentlyBlocked ? null : blockReason
+    });
     if (error) {
       toast({
         title: "Error",
@@ -619,27 +607,24 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     }
     setProcessingAction(false);
   };
-  // Closes the account. Nothing is deleted: bookings, ratings and chats of other
-  // people stay. Open requests are cancelled, their spaces are hidden, their
-  // personal details are removed and they can no longer log in.
+  // Founder-only customer profile deletion: identifying profile data is removed,
+  // login is disabled, and historical bookings/ratings/chats are retained.
   const handleDeleteUser = async () => {
     if (!selectedUser) return;
     setProcessingAction(true);
-    const { error } = await rpc("admin_close_account", { _user_id: selectedUser.user_id, _reason: null });
+    const { error } = await rpc("founder_delete_customer_profile", { _user_id: selectedUser.user_id, _reason: null });
     setProcessingAction(false);
     if (error) {
       toast({
-        title: "Account not closed",
-        description: /admin_close_account|schema cache/i.test(error.message)
-          ? "Run the update 30 SQL in Supabase first, then try again."
-          : error.message,
+        title: "Profile not deleted",
+        description: error.message,
         variant: "destructive"
       });
       return;
     }
     toast({
-      title: "Account closed",
-      description: "They can no longer log in. Their spaces are hidden and open requests are cancelled."
+      title: "Customer profile deleted",
+      description: "Personal details were removed, login was disabled, and transaction history was retained."
     });
     setShowDeleteDialog(false);
     fetchAllData();
@@ -960,7 +945,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground text-base sm:text-lg">All Users</CardTitle>
-                <CardDescription className="text-muted-foreground text-sm">Tap a name to see the person's details. Search, then block, warn, or delete.</CardDescription>
+                <CardDescription className="text-muted-foreground text-sm">Tap a name to review details. Admins can block or unblock customers; only the Founder can delete a customer profile.</CardDescription>
                 <div className="flex flex-col sm:flex-row gap-2 pt-3">
                   <Input
                     type="search"
@@ -1060,16 +1045,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-0.5 sm:gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className={`h-6 w-6 sm:h-8 sm:w-8 p-0 ${profile.is_verified ? "text-sky-500 hover:text-sky-400 hover:bg-sky-500/10" : "text-muted-foreground hover:text-sky-500 hover:bg-sky-500/10"}`}
-                                  onClick={() => toggleVerified(profile)}
-                                  title={profile.is_verified ? "Remove verified badge" : "Give verified badge"}
-                                  aria-label={profile.is_verified ? "Remove verified badge" : "Give verified badge"}
-                                >
-                                  <BadgeCheck className="h-3 w-3 sm:h-4 sm:w-4" />
-                                </Button>
                               {!isAdmin && (
                                 <div className="flex items-center gap-0.5 sm:gap-1">
                                   <Button
@@ -1096,18 +1071,21 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                   >
                                     <Ban className="h-3 w-3 sm:h-4 sm:w-4" />
                                   </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                                    onClick={() => {
-                                      setSelectedUser(profile);
-                                      setShowDeleteDialog(true);
-                                    }}
-                                    title="Close account"
-                                  >
-                                    <UserX className="h-3 w-3 sm:h-4 sm:w-4" />
-                                  </Button>
+                                  {isFounder && (
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                      onClick={() => {
+                                        setSelectedUser(profile);
+                                        setShowDeleteDialog(true);
+                                      }}
+                                      title="Delete customer profile"
+                                      aria-label="Delete customer profile"
+                                    >
+                                      <UserX className="h-3 w-3 sm:h-4 sm:w-4" />
+                                    </Button>
+                                  )}
                                 </div>
                               )}
                               </div>
@@ -1673,12 +1651,10 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             <AlertDialogHeader>
               <AlertDialogTitle className="text-foreground flex items-center gap-2">
                 <UserX className="h-5 w-5 text-red-400" />
-                Close account
+                Delete customer profile
               </AlertDialogTitle>
               <AlertDialogDescription className="text-muted-foreground">
-                Close the account of {selectedUser?.full_name || selectedUser?.email}? They will not be able to log in,
-                their spaces are hidden, their open requests are cancelled and their personal details are removed.
-                Finished bookings, ratings and chats of other people are kept. This cannot be undone.
+                Delete the profile of {selectedUser?.full_name || selectedUser?.email}? Their personal details will be removed and login disabled. Historical bookings, ratings and other users' chat records are retained for platform records. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -1686,7 +1662,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 Cancel
               </AlertDialogCancel>
               <AlertDialogAction onClick={handleDeleteUser} disabled={processingAction} className="bg-red-500 hover:bg-red-600">
-                {processingAction ? "Closing..." : "Close account"}
+                {processingAction ? "Deleting..." : "Delete profile"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
