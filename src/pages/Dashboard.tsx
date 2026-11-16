@@ -173,8 +173,8 @@ const Dashboard = () => {
         </Card>
 
         {/* Active Bookings + Vehicles */}
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Card>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <Card className="min-w-0">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Upcoming Bookings</CardTitle>
               <CardDescription className="text-xs">Requests and confirmed parking</CardDescription>
@@ -183,7 +183,7 @@ const Dashboard = () => {
               {upcoming.length > 0 ? (
                 <div className="space-y-2">
                   {upcoming.map((b) => (
-                    <Link key={b.id} to="/bookings" className="flex items-center justify-between gap-2 p-2.5 rounded-xl hover:bg-muted/50">
+                    <Link key={b.id} to="/bookings" className="flex min-w-0 flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl hover:bg-muted/50">
                       <div className="min-w-0">
                         <p className="text-sm font-medium truncate">{b.parking_spaces?.name ?? "Parking space"}</p>
                         <p className="text-xs text-muted-foreground">{format(new Date(b.start_time), "d MMM, h:mm a")}</p>
@@ -211,7 +211,7 @@ const Dashboard = () => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="min-w-0">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Favorite Spots</CardTitle>
               <CardDescription className="text-xs">Quick access to saved locations</CardDescription>
