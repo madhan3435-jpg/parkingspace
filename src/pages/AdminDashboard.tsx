@@ -612,7 +612,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const handleDeleteUser = async () => {
     if (!selectedUser) return;
     setProcessingAction(true);
-    const { error } = await rpc("admin_close_account", { _user_id: selectedUser.user_id, _reason: null });
+    const { error } = await rpc("founder_delete_customer_profile", { _user_id: selectedUser.user_id, _reason: null });
     setProcessingAction(false);
     if (error) {
       toast({
