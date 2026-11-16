@@ -62,8 +62,8 @@ export const EarnCard = () => {
 
   return (
     <section className="container pb-10" aria-labelledby="earn-heading">
-      <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[1.7fr_1fr]">
+        <div className="min-w-0 rounded-3xl border border-border bg-card p-5 sm:p-8">
           {mine.length > 0 ? (
             <>
               <h2 id="earn-heading" className="font-display text-2xl font-bold sm:text-3xl">
@@ -75,9 +75,9 @@ export const EarnCard = () => {
                 {mine.slice(0, 3).map((s) => {
                   const st = spaceState(s);
                   return (
-                    <li key={s.id} className="flex items-center justify-between gap-3 p-3">
+                    <li key={s.id} className="flex min-w-0 flex-col items-start gap-1 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                       <span className="min-w-0 truncate text-sm font-medium">{s.name}</span>
-                      <span className={`shrink-0 text-right text-xs ${st.ok ? "font-semibold text-emerald-700 dark:text-emerald-400" : "max-w-[60%] font-semibold text-amber-700 dark:text-amber-400"}`}>
+                      <span className={`max-w-full break-words text-left text-xs [overflow-wrap:anywhere] sm:shrink-0 sm:text-right ${st.ok ? "font-semibold text-emerald-700 dark:text-emerald-400" : "font-semibold text-amber-700 dark:text-amber-400"}`}>
                         {st.text}
                       </span>
                     </li>
