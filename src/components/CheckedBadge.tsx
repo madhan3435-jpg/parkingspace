@@ -8,7 +8,7 @@ export const CheckedBadge = ({ show, small = false }: { show?: boolean | null; s
   if (!show) return null;
   return (
     <span
-      className={`inline-flex max-w-full whitespace-nowrap items-center gap-1 rounded-full bg-emerald-100 font-semibold text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200 ${
+      className={`inline-flex max-w-full overflow-hidden text-ellipsis whitespace-nowrap items-center gap-1 rounded-full bg-emerald-100 font-semibold text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200 ${
         small ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-xs"
       }`}
     >
