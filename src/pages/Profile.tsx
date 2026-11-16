@@ -382,10 +382,10 @@ const Profile = () => {
                         name="email"
                         type="email"
                         value={formData.email}
-                        placeholder="No email. You log in with your mobile number."
+                        placeholder="Mobile-number sign-in (no email)"
                         readOnly
                         disabled
-                        className="pr-28 cursor-not-allowed"
+                        className="min-w-0 w-full pr-24 text-xs sm:text-sm cursor-not-allowed"
                       />
                       {user?.email_confirmed_at && formData.email && (
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
