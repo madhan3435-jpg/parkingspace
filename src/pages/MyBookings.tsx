@@ -196,13 +196,17 @@ const MyBookings = () => {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                    {format(new Date(b.start_time), "d MMM yyyy")}
+                    {b.booking_type === "monthly"
+                      ? `${format(new Date(b.start_time), "d MMM")} – ${format(new Date(b.end_time), "d MMM yyyy")}`
+                      : format(new Date(b.start_time), "d MMM yyyy")}
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-muted-foreground" />
-                    {b.checked_in_at && b.checked_out_at
-                      ? `${format(new Date(b.checked_in_at), "h:mm a")} – ${format(new Date(b.checked_out_at), "h:mm a")}`
-                      : `${format(new Date(b.start_time), "h:mm a")} – ${format(new Date(b.end_time), "h:mm a")}`}
+                    {b.booking_type === "monthly"
+                      ? "30-day pass"
+                      : b.checked_in_at && b.checked_out_at
+                        ? `${format(new Date(b.checked_in_at), "h:mm a")} – ${format(new Date(b.checked_out_at), "h:mm a")}`
+                        : `${format(new Date(b.start_time), "h:mm a")} – ${format(new Date(b.end_time), "h:mm a")}`}
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Car className="h-4 w-4 text-muted-foreground" />
