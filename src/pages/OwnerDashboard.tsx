@@ -463,7 +463,7 @@ const OwnerDashboard = () => {
       title: "Total Bookings",
       value: stats.totalBookings,
       icon: Calendar,
-      color: "text-accent",
+      color: "text-primary",
     },
     {
       title: "Total Earnings",
@@ -1114,7 +1114,7 @@ const BookingCard = ({
         <div className="flex items-center gap-1">
           <Clock className="h-3 w-3" />
           <span>
-            {booking.booking_type === "monthly" ? "Monthly" : `${booking.hours}hr`} • {new Date(booking.created_at).toLocaleDateString()}
+            {booking.booking_type === "monthly" ? "Monthly" : `${booking.hours}hr`} • {new Date(booking.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
           </span>
         </div>
         <div className="pl-4 text-[10px] sm:text-xs">

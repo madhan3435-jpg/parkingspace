@@ -19,6 +19,7 @@ interface Props {
   availableSlots: number;
   carAvailable?: number | null;
   bikeAvailable?: number | null;
+  bikeCapacity?: number | null;
   /** The biggest car the space partner says fits (small, sedan, big) */
   maxCarSize?: string | null;
   onBookingComplete?: () => void;
@@ -27,7 +28,7 @@ interface Props {
 const toInput = (d: Date) => format(d, "yyyy-MM-dd");
 
 /** Ask for a 30-day pass at a fixed price. */
-export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlots, carAvailable, bikeAvailable, maxCarSize, onBookingComplete }: Props) => {
+export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlots, carAvailable, bikeAvailable, bikeCapacity, maxCarSize, onBookingComplete }: Props) => {
   const today = new Date();
   const [start, setStart] = useState(toInput(today));
   const [agreed, setAgreed] = useState(false);
@@ -36,7 +37,8 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
   const [vehicle, setVehicle] = useState<VehicleDetailsValue>(emptyVehicleDetails);
   const [carSize, setCarSize] = useState<CarSize | "">("");
   const tooBig = vehicleType === "car" && carTooBig(carSize, maxCarSize);
-  const freeOfType = vehicleType === "bike" ? (bikeAvailable ?? availableSlots) : (carAvailable ?? availableSlots);
+  const showBikeOption = Number(bikeCapacity ?? 0) > 0;
+  const vehicleTypes: ("car" | "bike")[] = showBikeOption ? ["car", "bike"] : ["car"];
   const { settings } = useAppSettings();
 
   const startDate = new Date(`${start}T00:00:00`);
@@ -106,7 +108,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
         </div>
 
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Vehicle type">
-          {(["car", "bike"] as const).map((t) => {
+          {vehicleTypes.map((t) => {
             const free = t === "bike" ? (bikeAvailable ?? availableSlots) : (carAvailable ?? availableSlots);
             return (
               <button

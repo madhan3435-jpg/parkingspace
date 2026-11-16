@@ -267,7 +267,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     // Calculate stats
     const uniqueIps = new Set(pageVisitsData?.map(v => v.ip_address).filter(Boolean));
     const loggedInVisits = new Set(pageVisitsData?.filter(v => v.user_id).map(v => v.user_id));
-    const ownerRoles = rolesData?.filter(r => r.role === 'owner') || [];
+    const ownerCount = new Set((spacesData ?? []).map(s => s.owner_id).filter(Boolean)).size;
     setStats({
       totalUsers: profilesData?.length || 0,
       totalSpaces: spacesData?.length || 0,
@@ -282,7 +282,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       totalPageVisits: pageVisitsData?.length || 0,
       uniqueVisitors: uniqueIps.size,
       loggedInUsers: loggedInVisits.size,
-      ownersCount: ownerRoles.length
+      ownersCount: ownerCount
     });
     setLoading(false);
   };
@@ -1033,7 +1033,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
                             <TableCell>
-                              <Badge className={`capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
+                              <Badge className={`whitespace-nowrap capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
                                 {({ driver: "Car Partner", owner: "Space Partner" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}
                               </Badge>
                             </TableCell>
@@ -1056,7 +1056,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                 </Button> : <span className="text-muted-foreground text-xs">0</span>}
                             </TableCell>
                             <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">
-                              {new Date(profile.created_at).toLocaleDateString()}
+                              {new Date(profile.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-0.5 sm:gap-1">
@@ -1149,10 +1149,10 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                           </TableCell>
                           <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[120px] truncate">{getUserName(booking.user_id)}</TableCell>
                           <TableCell className="text-muted-foreground text-[10px] sm:text-xs">
-                            {new Date(booking.start_time).toLocaleDateString()}
+                            {new Date(booking.start_time).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                           </TableCell>
                           <TableCell className="text-muted-foreground text-[10px] sm:text-xs hidden md:table-cell">
-                            {new Date(booking.end_time).toLocaleDateString()}
+                            {new Date(booking.end_time).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                           </TableCell>
                           <TableCell className="text-muted-foreground text-xs sm:text-sm">₹{booking.total_amount}</TableCell>
                           <TableCell>{getStatusBadge(booking.status)}</TableCell>
@@ -1259,7 +1259,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             </TableCell>
                             <TableCell className="text-muted-foreground text-xs hidden md:table-cell">{spacesInCity}</TableCell>
                             <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">
-                              {new Date(city.created_at).toLocaleDateString()}
+                              {new Date(city.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-1">
@@ -1708,7 +1708,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       {warning.severity.toUpperCase()}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
-                      {new Date(warning.created_at).toLocaleDateString()}
+                      {new Date(warning.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground">{warning.warning_message}</p>
