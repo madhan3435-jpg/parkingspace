@@ -32,6 +32,8 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ParkingDetail = lazy(() => import("./pages/ParkingDetail"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const About = lazy(() => import("./pages/About"));
+const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 const Messages = lazy(() => import("./pages/Messages"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Help = lazy(() => import("./pages/Help"));
@@ -79,9 +81,8 @@ const App = () => (
                 <Route path="/search" element={<Search />} />
                 <Route path="/map" element={<MapExplore />} />
                 <Route path="/parking/:id" element={<ParkingDetail />} />
-                {/* The old About and How It Works pages are replaced by the business page */}
-                <Route path="/how-it-works" element={<Navigate to="/welcome" replace />} />
-                <Route path="/about" element={<Navigate to="/welcome" replace />} />
+                <Route path="/how-it-works" element={<HowItWorks />} />
+                <Route path="/about" element={<About />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/help" element={<Help />} />
