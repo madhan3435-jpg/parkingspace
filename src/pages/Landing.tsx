@@ -50,6 +50,7 @@ const faqs = [
   { q: "How is the price worked out?", a: "The space partner sets one price for 30 days. You can offer a lower price, and the space partner accepts or declines it." },
   { q: "Can I park for just an hour?", a: "Not in a partner's space for now. Those are booked with a 30-day pass. For a short stop, the app shows public parking near you, such as metro stations, malls and bus stations, with directions." },
   { q: "Can I book the public parking shown in the app?", a: "No. Metro, railway, bus station, mall and other public parking is shown for information, with a Directions button. You park and pay there as usual. Their fees and rules are their own." },
+  { q: "What is event parking?", a: "It shows temporary parking places for selected events, with dates and directions. Follow the traffic police instructions." },
   { q: "What kind of space can I list?", a: "Any safe spot where a car or bike can park: an apartment slot, a house gate, a driveway, an empty plot or a shop front after hours." },
   { q: "Can I pay online?", a: "Not yet. You pay at the location by cash or UPI. Paying in the app is coming." },
 ];
@@ -62,6 +63,7 @@ const LandingHeader = () => (
     <div className="container flex h-16 items-center justify-between gap-3">
       <Brand size="sm" tone="onDark" />
       <nav aria-label="Page sections" className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
+        <a href="#ways" className="hover:text-white">Parking types</a>
         <a href="#how" className="hover:text-white">How it works</a>
         <a href="#earn" className="hover:text-white">What you can earn</a>
         <a href="#faq" className="hover:text-white">Questions</a>
@@ -155,22 +157,27 @@ const Landing = () => (
       {/* ── Two ways to park ── */}
       <section id="ways" className="scroll-mt-20 pt-16 sm:pt-24">
         <div className="container">
-          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Two ways to park</h2>
-          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Choose the parking you need</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             <div className="rounded-[2rem] border border-border bg-card p-7 sm:p-10">
               <Navigation className="h-8 w-8 text-sky-600" aria-hidden />
-              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Public parking near you</h3>
+              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Public parking</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                Metro stations, railway and bus stations, the airport, malls and more. See if they take cars or bikes and get directions.
-                You park and pay there as usual. We don't book it.
+                Find parking at places like metro stations, malls and railway stations. Get directions and pay at the parking location.
               </p>
             </div>
             <div className="rounded-[2rem] border border-border bg-card p-7 sm:p-10">
               <CalendarRange className="h-8 w-8" style={{ color: "#B7791F" }} aria-hidden />
-              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">A monthly pass in a private space</h3>
+              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Private parking</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                A fixed place for your car or bike for 30 days, in an apartment slot, a house gate or an empty plot near you.
-                One price, agreed with the space partner and paid at the location.
+                Book a parking space from an owner for 30 days. Send a request, get the owner’s approval and pay them directly.
+              </p>
+            </div>
+            <div id="event-parking" className="scroll-mt-24 rounded-[2rem] border border-border bg-card p-7 sm:p-10">
+              <CalendarRange className="h-8 w-8 text-amber-600" aria-hidden />
+              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Event parking</h3>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                Find temporary parking for selected events. Check the dates and directions, and follow the traffic police instructions.
               </p>
             </div>
           </div>
