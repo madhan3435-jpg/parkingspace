@@ -1,6 +1,6 @@
 import { tidyText } from "@/lib/utils";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { GoogleMap, useJsApiLoader, Marker, MarkerClusterer, TrafficLayer } from "@react-google-maps/api";
 import type { Clusterer } from "@react-google-maps/marker-clusterer";
 import { GOOGLE_MAPS_LIBRARIES } from "@/lib/mapLibraries";
@@ -597,11 +597,11 @@ const FullMap = () => {
                       Book Now
                     </Button>
                     <Button
+                      asChild
                       variant="outline"
                       className="flex-1 h-11 rounded-xl font-semibold"
-                      onClick={() => navigate(`/parking/${selected.id}`)}
                     >
-                      View Details
+                      <Link to={`/parking/${selected.id}`}>View Details</Link>
                     </Button>
                   </div>
                 </div>
