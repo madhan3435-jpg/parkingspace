@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
 import { PushManager } from "@/components/push/PushManager";
@@ -41,7 +41,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
-const GuestOnly = ({ children }: { children: React.ReactNode }) => {
+const GuestOnly = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
   if (loading) return <PageLoader />;
   return user ? <Navigate to="/" replace /> : <>{children}</>;
