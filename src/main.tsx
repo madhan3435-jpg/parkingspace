@@ -15,9 +15,8 @@ createRoot(document.getElementById("root")!).render(
 );
 
 // Fade out the opening screen (from index.html) once the app has drawn.
-// The logo stays for SPLASH_MS (counted from when the page started opening),
-// then fades out over 0.8s. Change SPLASH_MS to make it shorter or longer.
-const SPLASH_MS = 2500;
+// The logo stays briefly while the app starts, then fades out. Change SPLASH_MS to make it shorter or longer.
+const SPLASH_MS = 700;
 const splash = document.getElementById("splash");
 if (splash) {
   const MIN_VISIBLE_MS = SPLASH_MS;
@@ -25,7 +24,7 @@ if (splash) {
   setTimeout(() => {
     requestAnimationFrame(() => {
       splash.classList.add("hide");
-      setTimeout(() => splash.remove(), 900);
+      setTimeout(() => splash.remove(), 350);
     });
   }, Math.max(0, MIN_VISIBLE_MS - shownFor));
 }
