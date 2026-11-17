@@ -63,6 +63,7 @@ const LandingHeader = () => (
       <Brand size="sm" tone="onDark" />
       <nav aria-label="Page sections" className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
         <a href="#ways" className="hover:text-white">Parking types</a>
+        <a href="#event-parking" className="hover:text-white">Event parking</a>
         <a href="#how" className="hover:text-white">How it works</a>
         <a href="#earn" className="hover:text-white">What you can earn</a>
         <a href="#faq" className="hover:text-white">Questions</a>
@@ -157,7 +158,7 @@ const Landing = () => (
       <section id="ways" className="scroll-mt-20 pt-16 sm:pt-24">
         <div className="container">
           <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Public or private parking? Here’s the difference</h2>
-          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             <div className="rounded-[2rem] border border-border bg-card p-7 sm:p-10">
               <Navigation className="h-8 w-8 text-sky-600" aria-hidden />
               <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Public parking — information and directions</h3>
@@ -170,6 +171,13 @@ const Landing = () => (
               <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Private parking — book a 30-day monthly pass</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
                 These are parking spaces listed by individual owners, such as an apartment slot, house driveway or empty plot. Request a 30-day pass, wait for the owner to accept, then pay the owner directly by cash or UPI on your first day.
+              </p>
+            </div>
+            <div id="event-parking" className="scroll-mt-24 rounded-[2rem] border border-border bg-card p-7 sm:p-10">
+              <CalendarRange className="h-8 w-8 text-amber-600" aria-hidden />
+              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Event parking — parking for a specific event</h3>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                Find parking information for concerts, cricket matches, exhibitions, festivals and other events. See event-related parking locations, timings and directions. Booking is available only where TheParkingSpace has a confirmed arrangement with the parking operator; otherwise, listings are for information and directions only.
               </p>
             </div>
           </div>
