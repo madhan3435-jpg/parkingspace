@@ -41,6 +41,12 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
+const GuestOnly = ({ children }: { children: React.ReactNode }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoader />;
+  return user ? <Navigate to="/" replace /> : <>{children}</>;
+};
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -73,11 +79,11 @@ const App = () => (
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<Home />} />
-                <Route path="/welcome" element={<Landing />} />
+                <Route path="/welcome" element={<GuestOnly><Landing /></GuestOnly>} />
                 <Route path="/home" element={<Index />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/login" element={<Auth />} />
-                <Route path="/signup" element={<Auth />} />
+                <Route path="/auth" element={<GuestOnly><Auth /></GuestOnly>} />
+                <Route path="/login" element={<GuestOnly><Auth /></GuestOnly>} />
+                <Route path="/signup" element={<GuestOnly><Auth /></GuestOnly>} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/map" element={<MapExplore />} />
                 <Route path="/parking/:id" element={<ParkingDetail />} />
