@@ -62,6 +62,7 @@ const LandingHeader = () => (
     <div className="container flex h-16 items-center justify-between gap-3">
       <Brand size="sm" tone="onDark" />
       <nav aria-label="Page sections" className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
+        <a href="#ways" className="hover:text-white">Parking types</a>
         <a href="#how" className="hover:text-white">How it works</a>
         <a href="#earn" className="hover:text-white">What you can earn</a>
         <a href="#faq" className="hover:text-white">Questions</a>
@@ -155,22 +156,20 @@ const Landing = () => (
       {/* ── Two ways to park ── */}
       <section id="ways" className="scroll-mt-20 pt-16 sm:pt-24">
         <div className="container">
-          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Two ways to park</h2>
+          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Public or private parking? Here’s the difference</h2>
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             <div className="rounded-[2rem] border border-border bg-card p-7 sm:p-10">
               <Navigation className="h-8 w-8 text-sky-600" aria-hidden />
-              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Public parking near you</h3>
+              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Public parking — information and directions</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                Metro stations, railway and bus stations, the airport, malls and more. See if they take cars or bikes and get directions.
-                You park and pay there as usual. We don't book it.
+                Public parking includes metro stations, railway and bus stations, the airport, malls and other places open to the public. TheParkingSpace helps you find them and get directions. You do not book through our app — follow the operator’s rules and pay them directly at the location.
               </p>
             </div>
             <div className="rounded-[2rem] border border-border bg-card p-7 sm:p-10">
               <CalendarRange className="h-8 w-8" style={{ color: "#B7791F" }} aria-hidden />
-              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">A monthly pass in a private space</h3>
+              <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Private parking — book a 30-day monthly pass</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                A fixed place for your car or bike for 30 days, in an apartment slot, a house gate or an empty plot near you.
-                One price, agreed with the space partner and paid at the location.
+                These are parking spaces listed by individual owners, such as an apartment slot, house driveway or empty plot. Request a 30-day pass, wait for the owner to accept, then pay the owner directly by cash or UPI on your first day.
               </p>
             </div>
           </div>
