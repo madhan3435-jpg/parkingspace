@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
 import { PushManager } from "@/components/push/PushManager";
@@ -32,12 +32,20 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ParkingDetail = lazy(() => import("./pages/ParkingDetail"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const About = lazy(() => import("./pages/About"));
+const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 const Messages = lazy(() => import("./pages/Messages"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Help = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+
+const GuestOnly = ({ children }: { children: ReactNode }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoader />;
+  return user ? <Navigate to="/" replace /> : <>{children}</>;
+};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -71,17 +79,16 @@ const App = () => (
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<Home />} />
-                <Route path="/welcome" element={<Landing />} />
+                <Route path="/welcome" element={<GuestOnly><Landing /></GuestOnly>} />
                 <Route path="/home" element={<Index />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/login" element={<Auth />} />
-                <Route path="/signup" element={<Auth />} />
+                <Route path="/auth" element={<GuestOnly><Auth /></GuestOnly>} />
+                <Route path="/login" element={<GuestOnly><Auth /></GuestOnly>} />
+                <Route path="/signup" element={<GuestOnly><Auth /></GuestOnly>} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/map" element={<MapExplore />} />
                 <Route path="/parking/:id" element={<ParkingDetail />} />
-                {/* The old About and How It Works pages are replaced by the business page */}
-                <Route path="/how-it-works" element={<Navigate to="/welcome" replace />} />
-                <Route path="/about" element={<Navigate to="/welcome" replace />} />
+                <Route path="/how-it-works" element={<HowItWorks />} />
+                <Route path="/about" element={<About />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/help" element={<Help />} />
