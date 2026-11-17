@@ -50,6 +50,7 @@ const faqs = [
   { q: "How is the price worked out?", a: "The space partner sets one price for 30 days. You can offer a lower price, and the space partner accepts or declines it." },
   { q: "Can I park for just an hour?", a: "Not in a partner's space for now. Those are booked with a 30-day pass. For a short stop, the app shows public parking near you, such as metro stations, malls and bus stations, with directions." },
   { q: "Can I book the public parking shown in the app?", a: "No. Metro, railway, bus station, mall and other public parking is shown for information, with a Directions button. You park and pay there as usual. Their fees and rules are their own." },
+  { q: "What is event parking?", a: "For selected events, we show temporary parking places arranged by the traffic police, with event dates and directions. These places are available only for the dates shown. Follow the signs and police instructions at the location." },
   { q: "What kind of space can I list?", a: "Any safe spot where a car or bike can park: an apartment slot, a house gate, a driveway, an empty plot or a shop front after hours." },
   { q: "Can I pay online?", a: "Not yet. You pay at the location by cash or UPI. Paying in the app is coming." },
 ];
@@ -177,7 +178,7 @@ const Landing = () => (
               <CalendarRange className="h-8 w-8 text-amber-600" aria-hidden />
               <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Event parking — parking for a specific event</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                Find parking information for concerts, cricket matches, exhibitions, festivals and other events. See event-related parking locations, timings and directions. Booking is available only where TheParkingSpace has a confirmed arrangement with the parking operator; otherwise, listings are for information and directions only.
+                For selected events, we show temporary parking places arranged by the traffic police, along with the event dates and directions. These places are available only for the dates shown. Follow the signs and instructions from the police at the location.
               </p>
             </div>
           </div>
