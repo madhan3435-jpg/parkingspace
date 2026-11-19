@@ -238,7 +238,7 @@ const Index = () => {
                     </div>
                   </Link>
                 ) : nearest?.type === "place" ? (
-                  <a href={directionsUrl(nearest.place)} target="_blank" rel="noopener noreferrer" className="block">
+                  <a href={directionsUrl(nearest.place)} className="block">
                     <span className="inline-block rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
                       {KIND_LABEL[nearest.place.kind]} · public parking
                     </span>
