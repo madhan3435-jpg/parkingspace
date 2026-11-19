@@ -220,7 +220,7 @@ const Search = () => {
   };
 
   const openGoogleMapsNavigation = (lat: number, lng: number, name: string) => {
-    window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${encodeURIComponent(name)}`, "_blank");
+    window.location.assign(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${encodeURIComponent(name)}`);
   };
 
   const handleCallOwner = (phone: string, e: React.MouseEvent) => {

@@ -56,7 +56,7 @@ export const PublicPlaceCard = ({ place, compact = false }: { place: PublicPlace
     {!compact && <p className="mt-2 text-xs text-muted-foreground">{kindNote(place.kind)}</p>}
 
     <Button asChild size="sm" variant="outline" className="mt-3 h-10 w-full rounded-xl text-xs">
-      <a href={directionsUrl(place)} target="_blank" rel="noopener noreferrer">
+      <a href={directionsUrl(place)}>
         <Navigation className="mr-1.5 h-3.5 w-3.5" /> Directions
       </a>
     </Button>
