@@ -161,7 +161,7 @@ const ParkingDetail = () => {
 
   const handleNavigate = () => {
     if (space) {
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${space.latitude},${space.longitude}`, "_blank");
+      window.location.assign(`https://www.google.com/maps/dir/?api=1&destination=${space.latitude},${space.longitude}`);
     }
   };
 
