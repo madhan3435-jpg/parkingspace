@@ -29,6 +29,7 @@ const MapExplore = lazy(() => import("./pages/MapExplore"));
 const OwnerDashboard = lazy(() => import("./pages/OwnerDashboard"));
 const AddParkingSpace = lazy(() => import("./pages/AddParkingSpace"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const SupportTickets = lazy(() => import("./pages/SupportTickets"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ParkingDetail = lazy(() => import("./pages/ParkingDetail"));
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -113,6 +114,7 @@ const App = () => (
                 <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="bookings" /></ProtectedRoute>} />
                 <Route path="/admin/cities" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="cities" /></ProtectedRoute>} />
                 <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="settings" /></ProtectedRoute>} />
+                <Route path="/admin/support" element={<ProtectedRoute allowedRoles={["admin"]}><SupportTickets /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
