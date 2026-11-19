@@ -43,6 +43,7 @@ const sidebarLinks = [
   { href: "/admin/places", label: "Public places", icon: MapPin },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/bookings", label: "Bookings", icon: Calendar },
+  { href: "/admin/support", label: "Support Tickets", icon: MessageSquare },
   { href: "/admin/cities", label: "Cities", icon: Building },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
