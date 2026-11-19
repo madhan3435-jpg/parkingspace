@@ -239,7 +239,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
             {selectedPlace.where_text && <p className="text-xs text-muted-foreground">{selectedPlace.where_text}</p>}
             <p className="mt-1 text-xs">Car: {yesNoText(selectedPlace.car)} · Bike: {yesNoText(selectedPlace.bike)}</p>
             {!selectedPlace.confirmed && <p className="mt-1 text-xs text-amber-700">{NOT_CONFIRMED}</p>}
-            <a href={directionsUrl(selectedPlace)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-semibold text-primary underline">
+            <a href={directionsUrl(selectedPlace)} className="mt-2 inline-block text-xs font-semibold text-primary underline">
               Directions
             </a>
           </div>
@@ -307,7 +307,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
                       variant="outline"
                       onClick={() => {
                         const url = `https://www.google.com/maps/dir/?api=1&destination=${selectedMarker.latitude},${selectedMarker.longitude}`;
-                        window.open(url, "_blank");
+                        window.location.assign(url);
                       }}
                     >
                       <Navigation className="h-4 w-4" />
