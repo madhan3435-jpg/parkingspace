@@ -2,6 +2,8 @@ import React from "react";
 
 interface State {
   hasError: boolean;
+  errorMessage: string;
+  componentStack: string;
 }
 
 interface Props {
@@ -10,17 +12,21 @@ interface Props {
 
 /**
  * Prevent an unexpected React render error from leaving the entire app blank.
- * The original error and component stack are kept in the browser console for diagnosis.
+ * Show a compact diagnostic on the recovery screen so mobile testers can report it.
  */
 export class AppErrorBoundary extends React.Component<Props, State> {
-  state: State = { hasError: false };
+  state: State = { hasError: false, errorMessage: "", componentStack: "" };
 
-  static getDerivedStateFromError(): State {
-    return { hasError: true };
+  static getDerivedStateFromError(error: Error): Partial<State> {
+    return {
+      hasError: true,
+      errorMessage: error?.message || String(error),
+    };
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error("[TheParkingSpace] App render failed:", error, info.componentStack);
+    this.setState({ componentStack: info.componentStack || "" });
   }
 
   render() {
@@ -31,8 +37,15 @@ export class AppErrorBoundary extends React.Component<Props, State> {
             <h1 className="font-display text-2xl font-bold">Something went wrong</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               The page could not be displayed. Your account and bookings have not been deleted.
-              Please reload the app. If this keeps happening, contact support@theparkingspace.in.
+              Please share the diagnostic details below with support.
             </p>
+            <details className="mt-4 rounded-xl bg-muted p-3 text-left">
+              <summary className="cursor-pointer text-sm font-semibold">Error details</summary>
+              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs">
+                {this.state.errorMessage.slice(0, 1200)}
+                {this.state.componentStack.slice(0, 2400)}
+              </pre>
+            </details>
             <button
               type="button"
               onClick={() => window.location.reload()}
