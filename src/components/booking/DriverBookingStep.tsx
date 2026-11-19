@@ -176,7 +176,8 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
           <div className={`grid gap-2 ${directions ? "grid-cols-2" : ""}`}>
             {directions && (
               <Button asChild size="lg" className="h-12 rounded-xl">
-                <a href={directions} target="_blank" rel="noopener noreferrer">
+                {/* Same tab on purpose: a new tab opens blank on iPhone */}
+                <a href={directions}>
                   <Navigation className="mr-2 h-4 w-4" />Directions
                 </a>
               </Button>
