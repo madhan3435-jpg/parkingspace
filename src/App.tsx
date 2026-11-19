@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, type ReactNode } from "react";
@@ -113,7 +113,6 @@ const App = () => (
                 <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="bookings" /></ProtectedRoute>} />
                 <Route path="/admin/cities" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="cities" /></ProtectedRoute>} />
                 <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="settings" /></ProtectedRoute>} />
-
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
