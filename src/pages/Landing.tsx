@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Star } from "lucide-react";
+import { Apple, BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Play, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -269,6 +269,41 @@ const Landing = () => (
         </div>
       </section>
 
+      {/* ── Mobile apps coming soon ── */}
+      <section id="mobile-apps" className="scroll-mt-20 py-16 sm:py-20">
+        <div className="container">
+          <div className="overflow-hidden rounded-[2rem] p-8 text-white sm:p-12" style={{ background: INK }}>
+            <div className="mx-auto max-w-3xl text-center">
+              <span className="inline-flex rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em]" style={{ background: "rgba(255,181,71,0.16)", color: AMBER }}>
+                Coming soon
+              </span>
+              <h2 style={display} className="mt-5 text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">
+                TheParkingSpace is coming to your phone
+              </h2>
+              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">
+                We’re working towards bringing TheParkingSpace to Android and iPhone. Until then, you can use the website to find parking or list your space.
+              </p>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-6 py-4">
+                  <Play className="h-6 w-6" style={{ color: AMBER }} aria-hidden />
+                  <span className="text-left">
+                    <span className="block text-xs text-white/55">Android app</span>
+                    <span className="block font-semibold text-white">Google Play · Coming soon</span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-6 py-4">
+                  <Apple className="h-6 w-6 text-white" aria-hidden />
+                  <span className="text-left">
+                    <span className="block text-xs text-white/55">iPhone app</span>
+                    <span className="block font-semibold text-white">App Store · Coming soon</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Final call ── */}
       <section className="container pb-16 sm:pb-24">
         <div className="rounded-[2rem] p-8 text-white sm:p-14" style={{ background: INK }}>
@@ -297,7 +332,7 @@ const Landing = () => (
           <Link to="/about" className="hover:text-foreground">About</Link>
           <Link to="/help" className="hover:text-foreground">Help</Link>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
-          <Link to="/terms" className="hover:text-foreground">Terms</Link>
+          <Link to="/terms" className="hover:text-foreground">Terms</Link>\n          <a href="#mobile-apps" className="hover:text-foreground">Mobile apps coming soon</a>
         </nav>
       </div>
     </footer>
