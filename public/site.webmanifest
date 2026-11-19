@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "TheParkingSpace",
+  "short_name": "ParkingSpace",
+  "description": "Find parking near you or list your empty parking space.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#010824",
+  "theme_color": "#010824",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "304x304",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

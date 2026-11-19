@@ -28,3 +28,14 @@ if (splash) {
     });
   }, Math.max(0, MIN_VISIBLE_MS - shownFor));
 }
+
+
+// Register the PWA service worker only in production. It caches the app shell
+// and same-origin static assets; authenticated/API requests are never cached.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((error) => {
+      console.error("TheParkingSpace service worker registration failed:", error);
+    });
+  });
+}
