@@ -27,6 +27,7 @@ import {
   Shield,
   Home,
   ExternalLink,
+  MessageSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Brand } from "@/components/Brand";
