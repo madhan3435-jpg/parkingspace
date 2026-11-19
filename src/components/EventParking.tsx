@@ -44,7 +44,7 @@ const LiveCard = ({ event: e }: { event: EventParking }) => {
                   <li key={p} className="flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2">
                     <span className="min-w-0 text-sm font-medium leading-snug">{p}</span>
                     <Button asChild size="sm" variant="outline" className="h-9 shrink-0 rounded-lg text-xs">
-                      <a href={eventPlaceUrl(p, e)} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${p}`}>
+                      <a href={eventPlaceUrl(p, e)} aria-label={`Directions to ${p}`}>
                         <Navigation className="mr-1 h-3.5 w-3.5" /> Directions
                       </a>
                     </Button>
