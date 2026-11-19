@@ -39,6 +39,9 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
   const tooBig = vehicleType === "car" && carTooBig(carSize, maxCarSize);
   const showBikeOption = Number(bikeCapacity ?? 0) > 0;
   const vehicleTypes: ("car" | "bike")[] = showBikeOption ? ["car", "bike"] : ["car"];
+  const freeOfType = vehicleType === "bike"
+    ? (bikeAvailable ?? availableSlots)
+    : (carAvailable ?? availableSlots);
   const { settings } = useAppSettings();
 
   const startDate = new Date(`${start}T00:00:00`);
