@@ -159,7 +159,8 @@ const PassBody = ({ pass: p }: { pass: Pass }) => {
         </dl>
         {maps && (
           <Button asChild size="lg" variant="outline" className="mt-5 h-12 w-full rounded-xl">
-            <a href={maps} target="_blank" rel="noopener noreferrer"><Navigation className="mr-2 h-4 w-4" />Open location in Maps</a>
+            {/* Same tab on purpose: a new tab opens blank on iPhone */}
+            <a href={maps}><Navigation className="mr-2 h-4 w-4" />Open location in Maps</a>
           </Button>
         )}
       </div>

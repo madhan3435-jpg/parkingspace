@@ -33,12 +33,22 @@ if (splash) {
 }
 
 
-// Register the PWA service worker only in production. It caches the app shell
-// and same-origin static assets; authenticated/API requests are never cached.
+// One service worker for the whole site: public/OneSignalSDKWorker.js handles
+// both push alerts (OneSignal) and app caching. A browser runs only one worker
+// at the site root, so registering a different file here would switch push
+// alerts off. If that file is already registered (OneSignal adds settings to
+// its address), leave it alone; otherwise register it (production only).
+const SERVICE_WORKER_PATH = "/OneSignalSDKWorker.js";
+
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch((error) => {
+  window.addEventListener("load", async () => {
+    try {
+      const existing = await navigator.serviceWorker.getRegistration("/");
+      const worker = existing?.active ?? existing?.waiting ?? existing?.installing;
+      if (worker && new URL(worker.scriptURL).pathname === SERVICE_WORKER_PATH) return;
+      await navigator.serviceWorker.register(SERVICE_WORKER_PATH, { scope: "/" });
+    } catch (error) {
       console.error("TheParkingSpace service worker registration failed:", error);
-    });
+    }
   });
 }

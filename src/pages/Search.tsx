@@ -220,7 +220,9 @@ const Search = () => {
   };
 
   const openGoogleMapsNavigation = (lat: number, lng: number, name: string) => {
-    window.location.assign(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${encodeURIComponent(name)}`);
+    // destination_place_id must be a Google place ID, not a name; a name there
+    // can make Google Maps fail to find the place, so send the pin only.
+    window.location.assign(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`);
   };
 
   const handleCallOwner = (phone: string, e: React.MouseEvent) => {
