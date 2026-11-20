@@ -184,6 +184,9 @@ const Index = () => {
                 </Link>
               </Button>
             </div>
+            <p className="text-sm text-muted-foreground">
+              Organising an event? <Link to="/event-parking/register" className="font-semibold text-primary underline underline-offset-4">Register event parking</Link> for Founder verification.
+            </p>
 
             <ul className="grid max-w-md grid-cols-3 gap-2 pt-1">
               {promises.map((p) => (
