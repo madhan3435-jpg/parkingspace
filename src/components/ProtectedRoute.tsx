@@ -9,11 +9,24 @@ interface ProtectedRouteProps {
   requiredPermission?: string;
 }
 
-export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
-  const { user, role, loading, roleLoading, isFirstLogin } = useAuth();
+export const ProtectedRoute = ({ children, allowedRoles, requiredPermission }: ProtectedRouteProps) => {
+  const { user, role, loading, roleLoading, isFirstLogin, isFounder } = useAuth();
   const location = useLocation();
+  const [permissionAllowed, setPermissionAllowed] = useState<boolean | null>(requiredPermission ? null : true);
 
-  // Pages for certain roles (admin) wait until the role is known
+  useEffect(() => {
+    let active = true;
+    if (!requiredPermission || !user || isFounder) {
+      setPermissionAllowed(true);
+      return;
+    }
+    setPermissionAllowed(null);
+    supabase.rpc("has_admin_permission", { _permission: requiredPermission }).then(({ data, error }) => {
+      if (active) setPermissionAllowed(!error && data === true);
+    });
+    return () => { active = false; };
+  }, [requiredPermission, user, isFounder]);
+
   if (loading || (allowedRoles && user && roleLoading) || (requiredPermission && user && permissionAllowed === null)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -21,19 +34,9 @@ export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) 
       </div>
     );
   }
-
-  if (!user) {
-    return <Navigate to="/auth" state={{ from: location }} replace />;
-  }
-
-  // Redirect to role selection if first login (except for the select-role page itself)
-  // One account does both (park and list), so nobody is sent to pick a role any more.
+  if (!user) return <Navigate to="/auth" state={{ from: location }} replace />;
   void isFirstLogin;
-
-  // No role, or the wrong one: never show the page
-  if (allowedRoles && (!role || !allowedRoles.includes(role))) {
-    return <Navigate to="/" replace />;
-  }
-
-  if (requiredPermission && !isFounder && permissionAllowed !== true) return <Navigate to="/" replace />;\n\n  return <>{children}</>;
+  if (allowedRoles && (!role || !allowedRoles.includes(role))) return <Navigate to="/" replace />;
+  if (requiredPermission && !isFounder && permissionAllowed !== true) return <Navigate to="/" replace />;
+  return <>{children}</>;
 };
