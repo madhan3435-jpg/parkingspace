@@ -128,12 +128,19 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     user,
     isFounder
   } = useAuth();
-  const [loading, setLoading] = useState(true);\n  const [canManageCustomers, setCanManageCustomers] = useState(isFounder);
+  const [loading, setLoading] = useState(true);
+  const [canManageCustomers, setCanManageCustomers] = useState(isFounder);
   const [activeTab, setActiveTab] = useState(defaultTab);
   // Follow the sidebar links (/admin/settings etc.) when the page is already open
   useEffect(() => setActiveTab(defaultTab), [defaultTab]);
 
-  useEffect(() => {\n    if (isFounder) { setCanManageCustomers(true); return; }\n    supabase.rpc("has_admin_permission" as never, { _permission: "manage_customers" } as never)\n      .then(({ data, error }) => setCanManageCustomers(!error && data === true));\n  }, [isFounder]);\n\n  // Data states
+  useEffect(() => {
+    if (isFounder) { setCanManageCustomers(true); return; }
+    supabase.rpc("has_admin_permission" as never, { _permission: "manage_customers" } as never)
+      .then(({ data, error }) => setCanManageCustomers(!error && data === true));
+  }, [isFounder]);
+
+  // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [userSearch, setUserSearch] = useState("");
