@@ -16,7 +16,7 @@ type Submission = {
   id: string; user_id: string; organiser_name: string; organisation_name: string; email: string; phone: string;
   event_name: string; city: string; venue: string; area: string | null; address: string;
   starts_on: string; ends_on: string; expected_attendance: number | null; parking_capacity: number;
-  parking_locations: string; event_description: string | null; authorisation_document_url: string;
+  parking_locations: string; event_description: string | null; authorisation_document_url?: string;
   status: "pending" | "approved" | "rejected" | "revoked"; review_note: string | null;
   created_at: string; published_event_id: string | null;
 };
@@ -33,7 +33,7 @@ const EventParkingPartnerReview = () => {
   const load = async () => {
     setFetching(true);
     const { data, error } = await (supabase.from("event_parking_submissions" as never) as any)
-      .select("*").order("created_at", { ascending: false });
+      .select(isFounder ? "*" : "id,user_id,organiser_name,organisation_name,email,phone,event_name,city,venue,area,address,starts_on,ends_on,expected_attendance,parking_capacity,parking_locations,event_description,status,review_note,created_at,published_event_id").order("created_at", { ascending: false });
     if (error) toast({ title: "Could not load applications", description: error.message, variant: "destructive" });
     setItems((data ?? []) as Submission[]);
     setFetching(false);
@@ -97,7 +97,7 @@ const EventParkingPartnerReview = () => {
               </div>
               <div><p className="mb-1 text-xs text-muted-foreground">Parking locations</p><p className="whitespace-pre-line text-sm">{item.parking_locations}</p></div>
               {item.event_description && <div><p className="mb-1 text-xs text-muted-foreground">Additional details</p><p className="whitespace-pre-line text-sm">{item.event_description}</p></div>}
-              {isFounder && <Button asChild size="sm" variant="outline"><a href={item.authorisation_document_url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open authorisation document</a></Button>}
+              {isFounder && <Button asChild size="sm" variant="outline"><a href={item.authorisation_document_url || "#"} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open authorisation document</a></Button>}
               {item.review_note && <p className="text-sm text-muted-foreground">Previous review note: {item.review_note}</p>}
               {isFounder && item.status !== "revoked" && item.status !== "rejected" && <div className="space-y-2"><Label htmlFor={"review-" + item.id}>Founder review note (optional)</Label><Textarea id={"review-" + item.id} rows={2} maxLength={1000} value={notes[item.id] ?? ""} onChange={e => setNotes(old => ({ ...old, [item.id]: e.target.value }))} placeholder="Record what you checked or why this needs changes." /></div>}
               {isFounder && <div className="flex flex-wrap gap-2 border-t pt-3">
