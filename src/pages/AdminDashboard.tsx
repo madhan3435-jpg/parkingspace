@@ -183,6 +183,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [warningMessage, setWarningMessage] = useState("");
   const [warningSeverity, setWarningSeverity] = useState<'low' | 'medium' | 'high'>('low');
   const [processingAction, setProcessingAction] = useState(false);
+  const [roleBusyUserId, setRoleBusyUserId] = useState<string | null>(null);
   const [clearingPending, setClearingPending] = useState(false);
   const [newSpace, setNewSpace] = useState({
     name: "",
@@ -585,6 +586,22 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     }
     setProcessingAction(false);
   };
+  const handleAdminRole = async (targetUserId: string, enabled: boolean) => {
+    if (!isFounder || targetUserId === user?.id) return;
+    setRoleBusyUserId(targetUserId);
+    const { error } = await rpc("founder_set_admin_role", { _user_id: targetUserId, _enabled: enabled });
+    setRoleBusyUserId(null);
+    if (error) {
+      toast({ title: "Admin role not changed", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({
+      title: enabled ? "Admin access assigned" : "Admin access removed",
+      description: enabled ? "This person can now access the Admin dashboard. Set their permissions in Admin Permissions." : "Their Admin access and permission grants have been removed.",
+    });
+    await fetchAllData();
+  };
+
   const handleSendWarning = async () => {
     if (!selectedUser || !warningMessage.trim()) return;
     setProcessingAction(true);
@@ -1096,6 +1113,21 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                 </div>
                               )}
                               </div>
+                              {isFounder && profile.user_id !== user?.id && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={roleBusyUserId === profile.user_id}
+                                  className={isAdmin ? "h-7 px-2 text-[11px] text-red-400 hover:text-red-300" : "h-7 px-2 text-[11px] text-emerald-400 hover:text-emerald-300"}
+                                  onClick={() => void handleAdminRole(profile.user_id, !isAdmin)}
+                                  title={isAdmin ? "Remove Admin role" : "Assign Admin role"}
+                                  aria-label={isAdmin ? "Remove Admin role" : "Assign Admin role"}
+                                >
+                                  {isAdmin ? <UserX className="mr-1 h-3.5 w-3.5" /> : <UserCheck className="mr-1 h-3.5 w-3.5" />}
+                                  {isAdmin ? "Remove Admin" : "Make Admin"}
+                                </Button>
+                              )}
                             </TableCell>
                           </TableRow>;
                     })}
