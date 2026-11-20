@@ -24,7 +24,9 @@ export interface EventParking {
   source: string | null;
   note: string | null;
   groups: EventGroup[];
-  is_hidden: boolean;\n  verified_partner_name: string | null;\n  verified_by_founder: boolean;
+  is_hidden: boolean;
+  verified_partner_name: string | null;
+  verified_by_founder: boolean;
 }
 
 /** How long a finished event stays visible to people, marked as over */
