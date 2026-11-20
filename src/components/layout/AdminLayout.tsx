@@ -45,6 +45,7 @@ const sidebarLinks = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/bookings", label: "Bookings", icon: Calendar },
   { href: "/admin/support", label: "Support Tickets", icon: MessageSquare },
+  { href: "/admin/event-parking-partners", label: "Event partner verification", icon: Shield },
   { href: "/admin/cities", label: "Cities", icon: Building },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
@@ -64,6 +65,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   }, [user]);
   const displayName = profileName || user?.email?.split("@")[0] || "Admin";
   const roleLabel = isFounder ? "Founder" : "Admin";
+  const visibleSidebarLinks = isFounder ? sidebarLinks : sidebarLinks.filter((link) => link.href !== "/admin/event-parking-partners");
 
   const handleSignOut = async () => {
     await signOut();
@@ -95,7 +97,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
 
         {/* Nav Links */}
         <nav className="flex-1 py-6 px-3 space-y-1">
-          {sidebarLinks.map((link) => {
+          {visibleSidebarLinks.map((link) => {
             const isActive = location.pathname === link.href;
             return (
               <Link
@@ -217,7 +219,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           {/* Breadcrumb / Page Title - Desktop */}
           <div className="hidden lg:block">
             <h1 className="text-lg font-semibold">
-              {sidebarLinks.find((l) => l.href === location.pathname)?.label || "Admin"}
+              {visibleSidebarLinks.find((l) => l.href === location.pathname)?.label || "Admin"}
             </h1>
           </div>
 
