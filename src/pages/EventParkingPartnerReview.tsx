@@ -108,7 +108,7 @@ const EventParkingPartnerReview = () => {
                 {item.status === "approved" && <Button disabled={busy === item.id} variant="destructive" onClick={() => void review(item, "revoked")}><Ban className="mr-2 h-4 w-4" />Revoke verification</Button>}
                 {busy === item.id && <Loader2 className="h-5 w-5 animate-spin self-center" />}
                 {item.status === "approved" && <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-600"><ShieldCheck className="h-4 w-4" />Founder verified</span>}
-              </div>
+              </div>}
             </CardContent>
           </Card>
         ))}
