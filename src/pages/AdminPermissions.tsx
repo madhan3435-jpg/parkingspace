@@ -37,7 +37,7 @@ type PermissionKey = typeof permissionGroups[number]["items"][number][0];
 type AdminAccount = { user_id: string; full_name: string | null; email: string | null; permissions: Record<string, boolean> };
 
 export default function AdminPermissions() {
-  const { isFounder, roleLoading } = useAuth();
+  const { isFounder, roleLoading, user } = useAuth();
   const [admins, setAdmins] = useState<AdminAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
@@ -50,7 +50,7 @@ export default function AdminPermissions() {
       setLoading(false);
       return;
     }
-    const ids = [...new Set((roles ?? []).map((r) => r.user_id))];
+    const ids = [...new Set((roles ?? []).map((r) => r.user_id).filter((id) => id !== user?.id))];
     if (!ids.length) { setAdmins([]); setLoading(false); return; }
     const [{ data: profiles }, { data: grants, error: grantsError }] = await Promise.all([
       supabase.from("profiles").select("user_id, full_name, email").in("user_id", ids),
@@ -65,7 +65,7 @@ export default function AdminPermissions() {
     });
     setAdmins(next);
     setLoading(false);
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => { if (isFounder) void load(); }, [isFounder, load]);
 
