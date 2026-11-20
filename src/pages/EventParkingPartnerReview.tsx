@@ -22,7 +22,7 @@ type Submission = {
 };
 
 const EventParkingPartnerReview = () => {
-  const { isFounder, loading, roleLoading } = useAuth();
+  const { isFounder, role, loading, roleLoading } = useAuth();
   const { toast } = useToast();
   const [items, setItems] = useState<Submission[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -39,7 +39,7 @@ const EventParkingPartnerReview = () => {
     setFetching(false);
   };
 
-  useEffect(() => { if (isFounder) void load(); }, [isFounder]);
+  useEffect(() => { if (isFounder || role === "admin") void load(); }, [isFounder, role]);
 
   const review = async (item: Submission, decision: "approved" | "rejected" | "revoked") => {
     setBusy(item.id);
@@ -59,7 +59,7 @@ const EventParkingPartnerReview = () => {
   };
 
   if (loading || roleLoading) return <div className="min-h-screen grid place-items-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
-  if (!isFounder) return <Navigate to="/" replace />;
+  if (!isFounder && role !== "admin") return <Navigate to="/" replace />;
 
   const visible = filter === "all" ? items : items.filter(i => i.status === filter);
   const counts = {
@@ -73,7 +73,7 @@ const EventParkingPartnerReview = () => {
     <AdminLayout>
       <div className="container max-w-5xl space-y-5 py-6 sm:py-8">
         <Button asChild variant="ghost" className="-ml-3"><Link to="/admin/places"><ArrowLeft className="mr-2 h-4 w-4" />Back to Admin</Link></Button>
-        <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Founder-only controls</p><h1 className="mt-1 text-2xl font-bold">Event parking partner verification</h1><p className="mt-1 text-sm text-muted-foreground">Review organiser identity and authorisation before an event can appear publicly. Admins cannot approve or revoke partners.</p></div>
+        <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Founder-only controls</p><h1 className="mt-1 text-2xl font-bold">Event parking partner verification</h1><p className="mt-1 text-sm text-muted-foreground">{isFounder ? "Review organiser identity and authorisation before an event can appear publicly. Admins cannot approve or revoke partners." : "View organiser applications and supporting details. Only the Founder can approve, reject or revoke verification."}</p></div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(["pending","approved","rejected","revoked"] as const).map(s => <Card key={s}><CardContent className="p-4"><p className="text-xs capitalize text-muted-foreground">{s}</p><p className="text-2xl font-bold tabular-nums">{counts[s]}</p></CardContent></Card>)}
         </div>
@@ -97,10 +97,10 @@ const EventParkingPartnerReview = () => {
               </div>
               <div><p className="mb-1 text-xs text-muted-foreground">Parking locations</p><p className="whitespace-pre-line text-sm">{item.parking_locations}</p></div>
               {item.event_description && <div><p className="mb-1 text-xs text-muted-foreground">Additional details</p><p className="whitespace-pre-line text-sm">{item.event_description}</p></div>}
-              <Button asChild size="sm" variant="outline"><a href={item.authorisation_document_url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open authorisation document</a></Button>
+              {isFounder && <Button asChild size="sm" variant="outline"><a href={item.authorisation_document_url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open authorisation document</a></Button>}
               {item.review_note && <p className="text-sm text-muted-foreground">Previous review note: {item.review_note}</p>}
-              {item.status !== "revoked" && item.status !== "rejected" && <div className="space-y-2"><Label htmlFor={"review-" + item.id}>Founder review note (optional)</Label><Textarea id={"review-" + item.id} rows={2} maxLength={1000} value={notes[item.id] ?? ""} onChange={e => setNotes(old => ({ ...old, [item.id]: e.target.value }))} placeholder="Record what you checked or why this needs changes." /></div>}
-              <div className="flex flex-wrap gap-2 border-t pt-3">
+              {isFounder && item.status !== "revoked" && item.status !== "rejected" && <div className="space-y-2"><Label htmlFor={"review-" + item.id}>Founder review note (optional)</Label><Textarea id={"review-" + item.id} rows={2} maxLength={1000} value={notes[item.id] ?? ""} onChange={e => setNotes(old => ({ ...old, [item.id]: e.target.value }))} placeholder="Record what you checked or why this needs changes." /></div>}
+              {isFounder && <div className="flex flex-wrap gap-2 border-t pt-3">
                 {item.status === "pending" && <>
                   <Button disabled={busy === item.id} onClick={() => void review(item, "approved")}><CheckCircle2 className="mr-2 h-4 w-4" />Approve & verify</Button>
                   <Button disabled={busy === item.id} variant="destructive" onClick={() => void review(item, "rejected")}><XCircle className="mr-2 h-4 w-4" />Reject</Button>
