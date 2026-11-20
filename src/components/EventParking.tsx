@@ -27,6 +27,13 @@ const LiveCard = ({ event: e }: { event: EventParking }) => {
       <p className="mt-0.5 text-sm text-foreground">
         {soon ? `Starts on ${shortDay(e.starts_on)}. ` : ""}Parking for {dateRange(e)} · {e.area ? `${e.area}, ` : ""}{e.city}
       </p>
+      <div className="mt-2 flex flex-wrap gap-2 text-xs">
+        {e.vehicle_types?.includes("car") && <span className="rounded-full bg-muted px-2 py-1">Car parking</span>}
+        {e.vehicle_types?.includes("bike") && <span className="rounded-full bg-muted px-2 py-1">Bike parking</span>}
+      </div>
+      {e.maps_link && <Button asChild size="sm" variant="outline" className="mt-3 h-9 rounded-lg">
+        <a href={e.maps_link} target="_blank" rel="noopener noreferrer"><Navigation className="mr-2 h-4 w-4" />Open event location map</a>
+      </Button>}
 
       <Button
         type="button"
