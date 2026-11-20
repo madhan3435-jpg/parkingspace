@@ -73,7 +73,7 @@ export default function AdminPermissions() {
     setSaving(adminId + permission);
     const { error } = await supabase.rpc("founder_set_admin_permission" as never, {
       _admin_id: adminId, _permission: permission, _enabled: enabled,
-    });
+    } as never);
     setSaving(null);
     if (error) {
       toast({ title: "Permission not changed", description: error.message, variant: "destructive" });
