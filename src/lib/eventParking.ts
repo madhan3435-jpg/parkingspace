@@ -24,7 +24,7 @@ export interface EventParking {
   source: string | null;
   note: string | null;
   groups: EventGroup[];
-  is_hidden: boolean;
+  is_hidden: boolean;\n  verified_partner_name: string | null;\n  verified_by_founder: boolean;
 }
 
 /** How long a finished event stays visible to people, marked as over */
@@ -100,7 +100,7 @@ export const useEventParking = (enabled: boolean) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("event_parking" as never)
-        .select("id, title, city, area, starts_on, ends_on, source, note, groups, is_hidden")
+        .select("id, title, city, area, starts_on, ends_on, source, note, groups, is_hidden, verified_partner_name, verified_by_founder")
         .order("starts_on", { ascending: false });
       if (error) throw error;
       return ((data ?? []) as unknown as Record<string, unknown>[]).map(tidy);
