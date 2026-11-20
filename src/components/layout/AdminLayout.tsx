@@ -48,6 +48,7 @@ const sidebarLinks = [
   { href: "/admin/event-parking-partners", label: "Event partner verification", icon: Shield },
   { href: "/admin/cities", label: "Cities", icon: Building },
   { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin/permissions", label: "Admin Permissions", icon: Shield, founderOnly: true },
 ];
 
 export const AdminLayout = ({ children }: AdminLayoutProps) => {
@@ -65,7 +66,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   }, [user]);
   const displayName = profileName || user?.email?.split("@")[0] || "Admin";
   const roleLabel = isFounder ? "Founder" : "Admin";
-  const visibleSidebarLinks = isFounder ? sidebarLinks : sidebarLinks.filter((link) => link.href !== "/admin/event-parking-partners");
+  const visibleSidebarLinks = sidebarLinks.filter((link) => (!link.founderOnly || isFounder) && (isFounder || link.href !== "/admin/event-parking-partners"));
 
   const handleSignOut = async () => {
     await signOut();
@@ -180,7 +181,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           </Button>
         </div>
         <nav className="py-6 px-3 space-y-1">
-          {sidebarLinks.map((link) => {
+          {visibleSidebarLinks.map((link) => {
             const isActive = location.pathname === link.href;
             return (
               <Link
