@@ -34,7 +34,7 @@ const EventParkingPartnerReview = () => {
   const load = async () => {
     setFetching(true);
     const { data, error } = await (supabase.from("event_parking_submissions" as never) as any)
-      .select(isFounder ? "*" : "id,user_id,organiser_name,organisation_name,email,phone,event_name,city,venue,area,address,starts_on,ends_on,expected_attendance,parking_capacity,parking_locations,event_description,status,review_note,created_at,published_event_id").order("created_at", { ascending: false });
+      .select(isFounder ? "*" : "id,user_id,organiser_name,organisation_name,email,phone,event_name,city,venue,area,address,starts_on,ends_on,expected_attendance,parking_capacity,parking_locations,event_description,maps_link,vehicle_types,status,review_note,created_at,published_event_id").order("created_at", { ascending: false });
     if (error) toast({ title: "Could not load applications", description: error.message, variant: "destructive" });
     setItems((data ?? []) as Submission[]);
     setFetching(false);
