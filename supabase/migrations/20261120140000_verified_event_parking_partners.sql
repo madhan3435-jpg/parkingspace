@@ -124,7 +124,7 @@ BEGIN
       'Address: ' || s.address,
       NULLIF(trim(s.event_description), ''),
       'Parking capacity submitted: ' || s.parking_capacity::text,
-      CASE WHEN s.expected_attendance IS NOT NULL THEN 'Expected attendance submitted: ' || s.expected_attendance::text END,
+      CASE WHEN s.expected_attendance IS NOT NULL THEN 'Expected attendance submitted: ' || s.expected_attendance::text END
     );
 
     IF s.published_event_id IS NULL THEN
