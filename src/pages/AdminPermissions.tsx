@@ -54,7 +54,7 @@ export default function AdminPermissions() {
     if (!ids.length) { setAdmins([]); setLoading(false); return; }
     const [{ data: profiles }, { data: grants, error: grantsError }] = await Promise.all([
       supabase.from("profiles").select("user_id, full_name, email").in("user_id", ids),
-      supabase.from("admin_permissions").select("user_id, permission_key, enabled").in("user_id", ids),
+      (supabase.from("admin_permissions" as never) as any).select("user_id, permission_key, enabled").in("user_id", ids),
     ]);
     if (grantsError) toast({ title: "Unable to load permissions", description: grantsError.message, variant: "destructive" });
     const next = ids.map((id) => {
@@ -71,7 +71,7 @@ export default function AdminPermissions() {
 
   const setPermission = async (adminId: string, permission: PermissionKey, enabled: boolean) => {
     setSaving(adminId + permission);
-    const { error } = await supabase.rpc("founder_set_admin_permission", {
+    const { error } = await supabase.rpc("founder_set_admin_permission" as never, {
       _admin_id: adminId, _permission: permission, _enabled: enabled,
     });
     setSaving(null);
