@@ -937,7 +937,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           {/* Public places: shown for information with a Directions button */}
           <TabsContent value="places" className="space-y-4">
             <PublicPlacesAdmin />
-            <EventParkingAdmin />
+            {isFounder ? <EventParkingAdmin /> : <Card><CardContent className="py-6 text-sm text-muted-foreground">Event parking publishing is restricted to the Founder. Use the Founder verification page to review partner applications.</CardContent></Card>}
           </TabsContent>
 
           {/* Users Tab */}
