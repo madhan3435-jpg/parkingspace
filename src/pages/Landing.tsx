@@ -177,8 +177,11 @@ const Landing = () => (
               <CalendarRange className="h-8 w-8 text-amber-600" aria-hidden />
               <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Event parking</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                Find temporary parking for selected events. Check the dates and directions, and follow the traffic police instructions.
+                Find temporary parking for selected events. Check the dates and directions, and follow the instructions at the location.
               </p>
+              <Button asChild variant="outline" className="mt-5">
+                <Link to="/event-parking/register">Register as an event parking partner</Link>
+              </Button>
             </div>
           </div>
         </div>

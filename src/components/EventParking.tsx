@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { CalendarDays, ChevronDown, Navigation } from "lucide-react";
+import { CalendarDays, ChevronDown, Navigation, BadgeCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   type EventParking, dateRange, eventPlaceUrl, eventState, shortDay, useEventParking, useEventTeaser,
@@ -19,6 +19,11 @@ const LiveCard = ({ event: e }: { event: EventParking }) => {
         <CalendarDays className="h-3 w-3" /> Event parking
       </span>
       <h3 className="mt-1.5 text-base font-semibold leading-snug text-foreground">{e.title}</h3>
+      {e.verified_by_founder && e.verified_partner_name && (
+        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
+          <BadgeCheck className="h-3.5 w-3.5" /> Verified by TheParkingSpace · {e.verified_partner_name}
+        </span>
+      )}
       <p className="mt-0.5 text-sm text-foreground">
         {soon ? `Starts on ${shortDay(e.starts_on)}. ` : ""}Parking for {dateRange(e)} · {e.area ? `${e.area}, ` : ""}{e.city}
       </p>
@@ -55,7 +60,7 @@ const LiveCard = ({ event: e }: { event: EventParking }) => {
           ))}
           {e.note && <p className="text-xs text-foreground">{e.note}</p>}
           <p className="text-xs text-muted-foreground">
-            Arranged by the traffic police for these dates only. Follow the signs and the police on the spot.
+            Availability is limited to the displayed dates. Follow signs and instructions at the location.
             Directions searches Google Maps by name, so check the place when you reach.
             {e.source ? ` Source: ${e.source}.` : ""}
           </p>
