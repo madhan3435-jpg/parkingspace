@@ -32,6 +32,7 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const SupportTickets = lazy(() => import("./pages/SupportTickets"));
 const EventParkingRegister = lazy(() => import("./pages/EventParkingRegister"));
 const EventParkingPartnerReview = lazy(() => import("./pages/EventParkingPartnerReview"));
+const AdminPermissions = lazy(() => import("./pages/AdminPermissions"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ParkingDetail = lazy(() => import("./pages/ParkingDetail"));
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -109,16 +110,17 @@ const App = () => (
                 <Route path="/owner/spaces/new" element={<ProtectedRoute><AddParkingSpace /></ProtectedRoute>} />
 
                 {/* Admin Routes */}
-                <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="overview" /></ProtectedRoute>} />
-                <Route path="/admin/analytics" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="analytics" /></ProtectedRoute>} />
-                <Route path="/admin/spaces" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="spaces" /></ProtectedRoute>} />
-                <Route path="/admin/places" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="places" /></ProtectedRoute>} />
-                <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="users" /></ProtectedRoute>} />
-                <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="bookings" /></ProtectedRoute>} />
-                <Route path="/admin/cities" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="cities" /></ProtectedRoute>} />
+                <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]} requiredPermission="view_dashboard"><AdminDashboard defaultTab="overview" /></ProtectedRoute>} />
+                <Route path="/admin/analytics" element={<ProtectedRoute allowedRoles={["admin"]} requiredPermission="view_analytics"><AdminDashboard defaultTab="analytics" /></ProtectedRoute>} />
+                <Route path="/admin/spaces" element={<ProtectedRoute allowedRoles={["admin"]} requiredPermission="view_spaces"><AdminDashboard defaultTab="spaces" /></ProtectedRoute>} />
+                <Route path="/admin/places" element={<ProtectedRoute allowedRoles={["admin"]} requiredPermission="manage_public_places"><AdminDashboard defaultTab="places" /></ProtectedRoute>} />
+                <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["admin"]} requiredPermission="view_customers"><AdminDashboard defaultTab="users" /></ProtectedRoute>} />
+                <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={["admin"]} requiredPermission="view_bookings"><AdminDashboard defaultTab="bookings" /></ProtectedRoute>} />
+                <Route path="/admin/cities" element={<ProtectedRoute allowedRoles={["admin"]} requiredPermission="manage_cities"><AdminDashboard defaultTab="cities" /></ProtectedRoute>} />
                 <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="settings" /></ProtectedRoute>} />
-                <Route path="/admin/support" element={<ProtectedRoute allowedRoles={["admin"]}><SupportTickets /></ProtectedRoute>} />
+                <Route path="/admin/support" element={<ProtectedRoute allowedRoles={["admin"]} requiredPermission="view_support"><SupportTickets /></ProtectedRoute>} />
                 <Route path="/admin/event-parking-partners" element={<ProtectedRoute allowedRoles={["admin"]}><EventParkingPartnerReview /></ProtectedRoute>} />
+                <Route path="/admin/permissions" element={<ProtectedRoute allowedRoles={["admin"]}><AdminPermissions /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
