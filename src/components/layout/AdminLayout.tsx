@@ -56,7 +56,8 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [profileName, setProfileName] = useState<string | null>(null);\n  const [grantedPermissions, setGrantedPermissions] = useState<string[] | null>(null);
+  const [profileName, setProfileName] = useState<string | null>(null);
+  const [grantedPermissions, setGrantedPermissions] = useState<string[] | null>(null);
 
   // Name from the Profile page (the sign-up name in user_metadata can be out of date)
   useEffect(() => {
@@ -66,7 +67,21 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   }, [user]);
   const displayName = profileName || user?.email?.split("@")[0] || "Admin";
   const roleLabel = isFounder ? "Founder" : "Admin";
-  useEffect(() => {\n    let active = true;\n    if (isFounder) { setGrantedPermissions(null); return; }\n    const permissionByPath: Record<string, string> = {\n      "/admin": "view_dashboard", "/admin/analytics": "view_analytics", "/admin/spaces": "view_spaces",\n      "/admin/places": "manage_public_places", "/admin/users": "view_customers", "/admin/bookings": "view_bookings",\n      "/admin/support": "view_support", "/admin/cities": "manage_cities", "/admin/event-parking-partners": "view_event_applications",\n    };\n    Promise.all(Object.entries(permissionByPath).map(async ([path, permission]) => {\n      const { data, error } = await supabase.rpc("has_admin_permission", { _permission: permission });\n      return !error && data === true ? path : null;\n    })).then((paths) => { if (active) setGrantedPermissions(paths.filter((path): path is string => !!path)); });\n    return () => { active = false; };\n  }, [isFounder, user?.id]);\n  const visibleSidebarLinks = isFounder ? sidebarLinks : sidebarLinks.filter((link) => !!grantedPermissions?.includes(link.href));
+  useEffect(() => {
+    let active = true;
+    if (isFounder) { setGrantedPermissions(null); return; }
+    const permissionByPath: Record<string, string> = {
+      "/admin": "view_dashboard", "/admin/analytics": "view_analytics", "/admin/spaces": "view_spaces",
+      "/admin/places": "manage_public_places", "/admin/users": "view_customers", "/admin/bookings": "view_bookings",
+      "/admin/support": "view_support", "/admin/cities": "manage_cities", "/admin/event-parking-partners": "view_event_applications",
+    };
+    Promise.all(Object.entries(permissionByPath).map(async ([path, permission]) => {
+      const { data, error } = await supabase.rpc("has_admin_permission", { _permission: permission });
+      return !error && data === true ? path : null;
+    })).then((paths) => { if (active) setGrantedPermissions(paths.filter((path): path is string => !!path)); });
+    return () => { active = false; };
+  }, [isFounder, user?.id]);
+  const visibleSidebarLinks = isFounder ? sidebarLinks : sidebarLinks.filter((link) => !!grantedPermissions?.includes(link.href));
 
   const handleSignOut = async () => {
     await signOut();
