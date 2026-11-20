@@ -166,27 +166,34 @@ const EventParkingRegister = () => {
           <form onSubmit={submit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2"><Label htmlFor="event_name">Event name</Label><Input id="event_name" required minLength={2} maxLength={120} value={form.event_name} onChange={e => set("event_name", e.target.value)} /></div>
-              <div className="space-y-2"><Label htmlFor="organisation_name">Organised by / organisation</Label><Input id="organisation_name" required minLength={2} maxLength={160} value={form.organisation_name} onChange={e => set("organisation_name", e.target.value)} placeholder="Company, association or organiser" /></div>
-              <div className="space-y-2"><Label htmlFor="organiser_name">Contact person</Label><Input id="organiser_name" required minLength={2} maxLength={120} value={form.organiser_name} onChange={e => set("organiser_name", e.target.value)} /></div>
+              <div className="space-y-2"><Label htmlFor="organisation_name">From whom / organised by</Label><Input id="organisation_name" required minLength={2} maxLength={160} value={form.organisation_name} onChange={e => set("organisation_name", e.target.value)} placeholder="Organisation or event organiser" /></div>
               <div className="space-y-2"><Label htmlFor="phone">Contact number</Label><Input id="phone" type="tel" required minLength={7} maxLength={25} value={form.phone} onChange={e => set("phone", e.target.value)} /></div>
-              <div className="space-y-2"><Label htmlFor="email">Contact email</Label><Input id="email" type="email" required maxLength={254} value={form.email} onChange={e => set("email", e.target.value)} disabled={!!editingId} /></div>
-              <div className="space-y-2"><Label htmlFor="city">City</Label><Input id="city" required maxLength={100} value={form.city} onChange={e => set("city", e.target.value)} placeholder="Hyderabad" /></div>
               <div className="space-y-2"><Label htmlFor="starts_on">Start date</Label><Input id="starts_on" type="date" required value={form.starts_on} onChange={e => set("starts_on", e.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="ends_on">End date</Label><Input id="ends_on" type="date" required min={form.starts_on || undefined} value={form.ends_on} onChange={e => set("ends_on", e.target.value)} /></div>
-              <div className="space-y-2"><Label htmlFor="venue">Venue / location name</Label><Input id="venue" required maxLength={180} value={form.venue} onChange={e => set("venue", e.target.value)} /></div>
-              <div className="space-y-2"><Label htmlFor="area">Area / locality</Label><Input id="area" maxLength={120} value={form.area} onChange={e => set("area", e.target.value)} /></div>
-              <div className="space-y-2 sm:col-span-2"><Label htmlFor="address">Full event / parking address</Label><Input id="address" required minLength={5} maxLength={500} value={form.address} onChange={e => set("address", e.target.value)} /></div>
-              <div className="space-y-2 sm:col-span-2"><Label htmlFor="maps_link">Google Maps location link</Label><Input id="maps_link" type="url" maxLength={2048} value={form.maps_link} onChange={e => set("maps_link", e.target.value)} placeholder="Paste Google Maps share link" /><p className="text-xs text-muted-foreground">Open the location in Google Maps, tap Share, then copy the link.</p></div>
-              <div className="space-y-2"><Label htmlFor="parking_capacity">Parking capacity (vehicles)</Label><Input id="parking_capacity" type="number" min="1" max="1000000" required value={form.parking_capacity} onChange={e => set("parking_capacity", e.target.value)} /></div>
-              <div className="space-y-2"><Label>Parking vehicle types</Label>
+              <div className="space-y-2 sm:col-span-2"><Label htmlFor="maps_link">Event location – Google Maps link</Label><Input id="maps_link" type="url" maxLength={2048} value={form.maps_link} onChange={e => set("maps_link", e.target.value)} placeholder="Paste Google Maps share link" /><p className="text-xs text-muted-foreground">Open the event location in Google Maps, tap Share, then copy the link.</p></div>
+              <div className="space-y-2 sm:col-span-2"><Label>Parking type</Label>
                 <div className="flex items-center gap-5 rounded-lg border p-3">
                   <label className="flex items-center gap-2 text-sm"><Checkbox checked={vehicleTypes.includes("car")} onCheckedChange={v => toggleVehicle("car", v === true)} />Car</label>
                   <label className="flex items-center gap-2 text-sm"><Checkbox checked={vehicleTypes.includes("bike")} onCheckedChange={v => toggleVehicle("bike", v === true)} />Bike</label>
                 </div>
               </div>
             </div>
-            <div className="space-y-2"><Label htmlFor="parking_locations">Parking location details / instructions</Label><Textarea id="parking_locations" required minLength={3} maxLength={5000} rows={3} value={form.parking_locations} onChange={e => set("parking_locations", e.target.value)} placeholder="Parking gate, landmark or instructions for drivers" /></div>
-            {!editingId && <div className="space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link</Label><Input id="authorisation_document_url" type="url" required minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">Share a secure document link so the Founder can verify your authority to organise parking.</p></div>}
+
+            <details className="rounded-xl border p-4">
+              <summary className="cursor-pointer text-sm font-semibold">Additional details for Founder verification</summary>
+              <p className="mt-2 text-xs text-muted-foreground">These details help the Founder verify and publish your event parking.</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2"><Label htmlFor="organiser_name">Contact person</Label><Input id="organiser_name" required minLength={2} maxLength={120} value={form.organiser_name} onChange={e => set("organiser_name", e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="email">Contact email</Label><Input id="email" type="email" required maxLength={254} value={form.email} onChange={e => set("email", e.target.value)} disabled={!!editingId} /></div>
+                <div className="space-y-2"><Label htmlFor="city">City</Label><Input id="city" required maxLength={100} value={form.city} onChange={e => set("city", e.target.value)} placeholder="Hyderabad" /></div>
+                <div className="space-y-2"><Label htmlFor="venue">Venue / location name</Label><Input id="venue" required maxLength={180} value={form.venue} onChange={e => set("venue", e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="area">Area / locality</Label><Input id="area" maxLength={120} value={form.area} onChange={e => set("area", e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="address">Full event / parking address</Label><Input id="address" required minLength={5} maxLength={500} value={form.address} onChange={e => set("address", e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="parking_capacity">Parking capacity (vehicles)</Label><Input id="parking_capacity" type="number" min="1" max="1000000" required value={form.parking_capacity} onChange={e => set("parking_capacity", e.target.value)} /></div>
+              </div>
+              <div className="mt-4 space-y-2"><Label htmlFor="parking_locations">Parking location details / instructions</Label><Textarea id="parking_locations" required minLength={3} maxLength={5000} rows={3} value={form.parking_locations} onChange={e => set("parking_locations", e.target.value)} placeholder="Parking gate, landmark or instructions for drivers" /></div>
+              {!editingId && <div className="mt-4 space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link</Label><Input id="authorisation_document_url" type="url" required minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">Share a document link so the Founder can verify your authority to organise parking.</p></div>}
+            </details>
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm"><strong>Verification:</strong> Only the Founder can approve, reject or revoke an event partner. Verified organisers can edit their own event details later.</div>
             <div className="flex gap-2">
               {editingId && <Button type="button" variant="outline" className="flex-1" onClick={resetForm}><X className="mr-2 h-4 w-4" />Cancel</Button>}
