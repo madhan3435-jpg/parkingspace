@@ -76,7 +76,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       "/admin/support": "view_support", "/admin/cities": "manage_cities", "/admin/event-parking-partners": "view_event_applications",
     };
     Promise.all(Object.entries(permissionByPath).map(async ([path, permission]) => {
-      const { data, error } = await supabase.rpc("has_admin_permission", { _permission: permission });
+      const { data, error } = await supabase.rpc("has_admin_permission" as never, { _permission: permission } as never);
       return !error && data === true ? path : null;
     })).then((paths) => { if (active) setGrantedPermissions(paths.filter((path): path is string => !!path)); });
     return () => { active = false; };
