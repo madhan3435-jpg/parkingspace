@@ -21,7 +21,7 @@ export const ProtectedRoute = ({ children, allowedRoles, requiredPermission }: P
       return;
     }
     setPermissionAllowed(null);
-    supabase.rpc("has_admin_permission", { _permission: requiredPermission }).then(({ data, error }) => {
+    supabase.rpc("has_admin_permission" as never, { _permission: requiredPermission } as never).then(({ data, error }) => {
       if (active) setPermissionAllowed(!error && data === true);
     });
     return () => { active = false; };
