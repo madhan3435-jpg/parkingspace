@@ -125,7 +125,6 @@ BEGIN
       NULLIF(trim(s.event_description), ''),
       'Parking capacity submitted: ' || s.parking_capacity::text,
       CASE WHEN s.expected_attendance IS NOT NULL THEN 'Expected attendance submitted: ' || s.expected_attendance::text END,
-      'Authorisation document: ' || s.authorisation_document_url
     );
 
     IF s.published_event_id IS NULL THEN
