@@ -17,6 +17,7 @@ type Submission = {
   event_name: string; city: string; venue: string; area: string | null; address: string;
   starts_on: string; ends_on: string; expected_attendance: number | null; parking_capacity: number;
   parking_locations: string; event_description: string | null; authorisation_document_url?: string;
+  maps_link: string | null; vehicle_types: string[];
   status: "pending" | "approved" | "rejected" | "revoked"; review_note: string | null;
   created_at: string; published_event_id: string | null;
 };
@@ -92,10 +93,10 @@ const EventParkingPartnerReview = () => {
               <div className="grid gap-3 text-sm sm:grid-cols-2">
                 <div><p className="text-xs text-muted-foreground">Organiser</p><p className="font-medium">{item.organiser_name}</p><p>{item.organisation_name}</p></div>
                 <div><p className="text-xs text-muted-foreground">Contact</p><p>{item.email}</p><p>{item.phone}</p></div>
-                <div><p className="text-xs text-muted-foreground">Event location</p><p>{item.address}</p>{item.area && <p>{item.area}</p>}</div>
+                <div><p className="text-xs text-muted-foreground">Event location</p><p>{item.address}</p>{item.area && <p>{item.area}</p>}{item.maps_link && <a className="mt-1 inline-flex items-center gap-1 text-primary underline" href={item.maps_link} target="_blank" rel="noopener noreferrer">Open map <ExternalLink className="h-3 w-3" /></a>}</div>
                 <div><p className="text-xs text-muted-foreground">Capacity</p><p>{item.parking_capacity.toLocaleString("en-IN")} vehicles{item.expected_attendance ? " · " + item.expected_attendance.toLocaleString("en-IN") + " expected attendees" : ""}</p></div>
               </div>
-              <div><p className="mb-1 text-xs text-muted-foreground">Parking locations</p><p className="whitespace-pre-line text-sm">{item.parking_locations}</p></div>
+              <div><p className="mb-1 text-xs text-muted-foreground">Parking locations</p><p className="whitespace-pre-line text-sm">{item.parking_locations}</p><p className="mt-1 text-sm">Vehicle types: {(item.vehicle_types ?? []).map(v => v === "bike" ? "Bike" : "Car").join(", ") || "Not specified"}</p></div>
               {item.event_description && <div><p className="mb-1 text-xs text-muted-foreground">Additional details</p><p className="whitespace-pre-line text-sm">{item.event_description}</p></div>}
               {isFounder && <Button asChild size="sm" variant="outline"><a href={item.authorisation_document_url || "#"} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open authorisation document</a></Button>}
               {item.review_note && <p className="text-sm text-muted-foreground">Previous review note: {item.review_note}</p>}
