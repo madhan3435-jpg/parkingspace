@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Textarea } from "@/components/ui/textarea";
 import { MessageSquare, RefreshCw, Search, Clock, UserRound } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 type Ticket = {
   id: string;
@@ -33,6 +34,8 @@ const statusLabel = (status: string | null) => {
 
 const SupportTickets = () => {
   const { toast } = useToast();
+  const { isFounder } = useAuth();
+  const [canManage, setCanManage] = useState(isFounder);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,6 +60,11 @@ const SupportTickets = () => {
   }, [toast]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (isFounder) { setCanManage(true); return; }
+    supabase.rpc("has_admin_permission" as never, { _permission: "manage_support" } as never)
+      .then(({ data, error }) => setCanManage(!error && data === true));
+  }, [isFounder]);
 
   const profileById = useMemo(() => new Map(profiles.map(p => [p.user_id, p])), [profiles]);
   const openCount = tickets.filter(t => !t.status || t.status === "open").length;
@@ -116,11 +124,11 @@ const SupportTickets = () => {
                     <p className="text-sm text-muted-foreground line-clamp-2">{ticket.description}</p>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><UserRound className="h-3 w-3" />{person?.full_name || person?.email || (ticket.user_id ? "Customer" : "Anonymous")}</span><span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{new Date(ticket.created_at).toLocaleString("en-IN")}</span></div>
                   </div>
-                  <div onClick={e => e.stopPropagation()} className="sm:w-44">
+                  {canManage && <div onClick={e => e.stopPropagation()} className="sm:w-44">
                     <Select value={ticket.status || "open"} onValueChange={value => void updateStatus(ticket, value)} disabled={savingId === ticket.id}>
                       <SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="open">Open</SelectItem><SelectItem value="in_progress">In Progress</SelectItem><SelectItem value="resolved">Resolved</SelectItem><SelectItem value="closed">Closed</SelectItem></SelectContent>
                     </Select>
-                  </div>
+                  </div>}
                 </CardContent>
               </Card>;
             })}
@@ -135,7 +143,7 @@ const SupportTickets = () => {
             return <div className="space-y-4">
               <div className="text-sm text-muted-foreground space-y-1"><p>{person?.full_name || "Customer"}{person?.email ? ` · ${person.email}` : ""}</p>{person?.phone && <p>{person.phone}</p>}<p>{new Date(selected.created_at).toLocaleString("en-IN")}</p></div>
               <div className="rounded-lg bg-muted p-4 whitespace-pre-wrap text-sm">{selected.description}</div>
-              <div className="space-y-2"><p className="text-sm font-medium">Ticket status</p><Select value={selected.status || "open"} onValueChange={value => void updateStatus(selected, value)} disabled={savingId === selected.id}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="open">Open</SelectItem><SelectItem value="in_progress">In Progress</SelectItem><SelectItem value="resolved">Resolved</SelectItem><SelectItem value="closed">Closed</SelectItem></SelectContent></Select></div>
+              {canManage && <div className="space-y-2"><p className="text-sm font-medium">Ticket status</p><Select value={selected.status || "open"} onValueChange={value => void updateStatus(selected, value)} disabled={savingId === selected.id}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="open">Open</SelectItem><SelectItem value="in_progress">In Progress</SelectItem><SelectItem value="resolved">Resolved</SelectItem><SelectItem value="closed">Closed</SelectItem></SelectContent></Select></div>}
               <Textarea readOnly value="Customer replies are handled outside this ticket screen. Contact the customer using the details above." rows={2} />
             </div>;
           })()}
