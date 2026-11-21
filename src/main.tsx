@@ -45,7 +45,13 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     try {
       const existing = await navigator.serviceWorker.getRegistration("/");
       const worker = existing?.active ?? existing?.waiting ?? existing?.installing;
-      if (worker && new URL(worker.scriptURL).pathname === SERVICE_WORKER_PATH) return;
+      if (existing && worker && new URL(worker.scriptURL).pathname === SERVICE_WORKER_PATH) {
+        // Explicitly check for a new worker build on each app load. This helps
+        // installed PWAs pick up deployments without waiting for the browser's
+        // periodic service-worker update check.
+        await existing.update();
+        return;
+      }
       await navigator.serviceWorker.register(SERVICE_WORKER_PATH, { scope: "/" });
     } catch (error) {
       console.error("TheParkingSpace service worker registration failed:", error);
