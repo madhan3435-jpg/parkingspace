@@ -185,7 +185,7 @@ const Index = () => {
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              Organising an event? <Link to="/event-parking/register" className="font-semibold text-primary underline underline-offset-4">Register event parking</Link> for Founder verification.
+              Organising an event? <Link to="/event-parking/register" className="font-semibold text-primary underline underline-offset-4">Register event parking</Link> for TPS Team verification.
             </p>
 
             <ul className="grid max-w-md grid-cols-3 gap-2 pt-1">
