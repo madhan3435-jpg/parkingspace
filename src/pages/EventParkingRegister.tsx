@@ -20,6 +20,8 @@ type Application = {
   parking_locations: string; vehicle_types: string[]; authorisation_document_url: string;
   status: Status; review_note: string | null; created_at: string;
 };
+type ParkingSite = { name: string; area: string; address: string; maps_link: string; capacity: string; vehicle_types: string[]; instructions: string };
+const emptySite: ParkingSite = { name: "", area: "", address: "", maps_link: "", capacity: "", vehicle_types: ["car"], instructions: "" };
 type FormState = {
   organiser_name: string; organisation_name: string; email: string; phone: string;
   event_name: string; city: string; venue: string; area: string; address: string;
@@ -38,6 +40,7 @@ const EventParkingRegister = () => {
   const { toast } = useToast();
   const [form, setForm] = useState<FormState>(empty);
   const [vehicleTypes, setVehicleTypes] = useState<string[]>(["car"]);
+  const [parkingSites, setParkingSites] = useState<ParkingSite[]>([{ ...emptySite }]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [fetching, setFetching] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -70,10 +73,11 @@ const EventParkingRegister = () => {
       authorisation_document_url: a.authorisation_document_url ?? "",
     });
     setVehicleTypes(a.vehicle_types?.length ? a.vehicle_types : ["car"]);
+    setParkingSites(Array.isArray((a as any).parking_sites) && (a as any).parking_sites.length ? (a as any).parking_sites.map((s: any) => ({ ...s, capacity: String(s.capacity ?? ""), vehicle_types: s.vehicle_types ?? ["car"] })) : [{ ...emptySite, name: a.venue, area: a.area ?? "", address: a.address, maps_link: a.maps_link ?? "", capacity: String(a.parking_capacity), vehicle_types: a.vehicle_types ?? ["car"], instructions: a.parking_locations }]);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const resetForm = () => { setEditingId(null); setForm(empty); setVehicleTypes(["car"]); };
+  const resetForm = () => { setEditingId(null); setForm(empty); setVehicleTypes(["car"]); setParkingSites([{ ...emptySite }]); };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,7 +99,7 @@ const EventParkingRegister = () => {
     setSaving(true);
     let error: { message: string } | null = null;
     if (editingId) {
-      const result = await rpc("update_my_verified_event_parking_submission", {
+      const result = await rpc("update_my_verified_event_parking_submission_v2", {
         _submission_id: editingId,
         _event_name: form.event_name.trim(),
         _organiser_name: form.organiser_name.trim(),
@@ -111,17 +115,22 @@ const EventParkingRegister = () => {
         _parking_capacity: capacity,
         _parking_locations: form.parking_locations.trim(),
         _vehicle_types: vehicleTypes,
+        _parking_sites: parkingSites.map(s => ({ ...s, capacity: Number(s.capacity) })),
       });
       error = result.error;
     } else {
+      const firstSite = parkingSites[0];
       const payload = {
         ...form,
+        venue: firstSite.name, area: firstSite.area || null, address: firstSite.address,
+        maps_link: firstSite.maps_link || null, parking_locations: firstSite.instructions || firstSite.name,
         user_id: user.id,
         expected_attendance: null,
         parking_capacity: capacity,
         area: form.area.trim() || null,
         maps_link: form.maps_link.trim() || null,
         vehicle_types: vehicleTypes,
+        parking_sites: parkingSites.map(s => ({ ...s, capacity: Number(s.capacity) })),
         event_description: null,
         status: "pending",
       };
@@ -171,7 +180,7 @@ const EventParkingRegister = () => {
               <div className="space-y-2"><Label htmlFor="phone">Contact number</Label><Input id="phone" type="tel" required minLength={7} maxLength={25} value={form.phone} onChange={e => set("phone", e.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="starts_on">Start date</Label><Input id="starts_on" type="date" required value={form.starts_on} onChange={e => set("starts_on", e.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="ends_on">End date</Label><Input id="ends_on" type="date" required min={form.starts_on || undefined} value={form.ends_on} onChange={e => set("ends_on", e.target.value)} /></div>
-              <div className="space-y-2 sm:col-span-2"><Label htmlFor="maps_link">Event location – Google Maps link</Label><Input id="maps_link" type="url" maxLength={2048} value={form.maps_link} onChange={e => set("maps_link", e.target.value)} placeholder="Paste Google Maps share link" /><p className="text-xs text-muted-foreground">Open the event location in Google Maps, tap Share, then copy the link.</p></div>
+              
               <div className="space-y-2 sm:col-span-2"><Label>Parking type</Label>
                 <div className="flex items-center gap-5 rounded-lg border p-3">
                   <label className="flex items-center gap-2 text-sm"><Checkbox checked={vehicleTypes.includes("car")} onCheckedChange={v => toggleVehicle("car", v === true)} />Car</label>
@@ -186,13 +195,23 @@ const EventParkingRegister = () => {
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2"><Label htmlFor="organiser_name">Contact person</Label><Input id="organiser_name" required minLength={2} maxLength={120} value={form.organiser_name} onChange={e => set("organiser_name", e.target.value)} /></div>
                 <div className="space-y-2"><Label htmlFor="email">Contact email</Label><Input id="email" type="email" required maxLength={254} value={form.email} onChange={e => set("email", e.target.value)} disabled={!!editingId} /></div>
-                <div className="space-y-2"><Label htmlFor="city">City</Label><Input id="city" required maxLength={100} value={form.city} onChange={e => set("city", e.target.value)} placeholder="Hyderabad" /></div>
-                <div className="space-y-2"><Label htmlFor="venue">Venue / location name</Label><Input id="venue" required maxLength={180} value={form.venue} onChange={e => set("venue", e.target.value)} /></div>
-                <div className="space-y-2"><Label htmlFor="area">Area / locality</Label><Input id="area" maxLength={120} value={form.area} onChange={e => set("area", e.target.value)} /></div>
-                <div className="space-y-2"><Label htmlFor="address">Full event / parking address</Label><Input id="address" required minLength={5} maxLength={500} value={form.address} onChange={e => set("address", e.target.value)} /></div>
-                <div className="space-y-2"><Label htmlFor="parking_capacity">Parking capacity (vehicles)</Label><Input id="parking_capacity" type="number" min="1" max="1000000" required value={form.parking_capacity} onChange={e => set("parking_capacity", e.target.value)} /></div>
+                <div className="space-y-2 sm:col-span-2"><Label htmlFor="city">City</Label><Input id="city" required maxLength={100} value={form.city} onChange={e => set("city", e.target.value)} placeholder="Hyderabad" /></div>
               </div>
-              <div className="mt-4 space-y-2"><Label htmlFor="parking_locations">Parking location details / instructions</Label><Textarea id="parking_locations" required minLength={3} maxLength={5000} rows={3} value={form.parking_locations} onChange={e => set("parking_locations", e.target.value)} placeholder="Parking gate, landmark or instructions for drivers" /></div>
+              <div className="mt-5 space-y-3">
+                <div className="flex items-center justify-between"><h3 className="font-semibold">Parking locations</h3><Button type="button" size="sm" variant="outline" disabled={parkingSites.length >= 20} onClick={() => setParkingSites(old => [...old, { ...emptySite }])}>Add location</Button></div>
+                {parkingSites.map((site, i) => <div key={i} className="space-y-3 rounded-xl border p-3">
+                  <div className="flex items-center justify-between"><p className="font-medium">Location {i + 1}</p>{parkingSites.length > 1 && <Button type="button" size="sm" variant="ghost" onClick={() => setParkingSites(old => old.filter((_, n) => n !== i))}>Remove</Button>}</div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1"><Label>Location name</Label><Input required maxLength={180} value={site.name} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,name:e.target.value}:s))} placeholder="North Gate Parking" /></div>
+                    <div className="space-y-1"><Label>Area / locality</Label><Input maxLength={120} value={site.area} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,area:e.target.value}:s))} /></div>
+                    <div className="space-y-1 sm:col-span-2"><Label>Full address</Label><Input required minLength={5} maxLength={500} value={site.address} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,address:e.target.value}:s))} /></div>
+                    <div className="space-y-1"><Label>Google Maps link</Label><Input type="url" maxLength={2048} value={site.maps_link} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,maps_link:e.target.value}:s))} placeholder="https://maps.google.com/..." /></div>
+                    <div className="space-y-1"><Label>Capacity (vehicles)</Label><Input required type="number" min="1" max="1000000" value={site.capacity} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,capacity:e.target.value}:s))} /></div>
+                  </div>
+                  <div className="space-y-2"><Label>Vehicle types</Label><div className="flex gap-5"><label className="flex items-center gap-2 text-sm"><Checkbox checked={site.vehicle_types.includes("car")} onCheckedChange={v=>setParkingSites(old=>old.map((s,n)=>n===i?{...s,vehicle_types:v===true?[...s.vehicle_types.filter(x=>x!=="car"),"car"]:s.vehicle_types.filter(x=>x!=="car")}:s))}/>Car</label><label className="flex items-center gap-2 text-sm"><Checkbox checked={site.vehicle_types.includes("bike")} onCheckedChange={v=>setParkingSites(old=>old.map((s,n)=>n===i?{...s,vehicle_types:v===true?[...s.vehicle_types.filter(x=>x!=="bike"),"bike"]:s.vehicle_types.filter(x=>x!=="bike")}:s))}/>Bike</label></div></div>
+                  <div className="space-y-1"><Label>Parking instructions</Label><Textarea rows={2} maxLength={2000} value={site.instructions} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,instructions:e.target.value}:s))} placeholder="Gate, landmark or directions for drivers" /></div>
+                </div>)}
+              </div>
               {!editingId && <div className="mt-4 space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link</Label><Input id="authorisation_document_url" type="url" required minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">Share a document link so the Founder can verify your authority to organise parking.</p></div>}
             </details>
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm"><strong>Verification:</strong> Only the Founder can approve, reject or revoke an event partner. Verified organisers can edit their own event details later.</div>
