@@ -31,7 +31,7 @@ const LiveCard = ({ event: e }: { event: EventParking }) => {
         {e.vehicle_types?.includes("car") && <span className="rounded-full bg-muted px-2 py-1">Car parking</span>}
         {e.vehicle_types?.includes("bike") && <span className="rounded-full bg-muted px-2 py-1">Bike parking</span>}
       </div>
-      {e.maps_link && <Button asChild size="sm" variant="outline" className="mt-3 h-9 rounded-lg">
+      {e.parking_sites?.length ? <div className="mt-3 space-y-2">{e.parking_sites.map((site, i) => <div key={`${site.name}-${i}`} className="rounded-xl border bg-background p-3"><p className="text-sm font-semibold">{site.name}</p>{site.address && <p className="mt-0.5 text-xs text-muted-foreground">{site.address}</p>}<p className="mt-1 text-xs">{site.capacity ? `Capacity: ${site.capacity.toLocaleString("en-IN")} vehicles · ` : ""}{(site.vehicle_types ?? []).map(v=>v==="bike"?"Bike":"Car").join(", ")}</p>{site.instructions && <p className="mt-1 text-xs text-muted-foreground">{site.instructions}</p>}{site.maps_link && <Button asChild size="sm" variant="outline" className="mt-2 h-8"><a href={site.maps_link} target="_blank" rel="noopener noreferrer"><Navigation className="mr-2 h-3.5 w-3.5"/>Open this parking map</a></Button>}</div>)}</div> : e.maps_link && <Button asChild size="sm" variant="outline" className="mt-3 h-9 rounded-lg">
         <a href={e.maps_link} target="_blank" rel="noopener noreferrer"><Navigation className="mr-2 h-4 w-4" />Open event location map</a>
       </Button>}
 
@@ -124,7 +124,7 @@ export const EventParkingSection = ({ mode, city, layout = "list" }: Props) => {
   const { user } = useAuth();
   const { events } = useEventParking(!!user);
   const shown = events
-    .filter((e) => !e.is_hidden && e.groups.length > 0)
+    .filter((e) => !e.is_hidden && (e.parking_sites?.length || e.groups.length > 0))
     .filter((e) => !city || e.city.toLowerCase() === city.toLowerCase())
     .filter((e) => {
       const s = eventState(e);
