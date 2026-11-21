@@ -39,7 +39,6 @@ const EventParkingRegister = () => {
   const { user, loading } = useAuth();
   const { toast } = useToast();
   const [form, setForm] = useState<FormState>(empty);
-  const [vehicleTypes, setVehicleTypes] = useState<string[]>(["car"]);
   const [parkingSites, setParkingSites] = useState<ParkingSite[]>([{ ...emptySite }]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [fetching, setFetching] = useState(true);
@@ -59,10 +58,6 @@ const EventParkingRegister = () => {
   useEffect(() => { void loadApplications(); }, [user?.id]);
 
   const set = (key: keyof FormState, value: string) => setForm((old) => ({ ...old, [key]: value }));
-  const toggleVehicle = (type: string, checked: boolean) => setVehicleTypes((old) =>
-    checked ? [...old, type].filter((v, i, a) => a.indexOf(v) === i) : old.filter((v) => v !== type)
-  );
-
   const startEdit = (a: Application) => {
     setEditingId(a.id);
     setForm({
@@ -72,12 +67,11 @@ const EventParkingRegister = () => {
       parking_capacity: String(a.parking_capacity), parking_locations: a.parking_locations,
       authorisation_document_url: a.authorisation_document_url ?? "",
     });
-    setVehicleTypes(a.vehicle_types?.length ? a.vehicle_types : ["car"]);
     setParkingSites(Array.isArray((a as any).parking_sites) && (a as any).parking_sites.length ? (a as any).parking_sites.map((s: any) => ({ ...s, capacity: String(s.capacity ?? ""), vehicle_types: s.vehicle_types ?? ["car"] })) : [{ ...emptySite, name: a.venue, area: a.area ?? "", address: a.address, maps_link: a.maps_link ?? "", capacity: String(a.parking_capacity), vehicle_types: a.vehicle_types ?? ["car"], instructions: a.parking_locations }]);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const resetForm = () => { setEditingId(null); setForm(empty); setVehicleTypes(["car"]); setParkingSites([{ ...emptySite }]); };
+  const resetForm = () => { setEditingId(null); setForm(empty); setParkingSites([{ ...emptySite }]); };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
