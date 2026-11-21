@@ -136,7 +136,7 @@ const EventParkingRegister = () => {
     }
     toast({
       title: editingId ? "Event details updated" : "Application submitted",
-      description: editingId ? "Your verified event listing has been updated." : "Your event will appear only after the Founder verifies and approves it.",
+      description: editingId ? "Your verified event listing has been updated." : "Your event will appear only after the TPS Team verifies and approves it.",
     });
     resetForm();
     await loadApplications();
@@ -146,7 +146,7 @@ const EventParkingRegister = () => {
   if (!user) return <div className="container py-16 text-center"><h1 className="text-2xl font-bold">Sign in to register event parking</h1><p className="mt-2 text-muted-foreground">Create an account or sign in before submitting an application.</p><Button asChild className="mt-5"><Link to="/auth">Sign in / Sign up</Link></Button></div>;
 
   const statusLabel = (status: Status) => ({
-    pending: "Awaiting Founder verification", approved: "Verified and approved",
+    pending: "Awaiting TPS Team verification", approved: "Verified and approved",
     rejected: "Not approved", revoked: "Verification revoked",
   })[status];
 
@@ -156,7 +156,7 @@ const EventParkingRegister = () => {
       <div className="mb-7">
         <p className="text-xs font-bold uppercase tracking-wider text-primary">Event parking partner</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{editingId ? "Edit your verified event" : "Register event parking"}</h1>
-        <p className="mt-2 text-muted-foreground">A short form for event organisers. Your event becomes visible only after Founder verification.</p>
+        <p className="mt-2 text-muted-foreground">A short form for event organisers. Your event becomes visible only after TPS Team verification.</p>
       </div>
 
       <Card>
@@ -199,9 +199,9 @@ const EventParkingRegister = () => {
                   <div className="space-y-1"><Label>Parking instructions</Label><Textarea rows={2} maxLength={2000} value={site.instructions} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,instructions:e.target.value}:s))} placeholder="Gate, landmark or directions for drivers" /></div>
                 </div>)}
               </div>
-              {!editingId && <div className="mt-4 space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link</Label><Input id="authorisation_document_url" type="url" required minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">Share a document link so the Founder can verify your authority to organise parking.</p></div>}
+              {!editingId && <div className="mt-4 space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link</Label><Input id="authorisation_document_url" type="url" required minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">Share a document link so the TPS Team can verify your authority to organise parking.</p></div>}
             </details>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm"><strong>Verification:</strong> Only the Founder can approve, reject or revoke an event partner. Verified organisers can edit their own event details later.</div>
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm"><strong>Verification:</strong> Only the TPS Team can approve, reject or revoke an event partner. Verified organisers can edit their own event details later.</div>
             <div className="flex gap-2">
               {editingId && <Button type="button" variant="outline" className="flex-1" onClick={resetForm}><X className="mr-2 h-4 w-4" />Cancel</Button>}
               <Button type="submit" disabled={saving} className="h-11 flex-1">{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : editingId ? <Pencil className="mr-2 h-4 w-4" /> : <CalendarDays className="mr-2 h-4 w-4" />}{editingId ? "Save changes" : "Submit for verification"}</Button>
@@ -214,7 +214,7 @@ const EventParkingRegister = () => {
         <h2 className="text-xl font-bold">Your applications</h2>
         {fetching ? <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin" /></div> : applications.length === 0 ? <p className="text-sm text-muted-foreground">You have not submitted an application yet.</p> : applications.map(a => (
           <Card key={a.id}><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="min-w-0"><p className="font-semibold">{a.event_name}</p><p className="text-sm text-muted-foreground">{a.city} · {a.starts_on} to {a.ends_on}</p>{a.review_note && <p className="mt-1 text-sm">Founder note: {a.review_note}</p>}</div>
+            <div className="min-w-0"><p className="font-semibold">{a.event_name}</p><p className="text-sm text-muted-foreground">{a.city} · {a.starts_on} to {a.ends_on}</p>{a.review_note && <p className="mt-1 text-sm">TPS Team note: {a.review_note}</p>}</div>
             <div className="flex items-center gap-2 text-sm">{a.status === "approved" ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <Clock className="h-4 w-4 text-muted-foreground" />}<span>{statusLabel(a.status)}</span></div>
             {a.status === "approved" && <Button size="sm" variant="outline" onClick={() => startEdit(a)}><Pencil className="mr-2 h-4 w-4" />Edit details</Button>}
           </CardContent></Card>
