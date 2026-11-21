@@ -74,7 +74,7 @@ const EventParkingPartnerReview = () => {
     <AdminLayout>
       <div className="container max-w-5xl space-y-5 py-6 sm:py-8">
         <Button asChild variant="ghost" className="-ml-3"><Link to="/admin/places"><ArrowLeft className="mr-2 h-4 w-4" />Back to Admin</Link></Button>
-        <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Founder-only controls</p><h1 className="mt-1 text-2xl font-bold">Event parking partner verification</h1><p className="mt-1 text-sm text-muted-foreground">{isFounder ? "Review organiser identity and authorisation before an event can appear publicly. Admins cannot approve or revoke partners." : "View organiser applications and supporting details. Only the Founder can approve, reject or revoke verification."}</p></div>
+        <div><p className="text-xs font-bold uppercase tracking-wider text-primary">TPS Team verification</p><h1 className="mt-1 text-2xl font-bold">Event parking partner verification</h1><p className="mt-1 text-sm text-muted-foreground">{isFounder ? "Review organiser identity and authorisation before an event can appear publicly. Admins cannot approve or revoke partners." : "View organiser applications and supporting details. Only the Founder can approve, reject or revoke verification."}</p></div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(["pending","approved","rejected","revoked"] as const).map(s => <Card key={s}><CardContent className="p-4"><p className="text-xs capitalize text-muted-foreground">{s}</p><p className="text-2xl font-bold tabular-nums">{counts[s]}</p></CardContent></Card>)}
         </div>
@@ -101,7 +101,7 @@ const EventParkingPartnerReview = () => {
               {item.event_description && <div><p className="mb-1 text-xs text-muted-foreground">Additional details</p><p className="whitespace-pre-line text-sm">{item.event_description}</p></div>}
               {isFounder && <Button asChild size="sm" variant="outline"><a href={item.authorisation_document_url || "#"} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open authorisation document</a></Button>}
               {item.review_note && <p className="text-sm text-muted-foreground">Previous review note: {item.review_note}</p>}
-              {isFounder && item.status !== "revoked" && item.status !== "rejected" && <div className="space-y-2"><Label htmlFor={"review-" + item.id}>Founder review note (optional)</Label><Textarea id={"review-" + item.id} rows={2} maxLength={1000} value={notes[item.id] ?? ""} onChange={e => setNotes(old => ({ ...old, [item.id]: e.target.value }))} placeholder="Record what you checked or why this needs changes." /></div>}
+              {isFounder && item.status !== "revoked" && item.status !== "rejected" && <div className="space-y-2"><Label htmlFor={"review-" + item.id}>TPS Team review note (optional)</Label><Textarea id={"review-" + item.id} rows={2} maxLength={1000} value={notes[item.id] ?? ""} onChange={e => setNotes(old => ({ ...old, [item.id]: e.target.value }))} placeholder="Record what you checked or why this needs changes." /></div>}
               {isFounder && <div className="flex flex-wrap gap-2 border-t pt-3">
                 {item.status === "pending" && <>
                   <Button disabled={busy === item.id} onClick={() => void review(item, "approved")}><CheckCircle2 className="mr-2 h-4 w-4" />Approve & verify</Button>
@@ -109,7 +109,7 @@ const EventParkingPartnerReview = () => {
                 </>}
                 {item.status === "approved" && <Button disabled={busy === item.id} variant="destructive" onClick={() => void review(item, "revoked")}><Ban className="mr-2 h-4 w-4" />Revoke verification</Button>}
                 {busy === item.id && <Loader2 className="h-5 w-5 animate-spin self-center" />}
-                {item.status === "approved" && <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-600"><ShieldCheck className="h-4 w-4" />Founder verified</span>}
+                {item.status === "approved" && <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-600"><ShieldCheck className="h-4 w-4" />TPS Team verified</span>}
               </div>}
             </CardContent>
           </Card>
