@@ -17,7 +17,7 @@ type Submission = {
   event_name: string; city: string; venue: string; area: string | null; address: string;
   starts_on: string; ends_on: string; expected_attendance: number | null; parking_capacity: number;
   parking_locations: string; event_description: string | null; authorisation_document_url?: string;
-  maps_link: string | null; vehicle_types: string[];
+  maps_link: string | null; vehicle_types: string[]; parking_sites?: { name: string; area?: string; address: string; maps_link?: string; capacity: number; vehicle_types: string[]; instructions?: string }[];
   status: "pending" | "approved" | "rejected" | "revoked"; review_note: string | null;
   created_at: string; published_event_id: string | null;
 };
@@ -34,7 +34,7 @@ const EventParkingPartnerReview = () => {
   const load = async () => {
     setFetching(true);
     const { data, error } = await (supabase.from("event_parking_submissions" as never) as any)
-      .select(isFounder ? "*" : "id,user_id,organiser_name,organisation_name,email,phone,event_name,city,venue,area,address,starts_on,ends_on,expected_attendance,parking_capacity,parking_locations,event_description,maps_link,vehicle_types,status,review_note,created_at,published_event_id").order("created_at", { ascending: false });
+      .select(isFounder ? "*" : "id,user_id,organiser_name,organisation_name,email,phone,event_name,city,venue,area,address,starts_on,ends_on,expected_attendance,parking_capacity,parking_locations,event_description,maps_link,vehicle_types,parking_sites,status,review_note,created_at,published_event_id").order("created_at", { ascending: false });
     if (error) toast({ title: "Could not load applications", description: error.message, variant: "destructive" });
     setItems((data ?? []) as Submission[]);
     setFetching(false);
@@ -96,7 +96,8 @@ const EventParkingPartnerReview = () => {
                 <div><p className="text-xs text-muted-foreground">Event location</p><p>{item.address}</p>{item.area && <p>{item.area}</p>}{item.maps_link && <a className="mt-1 inline-flex items-center gap-1 text-primary underline" href={item.maps_link} target="_blank" rel="noopener noreferrer">Open map <ExternalLink className="h-3 w-3" /></a>}</div>
                 <div><p className="text-xs text-muted-foreground">Capacity</p><p>{item.parking_capacity.toLocaleString("en-IN")} vehicles{item.expected_attendance ? " · " + item.expected_attendance.toLocaleString("en-IN") + " expected attendees" : ""}</p></div>
               </div>
-              <div><p className="mb-1 text-xs text-muted-foreground">Parking locations</p><p className="whitespace-pre-line text-sm">{item.parking_locations}</p><p className="mt-1 text-sm">Vehicle types: {(item.vehicle_types ?? []).map(v => v === "bike" ? "Bike" : "Car").join(", ") || "Not specified"}</p></div>
+              <div><p className="mb-2 text-xs font-semibold text-muted-foreground">Parking locations ({item.parking_sites?.length || 1})</p>
+                {item.parking_sites?.length ? <div className="space-y-2">{item.parking_sites.map((site,i)=><div key={i} className="rounded-lg border p-3 text-sm"><p className="font-semibold">{site.name}</p><p>{site.address}</p><p className="text-muted-foreground">Capacity: {Number(site.capacity).toLocaleString("en-IN")} · {(site.vehicle_types ?? []).map(v=>v==="bike"?"Bike":"Car").join(", ")}</p>{site.maps_link && <a className="inline-flex items-center gap-1 text-primary underline" href={site.maps_link} target="_blank" rel="noopener noreferrer">Open map <ExternalLink className="h-3 w-3"/></a>}{site.instructions && <p className="mt-1 text-muted-foreground">{site.instructions}</p>}</div>)}</div> : <><p className="whitespace-pre-line text-sm">{item.parking_locations}</p><p className="mt-1 text-sm">Vehicle types: {(item.vehicle_types ?? []).map(v => v === "bike" ? "Bike" : "Car").join(", ") || "Not specified"}</p></>}</div>
               {item.event_description && <div><p className="mb-1 text-xs text-muted-foreground">Additional details</p><p className="whitespace-pre-line text-sm">{item.event_description}</p></div>}
               {isFounder && <Button asChild size="sm" variant="outline"><a href={item.authorisation_document_url || "#"} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open authorisation document</a></Button>}
               {item.review_note && <p className="text-sm text-muted-foreground">Previous review note: {item.review_note}</p>}
