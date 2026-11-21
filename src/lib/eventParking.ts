@@ -13,7 +13,9 @@ export interface EventGroup {
   places: string[];
 }
 
-export interface ParkingSite { name: string; area?: string; address?: string; maps_link?: string; capacity?: number | null; vehicle_types?: string[]; instructions?: string; }\n\nexport interface EventParking {
+export interface ParkingSite { name: string; area?: string; address?: string; maps_link?: string; capacity?: number | null; vehicle_types?: string[]; instructions?: string; }
+
+export interface EventParking {
   id: string;
   title: string;
   city: string;
@@ -28,7 +30,8 @@ export interface ParkingSite { name: string; area?: string; address?: string; ma
   verified_partner_name: string | null;
   verified_by_founder: boolean;
   maps_link: string | null;
-  vehicle_types: string[];\n  parking_sites?: ParkingSite[];
+  vehicle_types: string[];
+  parking_sites?: ParkingSite[];
 }
 
 /** How long a finished event stays visible to people, marked as over */
