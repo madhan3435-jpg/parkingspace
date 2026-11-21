@@ -86,9 +86,9 @@ const EventParkingRegister = () => {
       toast({ title: "Check the dates", description: "The end date cannot be before the start date.", variant: "destructive" });
       return;
     }
-    const capacity = Number(form.parking_capacity);
-    if (!Number.isInteger(capacity) || capacity < 1 || vehicleTypes.length === 0) {
-      toast({ title: "Complete the parking details", description: "Enter a parking capacity and select car, bike, or both.", variant: "destructive" });
+    const capacity = Number(parkingSites[0]?.capacity);
+    if (!parkingSites.length || parkingSites.some(s => !s.name.trim() || !s.address.trim() || !Number.isInteger(Number(s.capacity)) || Number(s.capacity) < 1 || !s.vehicle_types.length || (s.maps_link && !/^https?:\/\//i.test(s.maps_link.trim())))) {
+      toast({ title: "Complete every parking location", description: "Each location needs a name, address, capacity and at least one vehicle type. Check map links too.", variant: "destructive" });
       return;
     }
     if (form.maps_link && !/^https?:\/\//i.test(form.maps_link.trim())) {
@@ -106,15 +106,15 @@ const EventParkingRegister = () => {
         _organisation_name: form.organisation_name.trim(),
         _phone: form.phone.trim(),
         _city: form.city.trim(),
-        _venue: form.venue.trim(),
-        _area: form.area.trim() || null,
-        _address: form.address.trim(),
-        _maps_link: form.maps_link.trim() || null,
+        _venue: parkingSites[0].name.trim(),
+        _area: parkingSites[0].area.trim() || null,
+        _address: parkingSites[0].address.trim(),
+        _maps_link: parkingSites[0].maps_link.trim() || null,
         _starts_on: form.starts_on,
         _ends_on: form.ends_on,
         _parking_capacity: capacity,
-        _parking_locations: form.parking_locations.trim(),
-        _vehicle_types: vehicleTypes,
+        _parking_locations: parkingSites.map(s => s.instructions || s.name).join("\n"),
+        _vehicle_types: [...new Set(parkingSites.flatMap(s => s.vehicle_types))],
         _parking_sites: parkingSites.map(s => ({ ...s, capacity: Number(s.capacity) })),
       });
       error = result.error;
@@ -123,13 +123,11 @@ const EventParkingRegister = () => {
       const payload = {
         ...form,
         venue: firstSite.name, area: firstSite.area || null, address: firstSite.address,
-        maps_link: firstSite.maps_link || null, parking_locations: firstSite.instructions || firstSite.name,
+        maps_link: firstSite.maps_link || null, parking_locations: parkingSites.map(s => s.instructions || s.name).join("\n"),
         user_id: user.id,
         expected_attendance: null,
         parking_capacity: capacity,
-        area: form.area.trim() || null,
-        maps_link: form.maps_link.trim() || null,
-        vehicle_types: vehicleTypes,
+        vehicle_types: [...new Set(parkingSites.flatMap(s => s.vehicle_types))],
         parking_sites: parkingSites.map(s => ({ ...s, capacity: Number(s.capacity) })),
         event_description: null,
         status: "pending",
@@ -181,12 +179,7 @@ const EventParkingRegister = () => {
               <div className="space-y-2"><Label htmlFor="starts_on">Start date</Label><Input id="starts_on" type="date" required value={form.starts_on} onChange={e => set("starts_on", e.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="ends_on">End date</Label><Input id="ends_on" type="date" required min={form.starts_on || undefined} value={form.ends_on} onChange={e => set("ends_on", e.target.value)} /></div>
               
-              <div className="space-y-2 sm:col-span-2"><Label>Parking type</Label>
-                <div className="flex items-center gap-5 rounded-lg border p-3">
-                  <label className="flex items-center gap-2 text-sm"><Checkbox checked={vehicleTypes.includes("car")} onCheckedChange={v => toggleVehicle("car", v === true)} />Car</label>
-                  <label className="flex items-center gap-2 text-sm"><Checkbox checked={vehicleTypes.includes("bike")} onCheckedChange={v => toggleVehicle("bike", v === true)} />Bike</label>
-                </div>
-              </div>
+
             </div>
 
             <details ref={verificationDetailsRef} className="rounded-xl border p-4">
