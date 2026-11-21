@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,6 +42,7 @@ const EventParkingRegister = () => {
   const [fetching, setFetching] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const verificationDetailsRef = useRef<HTMLDetailsElement>(null);
 
   const loadApplications = async () => {
     if (!user) { setFetching(false); return; }
@@ -163,7 +164,7 @@ const EventParkingRegister = () => {
           <CardDescription>{editingId ? "You can update your published details. Changes appear in the event listing after saving." : "Enter the key details and share an official authorisation document link for verification."}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={submit} className="space-y-5">
+          <form onSubmit={submit} onInvalidCapture={() => { if (verificationDetailsRef.current) verificationDetailsRef.current.open = true; }} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2"><Label htmlFor="event_name">Event name</Label><Input id="event_name" required minLength={2} maxLength={120} value={form.event_name} onChange={e => set("event_name", e.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="organisation_name">From whom / organised by</Label><Input id="organisation_name" required minLength={2} maxLength={160} value={form.organisation_name} onChange={e => set("organisation_name", e.target.value)} placeholder="Organisation or event organiser" /></div>
@@ -179,7 +180,7 @@ const EventParkingRegister = () => {
               </div>
             </div>
 
-            <details className="rounded-xl border p-4">
+            <details ref={verificationDetailsRef} className="rounded-xl border p-4">
               <summary className="cursor-pointer text-sm font-semibold">Additional details for Founder verification</summary>
               <p className="mt-2 text-xs text-muted-foreground">These details help the Founder verify and publish your event parking.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
