@@ -147,14 +147,14 @@ export const Header = () => {
                     {role === "admin" ? <Shield className="h-3.5 w-3.5 text-primary" /> : <User className="h-3.5 w-3.5 text-primary" />}
                   </div>
                   <span className="max-w-[100px] truncate text-sm font-medium">{user.user_metadata?.full_name?.split(" ")[0] || "Account"}</span>
-                  {role === "admin" && <Badge className="bg-primary/10 text-primary text-[10px] px-1.5 py-0 border-0">{isFounder ? "Founder" : "Admin"}</Badge>}
+                  {role === "admin" && <Badge className="bg-primary/10 text-primary text-[10px] px-1.5 py-0 border-0">{isFounder ? "TPS Team" : "Admin"}</Badge>}
                   <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52 p-1.5">
                 {role === "admin" && (
                   <>
-                    <DropdownMenuItem asChild className="rounded-lg"><Link to="/admin" className="cursor-pointer font-medium text-primary gap-2"><Shield className="h-4 w-4" />{isFounder ? "Founder Dashboard" : "Admin Dashboard"}</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild className="rounded-lg"><Link to="/admin" className="cursor-pointer font-medium text-primary gap-2"><Shield className="h-4 w-4" />{isFounder ? "TPS Team Dashboard" : "Admin Dashboard"}</Link></DropdownMenuItem>
                     <DropdownMenuSeparator className="my-1.5" />
                   </>
                 )}
@@ -209,7 +209,7 @@ export const Header = () => {
                 <div className="h-px bg-border/40 my-2" />
                 {role === "admin" && (
                   <Link to="/admin" className="flex items-center gap-2 text-sm font-semibold text-primary p-3 rounded-xl bg-primary/5 hover:bg-primary/10 transition-colors" onClick={() => setMobileMenuOpen(false)}>
-                    <Shield className="h-4 w-4" />{isFounder ? "Founder Dashboard" : "Admin Dashboard"}
+                    <Shield className="h-4 w-4" />{isFounder ? "TPS Team Dashboard" : "Admin Dashboard"}
                   </Link>
                 )}
                 <Link to="/bookings" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Bookings</Link>
