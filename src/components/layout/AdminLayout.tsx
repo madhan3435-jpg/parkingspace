@@ -66,7 +66,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       .then(({ data }) => setProfileName(data?.full_name || null));
   }, [user]);
   const displayName = profileName || user?.email?.split("@")[0] || "Admin";
-  const roleLabel = isFounder ? "Founder" : "Admin";
+  const roleLabel = isFounder ? "TPS Team" : "Admin";
   useEffect(() => {
     let active = true;
     if (isFounder) { setGrantedPermissions(null); return; }
