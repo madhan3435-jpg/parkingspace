@@ -147,7 +147,7 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
   const founder = !!data?.viewer_is_founder;
   const isStaff = !!data && (data.is_founder || data.roles.includes("admin"));
   const roleText = data
-    ? data.is_founder ? "Founder" : data.roles.map((r) => ROLE_TEXT[r] ?? r).join(", ") || "No role"
+    ? data.is_founder ? "TPS Team" : data.roles.map((r) => ROLE_TEXT[r] ?? r).join(", ") || "No role"
     : "";
   const stars = (r: { count: number; average: number | null }) =>
     r.count > 0 ? `${r.average} out of 5, from ${r.count} rating${r.count > 1 ? "s" : ""}` : "No ratings yet";
@@ -219,7 +219,7 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
             </Section>
 
             {founder && data.money && (
-              <Section title="Money" note="Only the founder sees this">
+              <Section title="Money" note="Only the TPS Team sees this">
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     ["Paid as car partner", data.money.paid],
