@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,7 +44,6 @@ const EventParkingRegister = () => {
   const [fetching, setFetching] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const verificationDetailsRef = useRef<HTMLDetailsElement>(null);
 
   const loadApplications = async () => {
     if (!user) { setFetching(false); return; }
@@ -56,6 +55,7 @@ const EventParkingRegister = () => {
   };
 
   useEffect(() => { void loadApplications(); }, [user?.id]);
+  useEffect(() => { if (user?.email) setForm(old => ({ ...old, email: user.email! })); }, [user?.email]);
 
   const set = (key: keyof FormState, value: string) => setForm((old) => ({ ...old, [key]: value }));
   const startEdit = (a: Application) => {
@@ -162,10 +162,10 @@ const EventParkingRegister = () => {
       <Card>
         <CardHeader>
           <CardTitle>{editingId ? "Update event details" : "Event and organiser details"}</CardTitle>
-          <CardDescription>{editingId ? "You can update your published details. Changes appear in the event listing after saving." : "Enter the key details and share an official authorisation document link for verification."}</CardDescription>
+          <CardDescription>{editingId ? "You can update your published details. Changes appear in the event listing after saving." : "Enter the event details, contact information and parking locations. An authorisation document link is optional."}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={submit} onInvalidCapture={() => { if (verificationDetailsRef.current) verificationDetailsRef.current.open = true; }} className="space-y-5">
+          <form onSubmit={submit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2"><Label htmlFor="event_name">Event name</Label><Input id="event_name" required minLength={2} maxLength={120} value={form.event_name} onChange={e => set("event_name", e.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="organisation_name">From whom / organised by</Label><Input id="organisation_name" required minLength={2} maxLength={160} value={form.organisation_name} onChange={e => set("organisation_name", e.target.value)} placeholder="Organisation or event organiser" /></div>
@@ -177,8 +177,8 @@ const EventParkingRegister = () => {
             </div>
 
             <details ref={verificationDetailsRef} className="rounded-xl border p-4">
-              <summary className="cursor-pointer text-sm font-semibold">Additional details for Founder verification</summary>
-              <p className="mt-2 text-xs text-muted-foreground">These details help the Founder verify and publish your event parking.</p>
+              <summary className="cursor-pointer text-sm font-semibold">Additional event details</summary>
+              <p className="mt-2 text-xs text-muted-foreground">These details help the TPS Team review your application.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2"><Label htmlFor="organiser_name">Contact person</Label><Input id="organiser_name" required minLength={2} maxLength={120} value={form.organiser_name} onChange={e => set("organiser_name", e.target.value)} /></div>
                 <div className="space-y-2"><Label htmlFor="email">Contact email</Label><Input id="email" type="email" required maxLength={254} value={form.email} onChange={e => set("email", e.target.value)} disabled={!!editingId} /></div>
@@ -199,7 +199,7 @@ const EventParkingRegister = () => {
                   <div className="space-y-1"><Label>Parking instructions</Label><Textarea rows={2} maxLength={2000} value={site.instructions} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,instructions:e.target.value}:s))} placeholder="Gate, landmark or directions for drivers" /></div>
                 </div>)}
               </div>
-              {!editingId && <div className="mt-4 space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link</Label><Input id="authorisation_document_url" type="url" required minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">Share a document link so the TPS Team can verify your authority to organise parking.</p></div>}
+              {!editingId && <div className="mt-4 space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link</Label><Input id="authorisation_document_url" type="url" minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">You may share a document link to support verification.</p></div>}
             </details>
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm"><strong>Verification:</strong> Only the TPS Team can approve, reject or revoke an event partner. Verified organisers can edit their own event details later.</div>
             <div className="flex gap-2">
