@@ -61,9 +61,14 @@ const MyBookings = () => {
 
   const load = useCallback(async () => {
     if (!user) return;
-    // Spinner only on the first load; refreshes happen quietly
-    if (firstLoad.current) setLoading(true);
-    await tidyExpiredBookings();
+    const isFirstLoad = firstLoad.current;
+    // Only the first visit needs the cleanup RPC. Polling every 10 seconds
+    // must not repeatedly run a database-wide maintenance function.
+    if (isFirstLoad) {
+      setLoading(true);
+      await tidyExpiredBookings();
+    }
+
     const { data, error } = await supabase
       .from("bookings")
       .select("id, start_time, end_time, hours, amount, platform_fee, total_amount, status, vehicle_count, parking_space_id, checked_in_at, checked_out_at, paid_at, hourly_total, fee_percent, is_free, billed_minutes, booking_type, vehicle_type, vehicle_number, car_size, for_self, driver_name, listed_amount, parking_spaces (id, owner_id, name, address, latitude, longitude)")
@@ -72,29 +77,49 @@ const MyBookings = () => {
       .limit(100);
 
     if (error) {
-      if (firstLoad.current) toast({ title: "Couldn't load bookings", description: error.message, variant: "destructive" });
-    } else {
-      const list = (data ?? []) as unknown as Booking[];
-      setBookings(list);
-      setExtensions(await fetchExtensions());
-      setPartners(await fetchSpacePartners([...new Set(list.map((b) => b.parking_space_id))]));
-
-      // Ratings already given (so finished bookings show "You rated ★4")
-      if (list.some((b) => b.status === "completed")) {
-        const { data: r } = await rpc("get_my_given_ratings");
-        setRated(Object.fromEntries(((r ?? []) as { booking_id: string; stars: number }[]).map((x) => [x.booking_id, x.stars])));
-      }
-
-      // The code to show the owner (only this driver can read it)
-      if (list.some((b) => b.status === "confirmed" || b.status === "active")) {
-        const { data: codeRows } = await rpc("get_my_booking_codes");
-        setCodes(Object.fromEntries(((codeRows ?? []) as { booking_id: string; code: string }[]).map((r) => [r.booking_id, r.code])));
-      } else {
-        setCodes({});
-      }
+      if (isFirstLoad) toast({ title: "Couldn't load bookings", description: error.message, variant: "destructive" });
+      setLoading(false);
+      firstLoad.current = false;
+      return;
     }
+
+    const list = (data ?? []) as unknown as Booking[];
+    // Extensions affect the Now/Past grouping, so fetch them with the main
+    // booking query. Contact details, ratings and pass codes are secondary
+    // and should never hold the page itself behind a loading screen.
+    const extensionData = await fetchExtensions();
+    setBookings(list);
+    setExtensions(extensionData);
     setLoading(false);
     firstLoad.current = false;
+
+    // Enrich the already-visible bookings in parallel, without blocking render.
+    const spaceIds = [...new Set(list.map((b) => b.parking_space_id))];
+    const tasks: Promise<void>[] = [
+      fetchSpacePartners(spaceIds).then(setPartners),
+    ];
+
+    if (list.some((b) => b.status === "completed")) {
+      tasks.push(
+        rpc("get_my_given_ratings").then(({ data: r }: { data: unknown }) => {
+          setRated(Object.fromEntries(((r ?? []) as { booking_id: string; stars: number }[]).map((x) => [x.booking_id, x.stars])));
+        })
+      );
+    } else {
+      setRated({});
+    }
+
+    if (list.some((b) => b.status === "confirmed" || b.status === "active")) {
+      tasks.push(
+        rpc("get_my_booking_codes").then(({ data: codeRows }: { data: unknown }) => {
+          setCodes(Object.fromEntries(((codeRows ?? []) as { booking_id: string; code: string }[]).map((r) => [r.booking_id, r.code])));
+        })
+      );
+    } else {
+      setCodes({});
+    }
+
+    void Promise.all(tasks).catch((cause) => console.warn("Booking details could not be refreshed:", cause));
   }, [user, toast]);
 
   useEffect(() => {
