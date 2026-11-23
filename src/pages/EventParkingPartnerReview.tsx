@@ -74,7 +74,7 @@ const EventParkingPartnerReview = () => {
     <AdminLayout>
       <div className="container max-w-5xl space-y-5 py-6 sm:py-8">
         <Button asChild variant="ghost" className="-ml-3"><Link to="/admin/places"><ArrowLeft className="mr-2 h-4 w-4" />Back to Admin</Link></Button>
-        <div><p className="text-xs font-bold uppercase tracking-wider text-primary">TPS Team verification</p><h1 className="mt-1 text-2xl font-bold">Event parking partner verification</h1><p className="mt-1 text-sm text-muted-foreground">{isFounder ? "Review organiser identity and authorisation before an event can appear publicly. Admins can view applications but cannot approve or revoke partners." : "View organiser applications and supporting details. Only the Founder can approve, reject or revoke verification."}</p></div>
+        <div><p className="text-xs font-bold uppercase tracking-wider text-primary">TPS Team verification</p><h1 className="mt-1 text-2xl font-bold">Event parking partner verification</h1><p className="mt-1 text-sm text-muted-foreground">{isFounder ? "Review organiser identity and authorisation before an event can appear publicly. Admins can view applications but cannot approve or revoke partners." : "View organiser applications and supporting details. Only the TPS Team can approve, reject or revoke verification."}</p></div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(["pending","approved","rejected","revoked"] as const).map(s => <Card key={s}><CardContent className="p-4"><p className="text-xs capitalize text-muted-foreground">{s}</p><p className="text-2xl font-bold tabular-nums">{counts[s]}</p></CardContent></Card>)}
         </div>
