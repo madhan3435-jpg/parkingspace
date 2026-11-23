@@ -961,7 +961,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           {/* Public places: shown for information with a Directions button */}
           <TabsContent value="places" className="space-y-4">
             <PublicPlacesAdmin />
-            {isFounder ? <EventParkingAdmin /> : <Card><CardContent className="py-6 text-sm text-muted-foreground">Event parking publishing is restricted to the Founder. Use the Founder verification page to review partner applications.</CardContent></Card>}
+            {isFounder ? <EventParkingAdmin /> : <Card><CardContent className="py-6 text-sm text-muted-foreground">Event parking publishing is restricted to the TPS Team. Use the TPS Team verification page to review partner applications.</CardContent></Card>}
           </TabsContent>
 
           {/* Users Tab */}
@@ -969,7 +969,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground text-base sm:text-lg">All Users</CardTitle>
-                <CardDescription className="text-muted-foreground text-sm">Tap a name to review details. Admins can block or unblock customers; only the Founder can delete a customer profile.</CardDescription>
+                <CardDescription className="text-muted-foreground text-sm">Tap a name to review details. Admins can block or unblock customers; only the TPS Team can delete a customer profile.</CardDescription>
                 <div className="flex flex-col sm:flex-row gap-2 pt-3">
                   <Input
                     type="search"
@@ -1043,7 +1043,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
                             <TableCell>
                               <Badge className={`whitespace-nowrap capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
-                                {({ driver: "Car Partner", owner: "Space Partner" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}
+                                {({ driver: "Car Partner", owner: "Space Partner", founder: "TPS Team" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}
                               </Badge>
                             </TableCell>
                             <TableCell>
