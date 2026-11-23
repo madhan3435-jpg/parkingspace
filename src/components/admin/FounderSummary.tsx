@@ -35,7 +35,7 @@ export const FounderSummary = () => {
     });
   }, []);
 
-  const name = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] || "Founder";
+  const name = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] || "TPS Team";
 
   return (
     <Card className="border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card">
@@ -44,7 +44,7 @@ export const FounderSummary = () => {
           <Crown className="h-5 w-5 text-amber-500" />
           <div>
             <p className="font-semibold text-foreground">Welcome back, {name}</p>
-            <p className="text-xs text-muted-foreground">Founder view · everything at a glance</p>
+            <p className="text-xs text-muted-foreground">TPS Team view · everything at a glance</p>
           </div>
         </div>
 
