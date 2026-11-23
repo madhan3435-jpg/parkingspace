@@ -54,7 +54,7 @@ const EventParkingRegister = () => {
     setFetching(false);
   };
 
-  useEffect(() => { void loadApplications(); }, [user?.id]);\n  useEffect(() => { if (user?.email) setForm(old => ({ ...old, email: user.email! })); }, [user?.email]);
+  useEffect(() => { void loadApplications(); }, [user?.id]);
   useEffect(() => { if (user?.email) setForm(old => ({ ...old, email: user.email! })); }, [user?.email]);
 
   const set = (key: keyof FormState, value: string) => setForm((old) => ({ ...old, [key]: value }));
