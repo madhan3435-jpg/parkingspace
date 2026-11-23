@@ -521,40 +521,11 @@ const OwnerDashboard = () => {
 
         <MonthlyPassSettings spaces={spaces as unknown as MonthlySpace[]} onSaved={fetchData} />
 
-        {/* Notifications */}
-        {notifications.length > 0 && (
-          <Card className="mb-6 sm:mb-8 border-orange-500/50 bg-orange-500/5">
-            <CardHeader className="p-4 sm:p-6">
-              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-                <Bell className="h-4 w-4 sm:h-5 sm:w-5 text-orange-500" />
-                New Notifications
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
-              <div className="space-y-2 sm:space-y-3">
-                {notifications.map((notification) => (
-                  <div
-                    key={notification.id}
-                    className="flex items-start sm:items-center justify-between gap-2 p-2 sm:p-3 bg-background rounded-lg border"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-sm sm:text-base">{notification.title}</p>
-                      <p className="text-xs sm:text-sm text-muted-foreground truncate">{notification.message}</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="shrink-0 text-xs h-7 px-2"
-                      onClick={() => markNotificationRead(notification.id)}
-                    >
-                      Dismiss
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        {/* Notifications are available in one complete list */}
+        <Link to="/notifications" className="mb-6 flex items-center justify-between rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50">
+          <span className="flex items-center gap-2 text-sm font-medium"><Bell className="h-4 w-4 text-muted-foreground" />View all notifications</span>
+          <span className="text-xs text-muted-foreground">See read and unread updates</span>
+        </Link>
 
         {/* Bookings Tabs */}
         <Tabs value={tab} onValueChange={setTab} className="mb-6 sm:mb-8">
