@@ -134,7 +134,7 @@ export const Header = () => {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border/40 bg-background p-4 animate-fade-in">
+        <div className="md:hidden border-t border-border/40 bg-background p-4 pb-28 animate-fade-in max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
           <nav className="flex flex-col gap-1">
             <Link to="/search" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Find Parking</Link>
             <Link to="/about" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>About</Link>
@@ -146,7 +146,7 @@ export const Header = () => {
                 <div className="h-px bg-border/40 my-2" />
                 {role === "admin" && (
                   <Link to="/admin" className="flex items-center gap-2 text-sm font-semibold text-primary p-3 rounded-xl bg-primary/5 hover:bg-primary/10 transition-colors" onClick={() => setMobileMenuOpen(false)}>
-                    <Shield className="h-4 w-4" />{isFounder ? "TPS Team Dashboard" : "Admin Dashboard"}
+                    <Shield className="h-4 w-4" />{isFounder ? "Founder Dashboard" : "Admin Dashboard"}
                   </Link>
                 )}
                 <Link to="/bookings" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Bookings</Link>
