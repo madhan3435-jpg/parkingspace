@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Menu, X, User, LogOut, Shield, ChevronDown, Bell, Calendar, ParkingSquare, Plus, Star, MessageCircle } from "lucide-react";
 import { useUnreadChats } from "@/lib/chat";
 import { RateAppDialog } from "@/components/rating/RateAppDialog";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
@@ -13,18 +13,6 @@ import {
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Brand } from "@/components/Brand";
 import { supabase } from "@/integrations/supabase/client";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { formatDistanceToNow } from "date-fns";
-
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  is_read: boolean;
-  created_at: string;
-  type: string;
-  data?: Record<string, any> | null;
-}
 
 export const Header = () => {
   const { user, role, isFounder, signOut } = useAuth();
@@ -32,78 +20,21 @@ export const Header = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [rateOpen, setRateOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [notifLoading, setNotifLoading] = useState(false);
-  const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) setNotifOpen(false);
+    if (!user) { setUnreadCount(0); return; }
+    const fetchUnread = async () => {
+      const { data } = await supabase.from("notifications").select("id")
+        .eq("user_id", user.id).eq("is_read", false);
+      setUnreadCount(data?.length ?? 0);
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  useEffect(() => {
-    if (!user) { setNotifications([]); setUnreadCount(0); return; }
-    const fetchNotifs = async () => {
-      setNotifLoading(true);
-      const { data } = await supabase.from("notifications").select("id, title, message, is_read, created_at, type, data").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
-      if (data) { setNotifications(data as Notification[]); setUnreadCount(data.filter((n) => !n.is_read).length); }
-      setNotifLoading(false);
-    };
-    fetchNotifs();
-    const channel = supabase.channel("notif-header").on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, (payload) => {
-      const n = payload.new as Notification;
-      setNotifications((prev) => [n, ...prev].slice(0, 20));
-      setUnreadCount((c) => c + 1);
-    }).subscribe();
+    fetchUnread();
+    const channel = supabase.channel("notif-header-count")
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, fetchUnread)
+      .subscribe();
     return () => { supabase.removeChannel(channel); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
-
-  const markAllRead = async () => {
-    if (!user || unreadCount === 0) return;
-    await supabase.from("notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
-    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-    setUnreadCount(0);
-  };
-
-  const clearAllNotifs = async () => {
-    if (!user) return;
-    const { error } = await supabase.from("notifications").delete().eq("user_id", user.id);
-    if (error) return;   // keep the list if it could not be cleared
-    setNotifications([]);
-    setUnreadCount(0);
-  };
-
-  const toggleNotif = () => {
-    setNotifOpen((o) => !o);
-    if (!notifOpen && unreadCount > 0) markAllRead();
-  };
-
-  const handleNotificationClick = useCallback(async (notif: Notification) => {
-    if (!notif.is_read) {
-      await supabase.from("notifications").update({ is_read: true }).eq("id", notif.id);
-      setNotifications((prev) => prev.map((n) => n.id === notif.id ? { ...n, is_read: true } : n));
-      setUnreadCount((c) => Math.max(0, c - 1));
-    }
-    setNotifOpen(false);
-    const data = notif.data as Record<string, any> | null;
-    if (notif.type === "chat_message") navigate(data?.parking_space_id && data?.chat_with ? `/messages?space=${data.parking_space_id}&with=${data.chat_with}` : "/messages");
-    else if (notif.type === "new_booking") navigate("/owner/dashboard");
-    else if (notif.type === "booking_confirmed" || notif.type === "booking_rejected") navigate("/bookings");
-    else if (notif.type === "booking_status_update" || notif.type === "extension_request") navigate("/owner/dashboard");
-    else if (notif.type === "extension_answer") navigate("/bookings");
-    else if (notif.type.startsWith("space_")) navigate("/owner/dashboard");
-    else if (notif.type === "new_signup") navigate("/admin/users");
-    else if (notif.type === "owner_removed_space") navigate("/admin/spaces");
-    else if (notif.type === "admin_warning") navigate("/help");
-    else if (data?.parking_space_id) navigate(`/parking/${data.parking_space_id}`);
-    else navigate("/");
-  }, [navigate]);
 
   const handleSignOut = async () => { await signOut(); navigate("/"); };
 
@@ -138,7 +69,10 @@ export const Header = () => {
               )}
             </Link>
           )}
-          {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} onClearAll={clearAllNotifs} onNotificationClick={handleNotificationClick} />}
+          {user && <Link to="/notifications" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"} className="relative rounded-lg p-2 hover:bg-muted/50 transition-colors">
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{unreadCount > 9 ? "9+" : unreadCount}</span>}
+            </Link>}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -188,7 +122,10 @@ export const Header = () => {
               )}
             </Link>
           )}
-          {user && <NotificationBell notifRef={notifRef} notifOpen={notifOpen} toggleNotif={toggleNotif} unreadCount={unreadCount} notifications={notifications} notifLoading={notifLoading} onClearAll={clearAllNotifs} onNotificationClick={handleNotificationClick} />}
+          {user && <Link to="/notifications" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"} className="relative rounded-lg p-2 hover:bg-muted/50 transition-colors">
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{unreadCount > 9 ? "9+" : unreadCount}</span>}
+            </Link>}
           <ThemeToggle />
           <button className="p-2 rounded-lg hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -214,6 +151,7 @@ export const Header = () => {
                 )}
                 <Link to="/bookings" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Bookings</Link>
                 <Link to="/messages" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Messages{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link>
+                <Link to="/notifications" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Notifications{unreadCount > 0 ? ` (${unreadCount})` : ""}</Link>
                 <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
                 <Link to="/owner/spaces/new" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>List a space</Link>
                 <Link to="/profile" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
@@ -234,56 +172,3 @@ export const Header = () => {
   );
 };
 
-const NotificationBell = ({
-  notifRef, notifOpen, toggleNotif, unreadCount, notifications, notifLoading, onClearAll, onNotificationClick,
-}: {
-  notifRef: React.RefObject<HTMLDivElement>;
-  notifOpen: boolean;
-  toggleNotif: () => void;
-  unreadCount: number;
-  notifications: Notification[];
-  notifLoading: boolean;
-  onClearAll: () => void;
-  onNotificationClick: (notif: Notification) => void;
-}) => (
-  <div ref={notifRef} className="relative">
-    <Button variant="ghost" size="icon" className="h-9 w-9 relative" onClick={toggleNotif}>
-      <Bell className="h-4 w-4" />
-      {unreadCount > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
-          {unreadCount > 9 ? "9+" : unreadCount}
-        </span>
-      )}
-    </Button>
-    {notifOpen && (
-      <div className="fixed inset-x-0 top-14 mx-auto w-[calc(100vw-1.5rem)] max-w-xs sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:mx-0 rounded-2xl border border-border bg-popover shadow-xl z-[60] animate-fade-in overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
-          <h4 className="text-sm font-semibold">Notifications</h4>
-          {notifications.length > 0 && (
-            <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground px-2" onClick={onClearAll}>Clear all</Button>
-          )}
-        </div>
-        <ScrollArea className="max-h-72">
-          {notifLoading ? (
-            <p className="p-4 text-center text-sm text-muted-foreground">Loading…</p>
-          ) : notifications.length === 0 ? (
-            <div className="p-8 text-center">
-              <Bell className="h-8 w-8 mx-auto mb-2 text-muted-foreground/20" />
-              <p className="text-sm text-muted-foreground">No notifications yet</p>
-            </div>
-          ) : (
-            <div className="divide-y divide-border/40">
-              {notifications.map((n) => (
-                <button key={n.id} onClick={() => onNotificationClick(n)} className={`w-full p-3.5 text-left hover:bg-muted/50 transition-colors cursor-pointer ${!n.is_read ? "bg-primary/5" : ""}`}>
-                  <p className="text-sm font-medium leading-tight">{n.title}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
-                  <p className="text-[10px] text-muted-foreground/50 mt-1">{formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}</p>
-                </button>
-              ))}
-            </div>
-          )}
-        </ScrollArea>
-      </div>
-    )}
-  </div>
-);
