@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
-import { Bell, CheckCheck, Loader2, MessageCircle, Calendar, MapPin } from "lucide-react";
+import { Bell, CheckCheck, Loader2, MessageCircle, Calendar } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ const Notifications = () => {
   useEffect(() => {
     if (!user) return;
     const channel = supabase.channel("notifications-page")
-      .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, () => load())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, () => load())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [user, load]);
@@ -51,7 +51,11 @@ const Notifications = () => {
     const { error } = await supabase.from("notifications").update({ is_read: true })
       .eq("user_id", user.id).eq("is_read", false);
     if (error) toast({ title: "Couldn't update notifications", description: error.message, variant: "destructive" });
-    else setItems((prev) => prev.map((item) => ({ ...item, is_read: true })));
+    else {
+      // Keep every notification in the list; only change its read status.
+      setItems((prev) => prev.map((item) => ({ ...item, is_read: true })));
+      toast({ title: "All notifications marked as read", description: "Your notifications are still available in this list." });
+    }
     setSaving(false);
   };
 
