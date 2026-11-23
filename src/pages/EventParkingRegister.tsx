@@ -54,7 +54,7 @@ const EventParkingRegister = () => {
     setFetching(false);
   };
 
-  useEffect(() => { void loadApplications(); }, [user?.id]);
+  useEffect(() => { void loadApplications(); }, [user?.id]);\n  useEffect(() => { if (user?.email) setForm(old => ({ ...old, email: user.email! })); }, [user?.email]);
   useEffect(() => { if (user?.email) setForm(old => ({ ...old, email: user.email! })); }, [user?.email]);
 
   const set = (key: keyof FormState, value: string) => setForm((old) => ({ ...old, [key]: value }));
@@ -181,7 +181,7 @@ const EventParkingRegister = () => {
               <p className="mt-2 text-xs text-muted-foreground">These details help the TPS Team review your application.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2"><Label htmlFor="organiser_name">Contact person</Label><Input id="organiser_name" required minLength={2} maxLength={120} value={form.organiser_name} onChange={e => set("organiser_name", e.target.value)} /></div>
-                <div className="space-y-2"><Label htmlFor="email">Contact email</Label><Input id="email" type="email" required maxLength={254} value={form.email} onChange={e => set("email", e.target.value)} disabled={!!editingId} /></div>
+                <div className="space-y-2"><Label htmlFor="email">Contact email</Label><Input id="email" type="email" required maxLength={254} value={form.email} disabled /></div>
                 <div className="space-y-2 sm:col-span-2"><Label htmlFor="city">City</Label><Input id="city" required maxLength={100} value={form.city} onChange={e => set("city", e.target.value)} placeholder="Hyderabad" /></div>
               </div>
               <div className="mt-5 space-y-3">
@@ -199,8 +199,8 @@ const EventParkingRegister = () => {
                   <div className="space-y-1"><Label>Parking instructions</Label><Textarea rows={2} maxLength={2000} value={site.instructions} onChange={e => setParkingSites(old => old.map((s,n)=>n===i?{...s,instructions:e.target.value}:s))} placeholder="Gate, landmark or directions for drivers" /></div>
                 </div>)}
               </div>
-              {!editingId && <div className="mt-4 space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link</Label><Input id="authorisation_document_url" type="url" minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">You may share a document link to support verification.</p></div>}
-            </details>
+              {!editingId && <div className="mt-4 space-y-2"><Label htmlFor="authorisation_document_url">Official authorisation document link (optional)</Label><Input id="authorisation_document_url" type="url" minLength={8} maxLength={2048} value={form.authorisation_document_url} onChange={e => set("authorisation_document_url", e.target.value)} placeholder="https://..." /><p className="text-xs text-muted-foreground">You may share a document link to support verification.</p></div>}
+            </div>
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm"><strong>Verification:</strong> Only the TPS Team can approve, reject or revoke an event partner. Verified organisers can edit their own event details later.</div>
             <div className="flex gap-2">
               {editingId && <Button type="button" variant="outline" className="flex-1" onClick={resetForm}><X className="mr-2 h-4 w-4" />Cancel</Button>}
