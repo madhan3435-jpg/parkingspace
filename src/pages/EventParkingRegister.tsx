@@ -176,9 +176,7 @@ const EventParkingRegister = () => {
 
             </div>
 
-            <details ref={verificationDetailsRef} className="rounded-xl border p-4">
-              <summary className="cursor-pointer text-sm font-semibold">Additional event details</summary>
-              <p className="mt-2 text-xs text-muted-foreground">These details help the TPS Team review your application.</p>
+            <div className="space-y-4 rounded-xl border p-4">
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2"><Label htmlFor="organiser_name">Contact person</Label><Input id="organiser_name" required minLength={2} maxLength={120} value={form.organiser_name} onChange={e => set("organiser_name", e.target.value)} /></div>
                 <div className="space-y-2"><Label htmlFor="email">Contact email</Label><Input id="email" type="email" required maxLength={254} value={form.email} disabled /></div>
