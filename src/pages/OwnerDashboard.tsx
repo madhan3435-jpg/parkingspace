@@ -704,125 +704,107 @@ const OwnerDashboard = () => {
           </TabsContent>
         </Tabs>
 
-        {/* Parking Spaces */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
+        {/* My Spaces — simple, scannable cards */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <CardTitle className="text-base sm:text-lg">My Spaces</CardTitle>
-              <CardDescription className="text-xs sm:text-sm">Your listed parking spaces</CardDescription>
+              <h2 className="text-lg font-semibold">My Spaces</h2>
+              <p className="text-sm text-muted-foreground">{spaces.length} parking space{spaces.length === 1 ? "" : "s"}</p>
             </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
-            {loading ? (
-              <div className="text-center py-8 sm:py-12">
-                <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin mx-auto mb-3 sm:mb-4 text-primary" />
-                <p className="text-muted-foreground text-sm">Loading...</p>
-              </div>
-            ) : spaces.length === 0 ? (
-              <div className="text-center py-8 sm:py-12">
-                <MapPin className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 text-muted-foreground opacity-50" />
-                <h3 className="font-semibold mb-1 sm:mb-2 text-sm sm:text-base">No Spaces Yet</h3>
-                <p className="text-muted-foreground text-xs sm:text-sm mb-3 sm:mb-4">
-                  Start earning by listing your first parking space
-                </p>
-                <Button asChild size="sm">
-                  <Link to="/owner/spaces/new">
-                    <Plus className="mr-1.5 h-4 w-4" />
-                    Add Space
-                  </Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-2 sm:space-y-3">
-                {spaces.slice(0, 5).map((space) => (
-                  <div key={space.id} className="border rounded-lg p-2.5 sm:p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-                      <div className="h-9 w-9 sm:h-12 sm:w-12 bg-muted rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
+            <Button asChild size="sm">
+              <Link to="/owner/spaces/new"><Plus className="mr-1.5 h-4 w-4" />Add Space</Link>
+            </Button>
+          </div>
+
+          {loading ? (
+            <Card><CardContent className="py-10 text-center">
+              <Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin text-primary" />
+              <p className="text-sm text-muted-foreground">Loading your spaces...</p>
+            </CardContent></Card>
+          ) : spaces.length === 0 ? (
+            <Card><CardContent className="py-10 text-center">
+              <MapPin className="mx-auto mb-3 h-10 w-10 text-muted-foreground opacity-50" />
+              <h3 className="font-semibold">No parking spaces yet</h3>
+              <p className="mt-1 mb-4 text-sm text-muted-foreground">Add your first space to start receiving bookings.</p>
+              <Button asChild size="sm"><Link to="/owner/spaces/new"><Plus className="mr-1.5 h-4 w-4" />Add Space</Link></Button>
+            </CardContent></Card>
+          ) : (
+            <div className="grid gap-3">
+              {spaces.map((space) => (
+                <Card key={space.id} className="overflow-hidden">
+                  <CardContent className="p-3 sm:p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted flex items-center justify-center">
                         {space.images?.[0]
                           ? <img src={space.images[0]} alt="" className="h-full w-full object-cover" />
-                          : <MapPin className="h-4 w-4 sm:h-6 sm:w-6 text-muted-foreground" />}
+                          : <MapPin className="h-6 w-6 text-muted-foreground" />}
                       </div>
-                      <div className="min-w-0">
-                        <h4 className="font-semibold text-sm sm:text-base truncate">{space.name}</h4>
-                        <p className="text-xs sm:text-sm text-muted-foreground truncate">{space.address}</p>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-semibold leading-tight">{space.name}</h3>
+                          {getStatusBadge(space.status)}
+                        </div>
+                        <p className="mt-1 text-sm text-muted-foreground">{space.address}</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                          <span className="font-semibold text-foreground">
+                            {monthlyOnly
+                              ? (space.monthly_enabled && Number(space.monthly_price) > 0
+                                  ? `₹${Number(space.monthly_price).toLocaleString("en-IN")} / month`
+                                  : "Monthly price not set")
+                              : `₹${space.hourly_rate} / hour`}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {space.available_slots} of {space.total_slots} spaces available
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-                      <div className="text-right hidden sm:block">
-                        <p className="font-medium text-sm">
-                          {monthlyOnly
-                            ? (space.monthly_enabled && Number(space.monthly_price) > 0
-                                ? `₹${Number(space.monthly_price).toLocaleString("en-IN")} / 30 days`
-                                : "No price yet")
-                            : `₹${space.hourly_rate}/hr`}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {space.available_slots}/{space.total_slots} slots
-                        </p>
-                      </div>
-                      {getStatusBadge(space.status)}
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+                      <SpaceEdit space={space} onSaved={() => { fetchSpaces(); fetchBookings(); }} />
+                      {user && <SpacePhotos space={space} userId={user.id} onSaved={fetchSpaces} />}
+                      <SpaceDetails space={space} onSaved={fetchSpaces} />
+                      {space.status === "approved" && (
+                        <div className="ml-auto flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground">Taking bookings</span>
+                          <Switch
+                            checked={space.is_available !== false}
+                            disabled={togglingId === space.id}
+                            onCheckedChange={(on) => setTakingBookings(space.id, on)}
+                            aria-label={`Taking bookings at ${space.name}`}
+                          />
+                        </div>
+                      )}
                     </div>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
-                    <p className="text-sm text-muted-foreground">
-                      {space.total_slots} slot{space.total_slots === 1 ? "" : "s"} ·{" "}
-                      {(space.car_capacity ?? 0) > 0 && (space.bike_capacity ?? 0) > 0
-                        ? "cars and bikes"
-                        : (space.bike_capacity ?? 0) > 0 ? "bikes only" : "cars only"}
-                    </p>
-                    <SpaceEdit space={space} onSaved={() => { fetchSpaces(); fetchBookings(); }} />
-                  </div>
-                  {user && (
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
-                      <p className={`text-sm ${(space.images ?? []).length === 0 ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
-                        {(space.images ?? []).length === 0
-                          ? "No photo yet: hidden from search until you add one."
-                          : "Photos car partners see"}
+                    {space.status === "approved" && space.is_available !== false && (
+                      <div className="mt-2 flex items-center justify-between gap-2 border-t pt-2">
+                        <p className={`text-xs ${closureText(space) ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+                          {closureText(space) ?? "Open for bookings"}
+                        </p>
+                        <SpaceClosure space={space} onSaved={fetchSpaces} />
+                      </div>
+                    )}
+                    {space.status === "approved" && space.is_available === false && (
+                      <p className="mt-2 border-t pt-2 text-xs text-amber-700 dark:text-amber-400">
+                        Not visible in search. Switch on bookings when you are ready.
                       </p>
-                      <SpacePhotos space={space} userId={user.id} onSaved={fetchSpaces} />
-                    </div>
-                  )}
-                  <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
-                    <p className={`text-sm ${detailsMissing(space) ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
-                      {detailsMissing(space)
-                        ? "Tell car partners more: kind of space, covered or not, car size."
-                        : detailsLine(space)}
-                    </p>
-                    <SpaceDetails space={space} onSaved={fetchSpaces} />
-                  </div>
-                  {space.status === "approved" && (
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">Taking bookings</p>
-                        <p className={`text-xs ${space.is_available === false ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
-                          {space.is_available === false
-                            ? "Off: hidden from search, no new requests. Running passes continue."
-                            : "On: car partners can find this space and ask for a pass."}
-                        </p>
-                      </div>
-                      <Switch
-                        checked={space.is_available !== false}
-                        disabled={togglingId === space.id}
-                        onCheckedChange={(on) => setTakingBookings(space.id, on)}
-                        aria-label={`Taking bookings at ${space.name}`}
-                      />
-                    </div>
-                  )}
-                  {space.status === "approved" && space.is_available !== false && (
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
-                      <p className={`text-sm ${closureText(space) ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
-                        {closureText(space) ?? "Open for bookings"}
+                    )}
+                    {(space.images ?? []).length === 0 && (
+                      <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+                        Add a photo to make this space visible in search.
                       </p>
-                      <SpaceClosure space={space} onSaved={fetchSpaces} />
-                    </div>
-                  )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                    )}
+                    {detailsMissing(space) && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Add a few more details to help drivers choose your space.
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
       {/* Confirmation Dialog */}
