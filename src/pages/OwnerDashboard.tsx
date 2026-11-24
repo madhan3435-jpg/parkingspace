@@ -8,6 +8,7 @@ import { SpaceEdit } from "@/components/owner/SpaceEdit";
 import { SpaceDetails, detailsMissing, detailsLine } from "@/components/owner/SpaceDetails";
 import { carSizeLabel } from "@/lib/spaceDetails";
 import { SpaceClosure, closureText } from "@/components/owner/SpaceClosure";
+import { parkingImage } from "@/lib/spaceImages";
 import { ViewPassButton } from "@/components/booking/BookingPass";
 import { ExtensionMap, extensionUnpaid, fetchExtensions } from "@/lib/extensions";
 import { formatRupees } from "@/lib/booking";
@@ -765,9 +766,7 @@ const OwnerDashboard = () => {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
                       <div className="h-9 w-9 sm:h-12 sm:w-12 bg-muted rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
-                        {space.images?.[0]
-                          ? <img src={space.images[0]} alt="" className="h-full w-full object-cover" />
-                          : <MapPin className="h-4 w-4 sm:h-6 sm:w-6 text-muted-foreground" />}
+                        <img src={parkingImage(space.images, space.car_capacity, space.bike_capacity)} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
                       </div>
                       <div className="min-w-0">
                         <h4 className="font-semibold text-sm sm:text-base truncate">{space.name}</h4>
