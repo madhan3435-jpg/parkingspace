@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Camera, Images, Loader2, X } from "lucide-react";
 
 const BUCKET = "parking-images";
-const MAX_SIDE = 1600; // px — phone photos are shrunk to this before upload
-const QUALITY = 0.82;
+const MAX_SIDE = 1200; // px — resize phone photos before upload
+const QUALITY = 0.72;
 
 /** Resizes an image in the browser and returns a JPEG blob (keeps uploads small and fast). */
 async function shrink(file: File): Promise<Blob> {
