@@ -1,4 +1,5 @@
 import { tidyText } from "@/lib/utils";
+import { parkingImage } from "@/lib/spaceImages";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { GoogleMap, useJsApiLoader, Marker, MarkerClusterer, TrafficLayer } from "@react-google-maps/api";
