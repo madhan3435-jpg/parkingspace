@@ -203,7 +203,6 @@ const AddParkingSpace = () => {
       (req.listing_phone && !ownerPhone && "Phone number is required") ||
       (req.listing_title && !formData.name.trim() && "Please add a title for your parking space") ||
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
-      (req.listing_photo && images.length === 0 && "Please add at least one photo") ||
       checkSpaceDetails(details, formData.vehicle_type !== "bike") ||
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
       (monthlyOnly && !(parseFloat(formData.monthly_price) > 0) && "Please set the price for 30 days") ||
@@ -808,9 +807,9 @@ const AddParkingSpace = () => {
               {/* Photos */}
               <div className="space-y-3">
                 <div>
-                  <h3 className="font-semibold">Photos {req.listing_photo ? "*" : "(Optional)"}</h3>
+                  <h3 className="font-semibold">Photos "(Optional)"</h3>
                   <p className="text-xs text-muted-foreground">
-                    {req.listing_photo ? "At least one photo is needed. " : ""}Add up to 5 clear photos. The first photo is the cover car partners see in search.
+                    Add up to 5 clear photos (optional). If you skip this, we’ll show an illustration matching your vehicle type. The first uploaded photo is the cover.
                   </p>
                 </div>
                 {user && <ImageUploader userId={user.id} value={images} onChange={setImages} />}
