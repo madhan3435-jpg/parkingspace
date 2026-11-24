@@ -1,4 +1,5 @@
 import { tidyText } from "@/lib/utils";
+import { defaultParkingImage } from "@/lib/spaceImages";
 import { useVerifiedIds } from "@/lib/verified";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { CheckedBadge } from "@/components/CheckedBadge";
@@ -260,7 +261,7 @@ const ParkingDetail = () => {
         </Button>
 
         {/* Image Gallery */}
-        <ImageGallery images={space.images} name={space.name}>
+        <ImageGallery images={space.images} name={space.name} carCapacity={space.car_capacity} bikeCapacity={space.bike_capacity}>
           <div className="absolute top-3 left-3 z-10">
             {hourlyOn ? <ParkingTypeBadge type={space.parking_type} /> : (
               <Badge className="bg-primary text-primary-foreground border-0 shadow-lg text-xs">Monthly pass</Badge>
@@ -606,19 +607,13 @@ const ParkingDetail = () => {
 
 /* ─── Sub-components ─── */
 
-const ImageGallery = ({ images, name, children }: { images: string[]; name: string; children: React.ReactNode }) => {
+const ImageGallery = ({ images, name, carCapacity, bikeCapacity, children }: { images: string[]; name: string; carCapacity: number; bikeCapacity: number; children: React.ReactNode }) => {
   const [idx, setIdx] = useState(0);
   const hasMultiple = images?.length > 1;
 
   return (
     <div className="relative rounded-xl overflow-hidden bg-muted aspect-[16/9]">
-      {images?.length > 0 ? (
-        <img src={images[idx]} alt={`${name} ${idx + 1}`} className="h-full w-full object-cover transition-opacity duration-300" />
-      ) : (
-        <div className="h-full w-full flex items-center justify-center">
-          <Car className="h-16 w-16 text-muted-foreground/30" />
-        </div>
-      )}
+      <img src={images?.length > 0 ? images[idx] : defaultParkingImage(carCapacity, bikeCapacity)} alt={`${name} parking space`} className="h-full w-full object-cover transition-opacity duration-300" decoding="async" />
       {children}
       {hasMultiple && (
         <>
