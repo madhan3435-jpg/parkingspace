@@ -128,7 +128,6 @@ const FullMap = () => {
       .select(`id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, operating_hours_start, operating_hours_end, monthly_enabled, monthly_price, cities (id, name, state)`)
       .eq("status", "approved")
       .eq("is_available", true)
-      .eq("has_photo" as never, true as never)
       // Leave out spaces the space partner has closed for now
       .or(`closed_from.is.null,closed_from.gt."${new Date().toISOString()}",closed_until.lte."${new Date().toISOString()}"`);
 
