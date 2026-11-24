@@ -42,7 +42,8 @@ import {
   History,
   Phone,
   Timer,
-  Mail
+  Mail,
+  Trash2
 } from "lucide-react";
 import {
   AlertDialog,
@@ -161,6 +162,8 @@ const OwnerDashboard = () => {
   const { user } = useAuth();
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [removeSpace, setRemoveSpace] = useState<ParkingSpace | null>(null);
+  const [removingSpaceId, setRemovingSpaceId] = useState<string | null>(null);
   const [spaces, setSpaces] = useState<ParkingSpace[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -249,6 +252,29 @@ const OwnerDashboard = () => {
     }
     toast({ title: on ? "Taking bookings again" : "Bookings switched off", description: on ? "Your space is back in search." : "Your space is hidden from search until you switch it on." });
     fetchSpaces();
+  };
+
+  const removeMySpace = async () => {
+    if (!removeSpace) return;
+    const target = removeSpace;
+    setRemovingSpaceId(target.id);
+    const { error } = await rpc("owner_remove_space", { _space_id: target.id });
+    setRemovingSpaceId(null);
+    if (error) {
+      toast({
+        title: "Couldn't remove this space",
+        description: error.message || "Please finish or cancel all active bookings first.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setRemoveSpace(null);
+    toast({
+      title: "Space removed",
+      description: "Your listing is now hidden. Your completed booking history is kept and TPS Team has been notified.",
+    });
+    await fetchSpaces();
+    await fetchBookings();
   };
 
   const fetchSpaces = async () => {
@@ -771,7 +797,7 @@ const OwnerDashboard = () => {
                         ? "cars and bikes"
                         : (space.bike_capacity ?? 0) > 0 ? "bikes only" : "cars only"}
                     </p>
-                    <SpaceEdit space={space} onSaved={() => { fetchSpaces(); fetchBookings(); }} />
+                    <div className="flex items-center gap-2">\n                      <SpaceEdit space={space} onSaved={() => { fetchSpaces(); fetchBookings(); }} />\n                      <Button type="button" size="sm" variant="outline" className="h-9 text-destructive hover:text-destructive" onClick={() => setRemoveSpace(space)} aria-label={`Remove ${space.name}`}>\n                        <Trash2 className="h-4 w-4 mr-1" /> Remove\n                      </Button>\n                    </div>
                   </div>
                   {user && (
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
@@ -850,6 +876,24 @@ const OwnerDashboard = () => {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={executeBookingAction}>
               {confirmDialog.action === 'confirm' ? 'Accept' : 'Decline'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!removeSpace} onOpenChange={(open) => { if (!open && !removingSpaceId) setRemoveSpace(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove “{removeSpace?.name}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This hides your parking space from customers. Your completed bookings, ratings and chats will be kept, and TPS Team will be notified. You cannot remove it while any booking is pending, confirmed or active. Contact TPS Team if you need it restored.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={!!removingSpaceId}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={(event) => { event.preventDefault(); void removeMySpace(); }} disabled={!!removingSpaceId} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {removingSpaceId ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
+              Remove space
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
