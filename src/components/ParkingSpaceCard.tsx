@@ -119,13 +119,7 @@ export const ParkingSpaceCard = memo(({
       <div className="flex gap-4">
         {/* Thumbnail */}
         <div className="h-[72px] w-[72px] rounded-xl flex-shrink-0 overflow-hidden bg-muted">
-          {space.images && space.images.length > 0 ? (
-            <img src={space.images[0]} alt={space.name} className="h-full w-full object-cover" loading="lazy" />
-          ) : (
-            <div className="h-full w-full flex items-center justify-center">
-              <Car className="h-6 w-6 text-muted-foreground/30" />
-            </div>
-          )}
+          <img src={parkingImage(space.images, space.car_capacity, space.bike_capacity)} alt={space.name} className="h-full w-full object-cover" loading="lazy" decoding="async" />
         </div>
 
         {/* Details */}
