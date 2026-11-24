@@ -790,14 +790,19 @@ const OwnerDashboard = () => {
                       {getStatusBadge(space.status)}
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
-                    <p className="text-sm text-muted-foreground">
+                  <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t pt-3">
+                    <p className="min-w-0 text-sm text-muted-foreground">
                       {space.total_slots} slot{space.total_slots === 1 ? "" : "s"} ·{" "}
                       {(space.car_capacity ?? 0) > 0 && (space.bike_capacity ?? 0) > 0
                         ? "cars and bikes"
                         : (space.bike_capacity ?? 0) > 0 ? "bikes only" : "cars only"}
                     </p>
-                    <div className="flex items-center gap-2">\n                      <SpaceEdit space={space} onSaved={() => { fetchSpaces(); fetchBookings(); }} />\n                      <Button type="button" size="sm" variant="outline" className="h-9 text-destructive hover:text-destructive" onClick={() => setRemoveSpace(space)} aria-label={`Remove ${space.name}`}>\n                        <Trash2 className="h-4 w-4 mr-1" /> Remove\n                      </Button>\n                    </div>
+                    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                      <SpaceEdit space={space} onSaved={() => { fetchSpaces(); fetchBookings(); }} />
+                      <Button type="button" size="sm" variant="outline" className="h-9 text-destructive hover:text-destructive" onClick={() => setRemoveSpace(space)} aria-label={`Remove ${space.name}`}>
+                        <Trash2 className="h-4 w-4 mr-1" /> Remove
+                      </Button>
+                    </div>
                   </div>
                   {user && (
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
