@@ -807,7 +807,7 @@ const AddParkingSpace = () => {
               {/* Photos */}
               <div className="space-y-3">
                 <div>
-                  <h3 className="font-semibold">Photos "(Optional)"</h3>
+                  <h3 className="font-semibold">Photos (Optional)</h3>
                   <p className="text-xs text-muted-foreground">
                     Add up to 5 clear photos (optional). If you skip this, we’ll show an illustration matching your vehicle type. The first uploaded photo is the cover.
                   </p>
