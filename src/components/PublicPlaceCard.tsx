@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Car, Bike, Navigation, MapPin, Info } from "lucide-react";
 import { PublicPlace, KIND_LABEL, kindNote, NOT_CONFIRMED, YesNo, directionsUrl } from "@/lib/publicPlaces";
+import { defaultParkingImage } from "@/lib/spaceImages";
 
 const tone: Record<YesNo, string> = {
   yes: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
@@ -22,8 +23,15 @@ export const PublicPlaceCard = ({ place, compact = false }: { place: PublicPlace
       place.confirmed ? "border-sky-400/60 bg-sky-50/60 dark:bg-sky-950/20" : "border-border bg-muted/40"
     }`}
   >
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
+    <div className="flex items-start gap-3">
+      <img
+        src={defaultParkingImage(place.car === "no" ? 0 : 1, place.bike === "no" ? 0 : 1)}
+        alt=""
+        className="h-20 w-24 flex-shrink-0 rounded-xl object-cover"
+        loading="lazy"
+        decoding="async"
+      />
+      <div className="min-w-0 flex-1">
         <span className="inline-block rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
           {KIND_LABEL[place.kind]}
         </span>
