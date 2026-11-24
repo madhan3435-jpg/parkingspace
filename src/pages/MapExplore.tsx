@@ -520,11 +520,7 @@ const FullMap = () => {
                 <div className="p-4 pt-3">
                   <div className="flex gap-3.5">
                     <div className="h-[68px] w-[68px] rounded-2xl flex-shrink-0 overflow-hidden bg-muted">
-                      {selected.images?.[0] ? (
-                        <img src={selected.images[0]} alt={selected.name} className="h-full w-full object-cover" />
-                      ) : (
-                        <div className="h-full w-full flex items-center justify-center"><Car className="h-6 w-6 text-muted-foreground/30" /></div>
-                      )}
+                      <img src={parkingImage(selected.images, selected.car_capacity, selected.bike_capacity)} alt={selected.name} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
