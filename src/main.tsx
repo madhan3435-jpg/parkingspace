@@ -19,7 +19,7 @@ createRoot(document.getElementById("root")!).render(
 
 // Fade out the opening screen (from index.html) once the app has drawn.
 // The logo stays briefly while the app starts, then fades out. Change SPLASH_MS to make it shorter or longer.
-const SPLASH_MS = 700;
+const SPLASH_MS = 3500;
 const splash = document.getElementById("splash");
 if (splash) {
   const MIN_VISIBLE_MS = SPLASH_MS;
