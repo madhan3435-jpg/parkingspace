@@ -1,4 +1,5 @@
 name: Build TPS Android
+# Rebuild release after signing secrets were added
 
 on:
   workflow_dispatch:
