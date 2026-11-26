@@ -23,7 +23,7 @@
             android:label="@string/app_name">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://www.theparkingspace.in/" />
+                android:value="https://www.theparkingspace.in/auth" />
             <meta-data
                 android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE"
                 android:resource="@drawable/tps_logo" />
