@@ -35,8 +35,12 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: ${{ secrets.TPS_KEYSTORE_BASE64 != '' && secrets.TPS_KEYSTORE_PASSWORD != '' && secrets.TPS_KEY_ALIAS != '' && secrets.TPS_KEY_PASSWORD != '' }}
     runs-on: ubuntu-latest
+    env:
+      TPS_KEYSTORE_BASE64: ${{ secrets.TPS_KEYSTORE_BASE64 }}
+      TPS_KEYSTORE_PASSWORD: ${{ secrets.TPS_KEYSTORE_PASSWORD }}
+      TPS_KEY_ALIAS: ${{ secrets.TPS_KEY_ALIAS }}
+      TPS_KEY_PASSWORD: ${{ secrets.TPS_KEY_PASSWORD }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -49,13 +53,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Check signing secrets
+        if: env.TPS_KEYSTORE_BASE64 == '' || env.TPS_KEYSTORE_PASSWORD == '' || env.TPS_KEY_ALIAS == '' || env.TPS_KEY_PASSWORD == ''
+        run: echo "Release signing secrets are not configured yet; skipping AAB build."
+
       - name: Restore signing key
-        env:
-          TPS_KEYSTORE_BASE64: ${{ secrets.TPS_KEYSTORE_BASE64 }}
+        if: env.TPS_KEYSTORE_BASE64 != '' && env.TPS_KEYSTORE_PASSWORD != '' && env.TPS_KEY_ALIAS != '' && env.TPS_KEY_PASSWORD != ''
         run: |
           echo "$TPS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tps-release.jks"
           chmod 600 "$RUNNER_TEMP/tps-release.jks"
       - name: Build signed Play Store bundle
+        if: env.TPS_KEYSTORE_BASE64 != '' && env.TPS_KEYSTORE_PASSWORD != '' && env.TPS_KEY_ALIAS != '' && env.TPS_KEY_PASSWORD != ''
         working-directory: android-twa
         env:
           TPS_KEYSTORE_FILE: ${{ runner.temp }}/tps-release.jks
@@ -64,6 +72,7 @@ jobs:
           TPS_KEY_PASSWORD: ${{ secrets.TPS_KEY_PASSWORD }}
         run: gradle bundleRelease
       - name: Upload signed AAB
+        if: env.TPS_KEYSTORE_BASE64 != '' && env.TPS_KEYSTORE_PASSWORD != '' && env.TPS_KEY_ALIAS != '' && env.TPS_KEY_PASSWORD != ''
         uses: actions/upload-artifact@v4
         with:
           name: TPS-play-store-aab
