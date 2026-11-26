@@ -1,5 +1,6 @@
 name: Build TPS Android
 # Rebuild release after signing secrets were added
+# Signing setup recheck
 
 on:
   workflow_dispatch:
@@ -57,7 +58,6 @@ jobs:
       - name: Check signing secrets
         if: env.TPS_KEYSTORE_BASE64 == '' || env.TPS_KEYSTORE_PASSWORD == '' || env.TPS_KEY_ALIAS == '' || env.TPS_KEY_PASSWORD == ''
         run: echo "Release signing secrets are not configured yet; skipping AAB build."
-
       - name: Restore signing key
         if: env.TPS_KEYSTORE_BASE64 != '' && env.TPS_KEYSTORE_PASSWORD != '' && env.TPS_KEY_ALIAS != '' && env.TPS_KEY_PASSWORD != ''
         run: |
