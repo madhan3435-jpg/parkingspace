@@ -40,3 +40,5 @@ android {
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
 }
+
+// Trigger signed Play Store build after repository secrets were recreated.
