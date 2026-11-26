@@ -281,48 +281,54 @@ const Search = () => {
           {/* Search Bar */}
           <div className="bg-background border-b border-border/40 z-10">
             <form onSubmit={handleSearch} className="container py-3 px-5">
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant={useNearby ? "default" : "outline"}
-                  size="sm"
-                  onClick={handleNearbyClick}
-                  disabled={locationLoading}
-                  className="rounded-full h-9 px-3 flex-shrink-0 text-xs font-medium"
-                >
-                  {locationLoading ? (
-                    <div className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <Navigation className="h-3.5 w-3.5" />
-                  )}
-                  <span className="ml-1.5 hidden sm:inline">Nearby</span>
-                </Button>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant={useNearby ? "default" : "outline"}
+                    size="sm"
+                    onClick={handleNearbyClick}
+                    disabled={locationLoading}
+                    className="rounded-full h-9 px-3 shrink-0 text-xs font-medium"
+                  >
+                    {locationLoading ? (
+                      <div className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <Navigation className="h-3.5 w-3.5" />
+                    )}
+                    <span className="ml-1.5">Nearby</span>
+                  </Button>
 
-                <select
-                  value={useNearby ? "" : (selectedCity || "")}
-                  onChange={(e) => { setUseNearby(false); setUserLocation(null); setSelectedCity(e.target.value || null); }}
-                  className="h-9 rounded-full border border-input bg-background px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring appearance-none cursor-pointer max-w-[120px]"
-                  disabled={useNearby}
-                >
-                  <option value="">All Cities</option>
-                  {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
-
-                <div className="relative flex-1 min-w-0">
-                  <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder={`Search in ${useNearby ? "nearby" : selectedCityName}...`}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9 h-9 rounded-full border-input text-sm"
-                  />
+                  <select
+                    value={useNearby ? "" : (selectedCity || "")}
+                    onChange={(e) => { setUseNearby(false); setUserLocation(null); setSelectedCity(e.target.value || null); }}
+                    className="h-9 rounded-full border border-input bg-background px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring appearance-none cursor-pointer max-w-[140px] min-w-0"
+                    disabled={useNearby}
+                  >
+                    <option value="">All Cities</option>
+                    {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                  {useNearby && <span className="text-xs text-primary font-medium">Near your location</span>}
                 </div>
 
-                <Button type="submit" size="sm" disabled={loading} className="rounded-full h-9 px-4 flex-shrink-0">
-                  <SearchIcon className="h-4 w-4" />
-                </Button>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1 min-w-0">
+                    <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder={`Search in ${useNearby ? "nearby" : selectedCityName}...`}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-9 h-10 rounded-full border-input text-sm"
+                    />
+                  </div>
 
-                <SearchFilters filters={filters} onFiltersChange={setFilters} onClearFilters={() => setFilters(defaultFilters)} monthly={monthlyOnly} />
+                  <Button type="submit" size="sm" disabled={loading} aria-label="Search parking" className="rounded-full h-10 px-3 shrink-0">
+                    <SearchIcon className="h-4 w-4" />
+                    <span className="ml-1.5">Search</span>
+                  </Button>
+
+                  <SearchFilters filters={filters} onFiltersChange={setFilters} onClearFilters={() => setFilters(defaultFilters)} monthly={monthlyOnly} />
+                </div>
               </div>
               <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} monthly={monthlyOnly} />
               <div className="mt-2.5 flex items-center gap-2 overflow-x-auto scrollbar-hide">
