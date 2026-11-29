@@ -102,7 +102,7 @@ interface Booking {
   total_amount: number;
   /** The listing price, when the car partner offered a different one */
   listed_amount?: number | null;
-  status: "pending" | "confirmed" | "active" | "completed" | "cancelled";
+  status: "pending" | "confirmed" | "active" | "completed" | "cancelled" | "rejected" | "expired";
   created_at: string;
   checked_in_at: string | null;
   checked_out_at: string | null;
@@ -400,12 +400,9 @@ const OwnerDashboard = () => {
     setUpdatingBooking(bookingId);
     setConfirmDialog({ open: false, bookingId: '', action: 'confirm' });
 
-    const newStatus = action === 'confirm' ? 'confirmed' : 'cancelled';
-
-    const { error } = await supabase
-      .from("bookings")
-      .update({ status: newStatus })
-      .eq("id", bookingId);
+    const { error } = action === "confirm"
+      ? await rpc("accept_booking_request", { _booking_id: bookingId })
+      : await rpc("reject_booking_request", { _booking_id: bookingId });
 
     if (error) {
       toast({
@@ -420,7 +417,7 @@ const OwnerDashboard = () => {
         title: "Success",
         description: action === 'confirm'
           ? 'Accepted. Ask the car partner for their code when they arrive (see the Now tab).'
-          : 'Declined. The car partner has been told.',
+          : 'Declined. The Space Seeker has been notified.',
       });
       fetchBookings();
     }
@@ -457,9 +454,10 @@ const OwnerDashboard = () => {
       case "completed":
         return <Badge variant="outline">Completed</Badge>;
       case "rejected":
+      case "expired":
       case "cancelled":
         return <Badge variant="destructive">
-          {status === "rejected" ? "Rejected" : "Cancelled"}
+          {status === "rejected" ? "Declined" : status === "expired" ? "Expired" : "Cancelled"}
         </Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
@@ -1098,6 +1096,20 @@ const BookingCard = ({
   showActions,
   onViewDetails,
 }: BookingCardProps) => {
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    Math.max(0, Math.ceil((new Date(booking.created_at).getTime() + 15 * 60 * 1000 - Date.now()) / 1000))
+  );
+
+  useEffect(() => {
+    if (booking.status !== "pending") return;
+    const tick = () => setSecondsLeft(Math.max(0, Math.ceil(
+      (new Date(booking.created_at).getTime() + 15 * 60 * 1000 - Date.now()) / 1000
+    )));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [booking.created_at, booking.status]);
+
   return (
     <div
       className={`p-3 sm:p-4 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors ${
@@ -1184,6 +1196,12 @@ const BookingCard = ({
         <div className="pt-3 mt-1 border-t">
           <RateBooking bookingId={booking.id} title="Rate this car partner" given={booking.my_rating} />
         </div>
+      )}
+
+      {booking.status === "pending" && (
+        <p className="mb-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+          Respond within {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")} minutes
+        </p>
       )}
 
       {/* Actions */}
