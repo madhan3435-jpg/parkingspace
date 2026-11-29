@@ -27,11 +27,11 @@ interface ChatDialogProps {
   receiverName: string;
   parkingSpaceId: string;
   parkingSpaceName: string;
-  /** true when I am the space partner replying to a car partner */
+  /** true when I am the Space Provider replying to a Space Seeker */
   iAmOwner?: boolean;
 }
 
-/** A chat about one parking space, between a car partner and the space partner. Text only. */
+/** A chat about one parking space, between a Space Seeker and the Space Provider. Text only. */
 export const ChatDialog = ({
   open, onOpenChange, receiverId, receiverName, parkingSpaceId, parkingSpaceName, iAmOwner = false,
 }: ChatDialogProps) => {
@@ -121,7 +121,7 @@ export const ChatDialog = ({
         <DialogHeader>
           <DialogTitle className="text-base">{receiverName}</DialogTitle>
           <DialogDescription>
-            {iAmOwner ? "Car partner asking about" : "Space partner of"} {parkingSpaceName}
+            {iAmOwner ? "Space Seeker asking about" : "Space Provider of"} {parkingSpaceName}
           </DialogDescription>
         </DialogHeader>
 
@@ -135,7 +135,7 @@ export const ChatDialog = ({
           ) : empty ? (
             <div className="flex h-full flex-col justify-center gap-3">
               <p className="text-center text-sm text-muted-foreground">
-                {iAmOwner ? "No messages yet." : "Ask the space partner anything about this space."}
+                {iAmOwner ? "No messages yet." : "Ask the Space Provider anything about this space."}
               </p>
               {!iAmOwner && (
                 <div className="flex flex-col gap-2">
