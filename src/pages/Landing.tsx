@@ -115,7 +115,7 @@ const Landing = () => {
         <div className="container relative z-10 pt-8 sm:pt-14 lg:pb-[max(9.5rem,12vw)] lg:pt-10">
           <div className="max-w-[34rem] xl:max-w-[40rem]">
             <h1 style={display} className="text-[2.4rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-[3.3rem] xl:text-[3.65rem]">
-              <span className="block text-white">Find parking near you in Hyderabad.</span>
+              <span className="block text-white">Find parking near you in Hyderabad with The Parking Space.</span>
               <span className="mt-1 block" style={{ color: AMBER }}>Or earn every month from your empty parking space.</span>
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/70 sm:mt-5 sm:text-lg">
