@@ -20,6 +20,7 @@ const areas = [
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const baseUrl = "https://www.theparkingspace.in";
 const areaLinks = areas.map((area) => `<li><a href="/parking/${area.slug}/">${escapeHtml(area.name)} parking in Hyderabad</a></li>`).join("");
+const footerAreaLinks = areas.map((area) => `<a href="/parking/${area.slug}/">${escapeHtml(area.name)} parking</a>`).join("");
 const localBusiness = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
@@ -37,7 +38,7 @@ const homeMarkup = `
 <section><h2>How TheParkingSpace works</h2><ol><li>Search for parking near your destination or in your neighbourhood.</li><li>Review the facility details and send a request for a private monthly pass.</li><li>Confirm the arrangement and payment directly with the space partner at the location.</li></ol></section>
 <section><h2>Parking by area in Hyderabad</h2><p>Explore parking information and current listings in popular Hyderabad neighbourhoods.</p><ul class="seo-area-list">${areaLinks}</ul></section>
 <section><h2>Have an unused parking space?</h2><p>List a suitable car or bike parking space, set your monthly price and review requests from people looking for parking in Hyderabad.</p><p><a href="/list-your-space/">Learn how to earn from your empty parking space in Hyderabad</a></p></section></main>
-<footer class="seo-footer"><p>© 2026 TheParkingSpace · Hyderabad, Telangana</p><nav aria-label="Footer"><a href="/list-your-space/">List your space</a>${areaLinks}</nav></footer>`;
+<footer class="seo-footer"><p>© 2026 TheParkingSpace · Hyderabad, Telangana</p><nav aria-label="Footer"><a href="/list-your-space/">List your space</a>${footerAreaLinks}</nav></footer>`;
 
 const ownerMarkup = `
 <header class="seo-header"><a href="/" aria-label="TheParkingSpace home"><img src="/theparkingspace-full-logo.png" alt="TheParkingSpace" width="190" height="64"></a><nav><a href="/">Find parking</a><a href="/login">Log in</a></nav></header>
