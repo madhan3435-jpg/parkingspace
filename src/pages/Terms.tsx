@@ -4,8 +4,16 @@ import {
   FileText, User, MapPin, CalendarClock, CreditCard, Car, ShieldAlert,
   MessageSquare, Ban, Scale, Mail,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-const sections = [
+type TermsSection = {
+  icon: LucideIcon;
+  title: string;
+  paragraphs?: string[];
+  bullets?: string[];
+};
+
+const sections: TermsSection[] = [
   {
     icon: FileText,
     title: "1. About TheParkingSpace",
