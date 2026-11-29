@@ -1,13 +1,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { loadEnv } from "vite";
+import { } from "node:fs/promises";
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
-const env = loadEnv("production", root, "VITE_");
-const supabaseUrl = (process.env.VITE_SUPABASE_URL || env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
-const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY;
-if (!supabaseUrl || !supabaseKey) throw new Error("SEO generation requires VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.");
 
 const areas = [
   { slug: "gachibowli", name: "Gachibowli", description: "Explore monthly parking options in Gachibowli, Hyderabad. Browse current parking listings and confirm monthly availability, price and access details with the space partner." },
@@ -65,19 +61,6 @@ const styles = `<style>
 @media(max-width:640px){.seo-header{align-items:flex-start}.seo-header nav{width:100%}.seo-main{padding-top:12px}}
 </style>`;
 
-async function getListings(area) {
-  const response = await fetch(`${supabaseUrl}/rest/v1/rpc/get_public_parking_spaces`, {
-    method: "POST",
-    headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ _city_id: null, _search_query: area, _limit: 300 }),
-  });
-  if (!response.ok) throw new Error(`Could not load public parking listings for ${area}: HTTP ${response.status} ${(await response.text()).slice(0, 300)}`);
-  const rows = await response.json();
-  return Array.isArray(rows) ? rows : [];
-}
-const listingsByArea = await Promise.all(areas.map(async (area) => [area.slug, await getListings(area.search || area.name)]));
-const listings = new Map(listingsByArea);
-
 async function pageHtml({ title, description, canonical, body, schema }) {
   const shell = await readFile(path.join(dist, "index.html"), "utf8");
   const styleLinks = [...shell.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map((match) => match[0]).join("\n");
@@ -98,13 +81,7 @@ const homeDescription = "Find parking near you in Hyderabad. Explore public park
 await writeFile(path.join(dist, "index.html"), await pageHtml({ title: homeTitle, description: homeDescription, canonical: `${baseUrl}/`, body: homeMarkup, schema: localBusiness }));
 
 for (const area of areas) {
-  const rows = listings.get(area.slug) ?? [];
-  const cards = rows.length ? rows.map((space) => {
-    const capacity = [space.car_capacity ? `Car capacity: ${space.car_capacity}` : "", space.bike_capacity ? `Bike capacity: ${space.bike_capacity}` : ""].filter(Boolean).join(" · ");
-    const type = space.parking_category || space.parking_type || "Parking facility";
-    return `<li class="seo-listing"><h3>${escapeHtml(space.name || "Parking space")}</h3><p class="seo-muted">Near ${escapeHtml(area.name)}, Hyderabad</p><p>${escapeHtml(type)}</p>${capacity ? `<p class="seo-muted">${escapeHtml(capacity)}</p>` : ""}<p class="seo-muted">Confirm monthly availability, price and access arrangements with the space partner.</p></li>`;
-  }).join("") : `<li class="seo-listing"><p>No current public listings are available in this directory for ${escapeHtml(area.name)}. Check again later or explore nearby areas.</p></li>`;
-  const body = `<header class="seo-header"><a href="/"><img src="/theparkingspace-full-logo.png" alt="TheParkingSpace" width="190" height="64"></a><nav><a href="/">Home</a><a href="/list-your-space/">List your space</a></nav></header><main class="seo-main"><p class="seo-kicker">Parking in Hyderabad</p><h1>Monthly Parking in ${escapeHtml(area.name)}, Hyderabad</h1><p>${escapeHtml(area.description)} TheParkingSpace helps drivers discover parking facilities and contact space partners. Confirm current monthly availability, price and parking rules before travelling.</p><section><h2>Parking spaces in ${escapeHtml(area.name)}</h2><ul class="seo-listings">${cards}</ul></section><section><h2>How to find monthly parking in ${escapeHtml(area.name)}</h2><ol><li>Review the current parking facilities listed for this area.</li><li>Check the facility details and ask the space partner about monthly availability.</li><li>Confirm the price, access arrangements and parking rules before you travel.</li></ol><p><a href="/search?q=${encodeURIComponent(area.name)}">Search parking in ${escapeHtml(area.name)}</a></p></section><section><h2>Have an empty parking space in ${escapeHtml(area.name)}?</h2><p>List a suitable space and let people looking for parking discover it.</p><p><a href="/list-your-space/">Earn from your empty parking space in Hyderabad</a></p></section><section><h2>Other Hyderabad parking areas</h2><ul class="seo-area-list">${areaLinks}</ul></section></main><footer class="seo-footer"><a href="/">TheParkingSpace home</a> · Hyderabad, Telangana</footer>`;
+  const body = `<header class="seo-header"><a href="/"><img src="/theparkingspace-full-logo.png" alt="TheParkingSpace" width="190" height="64"></a><nav><a href="/">Home</a><a href="/list-your-space/">List your space</a></nav></header><main class="seo-main"><p class="seo-kicker">Parking in Hyderabad</p><h1>Monthly Parking in ${escapeHtml(area.name)}, Hyderabad</h1><p>${escapeHtml(area.description)} TheParkingSpace helps drivers find parking options in this neighbourhood. For privacy, individual private-space listings and their details are shown only to signed-in users.</p><section><h2>Find parking in ${escapeHtml(area.name)}</h2><p>Sign in to TheParkingSpace to view available private parking spaces, review the details shared by space partners and send a parking request. Availability, price and access arrangements are confirmed with the partner.</p><p class="seo-actions"><a href="/login">Sign in to view parking</a><a href="/signup">Create an account</a></p></section><section><h2>How to find monthly parking in ${escapeHtml(area.name)}</h2><ol><li>Create an account or sign in to TheParkingSpace.</li><li>Search for parking in ${escapeHtml(area.name)} and review available spaces in the app.</li><li>Contact the space partner through the app to confirm price, availability and parking rules.</li></ol></section><section><h2>Have an empty parking space in ${escapeHtml(area.name)}?</h2><p>List a suitable space and let people looking for parking discover it. Private listing details remain protected for signed-in users.</p><p><a href="/list-your-space/">Earn from your empty parking space in Hyderabad</a></p></section><section><h2>Other Hyderabad parking areas</h2><ul class="seo-area-list">${areaLinks}</ul></section></main><footer class="seo-footer"><a href="/">TheParkingSpace home</a> · Hyderabad, Telangana</footer>`; 
   const html = await pageHtml({ title: `Monthly Parking in ${area.name}, Hyderabad | TheParkingSpace`, description: area.description, canonical: `${baseUrl}/parking/${area.slug}/`, body });
   const directory = path.join(dist, "parking", area.slug);
   await mkdir(directory, { recursive: true });
@@ -119,4 +96,4 @@ const sitemapUrls = [{ loc: `${baseUrl}/`, priority: "1.0" }, ...areas.map((area
 const lastmod = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map((entry) => `  <url><loc>${entry.loc}</loc><lastmod>${lastmod}</lastmod><priority>${entry.priority}</priority></url>`).join("\n")}\n</urlset>\n`;
 await writeFile(path.join(dist, "sitemap.xml"), sitemap);
-console.log(`Generated SEO HTML for home, ${areas.length} area pages and the owner page. Listing rows: ${[...listings.values()].reduce((sum, rows) => sum + rows.length, 0)}.`);
+console.log(`Generated privacy-safe SEO HTML for home, ${areas.length} area pages and the owner page. Private parking listings were not fetched or included.`);
