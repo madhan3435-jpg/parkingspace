@@ -6,15 +6,15 @@ import { MapPin, Search, CheckCircle, KeyRound, Wallet, Car, ArrowRight } from "
 
 const driverSteps = [
   { icon: Search, title: "Find a private space", description: "Search available private parking spaces and review the location, price and details of the monthly pass." },
-  { icon: CheckCircle, title: "Send a request", description: "Request the monthly pass. The space partner reviews your request and must accept it before the pass can start." },
-  { icon: KeyRound, title: "Verify your arrival", description: "On the first day, show the four-digit arrival code in My Bookings. The space partner enters the code to activate your 30-day pass." },
-  { icon: Wallet, title: "Pay the space partner", description: "Arrange payment directly with the space partner at the location, for example by cash or UPI. Payment is not collected in the app." },
+  { icon: CheckCircle, title: "Send a request", description: "Request the monthly pass. The Space Provider reviews your request and must accept it before the pass can start." },
+  { icon: KeyRound, title: "Verify your arrival", description: "On the first day, show the four-digit arrival code in My Bookings. The Space Provider enters the code to activate your 30-day pass." },
+  { icon: Wallet, title: "Pay the Space Provider", description: "Arrange payment directly with the Space Provider at the location, for example by cash or UPI. Payment is not collected in the app." },
 ];
 
 const ownerSteps = [
   { icon: Car, title: "List your space", description: "Add your private parking space and its details. Your listing is subject to the platform's review and approval process." },
   { icon: CheckCircle, title: "Review requests", description: "Check incoming monthly-pass requests and accept or decline based on your availability." },
-  { icon: KeyRound, title: "Verify the arrival code", description: "When the car partner arrives on the agreed first day, enter their four-digit code to start the 30-day pass." },
+  { icon: KeyRound, title: "Verify the arrival code", description: "When the Space Seeker arrives on the agreed first day, enter their four-digit code to start the 30-day pass." },
 ];
 
 const HowItWorks = () => (
@@ -35,9 +35,9 @@ const HowItWorks = () => (
     <section className="py-14 md:py-20">
       <div className="container max-w-5xl">
         <div className="text-center mb-10">
-          <span className="text-primary font-semibold">For Car Partners</span>
+          <span className="text-primary font-semibold">For Space Seekers</span>
           <h2 className="text-2xl sm:text-3xl font-bold mt-2">Get a monthly parking pass</h2>
-          <p className="text-muted-foreground mt-2">A request is confirmed only after the space partner accepts it.</p>
+          <p className="text-muted-foreground mt-2">A request is confirmed only after the Space Provider accepts it.</p>
         </div>
         <div className="grid sm:grid-cols-2 gap-5">
           {driverSteps.map((step, index) => (
@@ -55,7 +55,7 @@ const HowItWorks = () => (
     <section className="py-14 md:py-20 bg-muted/30">
       <div className="container max-w-5xl">
         <div className="text-center mb-10">
-          <span className="text-primary font-semibold">For Space Partners</span>
+          <span className="text-primary font-semibold">For Space Providers</span>
           <h2 className="text-2xl sm:text-3xl font-bold mt-2">Share your private parking space</h2>
         </div>
         <div className="grid md:grid-cols-3 gap-5">
