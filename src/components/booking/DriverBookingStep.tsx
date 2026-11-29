@@ -220,12 +220,6 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
           </dl>
           {extensionPanel}
           {passButton}
-          {/* The pass is running and paid: the car partner can rate now */}
-          {b.paid_at && (
-            <div className="border-t pt-4">
-              <RateBooking bookingId={b.id} title="How is this space?" given={ratedStars} />
-            </div>
-          )}
         </CardContent>
       </Card>
     );
