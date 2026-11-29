@@ -33,7 +33,8 @@ AS $$
   SELECT ps.id,
          ps.owner_id,
          NULLIF(trim(p.full_name), ''),
-         CASE WHEN ps.owner_id = auth.uid()
+         CASE WHEN ps.phone_visibility = 'all'
+                OR ps.owner_id = auth.uid()
                 OR public.has_role(auth.uid(), 'admin')
                 OR EXISTS (
                   SELECT 1
