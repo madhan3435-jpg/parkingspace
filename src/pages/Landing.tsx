@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Apple, BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Play, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -100,8 +101,12 @@ const Steps = ({ steps, onDark = false }: { steps: { title: string; text: string
   </ol>
 );
 
-const Landing = () => (
-  <div className="min-h-screen bg-background text-foreground">
+const Landing = () => {
+  const [animationsReady, setAnimationsReady] = useState(false);
+  useEffect(() => setAnimationsReady(true), []);
+
+  return (
+  <div className={`min-h-screen bg-background text-foreground ${animationsReady ? "landing-animations-ready" : ""}`}>
     <LandingHeader />
 
     <main>
@@ -110,7 +115,7 @@ const Landing = () => (
         <div className="container relative z-10 pt-8 sm:pt-14 lg:pb-[max(9.5rem,12vw)] lg:pt-10">
           <div className="max-w-[34rem] xl:max-w-[40rem]">
             <h1 style={display} className="text-[2.4rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-[3.3rem] xl:text-[3.65rem]">
-              <span className="block text-white">Find parking near you.</span>
+              <span className="block text-white">Find parking near you in Hyderabad.</span>
               <span className="mt-1 block" style={{ color: AMBER }}>Or earn every month from your empty parking space.</span>
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/70 sm:mt-5 sm:text-lg">
@@ -343,24 +348,33 @@ const Landing = () => (
     </main>
 
     <footer className="border-t border-border pb-[env(safe-area-inset-bottom,0px)]">
-      <div className="container flex flex-col gap-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 TheParkingSpace. support@theparkingspace.in</p>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-          <a href="/parking/gachibowli/" className="hover:text-foreground">Gachibowli parking</a>
-          <a href="/parking/madhapur/" className="hover:text-foreground">Madhapur parking</a>
-          <a href="/parking/kukatpally/" className="hover:text-foreground">Kukatpally parking</a>
-          <a href="/parking/hitech-city/" className="hover:text-foreground">Hitech City parking</a>
-          <a href="/parking/kondapur/" className="hover:text-foreground">Kondapur parking</a>
-          <a href="/parking/banjara-hills/" className="hover:text-foreground">Banjara Hills parking</a>
-          <a href="/list-your-space/" className="hover:text-foreground">List your space</a>
-          <Link to="/about" className="hover:text-foreground">About</Link>
-          <Link to="/help" className="hover:text-foreground">Help</Link>
-          <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
-          <Link to="/terms" className="hover:text-foreground">Terms</Link>\n          <a href="#mobile-apps" className="hover:text-foreground">Mobile apps coming soon</a>
-        </nav>
+      <div className="container flex flex-col gap-6 py-8 text-sm text-muted-foreground">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 TheParkingSpace. support@theparkingspace.in</p>
+          <nav aria-label="Site links" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link to="/about" className="hover:text-foreground">About</Link>
+            <Link to="/help" className="hover:text-foreground">Help</Link>
+            <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link to="/terms" className="hover:text-foreground">Terms</Link>
+            <a href="#mobile-apps" className="hover:text-foreground">Mobile apps coming soon</a>
+          </nav>
+        </div>
+        <section aria-labelledby="footer-parking-areas" className="space-y-3">
+          <h2 id="footer-parking-areas" className="text-base font-semibold text-foreground">Parking by area</h2>
+          <nav aria-label="Parking by area" className="flex flex-wrap gap-x-5 gap-y-2">
+            <a href="/parking/gachibowli/" className="hover:text-foreground">Gachibowli parking</a>
+            <a href="/parking/madhapur/" className="hover:text-foreground">Madhapur parking</a>
+            <a href="/parking/kukatpally/" className="hover:text-foreground">Kukatpally parking</a>
+            <a href="/parking/hitech-city/" className="hover:text-foreground">Hitech City parking</a>
+            <a href="/parking/kondapur/" className="hover:text-foreground">Kondapur parking</a>
+            <a href="/parking/banjara-hills/" className="hover:text-foreground">Banjara Hills parking</a>
+            <a href="/list-your-space/" className="hover:text-foreground">List your space</a>
+          </nav>
+        </section>
       </div>
     </footer>
   </div>
-);
+  );
+};
 
 export default Landing;
