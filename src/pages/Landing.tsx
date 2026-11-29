@@ -223,6 +223,20 @@ const Landing = () => (
         </div>
       </section>
 
+
+      <section id="parking-by-area" className="container py-16 sm:py-20" aria-labelledby="parking-by-area-title">
+        <h2 id="parking-by-area-title" style={display} className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Parking by area in Hyderabad</h2>
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">Explore monthly parking options in popular Hyderabad neighbourhoods.</p>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["Gachibowli", "/parking/gachibowli/"], ["Madhapur", "/parking/madhapur/"],
+            ["Kukatpally", "/parking/kukatpally/"], ["Hitech City", "/parking/hitech-city/"],
+            ["Kondapur", "/parking/kondapur/"], ["Banjara Hills", "/parking/banjara-hills/"],
+          ].map(([area, href]) => <li key={href}><a href={href} className="block rounded-2xl border border-border bg-card px-5 py-4 font-semibold transition-colors hover:border-primary hover:text-primary">{area} parking in Hyderabad <span aria-hidden>→</span></a></li>)}
+        </ul>
+        <p className="mt-6 text-sm text-muted-foreground">Have an unused parking space? <a href="/list-your-space/" className="font-semibold text-primary underline underline-offset-4">Earn from your empty parking space in Hyderabad</a>.</p>
+      </section>
+
       {/* ── Where people are looking (hidden until there is real data) ── */}
       <DemandAreasLanding ink={INK} amber={AMBER} display={display} />
 
@@ -332,6 +346,13 @@ const Landing = () => (
       <div className="container flex flex-col gap-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <p>© 2026 TheParkingSpace. support@theparkingspace.in</p>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+          <a href="/parking/gachibowli/" className="hover:text-foreground">Gachibowli parking</a>
+          <a href="/parking/madhapur/" className="hover:text-foreground">Madhapur parking</a>
+          <a href="/parking/kukatpally/" className="hover:text-foreground">Kukatpally parking</a>
+          <a href="/parking/hitech-city/" className="hover:text-foreground">Hitech City parking</a>
+          <a href="/parking/kondapur/" className="hover:text-foreground">Kondapur parking</a>
+          <a href="/parking/banjara-hills/" className="hover:text-foreground">Banjara Hills parking</a>
+          <a href="/list-your-space/" className="hover:text-foreground">List your space</a>
           <Link to="/about" className="hover:text-foreground">About</Link>
           <Link to="/help" className="hover:text-foreground">Help</Link>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
