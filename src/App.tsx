@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
@@ -61,6 +61,13 @@ const queryClient = new QueryClient({
   },
 });
 
+const seoAreaSlugs = new Set(["gachibowli", "madhapur", "kukatpally", "hitech-city", "kondapur", "banjara-hills"]);
+
+const ParkingRoute = () => {
+  const { id } = useParams();
+  return id && seoAreaSlugs.has(id) ? <AreaParkingPage /> : <ParkingDetail />;
+};
+
 const PageLoader = () => (
   <div className="flex min-h-screen flex-col items-center justify-center gap-4">
     <BrandMark size="lg" />
@@ -89,7 +96,8 @@ const App = () => (
                 <Route path="/signup" element={<GuestOnly><Auth /></GuestOnly>} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/map" element={<MapExplore />} />
-                <Route path="/parking/:id" element={<ParkingDetail />} />
+                <Route path="/parking/:id" element={<ParkingRoute />} />
+                <Route path="/list-your-space" element={<ListYourSpace />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/privacy" element={<Privacy />} />

@@ -24,24 +24,6 @@
     <meta name="twitter:description" content="Find parking near you. Or earn every month from your empty parking space." />
     <meta name="twitter:image" content="https://www.theparkingspace.in/og-image.png" />
     <meta name="theme-color" content="#010824" />
-
-    <!-- Opening screen: shown instantly, removed by src/main.tsx once the app is ready -->
-    <style>
-      #splash {
-        position: fixed; inset: 0; z-index: 9999;
-        display: flex; align-items: center; justify-content: center;
-        background: #010824;
-        transition: opacity 0.3s ease;
-      }
-      #splash img {
-        width: min(82vw, 460px); height: auto;
-        animation: splash-in 0.9s ease-out both;
-      }
-      #splash.hide { opacity: 0; pointer-events: none; }
-      @keyframes splash-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
-      @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { transition: none; } }
-    </style>
-    <link rel="preload" as="image" href="/splash-logo.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" />
@@ -62,9 +44,6 @@
   </head>
 
   <body>
-    <div id="splash" role="img" aria-label="TheParkingSpace">
-      <img src="/splash-logo.webp" alt="TheParkingSpace" />
-    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
