@@ -22,7 +22,7 @@ const faqs = [
   },
   {
     q: "How do I cancel a booking?",
-    a: "Go to your Dashboard → Active Bookings → click on the booking → Cancel. Cancellation policies depend on the space partner's settings.",
+    a: "Go to your Dashboard → Active Bookings → click on the booking → Cancel. Cancellation policies depend on the Space Provider's settings.",
   },
   {
     q: "Is my payment secure?",
@@ -30,23 +30,23 @@ const faqs = [
   },
   {
     q: "How do I list my parking space?",
-    a: "Sign up as a space partner, go to Space Partner Dashboard → Add New Space. Fill in the details including location, rates, and photos. Your space will be reviewed before going live.",
+    a: "Sign up as a Space Provider, go to Space Provider Dashboard → Add New Space. Fill in the details including location, rates, and photos. Your space will be reviewed before going live.",
   },
   {
     q: "Why is my location not showing correctly?",
     a: "Make sure GPS/Location services are enabled on your device. Try refreshing the page or using a different browser. If the issue persists, contact support.",
   },
   {
-    q: "How do I contact a space partner?",
-    a: "Log in and open the space. The space partner's name and number are shown there and in My Bookings. Tap Call.",
+    q: "How do I contact a Space Provider?",
+    a: "Log in and open the space. The Space Provider's name and number are shown there and in My Bookings. Tap Call.",
   },
   {
     q: "What if I face an issue during parking?",
-    a: "Call the space partner from My Bookings. If unresolved, submit a support ticket from this page and we'll assist you within 24 hours.",
+    a: "Call the Space Provider from My Bookings. If unresolved, submit a support ticket from this page and we'll assist you within 24 hours.",
   },
   {
     q: "Can I get a refund?",
-    a: "You pay the space partner directly, by cash or UPI, so the app does not hold your money. If you paid and something went wrong, talk to the space partner first. If that doesn't settle it, send us a support ticket from this page and we'll help.",
+    a: "You pay the Space Provider directly, by cash or UPI, so the app does not hold your money. If you paid and something went wrong, talk to the Space Provider first. If that doesn't settle it, send us a support ticket from this page and we'll help.",
   },
 ];
 
@@ -56,16 +56,16 @@ const issues = [
   "Location / GPS not working",
   "App not loading properly",
   "Booking not showing in history",
-  "Cannot contact space partner",
+  "Cannot contact Space Provider",
 ];
 
 const solutions = [
   "Check your internet connection and try again",
   "Enable GPS / Location services on your device",
-  "Pay the space partner by cash or UPI at the space",
+  "Pay the Space Provider by cash or UPI at the space",
   "Clear app cache or refresh the page",
   "Log out and log back in",
-  "Make sure you have an active booking to contact the space partner",
+  "Make sure you have an active booking to contact the Space Provider",
 ];
 
 const Help = () => {
