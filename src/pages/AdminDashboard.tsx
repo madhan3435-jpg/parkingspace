@@ -264,7 +264,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       pendingSpaces: spacesData?.filter(s => s.status === "pending").length || 0,
       totalBookings: bookingsData?.length || 0,
       // Turnover = finished parking only (not requests, cancellations or cars still parked)
-      // Monthly passes count once the money is collected (same rule as the space partner's earnings)
+      // Monthly passes count once the money is collected (same rule as the Space Provider's earnings)
       totalRevenue: bookingsData?.filter(b => (b as { booking_type?: string }).booking_type === "monthly"
         ? !!(b as { paid_at?: string | null }).paid_at && (b.status === "active" || b.status === "completed")
         : b.status === "completed").reduce((sum, b) => sum + Number(b.total_amount), 0) || 0,
@@ -719,7 +719,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           icon: UserCheck,
           color: "text-primary"
         }, {
-          label: "Space Partners",
+          label: "Space Providers",
           value: stats.ownersCount,
           icon: MapPin,
           color: "text-primary"
@@ -929,7 +929,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           </TabsContent>
 
           {/* Spaces Tab */}
-          {/* Private spaces: listed by space partners */}
+          {/* Private spaces: listed by Space Providers */}
           <TabsContent value="spaces">
             <PrivateSpacesAdmin onChanged={fetchAllData} />
           </TabsContent>
@@ -958,8 +958,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                   <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by role">
                     {([
                       ["all", `All (${searchedProfiles.length})`],
-                      ["driver", `Car Partners (${roleCount("driver")})`],
-                      ["owner", `Space Partners (${roleCount("owner")})`],
+                      ["driver", `Space Seekers (${roleCount("driver")})`],
+                      ["owner", `Space Providers (${roleCount("owner")})`],
                       ["admin", `Admins (${roleCount("admin")})`],
                     ] as const).map(([value, label]) => (
                       <Button
@@ -1019,7 +1019,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
                             <TableCell>
                               <Badge className={`whitespace-nowrap capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
-                                {({ driver: "Car Partner", owner: "Space Partner" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}
+                                {({ driver: "Space Seeker", owner: "Space Provider" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}
                               </Badge>
                             </TableCell>
                             <TableCell>
@@ -1151,7 +1151,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                   All Parking Locations
                 </CardTitle>
                 <CardDescription className="text-muted-foreground">
-                  {parkingSpaces.length} locations registered by space partners
+                  {parkingSpaces.length} locations registered by Space Providers
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -1159,7 +1159,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 
                 {/* Location List */}
                 <div className="mt-6">
-                  <h4 className="font-semibold mb-4 text-foreground">Locations Added by Space Partners</h4>
+                  <h4 className="font-semibold mb-4 text-foreground">Locations Added by Space Providers</h4>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {parkingSpaces.slice(0, 9).map(space => (
                       <ParkingSpaceCard
@@ -1313,7 +1313,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     <p className="font-medium text-foreground">{selectedSpace.name}</p>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground">Space Partner</Label>
+                    <Label className="text-muted-foreground">Space Provider</Label>
                     <p className="font-medium text-foreground">{getOwnerName(selectedSpace.owner_id)}</p>
                   </div>
                   <div className="col-span-2">
