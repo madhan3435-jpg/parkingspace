@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, type ReactNode } from "react";
@@ -16,6 +16,7 @@ import Landing from "./pages/Landing";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import AreaParkingPage from "./pages/AreaParkingPage";
+import ParkingAreasIndex from "./pages/ParkingAreasIndex";
 import ParkingAreasIndex from "./pages/ParkingAreasIndex";
 import ListYourSpace from "./pages/ListYourSpace";
 
@@ -41,7 +42,10 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
-const GuestOnly = ({ children }: { children: ReactNode }) => <>{children}</>;
+const GuestOnly = ({ children }: { children: ReactNode }) => {
+  const { user, loading } = useAuth();
+  return !loading && user ? <Navigate to="/" replace /> : <>{children}</>;
+};
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5 * 60 * 1000, gcTime: 10 * 60 * 1000, refetchOnWindowFocus: false, retry: 1 } },
@@ -67,7 +71,8 @@ const App = () => (
         <Route path="/search" element={<Search />} />
         <Route path="/map" element={<MapExplore />} />
         <Route path="/parking" element={<ParkingAreasIndex />} />
-        <Route path="/parking/:id" element={<ParkingRoute />} />
+        <Route path="/parking" element={<ParkingAreasIndex />} />
+                <Route path="/parking/:id" element={<ParkingRoute />} />
         <Route path="/list-your-space" element={<ListYourSpace />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/about" element={<About />} />
