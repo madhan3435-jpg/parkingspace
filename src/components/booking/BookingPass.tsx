@@ -112,14 +112,14 @@ const PassBody = ({ pass: p }: { pass: Pass }) => {
           <p className="text-sm font-semibold text-muted-foreground">{p.vehicle_type === "bike" ? "Bike" : "Car"}</p>
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
-          <Field label="Car partner">
-            {p.car_partner_name || "Car partner"}
+          <Field label="Space Seeker">
+            {p.car_partner_name || "Space Seeker"}
             {p.for_self === false && p.driver_name && (
               <span className="block text-xs font-normal text-muted-foreground">Parking: {p.driver_name}</span>
             )}
           </Field>
-          <Field label="Space partner">
-            {p.space_partner_name || "Space partner"}
+          <Field label="Space Provider">
+            {p.space_partner_name || "Space Provider"}
             {p.space_partner_phone && (
               <a href={`tel:${p.space_partner_phone}`} className="block text-sm font-medium text-primary tabular-nums">
                 {formatPhone(p.space_partner_phone)}
@@ -190,7 +190,7 @@ export const BookingPassDialog = ({ bookingId, onClose }: { bookingId: string | 
     <Dialog open={!!bookingId} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[92vh] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-3xl border-0 bg-transparent p-0 shadow-none [&>button]:right-3 [&>button]:top-3 [&>button]:rounded-full [&>button]:bg-white/15 [&>button]:p-1.5 [&>button]:text-white [&>button]:opacity-100">
         <DialogTitle className="sr-only">Booking pass</DialogTitle>
-        <DialogDescription className="sr-only">Details of this booking for the car partner and the space partner.</DialogDescription>
+        <DialogDescription className="sr-only">Details of this booking for the Space Seeker and the Space Provider.</DialogDescription>
         {pass ? (
           <PassBody pass={pass} />
         ) : (
