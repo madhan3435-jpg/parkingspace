@@ -13,6 +13,7 @@ export interface TopArea { city: string | null; area: string; needs_spaces: bool
 export const useTopAreas = () => {
   const { data } = useQuery({
     queryKey: ["top-search-areas"],
+    enabled: typeof window !== "undefined",
     staleTime: 10 * 60_000,
     queryFn: async () => {
       const { data, error } = await rpc("top_search_areas", { _limit: 6 });
