@@ -71,7 +71,7 @@ interface UserDetailsDialogProps {
   onBlock?: (userId: string) => void;
 }
 
-const ROLE_TEXT: Record<string, string> = { driver: "Car Partner", owner: "Space Partner", admin: "Admin" };
+const ROLE_TEXT: Record<string, string> = { driver: "Space Seeker", owner: "Space Provider", admin: "Admin" };
 const STATUS_TEXT: Record<string, string> = {
   pending: "Waiting", confirmed: "Accepted", active: "On now", completed: "Over", cancelled: "Cancelled",
   approved: "Listed", rejected: "Rejected", suspended: "Suspended",
@@ -222,8 +222,8 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
               <Section title="Money" note="Only the founder sees this">
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    ["Paid as car partner", data.money.paid],
-                    ["Earned as space partner", data.money.earned],
+                    ["Paid as Space Seeker", data.money.paid],
+                    ["Earned as Space Provider", data.money.earned],
                     ["Fee kept by the app", data.money.fee],
                   ].map(([label, value]) => (
                     <div key={label as string} className="rounded-lg border p-2.5">
@@ -296,7 +296,7 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
 
             <Section title="Ratings">
               <div className="space-y-0.5 text-sm">
-                <p><span className="text-muted-foreground">As a car partner:</span> {stars(data.ratings.as_car_partner)}</p>
+                <p><span className="text-muted-foreground">As a Space Seeker:</span> {stars(data.ratings.as_car_partner)}</p>
                 <p><span className="text-muted-foreground">Their spaces:</span> {stars(data.ratings.for_spaces)}</p>
                 <p><span className="text-muted-foreground">Ratings they gave:</span> {data.ratings.given}</p>
               </div>
