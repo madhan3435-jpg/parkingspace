@@ -1,7 +1,7 @@
 import { Banknote, CreditCard, Smartphone, Wallet, CheckCircle2 } from "lucide-react";
 
 /**
- * How the car partner pays. Today: at the location (cash or UPI to the space partner).
+ * How the Space Seeker pays. Today: at the location (cash or UPI to the Space Provider).
  * Online options are shown as "Coming soon" until Razorpay is set up (needs business KYC).
  */
 const ONLINE_METHODS = [
@@ -21,7 +21,7 @@ export const PaymentMethods = ({ free = false }: { free?: boolean }) => {
         <Banknote className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold">Pay at location</p>
-          <p className="text-xs text-muted-foreground">Cash or UPI to the space partner after you park</p>
+          <p className="text-xs text-muted-foreground">Cash or UPI to the Space Provider after you park</p>
         </div>
         <CheckCircle2 className="h-5 w-5 text-primary shrink-0" aria-label="Selected" />
       </div>
