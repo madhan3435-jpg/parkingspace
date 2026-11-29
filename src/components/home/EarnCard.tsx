@@ -25,7 +25,7 @@ const spaceState = (s: MySpace): { text: string; ok: boolean } => {
 const earnSteps = [
   { icon: MapPin, text: "Tell us where it is: the address and a pin on the map." },
   { icon: IndianRupee, text: "Set your price for 30 days, and add a photo." },
-  { icon: Phone, text: "A car partner sends a request. You accept, and they pay you directly at the start." },
+  { icon: Phone, text: "A Space Seeker sends a request. You accept, and they pay you directly at the start." },
 ];
 
 /**
@@ -106,7 +106,7 @@ export const EarnCard = () => {
                 ))}
               </ol>
               <p className="mt-4 text-xs text-muted-foreground">
-                Your name and mobile number are shown to car partners who are logged in, so they can call you. You set the price, and listing is free.
+                Your name and mobile number are shown to Space Seekers who are logged in, so they can call you. You set the price, and listing is free.
               </p>
             </>
           )}
@@ -143,7 +143,7 @@ export const EarnCard = () => {
           </div>
           <h2 className="mt-4 font-display text-xl font-bold">What is a monthly pass?</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            30 days of parking for one vehicle in a private space. You pay the space partner directly at the start, by cash or UPI.
+            30 days of parking for one vehicle in a private space. You pay the Space Provider directly at the start, by cash or UPI.
             You show a code only on the first day.
           </p>
           <Link to="/search" className="mt-4 inline-block text-sm font-semibold text-primary">Find a space ›</Link>
