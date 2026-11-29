@@ -1,7 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { } from "node:fs/promises";
-
 const root = process.cwd();
 const dist = path.join(root, "dist");
 
