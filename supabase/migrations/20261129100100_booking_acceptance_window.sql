@@ -145,22 +145,6 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION public.notify_user_on_booking_status_change() FROM public, anon, authenticated;
 
--- Supabase projects normally have pg_cron enabled. Schedule idempotently;
--- if pg_cron is unavailable, the function remains callable by a later scheduler.
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
-    IF NOT EXISTS (
-      SELECT 1 FROM cron.job
-      WHERE jobname = 'expire-unanswered-booking-requests-every-minute'
-    ) THEN
-      PERFORM cron.schedule(
-        'expire-unanswered-booking-requests-every-minute',
-        '* * * * *',
-        'SELECT public.expire_unanswered_booking_requests();'
-      );
-    END IF;
-  END IF;
-EXCEPTION WHEN undefined_table OR undefined_function OR insufficient_privilege THEN
-  RAISE NOTICE 'pg_cron scheduling unavailable; expiry function is installed but needs a scheduler.';
-END $$;
+-- Expiry is scheduled centrally by finish_expired_bookings() in
+-- 20261129100500_booking_automation_and_reminders.sql. Keep this function
+-- available for manual/alternate scheduler use, but do not create a second cron job.
