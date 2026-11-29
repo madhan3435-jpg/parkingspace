@@ -38,6 +38,7 @@ const localBusiness = {
 
 const vite = await createServer({
   configFile: path.join(root, "vite.config.ts"),
+  mode: "production",
   server: { middlewareMode: true },
   appType: "custom",
 });
@@ -50,7 +51,6 @@ try {
   const moduleScript = shell.match(/<script\b[^>]*type="module"[^>]*><\/script>/)?.[0] ?? "";
 
   const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-  const jsonLd = `<script type="application/ld+json">${JSON.stringify(localBusiness).replace(/</g, String.fromCharCode(92) + "u003c")}</script>`;
 
   async function pageHtml({ title, description, canonical, body, schema }) {
     const structuredData = schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, String.fromCharCode(92) + "u003c")}</script>` : "";
