@@ -69,13 +69,13 @@ async function getListings(area) {
   const response = await fetch(`${supabaseUrl}/rest/v1/rpc/get_public_parking_spaces`, {
     method: "POST",
     headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ _city_id: null, _search_query: area }),
+    body: JSON.stringify({ _city_id: null, _search_query: area, _limit: 300 }),
   });
   if (!response.ok) throw new Error(`Could not load public parking listings for ${area}: HTTP ${response.status} ${(await response.text()).slice(0, 300)}`);
   const rows = await response.json();
   return Array.isArray(rows) ? rows : [];
 }
-const listingsByArea = await Promise.all(areas.map(async (area) => [area.slug, await getListings(area.name)]));
+const listingsByArea = await Promise.all(areas.map(async (area) => [area.slug, await getListings(area.search || area.name)]));
 const listings = new Map(listingsByArea);
 
 async function pageHtml({ title, description, canonical, body, schema }) {
