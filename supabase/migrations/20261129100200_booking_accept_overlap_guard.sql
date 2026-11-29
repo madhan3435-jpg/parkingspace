@@ -15,14 +15,22 @@ BEGIN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
 
-  SELECT b, ps.owner_id
-  INTO _booking, _owner_id
+  SELECT b.*
+  INTO _booking
   FROM public.bookings b
-  JOIN public.parking_spaces ps ON ps.id = b.parking_space_id
   WHERE b.id = _booking_id
   FOR UPDATE OF b;
 
-  IF _booking.id IS NULL OR _owner_id <> auth.uid() THEN
+  IF _booking.id IS NULL THEN
+    RAISE EXCEPTION 'Booking not found or you are not the Space Provider';
+  END IF;
+
+  SELECT ps.owner_id
+  INTO _owner_id
+  FROM public.parking_spaces ps
+  WHERE ps.id = _booking.parking_space_id;
+
+  IF _owner_id IS NULL OR _owner_id <> auth.uid() THEN
     RAISE EXCEPTION 'Booking not found or you are not the Space Provider';
   END IF;
 
