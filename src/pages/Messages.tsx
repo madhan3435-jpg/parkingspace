@@ -9,7 +9,7 @@ import { Car, Loader2, MessageCircle } from "lucide-react";
 
 const keyOf = (c: Pick<ChatThread, "space_id" | "other_id">) => `${c.space_id}:${c.other_id}`;
 
-/** Every chat I am part of, as a car partner or as a space partner. Newest first. */
+/** Every chat I am part of, as a Space Seeker or as a Space Provider. Newest first. */
 const Messages = () => {
   const { user } = useAuth();
   const { chats, loading, error, refetch } = useMyChats(!!user);
@@ -31,7 +31,7 @@ const Messages = () => {
     <MainLayout>
       <div className="container max-w-2xl px-4 py-6 pb-28 md:pb-10">
         <h1 className="font-display text-2xl font-bold">Messages</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Chats with space partners and car partners, about a parking space.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Chats with Space Providers and Space Seekers, about a parking space.</p>
 
         <div className="mt-5">
           {loading ? (
@@ -45,7 +45,7 @@ const Messages = () => {
               <MessageCircle className="mx-auto h-10 w-10 text-muted-foreground/40" />
               <h2 className="mt-3 text-lg font-semibold">No messages yet</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Open a parking space and tap “Chat with the space partner” to ask a question.
+                Open a parking space and tap “Chat with the Space Provider” to ask a question.
               </p>
               <Button asChild className="mt-4 h-11 rounded-xl px-6"><Link to="/search">Find a space</Link></Button>
             </div>
@@ -69,7 +69,7 @@ const Messages = () => {
                         <span className="shrink-0 text-[11px] text-muted-foreground">{chatTime(c.last_at)}</span>
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {c.i_am_owner ? "Asking about your space" : "Space partner of"} {c.space_name}
+                        {c.i_am_owner ? "Asking about your space" : "Space Provider of"} {c.space_name}
                       </p>
                       <p className={`truncate text-sm ${c.unread > 0 ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
                         {c.last_from_me ? "You: " : ""}{c.last_text}
