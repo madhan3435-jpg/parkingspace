@@ -5,7 +5,7 @@ export interface Extension {
   id: string;
   booking_id: string;
   extra_minutes: number;
-  /** What the car partner pays for it (monthly only; 0 for hourly) */
+  /** What the Space Seeker pays for it (monthly only; 0 for hourly) */
   total: number;
   status: "pending" | "approved" | "declined" | "expired";
   new_end_time: string | null;
@@ -16,14 +16,14 @@ export interface Extension {
 
 export type ExtensionMap = Record<string, Extension>;
 
-/** Latest request for each of my bookings, as car partner or space partner. */
+/** Latest request for each of my bookings, as Space Seeker or Space Provider. */
 export const fetchExtensions = async (): Promise<ExtensionMap> => {
   const { data, error } = await rpc("get_my_extensions");
   if (error || !data) return {};
   return Object.fromEntries((data as Extension[]).map((e) => [e.booking_id, { ...e, total: Number(e.total) }]));
 };
 
-/** Approved, has a price, and the space partner hasn't tapped "Got the money" yet */
+/** Approved, has a price, and the Space Provider hasn't tapped "Got the money" yet */
 export const extensionUnpaid = (e?: Extension | null) =>
   !!e && e.status === "approved" && e.total > 0 && !e.paid_at;
 
