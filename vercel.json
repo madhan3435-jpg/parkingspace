@@ -1,3 +1,8 @@
 {
-  "rewrites": [{ "source": "/((?!.*\\.).*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/((?!parking/(?:gachibowli|madhapur|kukatpally|hitech-city|kondapur|banjara-hills)(?:/|$)|list-your-space(?:/|$)|.*\\.).*)",
+      "destination": "/index.html"
+    }
+  ]
 }
