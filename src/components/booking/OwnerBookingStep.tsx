@@ -200,12 +200,6 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
             </div>
           )}
           {passButton}
-          {/* The pass is running and paid: the space partner can rate now */}
-          {b.paid_at && (
-            <div className="border-t pt-4">
-              <RateBooking bookingId={b.id} title="Rate this car partner" given={b.my_rating} />
-            </div>
-          )}
         </CardContent>
       </Card>
     );
