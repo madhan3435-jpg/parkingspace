@@ -175,7 +175,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
             </p>
           )}
           <p className="text-xs text-center text-muted-foreground">Ask the Space Seeker for the 4-digit code in their app.</p>
-          {passButton}
+          {!monthly && passButton}
         </CardContent>
       </Card>
     );
@@ -204,7 +204,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
               <p className="text-sm text-muted-foreground">They can come and go any time. No code needed.</p>
             </div>
           )}
-          {passButton}
+          {b.paid_at && passButton}
         </CardContent>
       </Card>
     );
