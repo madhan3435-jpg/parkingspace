@@ -57,7 +57,7 @@ const Row = ({ space, onSaved, monthlyOnly }: { space: MonthlySpace; onSaved: ()
           <p className="text-sm text-muted-foreground">
             {free ? "Free space: monthly pass not available" : hasPrice
               ? `Monthly pass: ${formatRupees(Number(space.monthly_price))} for 30 days`
-              : monthlyOnly ? "No price yet. Car partners can't find this space." : "Monthly pass: off"}
+              : monthlyOnly ? "No price yet. Space Seekers can't find this space." : "Monthly pass: off"}
           </p>
         </div>
         {!free && !editing && (
@@ -93,7 +93,7 @@ const Row = ({ space, onSaved, monthlyOnly }: { space: MonthlySpace; onSaved: ()
   );
 };
 
-/** Space partner turns the monthly pass on or off for each listing. */
+/** Space Provider turns the monthly pass on or off for each listing. */
 export const MonthlyPassSettings = ({ spaces, onSaved }: { spaces: MonthlySpace[]; onSaved: () => void }) => {
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
   if (spaces.length === 0) return null;
@@ -105,7 +105,7 @@ export const MonthlyPassSettings = ({ spaces, onSaved }: { spaces: MonthlySpace[
         </h2>
         <p className="mt-1 mb-4 text-sm text-muted-foreground">
           {monthlyOnly
-            ? "Each space has one price for a 30-day pass. The car partner pays you the full amount on the first day."
+            ? "Each space has one price for a 30-day pass. The Space Seeker pays you the full amount on the first day."
             : "Let someone park for 30 days at a fixed price. They pay you at the start."}
         </p>
         <ul className="divide-y">
