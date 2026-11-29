@@ -17,10 +17,10 @@ BEGIN
     WHEN 'booking_confirmed' THEN '/bookings'
     WHEN 'booking_rejected' THEN '/bookings'
     WHEN 'booking_expired' THEN '/bookings'
-    WHEN 'booking_start_reminder' THEN
-      CASE WHEN NEW.title ILIKE '%starts%' THEN '/bookings' ELSE '/owner/dashboard' END
-    WHEN 'booking_end_reminder' THEN
-      CASE WHEN NEW.title ILIKE '%ends%' THEN '/bookings' ELSE '/owner/dashboard' END
+    WHEN 'booking_start_reminder' THEN '/bookings'
+    WHEN 'booking_end_reminder' THEN '/bookings'
+    WHEN 'booking_start_reminder_provider' THEN '/owner/dashboard'
+    WHEN 'booking_end_reminder_provider' THEN '/owner/dashboard'
     WHEN 'booking_status_update' THEN
       CASE WHEN NEW.title ILIKE '%cancel%' THEN '/owner/dashboard' END
   END;
