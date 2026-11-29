@@ -49,7 +49,7 @@ const MyBookings = () => {
   const { toast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const verifiedOwners = useVerifiedIds(bookings.map((b) => b.parking_spaces?.owner_id));
-  // Space partner name + number for every booking's space (before and after accepting)
+  // Space Provider name + number for every booking's space (before and after accepting)
   const [partners, setPartners] = useState<Record<string, SpacePartner>>({});
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [rated, setRated] = useState<Record<string, number>>({});
