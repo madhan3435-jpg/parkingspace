@@ -63,7 +63,7 @@ const queryClient = new QueryClient({
   },
 });
 
-const seoAreaSlugs = new Set(["gachibowli", "madhapur", "kukatpally", "hitech-city", "kondapur", "banjara-hills"]);
+const seoAreaSlugs = new Set(["gachibowli", "madhapur", "kukatpally", "hitech-city", "kondapur", "banjara-hills", "financial-district", "nanakramguda", "jubilee-hills", "manikonda", "miyapur", "ameerpet", "begumpet", "secunderabad", "kondapur-extension", "raidurg"]);
 
 const ParkingRoute = () => {
   const { id } = useParams();

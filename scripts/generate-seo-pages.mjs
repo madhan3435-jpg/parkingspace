@@ -10,6 +10,16 @@ const areas = [
   { slug: "hitech-city", name: "Hitech City", search: "HITEC", description: "Explore monthly parking options in Hitech City, Hyderabad. Review current parking listings and check availability before making a parking request." },
   { slug: "kondapur", name: "Kondapur", description: "Find parking options in Kondapur, Hyderabad. Browse listed facilities and check monthly parking availability with the space partner." },
   { slug: "banjara-hills", name: "Banjara Hills", description: "Explore parking spaces in Banjara Hills, Hyderabad. Find a monthly parking option and confirm the latest availability and facility details." },
+  { slug: "financial-district", name: "Financial District", description: "Explore parking options in Hyderabad's Financial District. Check current monthly parking listings, pricing and access arrangements with each space partner." },
+  { slug: "nanakramguda", name: "Nanakramguda", description: "Find monthly parking options in Nanakramguda, Hyderabad. Review available space details after signing in and confirm current terms with the parking partner." },
+  { slug: "jubilee-hills", name: "Jubilee Hills", description: "Explore parking spaces in Jubilee Hills, Hyderabad. Check current listing details and confirm availability, price and parking rules with the space partner." },
+  { slug: "manikonda", name: "Manikonda", description: "Find parking options in Manikonda, Hyderabad. Explore monthly parking listings and confirm space availability and access details with the partner." },
+  { slug: "miyapur", name: "Miyapur", description: "Explore monthly parking options in Miyapur, Hyderabad. Sign in to review private-space listings and confirm current availability with the space partner." },
+  { slug: "ameerpet", name: "Ameerpet", description: "Find parking spaces in Ameerpet, Hyderabad. Review current monthly parking options and confirm price, availability and facility rules with the partner." },
+  { slug: "begumpet", name: "Begumpet", description: "Explore parking options in Begumpet, Hyderabad. Check listed monthly spaces and confirm current access and availability details with the space partner." },
+  { slug: "secunderabad", name: "Secunderabad", description: "Find parking options in Secunderabad. Explore current monthly parking listings in this part of Hyderabad and confirm details with the space partner." },
+  { slug: "kondapur-extension", name: "Kondapur Extension", description: "Explore additional parking options around Kondapur, Hyderabad. Review current listings and confirm the exact location, price and availability with the space partner." },
+  { slug: "raidurg", name: "Raidurg", description: "Find monthly parking options in Raidurg, Hyderabad. Check current listing details and confirm availability, pricing and access arrangements with the space partner." },
 ];
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const baseUrl = "https://www.theparkingspace.in";
