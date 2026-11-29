@@ -25,7 +25,7 @@ export interface DetailSpace {
 export const spaceTakesCars = (s: { car_capacity?: number | null; bike_capacity?: number | null }) =>
   (s.car_capacity ?? 0) > 0 || !((s.bike_capacity ?? 0) > 0);
 
-/** true when the space partner still has to answer the questions */
+/** true when the Space Provider still has to answer the questions */
 export const detailsMissing = (s: DetailSpace) => !s.space_kind || (spaceTakesCars(s) && !s.max_car_size);
 
 /** One line for My Spaces: "Residential · Covered · Fits up to Sedan · Number: after you accept" */
@@ -71,7 +71,7 @@ export const SpaceDetails = ({ space, onSaved }: { space: DetailSpace; onSaved: 
       toast({ title: "Details not saved", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Details saved", description: "Car partners see them on your space." });
+    toast({ title: "Details saved", description: "Space Seekers see them on your space." });
     setOpen(false);
     onSaved();
   };
@@ -93,14 +93,14 @@ export const SpaceDetails = ({ space, onSaved }: { space: DetailSpace; onSaved: 
           <DialogHeader>
             <DialogTitle>Details of {space.name}</DialogTitle>
             <DialogDescription>
-              These help a car partner decide before asking for a pass.
+              These help a Space Seeker decide before asking for a pass.
             </DialogDescription>
           </DialogHeader>
 
           <SpaceDetailFields value={draft} onChange={setDraft} takesCars={takesCars} idPrefix={`sd-${space.id}`} />
 
           <div className="space-y-2">
-            <Label htmlFor={`sd-note-${space.id}`} className="text-sm font-semibold">Anything else to tell car partners? (optional)</Label>
+            <Label htmlFor={`sd-note-${space.id}`} className="text-sm font-semibold">Anything else to tell Space Seekers? (optional)</Label>
             <Textarea
               id={`sd-note-${space.id}`}
               value={note}

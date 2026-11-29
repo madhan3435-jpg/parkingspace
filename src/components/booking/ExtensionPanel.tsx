@@ -17,7 +17,7 @@ const HOURLY_CHOICES = [30, 60, 120];
 const box = "rounded-2xl border p-4 text-center space-y-3";
 const amberBox = `${box} border-amber-500/50 bg-amber-50 dark:bg-amber-950/30`;
 
-/** Car partner: ask for more time, and see what happened to the request. */
+/** Space Seeker: ask for more time, and see what happened to the request. */
 export const DriverExtension = ({ booking: b, extension: e, onChanged }: { booking: PanelBooking; extension?: Extension | null; onChanged: () => void }) => {
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export const DriverExtension = ({ booking: b, extension: e, onChanged }: { booki
       return;
     }
     setChoosing(false);
-    toast({ title: "Request sent", description: "It counts once the space partner approves." });
+    toast({ title: "Request sent", description: "It counts once the Space Provider approves." });
     onChanged();
   };
 
@@ -44,7 +44,7 @@ export const DriverExtension = ({ booking: b, extension: e, onChanged }: { booki
     return (
       <div className={`${box} bg-muted/50`}>
         <p className="font-semibold">You asked for {extensionMore(e.extra_minutes)}</p>
-        <p className="text-sm text-muted-foreground">Waiting for the space partner to approve.</p>
+        <p className="text-sm text-muted-foreground">Waiting for the Space Provider to approve.</p>
       </div>
     );
   }
@@ -54,7 +54,7 @@ export const DriverExtension = ({ booking: b, extension: e, onChanged }: { booki
       <div className={amberBox}>
         <p className="text-xl font-bold">Pay {formatRupees(e!.total)} for the extra {extensionLabel(e!.extra_minutes)}</p>
         <p className="text-sm text-muted-foreground">
-          Approved. Your pass now runs till {shortDate(e!.new_end_time ?? b.end_time)}. Pay the space partner by cash or UPI.
+          Approved. Your pass now runs till {shortDate(e!.new_end_time ?? b.end_time)}. Pay the Space Provider by cash or UPI.
         </p>
       </div>
     );
@@ -66,7 +66,7 @@ export const DriverExtension = ({ booking: b, extension: e, onChanged }: { booki
   return (
     <div className="space-y-3">
       {justDeclined && (
-        <p className="text-center text-sm text-muted-foreground">The space partner couldn't give you more time.</p>
+        <p className="text-center text-sm text-muted-foreground">The Space Provider couldn't give you more time.</p>
       )}
       {!monthly && e?.status === "approved" && b.status !== "completed" && (
         <p className="text-center text-sm font-medium text-emerald-700 dark:text-emerald-400">
@@ -92,7 +92,7 @@ export const DriverExtension = ({ booking: b, extension: e, onChanged }: { booki
               </Button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">The space partner has to approve. You still pay only for the time you park.</p>
+          <p className="text-xs text-muted-foreground">The Space Provider has to approve. You still pay only for the time you park.</p>
           <button type="button" className="text-xs text-muted-foreground underline underline-offset-4" onClick={() => setChoosing(false)}>
             Not now
           </button>
@@ -102,7 +102,7 @@ export const DriverExtension = ({ booking: b, extension: e, onChanged }: { booki
   );
 };
 
-/** Space partner: approve or decline a request, and collect for a monthly extension. */
+/** Space Provider: approve or decline a request, and collect for a monthly extension. */
 export const OwnerExtension = ({ booking: b, extension: e, onChanged }: { booking: PanelBooking; extension?: Extension | null; onChanged: () => void }) => {
   const [busy, setBusy] = useState<"yes" | "no" | "paid" | null>(null);
   if (!e) return null;
@@ -119,8 +119,8 @@ export const OwnerExtension = ({ booking: b, extension: e, onChanged }: { bookin
       toast({
         title: approve ? "Extension approved" : "Extension declined",
         description: approve
-          ? monthly ? `Collect ${formatRupees(e.total)} for the extra 30 days.` : "The car partner has been told."
-          : "The car partner has been told.",
+          ? monthly ? `Collect ${formatRupees(e.total)} for the extra 30 days.` : "The Space Seeker has been told."
+          : "The Space Seeker has been told.",
       });
     }
     onChanged();

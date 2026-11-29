@@ -88,7 +88,7 @@ interface Booking {
   booking_type?: "hourly" | "monthly" | null;
   vehicle_type?: string | null;
   vehicle_number?: string | null;
-  /** Size of the car, as the car partner said when asking */
+  /** Size of the car, as the Space Seeker said when asking */
   car_size?: string | null;
   for_self?: boolean | null;
   driver_name?: string | null;
@@ -100,9 +100,9 @@ interface Booking {
   hours: number;
   amount: number;
   total_amount: number;
-  /** The listing price, when the car partner offered a different one */
+  /** The listing price, when the Space Seeker offered a different one */
   listed_amount?: number | null;
-  status: "pending" | "confirmed" | "active" | "completed" | "cancelled";
+  status: "pending" | "confirmed" | "active" | "completed" | "cancelled" | "rejected" | "expired";
   created_at: string;
   checked_in_at: string | null;
   checked_out_at: string | null;
@@ -111,10 +111,10 @@ interface Booking {
   fee_percent: number | null;
   is_free: boolean | null;
   billed_minutes: number | null;
-  /** Average rating other space partners gave this car partner */
+  /** Average rating other Space Providers gave this Space Seeker */
   partner_rating?: { average: number; total: number } | null;
   partner_verified?: boolean;
-  /** Stars this space partner already gave for this booking */
+  /** Stars this Space Provider already gave for this booking */
   my_rating?: number | null;
   parking_spaces: {
     name: string;
@@ -149,7 +149,7 @@ interface DashboardStats {
   totalEarnings: number;
 }
 
-/** The car partner offered a different monthly price */
+/** The Space Seeker offered a different monthly price */
 const isOffer = (b: Booking) =>
   b.booking_type === "monthly" && b.listed_amount != null && Number(b.listed_amount) !== Number(b.amount);
 
@@ -328,7 +328,7 @@ const OwnerDashboard = () => {
           .map(p => [p.user_id, p])
       );
 
-      // Car partner ratings, and ratings this space partner already gave
+      // Space Seeker ratings, and ratings this Space Provider already gave
       const userIds = [...new Set(bookingsData.map(b => b.user_id))];
       const [{ data: ratingRows }, { data: givenRows }, { data: verifiedRows }] = await Promise.all([
         rpc("get_car_partner_ratings", { _user_ids: userIds }),
@@ -400,12 +400,9 @@ const OwnerDashboard = () => {
     setUpdatingBooking(bookingId);
     setConfirmDialog({ open: false, bookingId: '', action: 'confirm' });
 
-    const newStatus = action === 'confirm' ? 'confirmed' : 'cancelled';
-
-    const { error } = await supabase
-      .from("bookings")
-      .update({ status: newStatus })
-      .eq("id", bookingId);
+    const { error } = action === "confirm"
+      ? await rpc("accept_booking_request", { _booking_id: bookingId })
+      : await rpc("reject_booking_request", { _booking_id: bookingId });
 
     if (error) {
       toast({
@@ -419,8 +416,8 @@ const OwnerDashboard = () => {
       toast({
         title: "Success",
         description: action === 'confirm'
-          ? 'Accepted. Ask the car partner for their code when they arrive (see the Now tab).'
-          : 'Declined. The car partner has been told.',
+          ? 'Accepted. Ask the Space Seeker for their code when they arrive (see the Now tab).'
+          : 'Declined. The Space Seeker has been notified.',
       });
       fetchBookings();
     }
@@ -428,7 +425,7 @@ const OwnerDashboard = () => {
     setUpdatingBooking(null);
   };
 
-  /** A monthly request where the car partner offered a price below the listing price */
+  /** A monthly request where the Space Seeker offered a price below the listing price */
   const offerFor = (bookingId: string) => {
     const b = bookings.find((x) => x.id === bookingId);
     return b && isOffer(b) ? { offer: Number(b.total_amount), listed: Number(b.listed_amount) } : null;
@@ -457,9 +454,10 @@ const OwnerDashboard = () => {
       case "completed":
         return <Badge variant="outline">Completed</Badge>;
       case "rejected":
+      case "expired":
       case "cancelled":
         return <Badge variant="destructive">
-          {status === "rejected" ? "Rejected" : "Cancelled"}
+          {status === "rejected" ? "Declined" : status === "expired" ? "Expired" : "Cancelled"}
         </Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
@@ -506,7 +504,7 @@ const OwnerDashboard = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Space Partner Dashboard</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Space Provider Dashboard</h1>
             <p className="text-muted-foreground text-sm sm:text-base">
               Manage your parking spaces and bookings
             </p>
@@ -808,7 +806,7 @@ const OwnerDashboard = () => {
                       <p className={`text-sm ${(space.images ?? []).length === 0 ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
                         {(space.images ?? []).length === 0
                           ? "No photo yet: hidden from search until you add one."
-                          : "Photos car partners see"}
+                          : "Photos Space Seekers see"}
                       </p>
                       <SpacePhotos space={space} userId={user.id} onSaved={fetchSpaces} />
                     </div>
@@ -816,7 +814,7 @@ const OwnerDashboard = () => {
                   <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
                     <p className={`text-sm ${detailsMissing(space) ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
                       {detailsMissing(space)
-                        ? "Tell car partners more: kind of space, covered or not, car size."
+                        ? "Tell Space Seekers more: kind of space, covered or not, car size."
                         : detailsLine(space)}
                     </p>
                     <SpaceDetails space={space} onSaved={fetchSpaces} />
@@ -828,7 +826,7 @@ const OwnerDashboard = () => {
                         <p className={`text-xs ${space.is_available === false ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
                           {space.is_available === false
                             ? "Off: hidden from search, no new requests. Running passes continue."
-                            : "On: car partners can find this space and ask for a pass."}
+                            : "On: Space Seekers can find this space and ask for a pass."}
                         </p>
                       </div>
                       <Switch
@@ -870,10 +868,10 @@ const OwnerDashboard = () => {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirmDialog.action === 'confirm' && offerFor(confirmDialog.bookingId)
-                ? `Your price is ${formatRupees(offerFor(confirmDialog.bookingId)!.listed)}. If you accept, the pass costs ${formatRupees(offerFor(confirmDialog.bookingId)!.offer)}. The car partner gets a 4-digit code for the first day.`
+                ? `Your price is ${formatRupees(offerFor(confirmDialog.bookingId)!.listed)}. If you accept, the pass costs ${formatRupees(offerFor(confirmDialog.bookingId)!.offer)}. The Space Seeker gets a 4-digit code for the first day.`
                 : confirmDialog.action === 'confirm' 
-                ? 'The car partner gets a 4-digit code. When they arrive, enter it to start parking.'
-                : 'The car partner will be told you can\'t take this booking.'}
+                ? 'The Space Seeker gets a 4-digit code. When they arrive, enter it to start parking.'
+                : 'The Space Seeker will be told you can\'t take this booking.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1056,7 +1054,7 @@ const BookingDetailDialog = ({
               )}
               {isOffer(booking) && booking.status === "pending" && (
                 <p className="text-xs text-muted-foreground">
-                  The car partner's offer. Your price is {formatRupees(Number(booking.listed_amount))}.
+                  The Space Seeker's offer. Your price is {formatRupees(Number(booking.listed_amount))}.
                 </p>
               )}
             </div>
@@ -1098,6 +1096,20 @@ const BookingCard = ({
   showActions,
   onViewDetails,
 }: BookingCardProps) => {
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    Math.max(0, Math.ceil((new Date(booking.created_at).getTime() + 15 * 60 * 1000 - Date.now()) / 1000))
+  );
+
+  useEffect(() => {
+    if (booking.status !== "pending") return;
+    const tick = () => setSecondsLeft(Math.max(0, Math.ceil(
+      (new Date(booking.created_at).getTime() + 15 * 60 * 1000 - Date.now()) / 1000
+    )));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [booking.created_at, booking.status]);
+
   return (
     <div
       className={`p-3 sm:p-4 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors ${
@@ -1178,12 +1190,18 @@ const BookingCard = ({
         </div>
       </div>
 
-      {/* Rate the car partner after a finished, paid booking */}
+      {/* Rate the Space Seeker after a finished, paid booking */}
       {(booking.status === "completed" && (booking.paid_at || booking.is_free || Number(booking.total_amount) === 0)
         || (booking.booking_type === "monthly" && booking.status === "active" && !!booking.paid_at)) && (
         <div className="pt-3 mt-1 border-t">
-          <RateBooking bookingId={booking.id} title="Rate this car partner" given={booking.my_rating} />
+          <RateBooking bookingId={booking.id} title="Rate this Space Seeker" given={booking.my_rating} />
         </div>
+      )}
+
+      {booking.status === "pending" && (
+        <p className="mb-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+          Respond within {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")} minutes
+        </p>
       )}
 
       {/* Actions */}

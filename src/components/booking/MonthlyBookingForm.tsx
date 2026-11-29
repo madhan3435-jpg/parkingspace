@@ -20,7 +20,7 @@ interface Props {
   carAvailable?: number | null;
   bikeAvailable?: number | null;
   bikeCapacity?: number | null;
-  /** The biggest car the space partner says fits (small, sedan, big) */
+  /** The biggest car the Space Provider says fits (small, sedan, big) */
   maxCarSize?: string | null;
   onBookingComplete?: () => void;
 }
@@ -46,7 +46,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
 
   const startDate = new Date(`${start}T00:00:00`);
   const endDate = addDays(startDate, 29);
-  // Optional: offer a lower price. The space partner accepts or declines it.
+  // Optional: offer a lower price. The Space Provider accepts or declines it.
   const [offering, setOffering] = useState(false);
   const [offer, setOffer] = useState("");
   const offerValue = Math.round(Number(offer));
@@ -83,7 +83,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
       toast({ title: "Couldn't send the request", description: error.message, variant: "destructive" });
       return;
     }
-    // The car size goes on the request so the space partner sees it. If this
+    // The car size goes on the request so the Space Provider sees it. If this
     // one step fails the request itself is still sent, so say so plainly.
     let sizeSaved = true;
     if (vehicleType === "car" && carSize && typeof bookingId === "string") {
@@ -91,13 +91,13 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
       sizeSaved = !res.error;
     }
     if (!sizeSaved) {
-      toast({ title: "Request sent, car size not saved", description: "The space partner will see your request without the car size." });
+      toast({ title: "Request sent, car size not saved", description: "The Space Provider will see your request without the car size." });
     }
     toast({
       title: hasOffer ? "Your offer was sent" : "Monthly pass request sent",
       description: hasOffer
-        ? "If the space partner accepts it, your arrival code appears in My Bookings."
-        : "The space partner will accept it, then your arrival code appears in My Bookings.",
+        ? "If the Space Provider accepts it, your arrival code appears in My Bookings."
+        : "The Space Provider will accept it, then your arrival code appears in My Bookings.",
     });
     onBookingComplete?.();
   };
@@ -153,7 +153,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
             </div>
             {tooBig && (
               <p className="rounded-xl border border-amber-500/50 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/20">
-                This space says it fits up to {carSizeLabel(maxCarSize)}. You can still ask, but the space partner may say no.
+                This space says it fits up to {carSizeLabel(maxCarSize)}. You can still ask, but the Space Provider may say no.
               </p>
             )}
           </div>
@@ -214,7 +214,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
             <p className="text-xs text-muted-foreground">
               {hasOffer && !offerOk
                 ? `Enter a price below ${formatRupees(monthlyPrice)}.`
-                : "The space partner can accept or decline your offer."}
+                : "The Space Provider can accept or decline your offer."}
             </p>
             <button
               type="button"
@@ -228,7 +228,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
 
         <ul className="space-y-1.5 text-sm text-muted-foreground">
           <li>Your 30 days start when you show your arrival code on the first day.</li>
-          <li>Pay the full month to the space partner then, by cash or UPI.</li>
+          <li>Pay the full month to the Space Provider then, by cash or UPI.</li>
           <li>After that, come and go any time. No code needed.</li>
         </ul>
 

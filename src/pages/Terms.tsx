@@ -1,37 +1,169 @@
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, User, CreditCard, XCircle, ShieldAlert, Settings, RefreshCw, MapPin, KeyRound } from "lucide-react";
+import {
+  FileText, User, MapPin, CalendarClock, CreditCard, Car, ShieldAlert,
+  MessageSquare, Ban, Scale, Mail,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-const sections = [
-  { icon: FileText, title: "1. About the service", description: "TheParkingSpace provides a platform to discover parking information and connect car partners with space partners who list private parking spaces. We may change, suspend or discontinue features as the service develops." },
-  { icon: User, title: "2. Accounts and accurate information", items: ["You must provide accurate account and contact details and keep your password secure.", "Use the platform lawfully and do not post misleading information or attempt to misuse another person's account.", "A user may use one account to find parking and, where eligible, list a private parking space."] },
-  { icon: MapPin, title: "3. Public parking information", description: "Public parking entries are informational and may provide directions. They are not reservations made by TheParkingSpace. The parking operator controls entry, availability, rules and charges. Confirm details and pay the operator at the location." },
-  { icon: KeyRound, title: "4. Private monthly passes", items: ["A request for a monthly pass is not a confirmed booking until the space partner accepts it.", "After acceptance, the car partner receives a four-digit arrival code. The space partner verifies the code on the first day to activate the 30-day pass.", "The pass period starts when the arrival code is verified, as described in the app. Check the listing and booking details before travelling.", "You must follow the space partner's access, vehicle, safety and parking instructions."] },
-  { icon: CreditCard, title: "5. Payment", description: "For the current monthly-pass service, payment is arranged directly between the car partner and the space partner at the location, such as by cash or UPI. TheParkingSpace does not currently collect these pass payments in the app. Keep any payment confirmation agreed with the space partner. Public parking fees are paid to the public parking operator." },
-  { icon: XCircle, title: "6. Changes and cancellations", description: "Requests, cancellations, extensions and other booking changes are handled through the options shown in the app and the applicable booking details. Contact the space partner promptly if plans change. Do not assume a request is accepted or a refund is due unless this is confirmed by the relevant parties." },
-  { icon: ShieldAlert, title: "7. Parking, vehicles and responsibility", items: ["You are responsible for ensuring your vehicle is permitted by the listing and fits the space.", "Space partners are responsible for providing accurate listing details and access as agreed.", "TheParkingSpace is a platform connecting users; it does not own or operate the listed parking locations. Users should inspect details and agree on access and payment before using a space.", "Nothing in these terms excludes rights or responsibilities that cannot legally be excluded under applicable law."] },
-  { icon: Settings, title: "8. Suspension and account closure", description: "We may restrict or suspend access where needed to protect users, investigate misuse or comply with law. Users can use the account-closure feature in the app, subject to any active parking or outstanding payment conditions shown there." },
-  { icon: RefreshCw, title: "9. Updates and contact", description: "We may update these terms as the service changes. The updated version will be posted here with a revised date. For help, contact support@theparkingspace.in." },
+type TermsSection = {
+  icon: LucideIcon;
+  title: string;
+  paragraphs?: string[];
+  bullets?: string[];
+};
+
+const sections: TermsSection[] = [
+  {
+    icon: FileText,
+    title: "1. About TheParkingSpace",
+    paragraphs: [
+      "TheParkingSpace (TPS) is an online platform that helps people find parking and helps parking-space owners or authorised operators list parking spaces. TPS provides listing, discovery and booking-request tools so Space Seekers and Space Providers can connect.",
+      "TPS is a platform only. Unless a specific service is expressly stated otherwise in writing, TPS does not own, operate, inspect, guard or manage the listed parking premises and does not itself provide the parking space.",
+    ],
+  },
+  {
+    icon: User,
+    title: "2. Accounts and accurate information",
+    bullets: [
+      "You must provide accurate, current information and keep your login credentials secure.",
+      "Use only an account you are authorised to operate. You are responsible for activity carried out through your account.",
+      "You may use the platform as a Space Seeker, a Space Provider, or both, subject to the features and verification requirements shown in the app.",
+      "Do not create misleading listings, impersonate another person, misuse contact details, or use TPS for unlawful activity.",
+    ],
+  },
+  {
+    icon: MapPin,
+    title: "3. Space Provider responsibilities",
+    bullets: [
+      "You must have the right and authority to offer the listed space and must keep listing details, availability, dimensions, access instructions, restrictions and prices accurate.",
+      "You must make the space available as agreed for each booking you accept and promptly update availability when it changes.",
+      "You are responsible for ensuring that the premises may lawfully be offered for parking and for obtaining any permissions required from an owner, society, landlord or authority.",
+      "You must communicate material access or safety conditions to the Space Seeker before the booking begins.",
+    ],
+  },
+  {
+    icon: CalendarClock,
+    title: "4. Booking requests and confirmations",
+    bullets: [
+      "A booking request is not a confirmed booking. The Space Provider has 15 minutes to accept or reject a request. If no decision is recorded within that period, the request expires automatically.",
+      "A booking is confirmed only when the Space Provider accepts it and the app displays the confirmed status.",
+      "A Space Seeker may have only one open booking at a time, in accordance with the booking rules displayed in the app. A new request may be made when the earlier booking is rejected, expires, is cancelled or is completed.",
+      "A confirmed booking reserves the relevant space for its accepted time period. Overlapping confirmed bookings for the same space are not permitted.",
+      "A Space Provider may accept bookings for different spaces at the same time, subject to each space's availability.",
+      "The booking details shown in the app, including the space, vehicle, dates and times, form part of the booking arrangement.",
+    ],
+  },
+  {
+    icon: Car,
+    title: "5. Arrival, parking and extensions",
+    bullets: [
+      "The service is for self-parking only. TPS does not provide valet services, driving, vehicle handling, vehicle custody, key collection or key holding.",
+      "The Space Seeker must park only in the agreed space and follow the Space Provider's reasonable access, vehicle and site instructions.",
+      "Early arrival requires the Space Provider's approval. Arrival after the booked start time is permitted only within the confirmed booking period.",
+      "A booking extension is not automatic and requires the Space Provider's approval through the app or another clearly recorded agreement.",
+      "The Space Seeker must leave by the booked end time. Any late-departure arrangement or additional charge must be agreed directly between the Space Seeker and Space Provider.",
+      "At the booked end time, the app may mark the booking completed in accordance with its booking workflow. This does not replace either party's responsibility to communicate about actual departure or unresolved issues.",
+    ],
+  },
+  {
+    icon: CreditCard,
+    title: "6. Parking charges and payments",
+    bullets: [
+      "Parking charges are arranged and paid directly between the Space Seeker and Space Provider using the payment method they agree.",
+      "TPS does not collect or hold parking charges on behalf of either party and does not process refunds of those parking charges.",
+      "Any platform fee or other charge presented by TPS in the app is separate from the parking charge and will be shown in the relevant flow before the user proceeds.",
+      "The parties are responsible for keeping their own records of payments and for resolving payment, refund or deposit disagreements directly with each other.",
+    ],
+  },
+  {
+    icon: Ban,
+    title: "7. Cancellations, rejection and expiry",
+    bullets: [
+      "A Space Provider may accept or reject a pending request. A rejection reason may be provided but is not mandatory.",
+      "A Space Seeker may cancel a confirmed booking before its scheduled start time using the app's cancellation option, where available.",
+      "If a Space Provider needs to cancel a confirmed booking, the Provider must notify the Space Seeker as soon as possible.",
+      "Any refund, reimbursement or other financial resolution arising from a cancellation is to be agreed directly between the Space Seeker and Space Provider. TPS does not hold or refund the parking payment.",
+      "Pending requests that receive no response within 15 minutes expire. The app may also show other booking states, including rejected, expired, cancelled and completed.",
+    ],
+  },
+  {
+    icon: MessageSquare,
+    title: "8. Contact details, messages and reviews",
+    bullets: [
+      "For a pending request, the Space Provider may be shown the Space Seeker's name, phone number and relevant vehicle details so the request can be assessed.",
+      "After a booking is confirmed, the Space Seeker may be shown the Space Provider's name and phone number for booking coordination.",
+      "Email addresses are not shared with the other party as part of the booking contact flow. Do not use contact details for marketing, harassment or unrelated purposes.",
+      "Ratings and reviews may be submitted only after a booking is completed, where the feature is available. Reviews must be truthful, relevant and respectful.",
+    ],
+  },
+  {
+    icon: ShieldAlert,
+    title: "9. Safety, responsibility and limitations",
+    bullets: [
+      "Each party is responsible for checking that the parking arrangement is suitable and lawful for their circumstances before proceeding.",
+      "Space Providers are responsible for the premises and the accuracy of their listings. Space Seekers are responsible for their vehicle, parking conduct and compliance with site rules.",
+      "TPS does not take possession or custody of vehicles and is not responsible for driving, moving, guarding or storing vehicles.",
+      "TPS does not guarantee that a listing will remain available, that a Space Provider will accept a request, or that a user's interaction with another user will be satisfactory.",
+      "Nothing in these terms limits a right or liability that cannot lawfully be limited under applicable law.",
+    ],
+  },
+  {
+    icon: Scale,
+    title: "10. Misuse, suspension and account closure",
+    bullets: [
+      "TPS may investigate suspected misuse and may restrict, suspend or close an account where reasonably necessary to protect users, maintain the platform, address fraud or comply with law.",
+      "You may stop using TPS and request account closure through the available app process. Open bookings, payment obligations and records that must be retained for legal, safety or operational reasons may remain subject to applicable requirements.",
+    ],
+  },
+  {
+    icon: Mail,
+    title: "11. Support, legal notices and updates",
+    paragraphs: [
+      "For general platform support, contact support@theparkingspace.in.",
+      "The identity and registered address of the entity operating TPS, together with the designated grievance contact and applicable response details, must be stated here before these terms are published as final legal terms.",
+      "TPS may update these terms when the platform or applicable requirements change. The latest version and its effective date will be displayed on this page. Material changes will be communicated through the platform where appropriate.",
+    ],
+  },
 ];
 
 const Terms = () => (
   <MainLayout>
     <div className="container max-w-3xl py-8 px-4">
       <h1 className="text-2xl font-bold mb-1">Terms & Conditions</h1>
-      <p className="text-muted-foreground mb-6 text-sm">Please read these terms before using TheParkingSpace.</p>
+      <p className="text-muted-foreground mb-6 text-sm">
+        These terms apply when you use TheParkingSpace as a Space Seeker or Space Provider.
+        Please read them before creating a listing or making a booking request.
+      </p>
+
       <div className="space-y-4">
-        {sections.map((s) => (
-          <Card key={s.title}>
-            <CardHeader className="pb-2 flex flex-row items-center gap-3"><s.icon className="h-5 w-5 text-primary shrink-0" /><CardTitle className="text-base">{s.title}</CardTitle></CardHeader>
-            <CardContent className="pt-0 text-sm text-muted-foreground">
-              {s.description && <p>{s.description}</p>}
-              {s.items && <ul className="list-disc pl-5 mt-1 space-y-1">{s.items.map((item) => <li key={item}>{item}</li>)}</ul>}
+        {sections.map((section) => (
+          <Card key={section.title}>
+            <CardHeader className="pb-2 flex flex-row items-center gap-3">
+              <section.icon className="h-5 w-5 text-primary shrink-0" />
+              <CardTitle className="text-base">{section.title}</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0 text-sm text-muted-foreground space-y-2">
+              {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {section.bullets && (
+                <ul className="list-disc pl-5 space-y-1">
+                  {section.bullets.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              )}
             </CardContent>
           </Card>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground mt-6 text-center">Last updated: 17 November 2026 · © 2026 TheParkingSpace</p>
-      <p className="text-xs text-muted-foreground mt-2">These terms are a product-information draft and should be reviewed by a qualified legal professional before launch.</p>
+
+      <p className="text-xs text-muted-foreground mt-6 text-center">
+        Draft for review · © 2026 TheParkingSpace
+      </p>
+      <p className="text-xs text-muted-foreground mt-2">
+        This draft is not legal advice. It must be reviewed by a qualified lawyer and completed
+        with the operator's legal name, registered address and grievance contact before public
+        publication. Any monthly-pass early-termination notice or refund arrangement must also
+        be expressly agreed and displayed before a monthly booking is confirmed.
+      </p>
     </div>
   </MainLayout>
 );

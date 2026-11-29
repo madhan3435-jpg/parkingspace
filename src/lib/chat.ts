@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpc } from "@/lib/rpc";
 
 /**
- * Chat between a car partner and a space partner, about one space
- * (update 28). One chat per car partner per space. Text only.
+ * Chat between a Space Seeker and a Space Provider, about one space
+ * (update 28). One chat per Space Seeker per space. Text only.
  */
 export interface ChatThread {
   space_id: string;
@@ -11,7 +11,7 @@ export interface ChatThread {
   space_image: string | null;
   other_id: string;
   other_name: string;
-  /** true when I am the space partner in this chat */
+  /** true when I am the Space Provider in this chat */
   i_am_owner: boolean;
   last_text: string;
   last_at: string;
@@ -21,7 +21,7 @@ export interface ChatThread {
 
 export const MESSAGE_MAX = 500;
 
-/** First lines a car partner can tap instead of typing */
+/** First lines a Space Seeker can tap instead of typing */
 export const QUICK_LINES = [
   "Is hourly parking possible?",
   "Is weekly parking possible?",

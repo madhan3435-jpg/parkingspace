@@ -84,7 +84,7 @@ const InOut = ({ out }: { out?: string }) => (
   </div>
 );
 
-/* ───────── car partner scenes ───────── */
+/* ───────── Space Seeker scenes ───────── */
 
 const carScenes: Scene[] = [
   {
@@ -124,7 +124,7 @@ const carScenes: Scene[] = [
   },
   {
     title: "Send a booking request",
-    caption: "Pick your time and send the request. The space partner gets an alert and accepts.",
+    caption: "Pick your time and send the request. The Space Provider gets an alert and accepts.",
     Screen: () => (
       <div>
         <Bar><span>Lane 4 house gate</span><span>₹30/hr</span></Bar>
@@ -137,7 +137,7 @@ const carScenes: Scene[] = [
           <BigButton delay={0.6}>Send request</BigButton>
           <Fade delay={1.2} className="flex items-center gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
             <motion.span animate={{ opacity: [1, 0.3, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} className="h-2 w-2 rounded-full bg-amber-500" />
-            Waiting for space partner to confirm
+            Waiting for Space Provider to confirm
           </Fade>
           <Fade delay={2.6} className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
             <Check className="h-4 w-4" /> Accepted
@@ -165,7 +165,7 @@ const carScenes: Scene[] = [
   },
   {
     title: "Arrive and park",
-    caption: "The space partner types your code. Your in time is saved. Nothing is counted before that.",
+    caption: "The Space Provider types your code. Your in time is saved. Nothing is counted before that.",
     Screen: () => (
       <div>
         <Bar><span>Parked</span><span className="text-blue-600">₹30/hr</span></Bar>
@@ -185,12 +185,12 @@ const carScenes: Scene[] = [
   },
   {
     title: "Leave and pay at the spot",
-    caption: "Show the leaving code, pay the space partner by cash or UPI, then rate the space.",
+    caption: "Show the leaving code, pay the Space Provider by cash or UPI, then rate the space.",
     Screen: () => (
       <div>
         <Bar><span>Done</span><span>1h 10m</span></Bar>
         <div className="p-4 space-y-3 text-center">
-          <p className="text-xs text-slate-500">Pay the space partner</p>
+          <p className="text-xs text-slate-500">Pay the Space Provider</p>
           <p className="text-4xl font-bold text-slate-900">₹45</p>
           <p className="text-[11px] text-slate-500">Cash or UPI at the location</p>
           <InOut out="7:15 pm" />
@@ -210,7 +210,7 @@ const carScenes: Scene[] = [
   },
 ];
 
-/* ───────── space partner scenes ───────── */
+/* ───────── Space Provider scenes ───────── */
 
 const spaceScenes: Scene[] = [
   {
@@ -245,7 +245,7 @@ const spaceScenes: Scene[] = [
         <div className="p-4 space-y-3">
           <Fade className="rounded-xl border border-slate-200 p-3">
             <p className="text-sm font-semibold text-slate-800">Ravi K.</p>
-            <p className="text-[11px] text-slate-500">Today 6:00 – 7:30 pm · ★ 4.8 car partner</p>
+            <p className="text-[11px] text-slate-500">Today 6:00 – 7:30 pm · ★ 4.8 Space Seeker</p>
           </Fade>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl border border-slate-200 py-3 text-center text-sm font-semibold text-slate-600">Decline</div>
@@ -290,7 +290,7 @@ const spaceScenes: Scene[] = [
   },
   {
     title: "Collect your money",
-    caption: "Collect the amount shown by cash or UPI and tap Got the money. Then rate the car partner.",
+    caption: "Collect the amount shown by cash or UPI and tap Got the money. Then rate the Space Seeker.",
     Screen: () => (
       <div>
         <Bar><span>Collect</span><span>1h 10m</span></Bar>

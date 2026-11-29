@@ -25,7 +25,7 @@ export interface DriverBooking extends BookingTimes {
   start_time: string;
   end_time: string;
   vehicle_count: number | null;
-  /** The listing price, when the car partner offered a different one */
+  /** The listing price, when the Space Seeker offered a different one */
   listed_amount?: number | null;
   parking_spaces: { id: string; owner_id?: string; name: string; address: string; latitude: number; longitude: number } | null;
 }
@@ -34,12 +34,12 @@ interface Props {
   booking: DriverBooking;
   code: string | null;
   ownerPhone: string | null;
-  /** Space partner's name (shown before and after accepting) */
+  /** Space Provider's name (shown before and after accepting) */
   ownerName?: string | null;
   onCancel: (id: string) => void;
   /** Stars already given for this booking (null = not rated yet) */
   ratedStars?: number | null;
-  /** Space partner has the admin's verified badge */
+  /** Space Provider has the admin's verified badge */
   ownerVerified?: boolean;
   /** Latest "more time" request for this booking */
   extension?: Extension | null;
@@ -125,7 +125,9 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
     </div>
   );
 
-  const cancelLink = (
+  const canCancel = b.status === "pending" ||
+    (b.status === "confirmed" && Date.now() < new Date(b.start_time).getTime());
+  const cancelLink = canCancel ? (
     <button
       type="button"
       onClick={() => onCancel(b.id)}
@@ -133,7 +135,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
     >
       Cancel booking
     </button>
-  );
+  ) : null;
 
   // 1. Waiting for the owner
   if (b.status === "pending") {
@@ -143,7 +145,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
           {header}
           <div className="text-center space-y-2 py-2">
             <Hourglass className="h-8 w-8 mx-auto text-amber-500" />
-            <p className="text-lg font-semibold">Waiting for space partner to confirm</p>
+            <p className="text-lg font-semibold">Waiting for Space Provider to confirm</p>
             <p className="text-sm text-muted-foreground">
               {offered ? "They can accept or decline your offer. " : ""}You'll get your arrival code here once they accept.
             </p>
@@ -164,12 +166,12 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
             <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Booking confirmed</p>
             <BigCode code={code} />
             <p className="text-base font-semibold">
-              {monthly ? "Show this on your first day" : "Show this to the space partner when you arrive"}
+              {monthly ? "Show this on your first day" : "Show this to the Space Provider when you arrive"}
             </p>
             <p className="text-xs text-muted-foreground">
               {monthly
-                ? "Your 30 days start when the space partner enters it. After that, no code is needed."
-                : "Parking time starts when the space partner enters it."}
+                ? "Your 30 days start when the Space Provider enters it. After that, no code is needed."
+                : "Parking time starts when the Space Provider enters it."}
             </p>
           </div>
           {extensionPanel}
@@ -182,7 +184,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
                 </a>
               </Button>
             )}
-            {passButton}
+            {!monthly && passButton}
           </div>
           {cancelLink}
         </CardContent>
@@ -199,7 +201,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
           {!b.paid_at ? (
             <div className="text-center space-y-2 py-1">
               <p className="text-3xl font-bold">Pay {formatRupees(b.total_amount)} for the month</p>
-              <p className="text-sm text-muted-foreground">Cash or UPI to the space partner. Pay in the app: coming soon.</p>
+              <p className="text-sm text-muted-foreground">Cash or UPI to the Space Provider. Pay in the app: coming soon.</p>
             </div>
           ) : (
             <div className="text-center space-y-2 py-1">
@@ -219,13 +221,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
             </div>
           </dl>
           {extensionPanel}
-          {passButton}
-          {/* The pass is running and paid: the car partner can rate now */}
-          {b.paid_at && (
-            <div className="border-t pt-4">
-              <RateBooking bookingId={b.id} title="How is this space?" given={ratedStars} />
-            </div>
-          )}
+          {b.paid_at && passButton}
         </CardContent>
       </Card>
     );
@@ -247,7 +243,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
               <Link to={`/parking/${space.id}?plan=monthly`}>Book next month</Link>
             </Button>
           )}
-          {passButton}
+          {b.paid_at && passButton}
           <div className="border-t pt-4">
             <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
           </div>
@@ -308,7 +304,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
         <CardContent className="p-5 space-y-4">
           {header}
           <div className="text-center space-y-2 py-2">
-            <p className="text-3xl font-bold">Pay {formatRupees(b.total_amount)} to the space partner</p>
+            <p className="text-3xl font-bold">Pay {formatRupees(b.total_amount)} to the Space Provider</p>
             <p className="text-sm text-muted-foreground">
               Cash or UPI{parkedFor && `. Parked ${parkedFor}, charged for ${billedLabel(b)}`}.
             </p>

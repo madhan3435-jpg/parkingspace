@@ -24,7 +24,7 @@ import { ExtensionMap, extensionUnpaid, fetchExtensions } from "@/lib/extensions
 import { SpacePartner, fetchSpacePartners } from "@/lib/spacePartner";
 import { SpacePartnerLine } from "@/components/booking/SpacePartnerLine";
 
-type Status = "pending" | "confirmed" | "active" | "completed" | "cancelled";
+type Status = "pending" | "confirmed" | "active" | "completed" | "cancelled" | "rejected" | "expired";
 
 interface Booking extends DriverBooking {
   amount: number;
@@ -34,11 +34,13 @@ interface Booking extends DriverBooking {
 }
 
 const STATUS_STYLE: Record<Status, { label: string; className: string }> = {
-  pending: { label: "Waiting for space partner", className: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" },
+  pending: { label: "Waiting for Space Provider", className: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" },
   confirmed: { label: "Confirmed", className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
   active: { label: "Active", className: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30" },
   completed: { label: "Completed", className: "bg-muted text-muted-foreground border-border" },
   cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive border-destructive/30" },
+  rejected: { label: "Declined", className: "bg-destructive/10 text-destructive border-destructive/30" },
+  expired: { label: "Expired", className: "bg-muted text-muted-foreground border-border" },
 };
 
 
@@ -47,7 +49,7 @@ const MyBookings = () => {
   const { toast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const verifiedOwners = useVerifiedIds(bookings.map((b) => b.parking_spaces?.owner_id));
-  // Space partner name + number for every booking's space (before and after accepting)
+  // Space Provider name + number for every booking's space (before and after accepting)
   const [partners, setPartners] = useState<Record<string, SpacePartner>>({});
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [rated, setRated] = useState<Record<string, number>>({});
@@ -115,7 +117,7 @@ const MyBookings = () => {
   const cancelBooking = async () => {
     if (!cancelId) return;
     setCancelling(true);
-    const { error } = await supabase.from("bookings").update({ status: "cancelled" }).eq("id", cancelId);
+    const { error } = await rpc("cancel_my_booking", { _booking_id: cancelId });
     setCancelling(false);
     setCancelId(null);
     if (error) {
@@ -224,7 +226,7 @@ const MyBookings = () => {
                   compact
                 />
 
-                {b.status !== "cancelled" && (
+                {b.status !== "cancelled" && (b.booking_type !== "monthly" || !!b.paid_at) && (
                   <ViewPassButton bookingId={b.id} className="h-10 w-full" />
                 )}
 

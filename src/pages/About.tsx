@@ -34,8 +34,8 @@ const About = () => (
               <Car className="h-8 w-8 text-primary mb-4" />
               <h2 className="text-xl font-semibold mb-2">Find a private monthly space</h2>
               <p className="text-sm text-muted-foreground">
-                Browse private spaces that offer monthly passes, review the details and send a request to the space partner.
-                A request is not confirmed until the space partner accepts it.
+                Browse private spaces that offer monthly passes, review the details and send a request to the Space Provider.
+                A request is not confirmed until the Space Provider accepts it.
               </p>
             </CardContent>
           </Card>
@@ -44,16 +44,16 @@ const About = () => (
               <Users className="h-8 w-8 text-primary mb-4" />
               <h2 className="text-xl font-semibold mb-2">One account, two ways to participate</h2>
               <p className="text-sm text-muted-foreground">
-                Use your account to look for parking or list an eligible private parking space as a space partner.
+                Use your account to look for parking or list an eligible private parking space as a Space Provider.
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-6">
               <Wallet className="h-8 w-8 text-primary mb-4" />
-              <h2 className="text-xl font-semibold mb-2">Pay the space partner directly</h2>
+              <h2 className="text-xl font-semibold mb-2">Pay the Space Provider directly</h2>
               <p className="text-sm text-muted-foreground">
-                For monthly passes, payment is arranged directly with the space partner at the location, such as by cash or UPI.
+                For monthly passes, payment is arranged directly with the Space Provider at the location, such as by cash or UPI.
                 TheParkingSpace does not currently collect the monthly pass payment in the app.
               </p>
             </CardContent>
@@ -67,8 +67,8 @@ const About = () => (
         <KeyRound className="h-9 w-9 text-primary mx-auto mb-4" />
         <h2 className="text-2xl sm:text-3xl font-bold mb-3">A clear monthly-pass process</h2>
         <p className="text-muted-foreground mb-7">
-          After a space partner accepts a request, the car partner receives a four-digit arrival code.
-          On the first day, the space partner verifies the code to start the 30-day pass.
+          After a Space Provider accepts a request, the Space Seeker receives a four-digit arrival code.
+          On the first day, the Space Provider verifies the code to start the 30-day pass.
         </p>
         <Button asChild size="lg">
           <Link to="/how-it-works">See how it works <ArrowRight className="ml-2 h-4 w-4" /></Link>

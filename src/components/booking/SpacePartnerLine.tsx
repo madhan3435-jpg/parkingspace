@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { formatPhone } from "@/lib/spacePartner";
 
-/** "Space partner: Lakshmi Rao ✓ · 98765 43210" with a Call button. */
+/** "Space Provider: Lakshmi Rao ✓ · 98765 43210" with a Call button. */
 export const SpacePartnerLine = ({
   name, phone, verified, compact = false, note,
 }: { name?: string | null; phone?: string | null; verified?: boolean; compact?: boolean; /** Shown when there is no number to show */ note?: string }) => {
@@ -11,9 +11,9 @@ export const SpacePartnerLine = ({
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">Space partner</p>
+        <p className="text-xs text-muted-foreground">Space Provider</p>
         <p className="flex items-center gap-1 font-semibold leading-snug min-w-0">
-          <span className="truncate">{name || "Space partner"}</span>
+          <span className="truncate">{name || "Space Provider"}</span>
           <VerifiedTick show={verified} />
         </p>
         {phone && <p className="text-sm tabular-nums text-muted-foreground">{formatPhone(phone)}</p>}
