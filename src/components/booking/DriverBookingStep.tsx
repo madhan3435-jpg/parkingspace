@@ -184,7 +184,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
                 </a>
               </Button>
             )}
-            {passButton}
+            {!monthly && passButton}
           </div>
           {cancelLink}
         </CardContent>
@@ -221,7 +221,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
             </div>
           </dl>
           {extensionPanel}
-          {passButton}
+          {b.paid_at && passButton}
         </CardContent>
       </Card>
     );
@@ -243,7 +243,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
               <Link to={`/parking/${space.id}?plan=monthly`}>Book next month</Link>
             </Button>
           )}
-          {passButton}
+          {b.paid_at && passButton}
           <div className="border-t pt-4">
             <RateBooking bookingId={b.id} title="How was this space?" given={ratedStars} />
           </div>
