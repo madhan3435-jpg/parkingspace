@@ -1,5 +1,5 @@
 -- Global scheduled booking maintenance and start/end reminders.
--- Amounts and fee calculations are deliberately untouched.
+-- Hourly auto-completion mirrors the existing owner_check_out billing formula.
 ALTER TABLE public.bookings
   ADD COLUMN IF NOT EXISTS start_reminder_sent_at timestamptz,
   ADD COLUMN IF NOT EXISTS end_reminder_sent_at timestamptz;
@@ -75,17 +75,28 @@ BEGIN
       END,
       total_amount = CASE
         WHEN b.is_free THEN 0
-        ELSE round(
-          COALESCE(b.hourly_total, b.amount / NULLIF(b.hours, 0), 0)
-          * (GREATEST(
-              1,
-              ceil(extract(epoch FROM (b.end_time - COALESCE(b.checked_in_at, b.end_time))) / 1800)
-            )::int * 30) / 60.0
-          * (1 + b.fee_percent / 100),
-          2
-        )
+        ELSE
+          round(
+            COALESCE(b.hourly_total, b.amount / NULLIF(b.hours, 0), 0)
+            * (GREATEST(
+                1,
+                ceil(extract(epoch FROM (b.end_time - COALESCE(b.checked_in_at, b.end_time))) / 1800)
+              )::int * 30) / 60.0,
+            2
+          )
+          + round(
+            round(
+              COALESCE(b.hourly_total, b.amount / NULLIF(b.hours, 0), 0)
+              * (GREATEST(
+                  1,
+                  ceil(extract(epoch FROM (b.end_time - COALESCE(b.checked_in_at, b.end_time))) / 1800)
+                )::int * 30) / 60.0,
+              2
+            ) * b.fee_percent / 100,
+            2
+          )
       END,
-      paid_at = CASE WHEN b.is_free THEN now() ELSE b.paid_at END
+      paid_at = CASE WHEN b.is_free THEN now() ELSE NULL END
   WHERE b.booking_type = 'hourly'
     AND b.status = 'active'
     AND b.end_time < now();
