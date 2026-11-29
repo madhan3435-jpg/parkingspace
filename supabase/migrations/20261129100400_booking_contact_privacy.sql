@@ -21,8 +21,9 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.get_my_booking_drivers() FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.get_my_booking_drivers() TO authenticated;
 
--- Space Seeker receives the Provider's phone only for accepted bookings.
--- Owner/admin can always see their own contact details.
+-- phone_visibility remains a listing preference, but does not override
+-- booking privacy: a Space Seeker gets the Provider phone only after acceptance.
+-- The Provider and TPS admins can always see the Provider contact details.
 CREATE OR REPLACE FUNCTION public.get_space_partners(_space_ids uuid[])
 RETURNS TABLE (space_id uuid, owner_id uuid, name text, phone text, verified boolean)
 LANGUAGE sql
@@ -33,8 +34,7 @@ AS $$
   SELECT ps.id,
          ps.owner_id,
          NULLIF(trim(p.full_name), ''),
-         CASE WHEN ps.phone_visibility = 'all'
-                OR ps.owner_id = auth.uid()
+         CASE WHEN ps.owner_id = auth.uid()
                 OR public.has_role(auth.uid(), 'admin')
                 OR EXISTS (
                   SELECT 1
