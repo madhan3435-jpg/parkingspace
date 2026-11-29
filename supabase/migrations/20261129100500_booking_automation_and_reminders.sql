@@ -210,10 +210,17 @@ DO $$
 DECLARE
   _job_id bigint;
 BEGIN
-  SELECT jobid INTO _job_id FROM cron.job WHERE jobname = 'finish-expired-bookings';
-  IF _job_id IS NOT NULL THEN
+  -- Remove the earlier dedicated expiry job if this migration is replayed
+  -- against a database that already installed the previous version.
+  SELECT jobid INTO _job_id
+  FROM cron.job
+  WHERE jobname IN ('finish-expired-bookings', 'expire-unanswered-booking-requests-every-minute');
+  WHILE _job_id IS NOT NULL LOOP
     PERFORM cron.unschedule(_job_id);
-  END IF;
+    SELECT jobid INTO _job_id
+    FROM cron.job
+    WHERE jobname IN ('finish-expired-bookings', 'expire-unanswered-booking-requests-every-minute');
+  END LOOP;
   PERFORM cron.schedule(
     'finish-expired-bookings',
     '* * * * *',
