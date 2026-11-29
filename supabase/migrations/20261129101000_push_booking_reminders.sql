@@ -22,7 +22,16 @@ BEGIN
     WHEN 'booking_start_reminder_provider' THEN '/owner/dashboard'
     WHEN 'booking_end_reminder_provider' THEN '/owner/dashboard'
     WHEN 'booking_status_update' THEN
-      CASE WHEN NEW.title ILIKE '%cancel%' THEN '/owner/dashboard' END
+      CASE
+        WHEN EXISTS (
+          SELECT 1
+          FROM public.bookings b
+          JOIN public.parking_spaces ps ON ps.id = b.parking_space_id
+          WHERE b.id::text = NEW.data->>'booking_id'
+            AND ps.owner_id = NEW.user_id
+        ) THEN '/owner/dashboard'
+        ELSE '/bookings'
+      END
   END;
 
   IF _path IS NOT NULL THEN
