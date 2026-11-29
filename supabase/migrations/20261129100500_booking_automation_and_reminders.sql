@@ -136,10 +136,8 @@ BEGIN
 END;
 $$;
 
--- This routine only applies deterministic transitions after their scheduled times.
--- Keep it callable by authenticated UI refreshes as well as pg_cron; never expose it to anon/public.
-REVOKE EXECUTE ON FUNCTION public.finish_expired_bookings() FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.finish_expired_bookings() TO authenticated;
+-- Global cleanup is a scheduler-only system routine. Do not expose it to app users.
+REVOKE EXECUTE ON FUNCTION public.finish_expired_bookings() FROM public, anon, authenticated;
 
 -- Send one in-app notification to each party 30 minutes before start/end.
 -- Sent timestamps make this safe to run every minute without duplicates.
