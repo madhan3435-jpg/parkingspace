@@ -34,10 +34,71 @@ BEGIN
   GET DIAGNOSTICS _changed = ROW_COUNT;
   _count := _count + _changed;
 
+  -- Hourly bookings must use the same 30-minute billing calculation as
+  -- owner_check_out(), evaluated at the booked end_time. Never mark an
+  -- hourly booking complete while leaving its amount/fee totals stale.
+  UPDATE public.bookings b
+  SET status = 'completed',
+      checked_out_at = b.end_time,
+      billed_minutes = GREATEST(
+        1,
+        ceil(extract(epoch FROM (b.end_time - COALESCE(b.checked_in_at, b.end_time))) / 1800)
+      )::int * 30,
+      hours = ceil(
+        (GREATEST(
+          1,
+          ceil(extract(epoch FROM (b.end_time - COALESCE(b.checked_in_at, b.end_time))) / 1800)
+        )::int * 30) / 60.0
+      )::int,
+      amount = CASE
+        WHEN b.is_free THEN 0
+        ELSE round(
+          COALESCE(b.hourly_total, b.amount / NULLIF(b.hours, 0), 0)
+          * (GREATEST(
+              1,
+              ceil(extract(epoch FROM (b.end_time - COALESCE(b.checked_in_at, b.end_time))) / 1800)
+            )::int * 30) / 60.0,
+          2
+        )
+      END,
+      platform_fee = CASE
+        WHEN b.is_free THEN 0
+        ELSE round(
+          COALESCE(b.hourly_total, b.amount / NULLIF(b.hours, 0), 0)
+          * (GREATEST(
+              1,
+              ceil(extract(epoch FROM (b.end_time - COALESCE(b.checked_in_at, b.end_time))) / 1800)
+            )::int * 30) / 60.0
+          * b.fee_percent / 100,
+          2
+        )
+      END,
+      total_amount = CASE
+        WHEN b.is_free THEN 0
+        ELSE round(
+          COALESCE(b.hourly_total, b.amount / NULLIF(b.hours, 0), 0)
+          * (GREATEST(
+              1,
+              ceil(extract(epoch FROM (b.end_time - COALESCE(b.checked_in_at, b.end_time))) / 1800)
+            )::int * 30) / 60.0
+          * (1 + b.fee_percent / 100),
+          2
+        )
+      END,
+      paid_at = CASE WHEN b.is_free THEN now() ELSE b.paid_at END
+  WHERE b.booking_type = 'hourly'
+    AND b.status = 'active'
+    AND b.end_time < now();
+  GET DIAGNOSTICS _changed = ROW_COUNT;
+  _count := _count + _changed;
+
+  -- Monthly passes are prepaid; complete them at their fixed end_time without
+  -- changing the amount or platform fee already recorded.
   UPDATE public.bookings
   SET status = 'completed',
       checked_out_at = COALESCE(checked_out_at, end_time)
-  WHERE status = 'active'
+  WHERE booking_type = 'monthly'
+    AND status = 'active'
     AND end_time < now();
   GET DIAGNOSTICS _changed = ROW_COUNT;
   _count := _count + _changed;
