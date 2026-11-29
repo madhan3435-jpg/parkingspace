@@ -22,10 +22,11 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'message', 'The booked parking time has ended. The booking cannot be started now.');
   END IF;
 
+  -- Preserve the originally booked end_time. Monthly passes already have a
+  -- fixed 30-day window from their selected start date; check-in must not reset it.
   UPDATE public.bookings
   SET status = 'active',
-      checked_in_at = now(),
-      end_time = CASE WHEN booking_type = 'monthly' THEN now() + interval '30 days' ELSE end_time END
+      checked_in_at = now()
   WHERE id = _booking_id;
 
   RETURN jsonb_build_object('ok', true, 'checked_in_at', now());
