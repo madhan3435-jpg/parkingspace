@@ -7,11 +7,11 @@ type ParkingListing = {
   parking_type?: string | null; parking_category?: string | null;
   car_capacity?: number | null; bike_capacity?: number | null;
 };
-const AREA_CONFIG: Record<string, { name: string; description: string }> = {
+const AREA_CONFIG: Record<string, { name: string; description: string; search?: string }> = {
   gachibowli: { name: "Gachibowli", description: "Explore monthly parking options in Gachibowli, Hyderabad. Browse current parking listings and confirm monthly availability, price and access details with the space partner." },
   madhapur: { name: "Madhapur", description: "Find parking options in Madhapur, Hyderabad. Explore listed facilities for monthly parking and check current availability and terms with the space partner." },
   kukatpally: { name: "Kukatpally", description: "Explore parking spaces in Kukatpally, Hyderabad. Find a convenient monthly parking option and confirm availability and details with the space partner." },
-  "hitech-city": { name: "Hitech City", description: "Explore monthly parking options in Hitech City, Hyderabad. Review current parking listings and check availability before making a parking request." },
+  "hitech-city": { name: "Hitech City", search: "HITEC", description: "Explore monthly parking options in Hitech City, Hyderabad. Review current parking listings and check availability before making a parking request." },
   kondapur: { name: "Kondapur", description: "Find parking options in Kondapur, Hyderabad. Browse listed facilities and check monthly parking availability with the space partner." },
   "banjara-hills": { name: "Banjara Hills", description: "Explore parking spaces in Banjara Hills, Hyderabad. Find a monthly parking option and confirm the latest availability and facility details." },
 };
@@ -33,7 +33,7 @@ const AreaParkingPage = () => {
     let active = true;
     (async () => {
       try {
-        const { data } = await (supabase as any).rpc("get_public_parking_spaces", { _city_id: null, _search_query: config.name });
+        const { data } = await (supabase as any).rpc("get_public_parking_spaces", { _city_id: null, _search_query: config.search || config.name });
         if (active) setSpaces(Array.isArray(data) ? data : []);
       } catch { if (active) setSpaces([]); }
       finally { if (active) setLoading(false); }
