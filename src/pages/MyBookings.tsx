@@ -226,7 +226,7 @@ const MyBookings = () => {
                   compact
                 />
 
-                {b.status !== "cancelled" && (
+                {b.status !== "cancelled" && (b.booking_type !== "monthly" || !!b.paid_at) && (
                   <ViewPassButton bookingId={b.id} className="h-10 w-full" />
                 )}
 
