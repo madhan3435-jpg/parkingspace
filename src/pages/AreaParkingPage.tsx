@@ -33,7 +33,7 @@ const AreaParkingPage = () => {
     let active = true;
     (async () => {
       try {
-        const { data } = await (supabase as any).rpc("get_public_parking_spaces", { _city_id: null, _search_query: config.search || config.name });
+        const { data } = await (supabase as any).rpc("get_public_parking_spaces", { _city_id: null, _search_query: config.search || config.name, _limit: 300 });
         if (active) setSpaces(Array.isArray(data) ? data : []);
       } catch { if (active) setSpaces([]); }
       finally { if (active) setLoading(false); }
