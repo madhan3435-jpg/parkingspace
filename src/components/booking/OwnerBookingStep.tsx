@@ -169,7 +169,12 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
             busy={busy}
             onSubmit={(code) => enterCode("owner_check_in", code)}
           />
-          <p className="text-xs text-center text-muted-foreground">Ask the car partner for the 4-digit code in their app.</p>
+          {new Date(b.start_time).getTime() > Date.now() && (
+            <p className="text-xs text-center text-muted-foreground">
+              Entering the code before the booked start time means you approve the early arrival.
+            </p>
+          )}
+          <p className="text-xs text-center text-muted-foreground">Ask the Space Seeker for the 4-digit code in their app.</p>
           {passButton}
         </CardContent>
       </Card>
