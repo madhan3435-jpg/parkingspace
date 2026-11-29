@@ -18,28 +18,28 @@ const display = { fontFamily: "'Bricolage Grotesque', Inter, system-ui, sans-ser
 
 const parkSteps = [
   { title: "Find a space near you", text: "Search your area, pick a space and ask for a monthly pass." },
-  { title: "Show your arrival code", text: "When the space partner accepts, you get a 4-digit code. Show it at the gate on the first day." },
-  { title: "Pay for 30 days, then come and go", text: "Pay the space partner by cash or UPI on the first day. After that you need no code." },
+  { title: "Show your arrival code", text: "When the Space Provider accepts, you get a 4-digit code. Show it at the gate on the first day." },
+  { title: "Pay for 30 days, then come and go", text: "Pay the Space Provider by cash or UPI on the first day. After that you need no code." },
 ];
 
 const earnSteps = [
   { title: "List your space", text: "Add the location and your price for 30 days." },
   { title: "Accept the requests you want", text: "You see the name, start date, vehicle number and rating first." },
-  { title: "Enter the code and collect", text: "The car partner shows a code on the first day. You collect the full 30 days at your gate." },
+  { title: "Enter the code and collect", text: "The Space Seeker shows a code on the first day. You collect the full 30 days at your gate." },
 ];
 
 const trust = [
-  { icon: KeyRound, title: "A code starts every pass", text: "A pass starts only when the space partner enters the car partner's arrival code. Nobody can start it alone." },
+  { icon: KeyRound, title: "A code starts every pass", text: "A pass starts only when the Space Provider enters the Space Seeker's arrival code. Nobody can start it alone." },
   { icon: BadgeCheck, title: "Verified badge", text: "People we have checked carry a blue tick next to their name." },
-  { icon: Star, title: "Ratings on both sides", text: "Car partners rate spaces. Space partners rate car partners." },
-  { icon: Phone, title: "Know who you're dealing with", text: "Car partners see the space partner's name and number before booking. The car partner's number is shared only after accepting." },
+  { icon: Star, title: "Ratings on both sides", text: "Space Seekers rate spaces. Space Providers rate Space Seekers." },
+  { icon: Phone, title: "Know who you're dealing with", text: "Space Seekers see the Space Provider's name and number before booking. The Space Seeker's number is shared only after accepting." },
 ];
 
 // What the app is, said plainly
 const promisesList = [
   { title: "We show only what we know", text: "Real places and real prices. No made-up numbers." },
   { title: "We say when we're not sure", text: "A place we haven't checked is marked \"Parking not confirmed yet\"." },
-  { title: "You pay at the location", text: "Cash or UPI to the space partner. There is no platform fee right now." },
+  { title: "You pay at the location", text: "Cash or UPI to the Space Provider. There is no platform fee right now." },
   { title: "Public parking is not ours", text: "We show it to help you. Its fees and rules belong to the metro, the mall or whoever runs it." },
 ];
 
@@ -47,7 +47,7 @@ const faqs = [
   { q: "Do I need two accounts to park and to list a space?", a: "No. One account does both. You just can't book your own space." },
   { q: "Do I need an email to sign up?", a: "No. A name, a mobile number and a password are enough." },
   { q: "How does a monthly pass work?", a: "It covers 30 days for one vehicle. Show your code on the first day, pay for the 30 days at the location, then come and go any time. You can ask for 30 more days when you need them." },
-  { q: "How is the price worked out?", a: "The space partner sets one price for 30 days. You can offer a lower price, and the space partner accepts or declines it." },
+  { q: "How is the price worked out?", a: "The Space Provider sets one price for 30 days. You can offer a lower price, and the Space Provider accepts or declines it." },
   { q: "Can I park for just an hour?", a: "Not in a partner's space for now. Those are booked with a 30-day pass. For a short stop, the app shows public parking near you, such as metro stations, malls and bus stations, with directions." },
   { q: "Can I book the public parking shown in the app?", a: "No. Metro, railway, bus station, mall and other public parking is shown for information, with a Directions button. You park and pay there as usual. Their fees and rules are their own." },
   { q: "What is event parking?", a: "It shows temporary parking places for selected events, with dates and directions. Follow the traffic police instructions." },
