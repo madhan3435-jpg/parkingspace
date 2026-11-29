@@ -117,7 +117,7 @@ const MyBookings = () => {
   const cancelBooking = async () => {
     if (!cancelId) return;
     setCancelling(true);
-    const { error } = await supabase.from("bookings").update({ status: "cancelled" }).eq("id", cancelId);
+    const { error } = await rpc("cancel_my_booking", { _booking_id: cancelId });
     setCancelling(false);
     setCancelId(null);
     if (error) {
