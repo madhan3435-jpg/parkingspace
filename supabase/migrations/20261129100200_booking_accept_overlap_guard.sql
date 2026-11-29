@@ -36,6 +36,9 @@ BEGIN
     RAISE EXCEPTION 'The 15-minute response window has ended';
   END IF;
 
+  -- Serialize accepts for this parking space to prevent concurrent overlap races.
+  PERFORM pg_advisory_xact_lock(hashtextextended(_booking.parking_space_id::text, 1));
+
   IF EXISTS (
     SELECT 1
     FROM public.bookings other_booking
