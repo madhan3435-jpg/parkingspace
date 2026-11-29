@@ -97,7 +97,7 @@ BEGIN
       (_b.user_id, 'booking_start_reminder', 'Booking starts soon',
        'Your parking booking at ' || COALESCE(_space_name, 'your selected space') || ' starts within 30 minutes.',
        jsonb_build_object('booking_id', _b.id, 'parking_space_id', _b.parking_space_id)),
-      (_owner_id, 'booking_start_reminder', 'Booking starts soon',
+      (_owner_id, 'booking_start_reminder_provider', 'Booking starts soon',
        'A booking at ' || COALESCE(_space_name, 'your space') || ' starts within 30 minutes.',
        jsonb_build_object('booking_id', _b.id, 'parking_space_id', _b.parking_space_id));
     _sent := _sent + 2;
@@ -120,7 +120,7 @@ BEGIN
       (_b.user_id, 'booking_end_reminder', 'Parking time ends soon',
        'Your parking booking at ' || COALESCE(_space_name, 'the selected space') || ' ends within 30 minutes.',
        jsonb_build_object('booking_id', _b.id, 'parking_space_id', _b.parking_space_id)),
-      (_owner_id, 'booking_end_reminder', 'Parking time ends soon',
+      (_owner_id, 'booking_end_reminder_provider', 'Parking time ends soon',
        'The booking at ' || COALESCE(_space_name, 'your space') || ' ends within 30 minutes.',
        jsonb_build_object('booking_id', _b.id, 'parking_space_id', _b.parking_space_id));
     _sent := _sent + 2;
