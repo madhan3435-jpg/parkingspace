@@ -15,7 +15,7 @@ BEGIN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
 
-  SELECT b.*, ps.owner_id
+  SELECT b, ps.owner_id
   INTO _booking, _owner_id
   FROM public.bookings b
   JOIN public.parking_spaces ps ON ps.id = b.parking_space_id
