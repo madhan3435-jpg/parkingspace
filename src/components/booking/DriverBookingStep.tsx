@@ -125,7 +125,9 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
     </div>
   );
 
-  const cancelLink = (
+  const canCancel = b.status === "pending" ||
+    (b.status === "confirmed" && Date.now() < new Date(b.start_time).getTime());
+  const cancelLink = canCancel ? (
     <button
       type="button"
       onClick={() => onCancel(b.id)}
@@ -133,7 +135,7 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
     >
       Cancel booking
     </button>
-  );
+  ) : null;
 
   // 1. Waiting for the owner
   if (b.status === "pending") {
