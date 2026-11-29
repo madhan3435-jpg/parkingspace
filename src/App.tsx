@@ -34,6 +34,8 @@ const EventParkingRegister = lazy(() => import("./pages/EventParkingRegister"));
 const EventParkingPartnerReview = lazy(() => import("./pages/EventParkingPartnerReview"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ParkingDetail = lazy(() => import("./pages/ParkingDetail"));
+const AreaParkingPage = lazy(() => import("./pages/AreaParkingPage"));
+const ListYourSpace = lazy(() => import("./pages/ListYourSpace"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const About = lazy(() => import("./pages/About"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
