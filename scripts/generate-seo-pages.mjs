@@ -25,15 +25,12 @@ const areas = [
   { slug: "raidurg", name: "Raidurg", description: "Find monthly parking options in Raidurg, Hyderabad. Check current listing details and confirm availability, pricing and access arrangements with the space partner." },
 ];
 
-const localBusiness = {
+const homeSchema = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: "TheParkingSpace",
-  url: baseUrl,
-  image: `${baseUrl}/og-image.png`,
-  description: "TheParkingSpace helps people discover public parking and monthly private parking spaces in Hyderabad, and helps parking owners list suitable unused spaces.",
-  areaServed: { "@type": "City", name: "Hyderabad" },
-  knowsAbout: ["Monthly parking", "Public parking discovery", "Private parking spaces"],
+  "@graph": [
+    { "@type": "Organization", "@id": `${baseUrl}/#organization`, name: "TheParkingSpace", alternateName: "The Parking Space", url: `${baseUrl}/`, logo: `${baseUrl}/logo.png`, description: "A Hyderabad parking marketplace for discovering public parking and monthly private parking spaces." },
+    { "@type": "WebSite", "@id": `${baseUrl}/#website`, name: "TheParkingSpace", alternateName: "The Parking Space", url: `${baseUrl}/`, publisher: { "@id": `${baseUrl}/#organization` }, inLanguage: "en-IN" }
+  ]
 };
 
 const vite = await createServer({
@@ -71,15 +68,17 @@ ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${bod
     description: homeDescription,
     canonical: `${baseUrl}/`,
     body: render("/"),
-    schema: localBusiness,
+    schema: homeSchema,
   }));
 
   for (const area of areas) {
+    const breadcrumbSchema = { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{ "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` }, { "@type": "ListItem", position: 2, name: "Parking by area", item: `${baseUrl}/parking/` }, { "@type": "ListItem", position: 3, name: area.name, item: `${baseUrl}/parking/${area.slug}/` }] };
     const html = await pageHtml({
       title: `Monthly Parking in ${area.name}, Hyderabad | TheParkingSpace`,
       description: area.description,
       canonical: `${baseUrl}/parking/${area.slug}/`,
       body: render(`/parking/${area.slug}/`),
+      schema: breadcrumbSchema,
     });
     const directory = path.join(dist, "parking", area.slug);
     await mkdir(directory, { recursive: true });
@@ -95,11 +94,15 @@ ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${bod
     body: render("/list-your-space/"),
   }));
 
-  const sitemapUrls = [{ loc: `${baseUrl}/`, priority: "1.0" }, ...areas.map((area) => ({ loc: `${baseUrl}/parking/${area.slug}/`, priority: "0.8" })), { loc: `${baseUrl}/list-your-space/`, priority: "0.8" }];
+  const areasIndexDescription = "Browse TheParkingSpace parking area guides for Hyderabad, including Gachibowli, Madhapur, HITEC City and more.";
+  await mkdir(path.join(dist, "parking"), { recursive: true });
+  await writeFile(path.join(dist, "parking", "index.html"), await pageHtml({ title: "Parking by Area in Hyderabad | TheParkingSpace", description: areasIndexDescription, canonical: `${baseUrl}/parking/`, body: render("/parking") }));
+
+  const sitemapUrls = [{ loc: `${baseUrl}/`, priority: "1.0" }, { loc: `${baseUrl}/parking/`, priority: "0.9" }, ...areas.map((area) => ({ loc: `${baseUrl}/parking/${area.slug}/`, priority: "0.8" })), { loc: `${baseUrl}/list-your-space/`, priority: "0.8" }];
   const lastmod = new Date().toISOString().slice(0, 10);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map((entry) => `  <url><loc>${entry.loc}</loc><lastmod>${lastmod}</lastmod><priority>${entry.priority}</priority></url>`).join("\n")}\n</urlset>\n`;
   await writeFile(path.join(dist, "sitemap.xml"), sitemap);
-  console.log(`Pre-rendered the real React landing page, ${areas.length} area pages and the owner page. Private parking listings were not fetched or included.`);
+  console.log(`Pre-rendered the React landing page, parking area index, ${areas.length} area pages and owner page. Private parking listings were not fetched or included.`);
 } finally {
   await vite.close();
 }

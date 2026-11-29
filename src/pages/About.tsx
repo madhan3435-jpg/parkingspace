@@ -10,7 +10,7 @@ const About = () => (
       <div className="container max-w-4xl text-center">
         <h1 className="text-3xl sm:text-5xl font-bold mb-5">About TheParkingSpace</h1>
         <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto">
-          TheParkingSpace helps drivers discover parking and connect with people who have private parking spaces to share.
+          TheParkingSpace (also known as The Parking Space) helps drivers in Hyderabad discover parking and connect with people who have private parking spaces to share.
           Our goal is to make finding a place to park simpler and help unused parking spaces become useful.
         </p>
       </div>
