@@ -13,7 +13,7 @@ const areas = [
   { slug: "gachibowli", name: "Gachibowli", description: "Explore monthly parking options in Gachibowli, Hyderabad. Browse current parking listings and confirm monthly availability, price and access details with the space partner." },
   { slug: "madhapur", name: "Madhapur", description: "Find parking options in Madhapur, Hyderabad. Explore listed facilities for monthly parking and check current availability and terms with the space partner." },
   { slug: "kukatpally", name: "Kukatpally", description: "Explore parking spaces in Kukatpally, Hyderabad. Find a convenient monthly parking option and confirm availability and details with the space partner." },
-  { slug: "hitech-city", name: "Hitech City", description: "Explore monthly parking options in Hitech City, Hyderabad. Review current parking listings and check availability before making a parking request." },
+  { slug: "hitech-city", name: "Hitech City", search: "HITEC", description: "Explore monthly parking options in Hitech City, Hyderabad. Review current parking listings and check availability before making a parking request." },
   { slug: "kondapur", name: "Kondapur", description: "Find parking options in Kondapur, Hyderabad. Browse listed facilities and check monthly parking availability with the space partner." },
   { slug: "banjara-hills", name: "Banjara Hills", description: "Explore parking spaces in Banjara Hills, Hyderabad. Find a monthly parking option and confirm the latest availability and facility details." },
 ];
@@ -79,10 +79,10 @@ const listings = new Map(listingsByArea);
 
 async function pageHtml({ title, description, canonical, body, schema }) {
   const shell = await readFile(path.join(dist, "index.html"), "utf8");
-  const styleLinks = [...shell.matchAll(/<link\\b[^>]*rel="stylesheet"[^>]*>/g)].map((match) => match[0]).join("\n");
-  const modulePreloads = [...shell.matchAll(/<link\\b[^>]*rel="modulepreload"[^>]*>/g)].map((match) => match[0]).join("\n");
-  const moduleScript = shell.match(/<script\\b[^>]*type="module"[^>]*><\\/script>/)?.[0] ?? "";
-  const jsonLd = schema ? \`<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\\\u003c")}</script>\` : "";
+  const styleLinks = [...shell.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map((match) => match[0]).join("\n");
+  const modulePreloads = [...shell.matchAll(/<link\b[^>]*rel="modulepreload"[^>]*>/g)].map((match) => match[0]).join("\n");
+  const moduleScript = shell.match(/<script\b[^>]*type="module"[^>]*><\/script>/)?.[0] ?? "";
+  const jsonLd = schema ? \`<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, String.fromCharCode(92) + "u003c")}</script>\` : "";
   return \`<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${escapeHtml(canonical)}"><meta name="author" content="TheParkingSpace">
 <meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${baseUrl}/og-image.png">
