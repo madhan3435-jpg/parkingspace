@@ -15,6 +15,7 @@ import Landing from "@/pages/Landing";
 import Index from "@/pages/Index";
 import Auth from "@/pages/Auth";
 import AreaParkingPage from "@/pages/AreaParkingPage";
+import ParkingAreasIndex from "@/pages/ParkingAreasIndex";
 import ListYourSpace from "@/pages/ListYourSpace";
 
 const PageVisitTracker = () => { useAnalytics(); return null; };
@@ -57,6 +58,7 @@ export function render(url: string) {
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/login" element={<Auth />} />
                     <Route path="/signup" element={<Auth />} />
+                    <Route path="/parking" element={<ParkingAreasIndex />} />
                     <Route path="/parking/:id" element={<ParkingRoute />} />
                     <Route path="/list-your-space" element={<ListYourSpace />} />
                     <Route path="*" element={<Home />} />
