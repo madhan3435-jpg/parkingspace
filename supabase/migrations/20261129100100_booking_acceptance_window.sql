@@ -37,9 +37,6 @@ BEGIN
   END IF;
 
   IF _booking.created_at <= now() - interval '15 minutes' THEN
-    UPDATE public.bookings
-    SET status = 'expired'
-    WHERE id = _booking_id AND status = 'pending';
     RAISE EXCEPTION 'The 15-minute response window has ended';
   END IF;
 
