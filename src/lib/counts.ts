@@ -6,15 +6,16 @@ export interface CityCount { city: string; private_spaces: number; public_places
 
 /** Counts for the cities we work in. Anyone can see these, logged in or not. Empty before the update 20 SQL. */
 export const useParkingCounts = () => {
-  const { data, isLoading } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["parking-counts"],
+    enabled: typeof window !== "undefined",
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await rpc("parking_counts");
       return error || !data ? [] : (data as CityCount[]);
     },
   });
-  return { counts: data ?? [], loading: isLoading };
+  return { counts: data ?? [], loading: isPending };
 };
 
 /** "Check your area": how many places mention this text. Numbers only. */

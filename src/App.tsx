@@ -7,21 +7,22 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
-import { BrandMark } from "@/components/Brand";
 import { PushManager } from "@/components/push/PushManager";
 import { useAnalytics } from "@/hooks/useAnalytics";
 
 /** Notes each page a logged-in person opens, for Admin → Analytics */
 const PageVisitTracker = () => { useAnalytics(); return null; };
 
-// Eagerly loaded (critical path)
+// Public landing and SEO routes are eager so they never wait behind a
+// full-screen Suspense fallback. They are also the components rendered at build time.
 import Home from "./pages/Home";
 import Landing from "./pages/Landing";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import AreaParkingPage from "./pages/AreaParkingPage";
+import ListYourSpace from "./pages/ListYourSpace";
 
-// Lazy loaded pages
+// Lazy loaded app routes
 const SelectRole = lazy(() => import("./pages/SelectRole"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Search = lazy(() => import("./pages/Search"));
@@ -34,8 +35,6 @@ const EventParkingRegister = lazy(() => import("./pages/EventParkingRegister"));
 const EventParkingPartnerReview = lazy(() => import("./pages/EventParkingPartnerReview"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ParkingDetail = lazy(() => import("./pages/ParkingDetail"));
-const AreaParkingPage = lazy(() => import("./pages/AreaParkingPage"));
-const ListYourSpace = lazy(() => import("./pages/ListYourSpace"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const About = lazy(() => import("./pages/About"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
@@ -48,8 +47,8 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 const GuestOnly = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
-  if (loading) return <PageLoader />;
-  return user ? <Navigate to="/" replace /> : <>{children}</>;
+  // Render the public auth screen immediately; redirect only after session lookup.
+  return !loading && user ? <Navigate to="/" replace /> : <>{children}</>;
 };
 
 const queryClient = new QueryClient({
@@ -70,13 +69,6 @@ const ParkingRoute = () => {
   return id && seoAreaSlugs.has(id) ? <AreaParkingPage /> : <ParkingDetail />;
 };
 
-const PageLoader = () => (
-  <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-    <BrandMark size="lg" />
-    <Loader2 className="h-5 w-5 animate-spin text-primary" />
-  </div>
-);
-
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
     <QueryClientProvider client={queryClient}>
@@ -87,7 +79,7 @@ const App = () => (
           <BrowserRouter>
             <PushManager />
             <PageVisitTracker />
-            <Suspense fallback={<PageLoader />}>
+            <Suspense fallback={null}>
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<Home />} />

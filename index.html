@@ -31,13 +31,6 @@
     <style>
       html, body { min-height: 100%; margin: 0; background: #010824; }
       #root { min-height: 100vh; min-height: 100svh; }
-      .tps-startup { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #010824; color: #fff; font-family: Inter, system-ui, sans-serif; }
-      .tps-startup img { width: 76px; height: 76px; object-fit: contain; }
-      .tps-startup-name { font-size: 20px; font-weight: 700; letter-spacing: -.5px; }
-      .tps-startup-name span { color: #f59e0b; }
-      .tps-startup-spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.24); border-top-color: #f59e0b; border-radius: 50%; animation: tps-spin .8s linear infinite; }
-      @keyframes tps-spin { to { transform: rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce) { .tps-startup-spinner { animation: none; border-top-color: #f59e0b; } }
     </style>
 
     <!-- Web notifications (OneSignal). Only on the live site: OneSignal is set up for https://www.theparkingspace.in -->
@@ -56,13 +49,7 @@
   </head>
 
   <body>
-    <div id="root">
-      <main class="tps-startup" role="status" aria-label="Loading TheParkingSpace">
-        <img src="/logo.png" alt="TheParkingSpace" fetchpriority="high" />
-        <div class="tps-startup-name">TheParking<span>Space</span></div>
-        <div class="tps-startup-spinner" aria-hidden="true"></div>
-      </main>
-    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

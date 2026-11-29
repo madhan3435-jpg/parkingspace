@@ -26,16 +26,16 @@ export const ApartmentScene = ({ className }: { className?: string }) => (
     aria-label="A street at night. A car drives up and parks in the empty space next to an apartment building."
   >
     <style>{`
-      .apt-beam, .apt-newlight-off { opacity: 0; }
-      .apt-wheel { transform-box: fill-box; transform-origin: center; }
+      .landing-animations-ready .apt-beam, .landing-animations-ready .apt-newlight-off { opacity: 0; }
+      .landing-animations-ready .apt-wheel { transform-box: fill-box; transform-origin: center; }
       @media (prefers-reduced-motion: no-preference) {
-        .apt-car   { animation: apt-drive 11s infinite; }
-        .apt-wheel { animation: apt-spin 11s infinite; }
-        .apt-beam  { animation: apt-beam 11s linear infinite; }
-        .apt-pill  { animation: apt-pill 11s linear infinite; transform-box: fill-box; transform-origin: center bottom; }
-        .apt-bay   { animation: apt-bay 11s linear infinite; }
-        .apt-newlight { animation: apt-newlight 11s linear infinite; }
-        .apt-star  { animation: apt-twinkle 4s ease-in-out infinite alternate; }
+        .landing-animations-ready .apt-car   { animation: apt-drive 11s infinite; }
+        .landing-animations-ready .apt-wheel { animation: apt-spin 11s infinite; }
+        .landing-animations-ready .apt-beam  { animation: apt-beam 11s linear infinite; }
+        .landing-animations-ready .apt-pill  { animation: apt-pill 11s linear infinite; transform-box: fill-box; transform-origin: center bottom; }
+        .landing-animations-ready .apt-bay   { animation: apt-bay 11s linear infinite; }
+        .landing-animations-ready .apt-newlight { animation: apt-newlight 11s linear infinite; }
+        .landing-animations-ready .apt-star  { animation: apt-twinkle 4s ease-in-out infinite alternate; }
       }
       @keyframes apt-drive {
         0%    { transform: translateX(-1320px); opacity: 0; animation-timing-function: cubic-bezier(.16,.62,.22,1); }
