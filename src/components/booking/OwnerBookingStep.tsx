@@ -23,7 +23,7 @@ export interface OwnerBooking extends BookingTimes {
   parking_spaces: { name: string; address: string } | null;
   profiles: { full_name: string | null; phone: string | null } | null;
   partner_rating?: { average: number; total: number } | null;
-  /** Stars this space partner already gave for this booking */
+  /** Stars this Space Provider already gave for this booking */
   my_rating?: number | null;
   partner_verified?: boolean;
   vehicle_type?: string | null;
@@ -85,7 +85,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
   const [busy, setBusy] = useState(false);
   const free = isFreeBooking(b);
   const monthly = isMonthly(b);
-  const driverName = b.profiles?.full_name || "Car Partner";
+  const driverName = b.profiles?.full_name || "Space Seeker";
   // A friend or family member is parking: call them, not the account holder
   const phone = b.for_self === false ? (b.status === "pending" ? null : b.driver_phone) : b.profiles?.phone;
 
@@ -102,7 +102,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
       title: fn === "owner_check_in" ? (monthly ? "Monthly pass started" : "Parking started") : "Parking finished",
       description: fn === "owner_check_in"
         ? monthly ? `Collect ${formatRupees(b.total_amount)} for the month.` : "In time saved."
-        : result.is_free ? "Free parking. Nothing to collect." : `Collect ${formatRupees(result.total_amount ?? 0)} from the car partner.`,
+        : result.is_free ? "Free parking. Nothing to collect." : `Collect ${formatRupees(result.total_amount ?? 0)} from the Space Seeker.`,
     });
     onChanged();
     return true;
