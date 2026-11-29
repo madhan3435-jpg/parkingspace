@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /** Fields every booking step screen needs. */
 export interface BookingTimes {
-  status: "pending" | "confirmed" | "active" | "completed" | "cancelled";
+  status: "pending" | "confirmed" | "active" | "completed" | "cancelled" | "rejected" | "expired";
   checked_in_at: string | null;
   checked_out_at: string | null;
   paid_at: string | null;
