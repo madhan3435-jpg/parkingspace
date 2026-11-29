@@ -8,6 +8,16 @@ const AREA_CONFIG: Record<string, { name: string; description: string }> = {
   "hitech-city": { name: "Hitech City", description: "Explore monthly parking options in Hitech City, Hyderabad. Sign in to check spaces shared by local parking partners." },
   kondapur: { name: "Kondapur", description: "Find parking options in Kondapur, Hyderabad. Review available private spaces after signing in to TheParkingSpace." },
   "banjara-hills": { name: "Banjara Hills", description: "Explore parking spaces in Banjara Hills, Hyderabad. Sign in to view private listings and confirm availability with space partners." },
+  "financial-district": { name: "Financial District", description: "Explore parking options in Hyderabad's Financial District. Check current monthly parking listings and confirm price and access arrangements with the space partner." },
+  nanakramguda: { name: "Nanakramguda", description: "Find monthly parking options in Nanakramguda, Hyderabad. Review available space details after signing in and confirm current terms with the parking partner." },
+  "jubilee-hills": { name: "Jubilee Hills", description: "Explore parking spaces in Jubilee Hills, Hyderabad. Check current listing details and confirm availability, price and parking rules with the space partner." },
+  manikonda: { name: "Manikonda", description: "Find parking options in Manikonda, Hyderabad. Explore monthly parking listings and confirm space availability and access details with the partner." },
+  miyapur: { name: "Miyapur", description: "Explore monthly parking options in Miyapur, Hyderabad. Sign in to review private-space listings and confirm current availability with the space partner." },
+  ameerpet: { name: "Ameerpet", description: "Find parking spaces in Ameerpet, Hyderabad. Review current monthly parking options and confirm price, availability and facility rules with the partner." },
+  begumpet: { name: "Begumpet", description: "Explore parking options in Begumpet, Hyderabad. Check listed monthly spaces and confirm current access and availability details with the space partner." },
+  secunderabad: { name: "Secunderabad", description: "Find parking options in Secunderabad. Explore current monthly parking listings in this part of Hyderabad and confirm details with the space partner." },
+  "kondapur-extension": { name: "Kondapur Extension", description: "Explore additional parking options around Kondapur, Hyderabad. Review current listings and confirm the exact location, price and availability with the space partner." },
+  raidurg: { name: "Raidurg", description: "Find monthly parking options in Raidurg, Hyderabad. Check current listing details and confirm availability, pricing and access arrangements with the space partner." },
 };
 
 const AreaParkingPage = () => {
