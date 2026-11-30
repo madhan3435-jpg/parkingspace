@@ -118,11 +118,35 @@ ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${bod
     body: render("/list-your-space/"),
   }));
 
-  const sitemapUrls = [{ loc: `${baseUrl}/`, priority: "1.0" }, ...areas.map((area) => ({ loc: `${baseUrl}/parking/${area.slug}/`, priority: "0.8" })), { loc: `${baseUrl}/list-your-space/`, priority: "0.8" }];
+  // Public information pages are pre-rendered with page-specific metadata.
+  const infoPages = [
+    { slug: "about", title: "About TheParkingSpace | Monthly Parking in Hyderabad", description: "Learn about TheParkingSpace, a Hyderabad platform for finding public parking and monthly private parking spaces, and for listing unused parking spaces." },
+    { slug: "how-it-works", title: "How TheParkingSpace Works | Monthly Parking Passes", description: "See how monthly parking passes work on TheParkingSpace: find a space, get the owner's approval, show your arrival code and pay at the location." },
+    { slug: "help", title: "Help and Support | TheParkingSpace", description: "Get help with signing up, booking a monthly parking pass or listing your parking space on TheParkingSpace. Contact support@theparkingspace.in." },
+    { slug: "privacy", title: "Privacy Policy | TheParkingSpace", description: "How TheParkingSpace collects, uses, shares and protects your personal information." },
+    { slug: "terms", title: "Terms of Use | TheParkingSpace", description: "The terms that apply when you use TheParkingSpace to find, book or list parking." },
+  ];
+  for (const page of infoPages) {
+    const directory = path.join(dist, page.slug);
+    await mkdir(directory, { recursive: true });
+    await writeFile(path.join(directory, "index.html"), await pageHtml({
+      title: page.title,
+      description: page.description,
+      canonical: `${baseUrl}/${page.slug}/`,
+      body: render(`/${page.slug}`),
+    }));
+  }
+
+  const sitemapUrls = [
+    { loc: `${baseUrl}/`, priority: "1.0" },
+    ...areas.map((area) => ({ loc: `${baseUrl}/parking/${area.slug}/`, priority: "0.8" })),
+    { loc: `${baseUrl}/list-your-space/`, priority: "0.8" },
+    ...infoPages.map((page) => ({ loc: `${baseUrl}/${page.slug}/`, priority: "0.5" })),
+  ];
   const lastmod = new Date().toISOString().slice(0, 10);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map((entry) => `  <url><loc>${entry.loc}</loc><lastmod>${lastmod}</lastmod><priority>${entry.priority}</priority></url>`).join("\n")}\n</urlset>\n`;
   await writeFile(path.join(dist, "sitemap.xml"), sitemap);
-  console.log(`Pre-rendered the real React landing page, ${areas.length} area pages and the owner page. Private parking listings were not fetched or included.`);
+  console.log(`Pre-rendered the real React landing page, ${areas.length} area pages, the owner page and ${infoPages.length} info pages. Private parking listings were not fetched or included.`);
 } finally {
   await vite.close();
 }
