@@ -16,6 +16,11 @@ import Index from "@/pages/Index";
 import Auth from "@/pages/Auth";
 import AreaParkingPage from "@/pages/AreaParkingPage";
 import ListYourSpace from "@/pages/ListYourSpace";
+import Privacy from "@/pages/Privacy";
+import Terms from "@/pages/Terms";
+import About from "@/pages/About";
+import Help from "@/pages/Help";
+import HowItWorks from "@/pages/HowItWorks";
 
 const PageVisitTracker = () => { useAnalytics(); return null; };
 const areaSlugs = new Set(["gachibowli", "madhapur", "kukatpally", "hitech-city", "kondapur", "banjara-hills", "financial-district", "nanakramguda", "jubilee-hills", "manikonda", "miyapur", "ameerpet", "begumpet", "secunderabad", "kondapur-extension", "raidurg"]);
@@ -59,6 +64,11 @@ export function render(url: string) {
                     <Route path="/signup" element={<Auth />} />
                     <Route path="/parking/:id" element={<ParkingRoute />} />
                     <Route path="/list-your-space" element={<ListYourSpace />} />
+                    <Route path="/privacy" element={<Privacy />} />
+                    <Route path="/terms" element={<Terms />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/help" element={<Help />} />
+                    <Route path="/how-it-works" element={<HowItWorks />} />
                     <Route path="*" element={<Home />} />
                   </Routes>
                 </Suspense>
