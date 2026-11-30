@@ -25,15 +25,38 @@ const areas = [
   { slug: "raidurg", name: "Raidurg", description: "Find monthly parking options in Raidurg, Hyderabad. Check current listing details and confirm availability, pricing and access arrangements with the space partner." },
 ];
 
-const localBusiness = {
+const organization = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
+  "@type": "Organization",
+  "@id": `${baseUrl}/#organization`,
   name: "TheParkingSpace",
+  alternateName: "The Parking Space",
   url: baseUrl,
+  logo: {
+    "@type": "ImageObject",
+    url: `${baseUrl}/logo.png`,
+    width: 512,
+    height: 512,
+  },
   image: `${baseUrl}/og-image.png`,
   description: "TheParkingSpace helps people discover public parking and monthly private parking spaces in Hyderabad, and helps parking owners list suitable unused spaces.",
   areaServed: { "@type": "City", name: "Hyderabad" },
+  contactPoint: {
+    "@type": "ContactPoint",
+    email: "support@theparkingspace.in",
+    contactType: "customer support",
+  },
   knowsAbout: ["Monthly parking", "Public parking discovery", "Private parking spaces"],
+};
+
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${baseUrl}/#website`,
+  name: "TheParkingSpace",
+  alternateName: "The Parking Space",
+  url: baseUrl,
+  publisher: { "@id": `${baseUrl}/#organization` },
 };
 
 const vite = await createServer({
@@ -64,14 +87,14 @@ try {
 ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${body}</div>${moduleScript}</body></html>`;
   }
 
-  const homeTitle = "TheParkingSpace – Find Monthly Parking in Hyderabad or List Your Space";
+  const homeTitle = "TheParkingSpace | Monthly Parking in Hyderabad";
   const homeDescription = "Find parking near you in Hyderabad. Explore public parking and monthly private parking spaces, or earn from your empty parking space by listing it on TheParkingSpace.";
   await writeFile(path.join(dist, "index.html"), await pageHtml({
     title: homeTitle,
     description: homeDescription,
     canonical: `${baseUrl}/`,
     body: render("/"),
-    schema: localBusiness,
+    schema: [organization, website],
   }));
 
   for (const area of areas) {
