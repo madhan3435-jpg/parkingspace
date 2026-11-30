@@ -33,7 +33,7 @@ const trust = [
   { icon: KeyRound, title: "A code starts every pass", text: "A pass starts only when the Space Provider enters the Space Seeker's arrival code. Nobody can start it alone." },
   { icon: BadgeCheck, title: "Verified badge", text: "People we have checked carry a blue tick next to their name." },
   { icon: Star, title: "Ratings on both sides", text: "Space Seekers rate spaces. Space Providers rate Space Seekers." },
-  { icon: Phone, title: "Know who you're dealing with", text: "Space Seekers see the Space Provider's name and number before booking. The Space Seeker's number is shared only after accepting." },
+  { icon: Phone, title: "Know who you're dealing with", text: "Space Seekers see the Space Provider's name, and their number if the provider chooses to share it. The Space Seeker's number is shared only after accepting." },
 ];
 
 // What the app is, said plainly
