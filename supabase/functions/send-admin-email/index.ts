@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
     <table cellpadding="8" cellspacing="0" style="border-collapse:collapse">
       ${fields.map(([label, value]) => `<tr><th align="left" style="border:1px solid #ddd">${escapeHtml(label)}</th><td style="border:1px solid #ddd">${escapeHtml(value || "Not provided")}</td></tr>`).join("")}
     </table>
-    <p><a href="https://www.theparkingspace.in/admin/${isTicket ? "support-tickets" : "users"}">Open TheParkingSpace admin</a></p>
+    <p><a href="https://www.theparkingspace.in/admin/${isTicket ? "support" : "users"}">Open TheParkingSpace admin</a></p>
   </div>`;
 
   try {
