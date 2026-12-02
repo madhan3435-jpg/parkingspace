@@ -16,9 +16,10 @@ const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: fa
 const mailPassword = Deno.env.get("ZOHO_APP_PASSWORD");
 const mailUser = "support@theparkingspace.in";
 const transporter = nodemailer.createTransport({
-  host: "smtp.zoho.in",
-  port: 465,
-  secure: true,
+  host: "smtppro.zoho.in",
+  port: 587,
+  secure: false,
+  requireTLS: true,
   auth: { user: mailUser, pass: mailPassword },
 });
 
