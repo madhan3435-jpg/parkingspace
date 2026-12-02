@@ -190,6 +190,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (error) return { error };
 
+      // Notify the owner in the background. Signup must still succeed if email delivery fails.
+      if (data.user?.id) {
+        void supabase.functions.invoke("notify-owner", {
+          body: { event: "signup", userId: data.user.id },
+        }).then(({ error: notifyError }) => {
+          if (notifyError) console.warn("Owner signup email notification failed:", notifyError.message);
+        });
+      }
+
       // The "driver" role is added by the handle_new_user() database trigger.
       // If Supabase "Confirm email" is ON, there is no session until the link is clicked.
       return { error: null, needsConfirmation: !data.session };
