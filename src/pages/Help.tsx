@@ -85,17 +85,22 @@ const Help = () => {
       return;
     }
     setSending(true);
-    const { error } = await supabase.from("support_tickets").insert({
+    const { data: ticket, error } = await supabase.from("support_tickets").insert({
       user_id: user.id,
       subject: subject.trim(),
       description: description.trim(),
       status: "open",
       priority: "medium",
-    });
+    }).select("id").single();
     setSending(false);
     if (error) {
       toast({ title: "Failed to submit ticket", description: error.message, variant: "destructive" });
     } else {
+      // Email notification is best-effort; ticket submission remains successful if mail is unavailable.
+      const { error: notifyError } = await supabase.functions.invoke("notify-owner", {
+        body: { event: "support_ticket", ticketId: ticket.id },
+      });
+      if (notifyError) console.warn("Owner support-ticket email notification failed:", notifyError.message);
       toast({ title: "Support ticket submitted!", description: "We'll get back to you within 24 hours." });
       setSubject("");
       setDescription("");
