@@ -54,7 +54,7 @@ const website = {
   "@type": "WebSite",
   "@id": `${baseUrl}/#website`,
   name: "TheParkingSpace",
-  alternateName: "The Parking Space",
+  alternateName: ["TPS", "theparkingspace.in"],
   url: baseUrl,
   publisher: { "@id": `${baseUrl}/#organization` },
 };
@@ -78,7 +78,7 @@ try {
   async function pageHtml({ title, description, canonical, body, schema }) {
     const structuredData = schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, String.fromCharCode(92) + "u003c")}</script>` : "";
     return `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${escapeHtml(canonical)}"><meta name="author" content="TheParkingSpace">
+<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${escapeHtml(canonical)}"><meta name="author" content="TheParkingSpace"><meta property="og:site_name" content="TheParkingSpace"><meta property="og:locale" content="en_IN">
 <meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${baseUrl}/og-image.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}"><meta name="twitter:image" content="${baseUrl}/og-image.png">
 <link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#010824">
@@ -87,8 +87,8 @@ try {
 ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${body}</div>${moduleScript}</body></html>`;
   }
 
-  const homeTitle = "TheParkingSpace | Monthly Parking in Hyderabad";
-  const homeDescription = "Find parking near you in Hyderabad. Explore public parking and monthly private parking spaces, or earn from your empty parking space by listing it on TheParkingSpace.";
+  const homeTitle = "TheParkingSpace | Hyderabad Monthly Parking Marketplace";
+  const homeDescription = "Find monthly parking in Hyderabad or list your unused parking space. Explore public parking and private spaces with TheParkingSpace.";
   await writeFile(path.join(dist, "index.html"), await pageHtml({
     title: homeTitle,
     description: homeDescription,
@@ -98,11 +98,13 @@ ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${bod
   }));
 
   for (const area of areas) {
+    const breadcrumbSchema = { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{ "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` }, { "@type": "ListItem", position: 2, name: "Parking by area", item: `${baseUrl}/parking/` }, { "@type": "ListItem", position: 3, name: area.name, item: `${baseUrl}/parking/${area.slug}/` }] };
     const html = await pageHtml({
       title: `Monthly Parking in ${area.name}, Hyderabad | TheParkingSpace`,
       description: area.description,
       canonical: `${baseUrl}/parking/${area.slug}/`,
       body: render(`/parking/${area.slug}/`),
+      schema: breadcrumbSchema,
     });
     const directory = path.join(dist, "parking", area.slug);
     await mkdir(directory, { recursive: true });
@@ -137,8 +139,13 @@ ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${bod
     }));
   }
 
+  const areasIndexDescription = "Browse TheParkingSpace parking area guides for Hyderabad, including Gachibowli, Madhapur, HITEC City and more.";
+  await mkdir(path.join(dist, "parking"), { recursive: true });
+  await writeFile(path.join(dist, "parking", "index.html"), await pageHtml({ title: "Parking by Area in Hyderabad | TheParkingSpace", description: areasIndexDescription, canonical: `${baseUrl}/parking/`, body: render("/parking") }));
+
   const sitemapUrls = [
     { loc: `${baseUrl}/`, priority: "1.0" },
+    { loc: `${baseUrl}/parking/`, priority: "0.9" },
     ...areas.map((area) => ({ loc: `${baseUrl}/parking/${area.slug}/`, priority: "0.8" })),
     { loc: `${baseUrl}/list-your-space/`, priority: "0.8" },
     ...infoPages.map((page) => ({ loc: `${baseUrl}/${page.slug}/`, priority: "0.5" })),
@@ -146,7 +153,7 @@ ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${bod
   const lastmod = new Date().toISOString().slice(0, 10);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map((entry) => `  <url><loc>${entry.loc}</loc><lastmod>${lastmod}</lastmod><priority>${entry.priority}</priority></url>`).join("\n")}\n</urlset>\n`;
   await writeFile(path.join(dist, "sitemap.xml"), sitemap);
-  console.log(`Pre-rendered the real React landing page, ${areas.length} area pages, the owner page and ${infoPages.length} info pages. Private parking listings were not fetched or included.`);
+  console.log(`Pre-rendered the real React landing page, parking area index, ${areas.length} area pages, the owner page and ${infoPages.length} info pages. Private parking listings were not fetched or included.`);
 } finally {
   await vite.close();
 }
