@@ -20,6 +20,7 @@ import Landing from "./pages/Landing";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import AreaParkingPage from "./pages/AreaParkingPage";
+import ParkingAreasIndex from "./pages/ParkingAreasIndex";
 import ListYourSpace from "./pages/ListYourSpace";
 
 // Lazy loaded app routes
@@ -90,6 +91,7 @@ const App = () => (
                 <Route path="/signup" element={<GuestOnly><Auth /></GuestOnly>} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/map" element={<MapExplore />} />
+                <Route path="/parking" element={<ParkingAreasIndex />} />
                 <Route path="/parking/:id" element={<ParkingRoute />} />
                 <Route path="/list-your-space" element={<ListYourSpace />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />
