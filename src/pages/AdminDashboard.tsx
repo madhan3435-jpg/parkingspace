@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SimpleMap from "@/components/SimpleMap";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
-import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, UserX, MoreHorizontal, Home, MapPinned, Building2 } from "lucide-react";
+import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, MoreHorizontal, Home, MapPinned, Building2 } from "lucide-react";
 import { rpc } from "@/lib/rpc";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -170,7 +170,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [detailsUserId, setDetailsUserId] = useState<string | null>(null);
   const detailsProfile = profiles.find(p => p.user_id === detailsUserId);
   const [showWarningDialog, setShowWarningDialog] = useState(false);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showUserWarningsDialog, setShowUserWarningsDialog] = useState(false);
   const [blockReason, setBlockReason] = useState("");
   const [warningMessage, setWarningMessage] = useState("");
@@ -607,28 +606,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     }
     setProcessingAction(false);
   };
-  // Founder-only customer profile deletion: identifying profile data is removed,
-  // login is disabled, and historical bookings/ratings/chats are retained.
-  const handleDeleteUser = async () => {
-    if (!selectedUser) return;
-    setProcessingAction(true);
-    const { error } = await rpc("founder_delete_customer_profile", { _user_id: selectedUser.user_id, _reason: null });
-    setProcessingAction(false);
-    if (error) {
-      toast({
-        title: "Profile not deleted",
-        description: error.message,
-        variant: "destructive"
-      });
-      return;
-    }
-    toast({
-      title: "Customer profile deleted",
-      description: "Personal details were removed, login was disabled, and transaction history was retained."
-    });
-    setShowDeleteDialog(false);
-    fetchAllData();
-  };
   const getUserWarningsCount = (userId: string) => {
     return userWarnings.filter(w => w.user_id === userId).length;
   };
@@ -945,7 +922,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground text-base sm:text-lg">All Users</CardTitle>
-                <CardDescription className="text-muted-foreground text-sm">Tap a name to review details. Admins can block or unblock customers; only the Founder can delete a customer profile.</CardDescription>
+                <CardDescription className="text-muted-foreground text-sm">User details are read-only for the Founder and Admin. Only the account owner can edit their own personal details. Staff actions are limited to moderation.</CardDescription>
                 <div className="flex flex-col sm:flex-row gap-2 pt-3">
                   <Input
                     type="search"
@@ -1071,21 +1048,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                   >
                                     <Ban className="h-3 w-3 sm:h-4 sm:w-4" />
                                   </Button>
-                                  {isFounder && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                                      onClick={() => {
-                                        setSelectedUser(profile);
-                                        setShowDeleteDialog(true);
-                                      }}
-                                      title="Delete customer profile"
-                                      aria-label="Delete customer profile"
-                                    >
-                                      <UserX className="h-3 w-3 sm:h-4 sm:w-4" />
-                                    </Button>
-                                  )}
                                 </div>
                               )}
                               </div>
@@ -1645,28 +1607,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
           </DialogContent>
         </Dialog>
 
-        {/* Delete User Dialog */}
-        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <AlertDialogContent className="bg-slate-900 border-border">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="text-foreground flex items-center gap-2">
-                <UserX className="h-5 w-5 text-red-400" />
-                Delete customer profile
-              </AlertDialogTitle>
-              <AlertDialogDescription className="text-muted-foreground">
-                Delete the profile of {selectedUser?.full_name || selectedUser?.email}? Their personal details will be removed and login disabled. Historical bookings, ratings and other users' chat records are retained for platform records. This cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel className="bg-muted border-border text-muted-foreground hover:bg-muted">
-                Cancel
-              </AlertDialogCancel>
-              <AlertDialogAction onClick={handleDeleteUser} disabled={processingAction} className="bg-red-500 hover:bg-red-600">
-                {processingAction ? "Deleting..." : "Delete profile"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
 
         {/* View User Warnings Dialog */}
         <Dialog open={showUserWarningsDialog} onOpenChange={setShowUserWarningsDialog}>
