@@ -1,1 +1,5 @@
 project_id = "pvawlgszjutauvlukpos"
+
+[functions.notify-owner]
+# The function validates signup events against Auth and ticket events against the caller JWT.
+verify_jwt = false
