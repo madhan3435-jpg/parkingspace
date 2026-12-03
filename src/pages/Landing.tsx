@@ -64,6 +64,7 @@ const LandingHeader = () => (
     <div className="container flex h-16 items-center justify-between gap-3">
       <Brand size="sm" tone="onDark" />
       <nav aria-label="Page sections" className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
+        <Link to="/parking" className="hover:text-white">Parking Locations</Link>
         <a href="#ways" className="hover:text-white">Parking types</a>
         <a href="#how" className="hover:text-white">How it works</a>
         <a href="#earn" className="hover:text-white">What you can earn</a>
@@ -352,6 +353,7 @@ const Landing = () => {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 TheParkingSpace. support@theparkingspace.in</p>
           <nav aria-label="Site links" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link to="/parking" className="hover:text-foreground">Parking Locations</Link>
             <Link to="/about" className="hover:text-foreground">About</Link>
             <Link to="/help" className="hover:text-foreground">Help</Link>
             <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
@@ -360,7 +362,7 @@ const Landing = () => {
           </nav>
         </div>
         <section aria-labelledby="footer-parking-areas" className="space-y-3">
-          <h2 id="footer-parking-areas" className="text-base font-semibold text-foreground">Parking by area</h2>
+          <h2 id="footer-parking-areas" className="text-base font-semibold text-foreground"><Link to="/parking" className="hover:text-primary">Parking Locations</Link></h2>
           <nav aria-label="Parking by area" className="flex flex-wrap gap-x-5 gap-y-2">
             <a href="/parking/gachibowli/" className="hover:text-foreground">Gachibowli parking</a>
             <a href="/parking/madhapur/" className="hover:text-foreground">Madhapur parking</a>
