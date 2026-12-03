@@ -87,7 +87,7 @@ try {
 ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${body}</div>${moduleScript}</body></html>`;
   }
 
-  const homeTitle = "TheParkingSpace | Hyderabad Monthly Parking Marketplace";
+  const homeTitle = "Monthly Parking in Hyderabad | TheParkingSpace";
   const homeDescription = "Find monthly parking in Hyderabad or list your unused parking space. Explore public parking and private spaces with TheParkingSpace.";
   await writeFile(path.join(dist, "index.html"), await pageHtml({
     title: homeTitle,
@@ -139,9 +139,9 @@ ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${bod
     }));
   }
 
-  const areasIndexDescription = "Browse TheParkingSpace parking area guides for Hyderabad, including Gachibowli, Madhapur, HITEC City and more.";
+  const areasIndexDescription = "Browse TheParkingSpace parking locations in Hyderabad, including Gachibowli, Madhapur, Kukatpally, HITEC City and more.";
   await mkdir(path.join(dist, "parking"), { recursive: true });
-  await writeFile(path.join(dist, "parking", "index.html"), await pageHtml({ title: "Parking by Area in Hyderabad | TheParkingSpace", description: areasIndexDescription, canonical: `${baseUrl}/parking/`, body: render("/parking") }));
+  await writeFile(path.join(dist, "parking", "index.html"), await pageHtml({ title: "Parking Locations in Hyderabad | TheParkingSpace", description: areasIndexDescription, canonical: `${baseUrl}/parking/`, body: render("/parking") }));
 
   const sitemapUrls = [
     { loc: `${baseUrl}/`, priority: "1.0" },
