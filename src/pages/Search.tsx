@@ -188,10 +188,10 @@ const Search = () => {
       let spaces = data as unknown as ParkingSpace[];
       if (monthlyOnly) {
         const monthlyFor = (s: ParkingSpace) => vehicle === "bike"
-          ? Number(s.monthly_bike_price ?? ((s.bike_capacity ?? 0) > 0 ? s.monthly_price : 0))
+          ? Number(s.monthly_bike_price)
           : vehicle === "car"
-          ? Number(s.monthly_car_price ?? ((s.car_capacity ?? 0) > 0 || (s.bike_capacity ?? 0) === 0 ? s.monthly_price : 0))
-          : Math.min(...[Number(s.monthly_car_price ?? ((s.car_capacity ?? 0) > 0 || (s.bike_capacity ?? 0) === 0 ? s.monthly_price : 0)), Number(s.monthly_bike_price ?? ((s.bike_capacity ?? 0) > 0 ? s.monthly_price : 0))].filter(v => v > 0));
+          ? Number(s.monthly_car_price)
+          : Math.min(...[Number(s.monthly_car_price), Number(s.monthly_bike_price)].filter(v => v > 0));
         spaces = spaces.filter(s => {
           const price = monthlyFor(s);
           return price > 0 && price >= filters.priceRange[0] && price <= filters.priceRange[1];
