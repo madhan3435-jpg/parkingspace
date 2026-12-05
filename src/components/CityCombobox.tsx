@@ -16,20 +16,20 @@ interface CityComboboxProps {
   className?: string;
 }
 
-export function CityCombobox({ cities, value, onChange, placeholder = "Search city...", allowAll = false, className }: CityComboboxProps) {
+export function CityCombobox({ cities, value, onChange, placeholder = "Search state...", allowAll = false, className }: CityComboboxProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const selected = useMemo(() => cities.find((city) => city.id === value), [cities, value]);
+  const selected = useMemo(() => cities.find((state) => state.id === value), [cities, value]);
   const normalizedQuery = query.trim().toLowerCase();
-  const matches = normalizedQuery.length >= 2
-    ? cities.filter((city) => `${city.name} ${city.state}`.toLowerCase().includes(normalizedQuery)).slice(0, 80)
-    : [];
+  const matches = normalizedQuery
+    ? cities.filter((state) => state.name.toLowerCase().includes(normalizedQuery))
+    : cities;
 
   return (
     <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(""); }}>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" role="combobox" aria-expanded={open} className={cn("w-full justify-between font-normal", className)}>
-          <span className="truncate">{selected ? `${selected.name}, ${selected.state}` : allowAll ? "All Cities" : "Select a city"}</span>
+          <span className="truncate">{selected ? selected.name : allowAll ? "All States" : "Select a state"}</span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -37,23 +37,21 @@ export function CityCombobox({ cities, value, onChange, placeholder = "Search ci
         <Command shouldFilter={false}>
           <CommandInput value={query} onValueChange={setQuery} placeholder={placeholder} />
           <CommandList>
-            {allowAll && <CommandGroup>
-              <CommandItem value="all-cities" onSelect={() => { onChange(null); setOpen(false); }}>
-                <Check className={cn("mr-2 h-4 w-4", !value ? "opacity-100" : "opacity-0")} />
-                All Cities
-              </CommandItem>
-            </CommandGroup>}
-            {normalizedQuery.length < 2 ? (
-              <div className="px-3 py-4 text-center text-sm text-muted-foreground">Type at least 2 letters to see city suggestions.</div>
-            ) : matches.length === 0 ? (
-              <CommandEmpty>No city found.</CommandEmpty>
-            ) : (
-              <CommandGroup heading={`${matches.length} matching cities`}>
-                {matches.map((city) => (
-                  <CommandItem key={city.id} value={city.id} onSelect={() => { onChange(city.id); setOpen(false); }}>
-                    <Check className={cn("mr-2 h-4 w-4", value === city.id ? "opacity-100" : "opacity-0")} />
+            {allowAll && (
+              <CommandGroup>
+                <CommandItem value="all-states" onSelect={() => { onChange(null); setOpen(false); }}>
+                  <Check className={cn("mr-2 h-4 w-4", !value ? "opacity-100" : "opacity-0")} />
+                  All States
+                </CommandItem>
+              </CommandGroup>
+            )}
+            {matches.length === 0 ? <CommandEmpty>No state found.</CommandEmpty> : (
+              <CommandGroup heading="Select a state">
+                {matches.map((state) => (
+                  <CommandItem key={state.id} value={state.id} onSelect={() => { onChange(state.id); setOpen(false); }}>
+                    <Check className={cn("mr-2 h-4 w-4", value === state.id ? "opacity-100" : "opacity-0")} />
                     <MapPin className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
-                    <span>{city.name}, {city.state}</span>
+                    <span>{state.name}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
