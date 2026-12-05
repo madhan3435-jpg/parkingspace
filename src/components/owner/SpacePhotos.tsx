@@ -13,8 +13,8 @@ interface Props {
 }
 
 /**
- * My Spaces: add or change the photos of a space. A space with no photo is
- * not shown in search, so the button stands out until one is added.
+ * My Spaces: add or change optional photos for a space.
+ * Spaces remain eligible for search even when no photos have been uploaded.
  * Each change is saved straight away.
  */
 export const SpacePhotos = ({ space, userId, onSaved }: Props) => {
@@ -33,9 +33,9 @@ export const SpacePhotos = ({ space, userId, onSaved }: Props) => {
       return;
     }
     if (next.length === 0) {
-      toast({ title: "No photo now", description: "Your space is hidden from search until you add one." });
+      toast({ title: "Photos removed", description: "Your space can still appear in search without photos." });
     } else if (before.length === 0) {
-      toast({ title: "Photo added", description: "Your space can be shown in search again." });
+      toast({ title: "Photo added", description: "Your space photos have been saved." });
     }
     onSaved();
   };
@@ -57,7 +57,7 @@ export const SpacePhotos = ({ space, userId, onSaved }: Props) => {
           <DialogHeader>
             <DialogTitle>Photos of {space.name}</DialogTitle>
             <DialogDescription>
-              At least one photo is needed for your space to be shown in search. The first photo is the cover.
+              Photos are optional. Your space can appear in search without them. The first photo is the cover.
             </DialogDescription>
           </DialogHeader>
           <ImageUploader userId={userId} value={images} onChange={save} />
