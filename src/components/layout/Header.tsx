@@ -263,7 +263,7 @@ const NotificationBell = ({
             <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground px-2" onClick={onClearAll}>Clear all</Button>
           )}
         </div>
-        <ScrollArea className="max-h-72">
+        <ScrollArea className="h-[min(70dvh,28rem)] max-h-[70dvh] touch-pan-y overscroll-contain">
           {notifLoading ? (
             <p className="p-4 text-center text-sm text-muted-foreground">Loading…</p>
           ) : notifications.length === 0 ? (
