@@ -31,6 +31,7 @@ const steps = [
 
 interface HomeSpace {
   id: string; name: string; address: string; latitude: number; longitude: number; monthly_price: number | null;
+  monthly_car_price: number | null; monthly_bike_price: number | null;
   monthly_enabled: boolean; hourly_rate: number; available_slots: number; total_slots: number;
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean;
 }
@@ -75,12 +76,12 @@ const useNearest = (loggedIn: boolean) => {
       const now = new Date().toISOString();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data } = await (supabase.from("parking_spaces") as any)
-        .select("id, name, address, latitude, longitude, monthly_price, monthly_enabled, hourly_rate, available_slots, total_slots, is_covered, has_cctv, has_ev_charging")
-        .eq("status", "approved").eq("is_available", true).eq("monthly_enabled", true).gt("monthly_price", 0)
+        .select("id, name, address, latitude, longitude, monthly_price, monthly_car_price, monthly_bike_price, monthly_enabled, hourly_rate, available_slots, total_slots, is_covered, has_cctv, has_ev_charging")
+        .eq("status", "approved").eq("is_available", true).eq("monthly_enabled", true)
         .or(`closed_from.is.null,closed_from.gt."${now}",closed_until.lte."${now}"`)
         .order("created_at", { ascending: false })
         .limit(300);
-      return (data ?? []) as HomeSpace[];
+      return ((data ?? []) as HomeSpace[]).filter(s => Number(s.monthly_car_price) > 0 || Number(s.monthly_bike_price) > 0);
     },
   });
   const { places } = usePublicPlaces(loggedIn);
@@ -227,7 +228,7 @@ const Index = () => {
                     <div className="flex items-start justify-between gap-3">
                       <p className="font-display font-semibold text-sm leading-snug line-clamp-1">{tidyText(nearest.space.name)}</p>
                       <span className="shrink-0 text-right text-xs font-bold text-primary">
-                        ₹{Number(nearest.space.monthly_price).toLocaleString("en-IN")}
+                        {[Number(nearest.space.monthly_car_price) > 0 ? `Car ₹${Number(nearest.space.monthly_car_price).toLocaleString("en-IN")}` : "", Number(nearest.space.monthly_bike_price) > 0 ? `Bike ₹${Number(nearest.space.monthly_bike_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ")}
                         <span className="block text-[10px] font-normal text-muted-foreground">for 30 days</span>
                       </span>
                     </div>
