@@ -1,8 +1,9 @@
-import { useState, useCallback, useEffect, memo } from "react";
-import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
+import { useState, useCallback, useEffect } from "react";
+import { GoogleMap, useJsApiLoader, Marker, Autocomplete } from "@react-google-maps/api";
 import { GOOGLE_MAPS_LIBRARIES } from "@/lib/mapLibraries";
 import { Button } from "@/components/ui/button";
-import { Navigation, MapPin, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Navigation, MapPin, Loader2, Search } from "lucide-react";
 
 interface LocationPickerMapProps {
   onLocationSelect: (lat: number, lng: number, address: string) => void;
@@ -27,6 +28,7 @@ export const LocationPickerMap = ({
   initialLng,
 }: LocationPickerMapProps) => {
   const [map, setMap] = useState<google.maps.Map | null>(null);
+  const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<{
     lat: number;
     lng: number;
@@ -41,35 +43,62 @@ export const LocationPickerMap = ({
     libraries: GOOGLE_MAPS_LIBRARIES,
   });
 
-  const onLoad = useCallback((map: google.maps.Map) => {
-    setMap(map);
+  const onMapLoad = useCallback((loadedMap: google.maps.Map) => {
+    setMap(loadedMap);
   }, []);
 
-  const onUnmount = useCallback(() => {
+  const onMapUnmount = useCallback(() => {
     setMap(null);
   }, []);
 
-  const handleMapClick = useCallback(
-    (e: google.maps.MapMouseEvent) => {
-      if (e.latLng) {
-        const lat = e.latLng.lat();
-        const lng = e.latLng.lng();
-        setSelectedLocation({ lat, lng });
-        
-        // Reverse geocode to get address
-        const geocoder = new google.maps.Geocoder();
-        setLoading(true);
-        geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-          setLoading(false);
-          if (status === "OK" && results && results[0]) {
-            onLocationSelect(lat, lng, results[0].formatted_address);
-          } else {
-            onLocationSelect(lat, lng, "");
-          }
-        });
+  const updateSelectedLocation = useCallback(
+    (lat: number, lng: number, knownAddress?: string) => {
+      setSelectedLocation({ lat, lng });
+      if (knownAddress) {
+        onLocationSelect(lat, lng, knownAddress);
+        return;
       }
+
+      setLoading(true);
+      const geocoder = new google.maps.Geocoder();
+      geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+        setLoading(false);
+        const address = status === "OK" && results?.[0] ? results[0].formatted_address : "";
+        onLocationSelect(lat, lng, address);
+      });
     },
     [onLocationSelect]
+  );
+
+  const handleMapClick = useCallback(
+    (e: google.maps.MapMouseEvent) => {
+      if (!e.latLng) return;
+      updateSelectedLocation(e.latLng.lat(), e.latLng.lng());
+    },
+    [updateSelectedLocation]
+  );
+
+  const handlePlaceChanged = useCallback(() => {
+    if (!autocomplete) return;
+    const place = autocomplete.getPlace();
+    const location = place.geometry?.location;
+    if (!location) return;
+
+    const lat = location.lat();
+    const lng = location.lng();
+    const address = place.formatted_address || place.name || "";
+    setSelectedLocation({ lat, lng });
+    map?.panTo({ lat, lng });
+    map?.setZoom(17);
+    onLocationSelect(lat, lng, address);
+  }, [autocomplete, map, onLocationSelect]);
+
+  const handleMarkerDragEnd = useCallback(
+    (e: google.maps.MapMouseEvent) => {
+      if (!e.latLng) return;
+      updateSelectedLocation(e.latLng.lat(), e.latLng.lng());
+    },
+    [updateSelectedLocation]
   );
 
   const handleUseCurrentLocation = () => {
@@ -80,21 +109,17 @@ export const LocationPickerMap = ({
           const lat = position.coords.latitude;
           const lng = position.coords.longitude;
           setSelectedLocation({ lat, lng });
-          
+
           if (map) {
             map.panTo({ lat, lng });
             map.setZoom(17);
           }
 
-          // Reverse geocode
           const geocoder = new google.maps.Geocoder();
           geocoder.geocode({ location: { lat, lng } }, (results, status) => {
             setLoading(false);
-            if (status === "OK" && results && results[0]) {
-              onLocationSelect(lat, lng, results[0].formatted_address);
-            } else {
-              onLocationSelect(lat, lng, "");
-            }
+            const address = status === "OK" && results?.[0] ? results[0].formatted_address : "";
+            onLocationSelect(lat, lng, address);
           });
         },
         (error) => {
@@ -106,6 +131,13 @@ export const LocationPickerMap = ({
       );
     }
   };
+
+  useEffect(() => {
+    if (map && initialLat && initialLng && !selectedLocation) {
+      map.panTo({ lat: initialLat, lng: initialLng });
+      map.setZoom(17);
+    }
+  }, [map, initialLat, initialLng, selectedLocation]);
 
   if (loadError) {
     return (
@@ -125,14 +157,31 @@ export const LocationPickerMap = ({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Autocomplete
+          onLoad={setAutocomplete}
+          onPlaceChanged={handlePlaceChanged}
+          options={{ componentRestrictions: { country: "in" } }}
+        >
+          <Input
+            type="text"
+            aria-label="Search Google Maps for a parking location"
+            placeholder="Search area, street, building or landmark"
+            className="pl-9"
+          />
+        </Autocomplete>
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Tap on the map to select your parking location
+          Search for a place, then adjust the pin to your parking entrance
         </p>
         <Button
           type="button"
           variant="outline"
           size="sm"
+          className="shrink-0"
           onClick={handleUseCurrentLocation}
           disabled={loading}
         >
@@ -141,16 +190,16 @@ export const LocationPickerMap = ({
           ) : (
             <Navigation className="h-4 w-4 mr-2" />
           )}
-          Use Current Location
+          Current Location
         </Button>
       </div>
-      
+
       <GoogleMap
         mapContainerStyle={mapContainerStyle}
         center={selectedLocation || defaultCenter}
         zoom={selectedLocation ? 17 : 12}
-        onLoad={onLoad}
-        onUnmount={onUnmount}
+        onLoad={onMapLoad}
+        onUnmount={onMapUnmount}
         onClick={handleMapClick}
         options={{
           streetViewControl: false,
@@ -161,6 +210,9 @@ export const LocationPickerMap = ({
         {selectedLocation && (
           <Marker
             position={selectedLocation}
+            draggable
+            onDragEnd={handleMarkerDragEnd}
+            title="Drag to your exact parking entrance"
             icon={{
               path: google.maps.SymbolPath.CIRCLE,
               scale: 10,
@@ -173,12 +225,14 @@ export const LocationPickerMap = ({
         )}
       </GoogleMap>
 
-      {selectedLocation && (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <MapPin className="h-4 w-4" />
-          <span>Location selected</span>
-        </div>
-      )}
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <MapPin className="h-4 w-4" />
+        <span>
+          {selectedLocation
+            ? "Location selected — drag the pin or tap the map to adjust it"
+            : "Choose a location by searching, tapping the map or using your current location"}
+        </span>
+      </div>
     </div>
   );
 };
