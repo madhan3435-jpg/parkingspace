@@ -59,7 +59,6 @@ const stateOf = (s: AdminSpace): { text: string; warn: boolean } => {
   if (s.deleted_at) return { text: "Removed", warn: true };
   if (s.status === "pending") return { text: "Waiting for approval", warn: true };
   if (s.status !== "approved") return { text: s.status === "rejected" ? "Rejected" : "Suspended", warn: true };
-  if (s.images.length === 0) return { text: "No photo yet (hidden from search)", warn: true };
   if (!hasPrice(s)) return { text: "No price yet (hidden from search)", warn: true };
   if (!s.is_available) return { text: "Bookings switched off", warn: false };
   const now = Date.now();
@@ -405,7 +404,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
                 <p className="text-sm font-medium">Photos ({open.images.length})</p>
                 {open.images.length === 0 ? (
                   <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
-                    No photo yet. The space is hidden from search until the space partner adds one in My Spaces.
+                    No photo added yet. Photos are optional; the space can still appear in search.
                   </p>
                 ) : (
                   <div className="grid grid-cols-3 gap-2">
@@ -464,7 +463,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
             <AlertDialogDescription>
               {confirm?.kind === "photo"
                 ? (open && open.images.length === 1
-                    ? "It is the only photo, so the space will be hidden from search until the space partner adds a new one. They get a message."
+                    ? "This is the last photo. Photos are optional, so the space can still appear in search. The space partner gets a message."
                     : "The space partner gets a message that a photo was removed.")
                 : "The space disappears from search and from the space partner’s My Spaces. They get a message. You can put it back later from “Show removed”."}
             </AlertDialogDescription>
