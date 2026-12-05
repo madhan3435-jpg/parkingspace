@@ -34,7 +34,7 @@ export const MutualBookingCheck = ({ bookingId, role, seekerChecked, providerChe
     <Card className="border-amber-500/40 bg-amber-500/5">
       <CardContent className="p-4 space-y-3">
         <div className="flex items-center gap-2 font-semibold text-sm"><ShieldCheck className="h-4 w-4 text-primary" />Verify before parking</div>
-        <p className="text-xs text-muted-foreground">TPS Team verification is coming soon. Until then, check the vehicle and parking details and relevant documents yourselves. Do not proceed if anything does not match.</p>
+        <p className="text-xs text-muted-foreground">Both parties are responsible for checking the vehicle and parking details before parking. Do not proceed if anything does not match.</p>
         <div className="space-y-1 text-xs">
           <p className={seekerChecked ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>{seekerChecked ? "✓" : "○"} Space Seeker checked vehicle details</p>
           <p className={providerChecked ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>{providerChecked ? "✓" : "○"} Space Provider checked parking details</p>
