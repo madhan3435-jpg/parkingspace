@@ -186,17 +186,6 @@ const Search = () => {
     if (mine !== fetchSeq.current) return;
     if (data) {
       let spaces = data as unknown as ParkingSpace[];
-      if (monthlyOnly) {
-        const monthlyFor = (s: ParkingSpace) => vehicle === "bike"
-          ? Number(s.monthly_bike_price)
-          : vehicle === "car"
-          ? Number(s.monthly_car_price)
-          : Math.min(...[Number(s.monthly_car_price), Number(s.monthly_bike_price)].filter(v => v > 0));
-        spaces = spaces.filter(s => {
-          const price = monthlyFor(s);
-          return price > 0 && price >= filters.priceRange[0] && price <= filters.priceRange[1];
-        });
-      }
       if (useNearby && userLocation) {
         spaces = spaces.map(s => ({ ...s, distance: calculateDistance(userLocation.lat, userLocation.lng, s.latitude, s.longitude) }))
           .filter(s => s.latitude !== 0 && s.longitude !== 0)
@@ -253,9 +242,15 @@ const Search = () => {
   const selectedCityName = cities.find(c => c.id === selectedCity)?.name || "Location";
 
   // Private spaces after the Car / Bike choice
-  const shownSpaces = useMemo(() => parkingSpaces.filter((sp) =>
-    vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : (sp.bike_capacity ?? 0) > 0,
-  ), [parkingSpaces, vehicle]);
+  const shownSpaces = useMemo(() => parkingSpaces.filter((sp) => {
+    const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : (sp.bike_capacity ?? 0) > 0;
+    if (!acceptsVehicle) return false;
+    if (!monthlyOnly) return true;
+    const price = vehicle === "bike" ? Number(sp.monthly_bike_price)
+      : vehicle === "car" ? Number(sp.monthly_car_price)
+      : Math.min(...[Number(sp.monthly_car_price), Number(sp.monthly_bike_price)].filter(v => v > 0));
+    return price > 0 && price >= filters.priceRange[0] && price <= filters.priceRange[1];
+  }), [parkingSpaces, vehicle, monthlyOnly, filters.priceRange]);
 
   // Public places: same city and search text; "No" for the chosen vehicle is left out
   const shownPlaces = useMemo(() => {
