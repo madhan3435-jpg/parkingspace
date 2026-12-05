@@ -16,7 +16,6 @@ interface MySpace {
 const spaceState = (s: MySpace): { text: string; ok: boolean } => {
   if (s.status === "pending") return { text: "Waiting for approval", ok: false };
   if (s.status !== "approved") return { text: "Not approved. Write to support@theparkingspace.in", ok: false };
-  if (!(s.images ?? []).length) return { text: "No photo yet: hidden from search until you add one", ok: false };
   if (!(s.monthly_enabled && Number(s.monthly_price) > 0)) return { text: "No price yet: hidden from search until you set one", ok: false };
   if (s.is_available === false) return { text: "Bookings are switched off", ok: false };
   return { text: "Taking bookings", ok: true };
@@ -24,7 +23,7 @@ const spaceState = (s: MySpace): { text: string; ok: boolean } => {
 
 const earnSteps = [
   { icon: MapPin, text: "Tell us where it is: the address and a pin on the map." },
-  { icon: IndianRupee, text: "Set your price for 30 days, and add a photo." },
+  { icon: IndianRupee, text: "Set your price for 30 days. Adding a photo is optional." },
   { icon: Phone, text: "A Space Seeker sends a request. You accept, and they pay you directly at the start." },
 ];
 
