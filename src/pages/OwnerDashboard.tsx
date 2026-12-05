@@ -872,7 +872,7 @@ const OwnerDashboard = () => {
               {confirmDialog.action === 'confirm' && offerFor(confirmDialog.bookingId)
                 ? `Your price is ${formatRupees(offerFor(confirmDialog.bookingId)!.listed)}. If you accept, the pass costs ${formatRupees(offerFor(confirmDialog.bookingId)!.offer)}. The Space Seeker gets a 4-digit code for the first day.`
                 : confirmDialog.action === 'confirm' 
-                ? 'After booking, both parties must check the vehicle and parking details and confirm. The arrival OTP appears only after both confirm.'
+                ? 'TPS Team verification is coming soon. After booking, both parties must check the vehicle and parking details and confirm. The arrival OTP appears only after both confirm.'
                 : 'The Space Seeker will be told you can\'t take this booking.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
