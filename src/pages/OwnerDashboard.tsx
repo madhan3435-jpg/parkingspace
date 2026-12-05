@@ -807,7 +807,7 @@ const OwnerDashboard = () => {
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
                       <p className={`text-sm ${(space.images ?? []).length === 0 ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
                         {(space.images ?? []).length === 0
-                          ? "No photo yet: hidden from search until you add one."
+                          ? "No photo added yet. Adding photos is optional."
                           : "Photos Space Seekers see"}
                       </p>
                       <SpacePhotos space={space} userId={user.id} onSaved={fetchSpaces} />
