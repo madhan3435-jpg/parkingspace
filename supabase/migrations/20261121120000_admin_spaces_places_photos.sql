@@ -7,8 +7,8 @@
 --      "Checked by TheParkingSpace", remove a photo, and remove the space.
 --      The space partner gets a message each time. A removed space keeps
 --      its finished bookings and can be put back.
---   2. A space needs at least one photo: new listings must have one, and
---      a space without a photo is not shown in search.
+--   2. Photos are optional for new listings and spaces without photos can
+--      still be shown in search using the default illustration.
 --   3. Public places: the admin can delete a place, and it stays deleted
 --      even if an older SQL file is run again.
 -- =====================================================================
@@ -78,17 +78,16 @@ CREATE TRIGGER ad_guard_space_admin_fields
 -- ---------------------------------------------------------------------
 -- 2. Photo rule
 -- ---------------------------------------------------------------------
--- New listings must have a photo (Admin > Settings > "Listing: photo")
+-- Photos are optional by default (Admin > Settings > "Listing: photo")
 UPDATE public.app_settings
-SET value = jsonb_set(value::jsonb, '{listing_photo}', 'true'::jsonb)
+SET value = jsonb_set(value::jsonb, '{listing_photo}', 'false'::jsonb)
 WHERE key = 'required_fields';
 
--- A space that can be booked right now: now also needs a photo, and must not be removed
+-- A space that can be booked right now; photo uploads are not required
 CREATE OR REPLACE FUNCTION public.space_is_listed(ps public.parking_spaces)
 RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT ps.status = 'approved' AND ps.is_available
      AND ps.deleted_at IS NULL
-     AND COALESCE(array_length(ps.images, 1), 0) > 0
      AND ps.monthly_enabled AND COALESCE(ps.monthly_price, 0) > 0
      AND (ps.closed_from IS NULL OR ps.closed_from > now() OR ps.closed_until <= now());
 $$;
