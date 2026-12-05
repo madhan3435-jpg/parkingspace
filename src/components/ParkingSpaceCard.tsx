@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Car, Bike, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus, CalendarCheck, Layers, Star } from "lucide-react";
+import { Car, Bike, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus, CalendarCheck, Layers } from "lucide-react";
 import { detailLabels } from "@/lib/spaceDetails";
 import { BrandMark } from "@/components/Brand";
 import { VerifiedTick } from "@/components/VerifiedTick";
@@ -99,7 +99,6 @@ export const ParkingSpaceCard = memo(({
   const hasSlots = available > 0;
   const [loginOpen, setLoginOpen] = useState(false);
   const details = detailLabels(space, { cars: (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0) });
-  const isAvailable = space.is_available !== false && (total === 0 || hasSlots);
   const monthlyPrice = (vehicle: "car" | "bike") => vehicle === "car" ? carMonthly : bikeMonthly;
   const stopAction = (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); };
   const openDetails = () => {
@@ -201,7 +200,7 @@ export const ParkingSpaceCard = memo(({
               <Button className="h-11 w-full rounded-xl bg-gradient-primary text-sm font-bold shadow-sm" onClick={(e) => { stopAction(e); openDetails(); }}>
                 <CalendarCheck className="mr-2 h-4 w-4" /> Book Parking
               </Button>
-              <div className="grid grid-cols-3 gap-2">
+              <div className={`grid gap-2 ${space.owner_phone ? "grid-cols-3" : "grid-cols-2"}`}>
                 {space.owner_phone && (
                   <Button size="sm" variant="outline" className="h-10 rounded-xl px-1.5 text-xs" onClick={(e) => { stopAction(e); onCallOwner?.(space.owner_phone!, e); }}>
                     <Phone className="mr-1 h-3.5 w-3.5" />Call
