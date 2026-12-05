@@ -64,6 +64,8 @@ interface ParkingSpace {
   hourly_rate: number;
   monthly_enabled?: boolean | null;
   monthly_price?: number | null;
+  monthly_car_price?: number | null;
+  monthly_bike_price?: number | null;
   images?: string[] | null;
   latitude?: number | null;
   longitude?: number | null;
@@ -281,7 +283,7 @@ const OwnerDashboard = () => {
   const fetchSpaces = async () => {
     const { data: spacesData } = await supabase
       .from("parking_spaces")
-      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, closed_from, closed_until, closed_for_vehicle, space_kind, max_car_size, phone_visibility")
+      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, closed_from, closed_until, closed_for_vehicle, space_kind, max_car_size, phone_visibility")
       .eq("owner_id", user?.id)
       // Spaces removed by the admin are not shown here
       .is("deleted_at" as never, null)
@@ -775,8 +777,8 @@ const OwnerDashboard = () => {
                       <div className="text-right hidden sm:block">
                         <p className="font-medium text-sm">
                           {monthlyOnly
-                            ? (space.monthly_enabled && Number(space.monthly_price) > 0
-                                ? `₹${Number(space.monthly_price).toLocaleString("en-IN")} / 30 days`
+                            ? (space.monthly_enabled && (Number(space.monthly_car_price) > 0 || Number(space.monthly_bike_price) > 0)
+                                ? [Number(space.monthly_car_price) > 0 ? `Car ₹${Number(space.monthly_car_price).toLocaleString("en-IN")}` : "", Number(space.monthly_bike_price) > 0 ? `Bike ₹${Number(space.monthly_bike_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") + " / 30 days"
                                 : "No price yet")
                             : `₹${space.hourly_rate}/hr`}
                         </p>
