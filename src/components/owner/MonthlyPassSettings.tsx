@@ -42,8 +42,9 @@ const Row = ({ space, onSaved, monthlyOnly }: { space: MonthlySpace; onSaved: ()
     }
     setSaving(true);
     const { error } = await supabase.from("parking_spaces").update({
-      monthly_enabled: on, monthly_car_price: on && takesCar ? car : null,
-      monthly_bike_price: on && takesBike ? bike : null,
+      monthly_enabled: on,
+      monthly_car_price: takesCar ? (car > 0 ? car : space.monthly_car_price ?? space.monthly_price ?? null) : null,
+      monthly_bike_price: takesBike ? (bike > 0 ? bike : space.monthly_bike_price ?? space.monthly_price ?? null) : null,
       monthly_price: on ? (takesCar ? car : bike) : space.monthly_price ?? null,
     } as never).eq("id", space.id);
     setSaving(false);
