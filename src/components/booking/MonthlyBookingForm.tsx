@@ -15,7 +15,6 @@ import { CAR_SIZES, carSizeLabel, carTooBig, type CarSize } from "@/lib/spaceDet
 
 interface Props {
   parkingSpaceId: string;
-  monthlyPrice?: number;
   monthlyCarPrice?: number | null;
   monthlyBikePrice?: number | null;
   availableSlots: number;
@@ -30,7 +29,7 @@ interface Props {
 const toInput = (d: Date) => format(d, "yyyy-MM-dd");
 
 /** Ask for a 30-day pass at a fixed price. */
-export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice: legacyPrice, monthlyCarPrice, monthlyBikePrice, availableSlots, carAvailable, bikeAvailable, bikeCapacity, maxCarSize, onBookingComplete }: Props) => {
+export const MonthlyBookingForm = ({ parkingSpaceId, monthlyCarPrice, monthlyBikePrice, availableSlots, carAvailable, bikeAvailable, bikeCapacity, maxCarSize, onBookingComplete }: Props) => {
   const today = new Date();
   const [start, setStart] = useState(toInput(today));
   const [agreed, setAgreed] = useState(false);
@@ -41,7 +40,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice: legacyPrice, 
   const [vehicle, setVehicle] = useState<VehicleDetailsValue>(emptyVehicleDetails);
   const [carSize, setCarSize] = useState<CarSize | "">("");
   const tooBig = vehicleType === "car" && carTooBig(carSize, maxCarSize);
-  const showCarOption = carPrice > 0 && (Number(bikeCapacity ?? 0) > 0 || carPrice > 0);
+  const showCarOption = carPrice > 0;
   const showBikeOption = bikePrice > 0 && Number(bikeCapacity ?? 0) > 0;
   const vehicleTypes: ("car" | "bike")[] = [ ...(showCarOption ? ["car" as const] : []), ...(showBikeOption ? ["bike" as const] : []) ];
   const monthlyPrice = vehicleType === "bike" ? bikePrice : carPrice;
