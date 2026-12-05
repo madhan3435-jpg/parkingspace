@@ -84,6 +84,8 @@ interface ParkingSpace {
   car_available?: number | null;
   bike_available?: number | null;
   monthly_price?: number | null;
+  monthly_car_price?: number | null;
+  monthly_bike_price?: number | null;
   closed_from?: string | null;
   closed_until?: string | null;
   closed_for_vehicle?: string | null;
@@ -140,7 +142,7 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
     if (!error) setSpace(data ? (data as unknown as ParkingSpace) : null);
@@ -237,7 +239,9 @@ const ParkingDetail = () => {
   const availabilityPercent = Math.round((space.available_slots / space.total_slots) * 100);
   const isAvailable = space.available_slots > 0;
   const primaryRate = space.car_rate || space.hourly_rate;
-  const hasMonthly = !!space.monthly_enabled && Number(space.monthly_price) > 0;
+  const monthlyCarPrice = Number(space.monthly_car_price ?? ((space.car_capacity ?? 0) > 0 || (space.bike_capacity ?? 0) === 0 ? space.monthly_price : 0)) || 0;
+  const monthlyBikePrice = Number(space.monthly_bike_price ?? ((space.bike_capacity ?? 0) > 0 ? space.monthly_price : 0)) || 0;
+  const hasMonthly = !!space.monthly_enabled && (monthlyCarPrice > 0 || monthlyBikePrice > 0);
 
   const takesCars = (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0);
   // Answers the space partner gave. "Open to sky" is only said once they have answered.
@@ -320,7 +324,7 @@ const ParkingDetail = () => {
           <div className="grid grid-cols-3 gap-3">
             {hourlyOn
               ? <StatCard icon={IndianRupee} label="Per hour" value={`₹${primaryRate}`} accent />
-              : <StatCard icon={IndianRupee} label="For 30 days" value={hasMonthly ? formatRupees(Number(space.monthly_price)) : "Not set"} accent />}
+              : <StatCard icon={IndianRupee} label="30-day price" value={hasMonthly ? [monthlyCarPrice > 0 ? `Car ${formatRupees(monthlyCarPrice)}` : "", monthlyBikePrice > 0 ? `Bike ${formatRupees(monthlyBikePrice)}` : ""].filter(Boolean).join(" · ") : "Not set"} accent />}
             <StatCard
               icon={Car}
               label="Available"
@@ -502,7 +506,7 @@ const ParkingDetail = () => {
                     onClick={() => setPlan(p)}
                     className={`rounded-lg py-2.5 text-sm font-semibold transition-colors ${plan === p ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"}`}
                   >
-                    {p === "hourly" ? "Hourly" : `Monthly · ${formatRupees(Number(space.monthly_price))}`}
+                    {p === "hourly" ? "Hourly" : "Monthly · Car / Bike prices"}
                   </button>
                 ))}
               </div>
@@ -519,6 +523,8 @@ const ParkingDetail = () => {
             ) : plan === "monthly" && hasMonthly ? (
               <MonthlyBookingForm
                 parkingSpaceId={space.id}
+                monthlyCarPrice={monthlyCarPrice}
+                monthlyBikePrice={monthlyBikePrice}
                 monthlyPrice={Number(space.monthly_price)}
                 availableSlots={space.available_slots}
                 carAvailable={space.car_available}
