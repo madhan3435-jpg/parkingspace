@@ -218,7 +218,8 @@ const Index = () => {
               <input
                 value={where}
                 onChange={(e) => setWhere(e.target.value)}
-                placeholder="Enter a city or where you are going"\n                list="tps-home-city-suggestions"
+                placeholder="Enter a city or where you are going"
+                list="tps-home-city-suggestions"
                 aria-label="Where are you going?"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
               />
