@@ -88,75 +88,53 @@ export const AreaCheck = () => {
 };
 
 /**
- * Home screen after login: each city with real counts. Where a city has no private
- * spaces yet: "Monthly passes coming soon" with a "Tell me when it opens" button.
+ * Compact homepage city directory with an expandable full list.
  */
 export const CityCards = () => {
   const { counts, loading } = useParkingCounts();
-  const qc = useQueryClient();
-  const [busyCity, setBusyCity] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const { data: mine = [] } = useQuery({
-    queryKey: ["my-city-interest"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("city_interest" as never).select("city");
-      return error || !data ? [] : (data as unknown as { city: string }[]).map((r) => r.city);
-    },
-  });
-
-  const tellMe = async (city: string) => {
-    setBusyCity(city);
-    const { error } = await rpc("tell_me_city", { _city: city });
-    setBusyCity(null);
-    if (error) { toast({ title: "Couldn't save", description: error.message, variant: "destructive" }); return; }
-    qc.invalidateQueries({ queryKey: ["my-city-interest"] });
-    toast({ title: "Noted", description: `We'll tell you when monthly passes open in ${city}.` });
-  };
 
   const orderedCities = useMemo(
     () => [...counts].sort((a, b) => (b.private_spaces + b.public_places) - (a.private_spaces + a.public_places) || a.city.localeCompare(b.city)),
     [counts],
   );
   if (loading || counts.length === 0) return null;
-  const visibleCities = showAll ? orderedCities : orderedCities.slice(0, 4);
+  const visibleCities = showAll ? orderedCities : orderedCities.slice(0, 3);
+
   return (
-    <section className="container pb-8 sm:pb-10" aria-labelledby="by-city">
+    <section className="container pb-6 sm:pb-8" aria-labelledby="by-city">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 id="by-city" className="font-display text-xl font-bold sm:text-2xl">Parking by city</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">Explore available parking across cities</p>
         </div>
-        <span className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">{counts.length} cities</span>
+        <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{counts.length} cities</span>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {visibleCities.map((c: CityCount) => {
-          const soon = c.private_spaces === 0;
-          const asked = mine.includes(c.city);
-          const total = c.private_spaces + c.public_places;
+      <ul className="divide-y divide-border rounded-xl border border-border bg-card px-3">
+        {visibleCities.map((city: CityCount) => {
+          const total = city.private_spaces + city.public_places;
           return (
-            <li key={c.city} className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 sm:px-4">
+            <li key={city.city} className="flex min-w-0 items-center justify-between gap-3 py-3">
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold">{c.city}</h3>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">{total > 0 ? countLine(c) : "Parking listings coming soon"}</p>
-                {soon && total > 0 && <span className="mt-1 inline-block text-[10px] font-medium text-amber-700 dark:text-amber-300">Monthly passes coming soon</span>}
+                <h3 className="truncate text-sm font-semibold">{city.city}</h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {total > 0 ? countLine(city) : "No listings yet"}
+                </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {total > 0 && <Button asChild size="sm" className="h-8 rounded-lg px-3 text-xs"><Link to={`/search?city=${encodeURIComponent(c.city)}`}>View</Link></Button>}
-                {soon && (asked ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground"><Check className="h-3.5 w-3.5 text-emerald-600" /> Notified</span>
-                ) : (
-                  <Button size="sm" variant="ghost" className="h-8 rounded-lg px-2 text-[11px]" disabled={busyCity === c.city} onClick={() => tellMe(c.city)}>
-                    {busyCity === c.city ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BellRing className="mr-1 h-3.5 w-3.5" />}Notify me
-                  </Button>
-                ))}
-              </div>
+              {total > 0 && (
+                <Button asChild size="sm" className="h-8 shrink-0 rounded-lg px-3 text-xs">
+                  <Link to={`/search?city=${encodeURIComponent(city.city)}`}>View</Link>
+                </Button>
+              )}
             </li>
           );
         })}
       </ul>
-      {counts.length > 4 && <Button type="button" variant="ghost" onClick={() => setShowAll((v) => !v)} className="mt-2 h-9 w-full rounded-xl text-sm text-primary hover:bg-primary/5">
-        {showAll ? <>Show fewer cities <ChevronUp className="ml-1 h-4 w-4" /></> : <>View all {counts.length} cities <ChevronDown className="ml-1 h-4 w-4" /></>}
-      </Button>}
+      {counts.length > 3 && (
+        <Button type="button" variant="ghost" onClick={() => setShowAll((value) => !value)} className="mt-2 h-9 w-full rounded-xl text-sm text-primary hover:bg-primary/5">
+          {showAll ? <>Show fewer <ChevronUp className="ml-1 h-4 w-4" /></> : <>View all {counts.length} cities <ChevronDown className="ml-1 h-4 w-4" /></>}
+        </Button>
+      )}
     </section>
   );
 };
