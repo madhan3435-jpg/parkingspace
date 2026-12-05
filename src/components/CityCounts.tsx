@@ -92,14 +92,14 @@ export const AreaCheck = () => {
  */
 export const CityCards = () => {
   const { counts, loading } = useParkingCounts();
-  const [showAll, setShowAll] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(3);
 
   const orderedCities = useMemo(
     () => [...counts].sort((a, b) => (b.private_spaces + b.public_places) - (a.private_spaces + a.public_places) || a.city.localeCompare(b.city)),
     [counts],
   );
   if (loading || counts.length === 0) return null;
-  const visibleCities = showAll ? orderedCities : orderedCities.slice(0, 3);
+  const visibleCities = orderedCities.slice(0, visibleCount);
 
   return (
     <section className="container pb-6 sm:pb-8" aria-labelledby="by-city">
@@ -130,9 +130,14 @@ export const CityCards = () => {
           );
         })}
       </ul>
-      {counts.length > 3 && (
-        <Button type="button" variant="ghost" onClick={() => setShowAll((value) => !value)} className="mt-2 h-9 w-full rounded-xl text-sm text-primary hover:bg-primary/5">
-          {showAll ? <>Show fewer <ChevronUp className="ml-1 h-4 w-4" /></> : <>View all {counts.length} cities <ChevronDown className="ml-1 h-4 w-4" /></>}
+      {visibleCount < counts.length && (
+        <Button type="button" variant="ghost" onClick={() => setVisibleCount((current) => Math.min(current + 10, counts.length))} className="mt-2 h-9 w-full rounded-xl text-sm text-primary hover:bg-primary/5">
+          Show 10 more cities <ChevronDown className="ml-1 h-4 w-4" />
+        </Button>
+      )}
+      {visibleCount >= counts.length && counts.length > 3 && (
+        <Button type="button" variant="ghost" onClick={() => setVisibleCount(3)} className="mt-2 h-9 w-full rounded-xl text-sm text-primary hover:bg-primary/5">
+          Show fewer cities <ChevronUp className="ml-1 h-4 w-4" />
         </Button>
       )}
     </section>
