@@ -28,7 +28,7 @@ interface Space {
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[] | null;
   parking_type: string | null; operating_hours_start: string | null; operating_hours_end: string | null;
   cities?: City | null; distance?: number; rating?: number; review_count?: number;
-  monthly_enabled?: boolean | null; monthly_price?: number | null;
+  monthly_enabled?: boolean | null; monthly_price?: number | null; monthly_car_price?: number | null; monthly_bike_price?: number | null;
 }
 
 const PRIMARY = "#2563EB";
@@ -125,7 +125,7 @@ const FullMap = () => {
     setLoading(true);
     const { data } = await supabase
       .from("parking_spaces")
-      .select(`id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, operating_hours_start, operating_hours_end, monthly_enabled, monthly_price, cities (id, name, state)`)
+      .select(`id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, operating_hours_start, operating_hours_end, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, cities (id, name, state)`)
       .eq("status", "approved")
       .eq("is_available", true)
       // Leave out spaces the space partner has closed for now
@@ -162,14 +162,14 @@ const FullMap = () => {
   // Filtered set
   const filtered = useMemo(() => {
     let list = [...spacesWithDistance];
-    if (monthlyOnly) list = list.filter((s) => s.monthly_enabled && Number(s.monthly_price) > 0);
+    if (monthlyOnly) list = list.filter((s) => s.monthly_enabled && (Number(s.monthly_car_price ?? s.monthly_price) > 0 || Number(s.monthly_bike_price ?? s.monthly_price) > 0));
     if (activeFilters.has("available")) list = list.filter((s) => s.available_slots > 0);
     if (activeFilters.has("ev")) list = list.filter((s) => s.has_ev_charging);
     if (activeFilters.has("covered")) list = list.filter((s) => s.is_covered);
     if (activeFilters.has("two")) list = list.filter((s) => (s.bike_capacity ?? 0) > 0);
     if (activeFilters.has("four")) list = list.filter((s) => (s.car_capacity ?? 0) > 0 || !((s.bike_capacity ?? 0) > 0));
     if (activeFilters.has("nearby")) list = list.filter((s) => (s.distance ?? Infinity) < 1);
-    const priceOf = (s: Space) => (monthlyOnly ? Number(s.monthly_price) : s.hourly_rate) ?? 1e9;
+    const priceOf = (s: Space) => monthlyOnly ? Math.min(...[Number(s.monthly_car_price ?? s.monthly_price), Number(s.monthly_bike_price ?? s.monthly_price)].filter(v => v > 0)) : (s.hourly_rate ?? 1e9);
     if (activeFilters.has("lowest")) list.sort((a, b) => priceOf(a) - priceOf(b));
     return list;
   }, [spacesWithDistance, activeFilters, monthlyOnly]);
@@ -231,8 +231,8 @@ const FullMap = () => {
 
   const fmtTime = (t: string | null) => (t ? t.slice(0, 5) : null);
   const priceLabel = (s: Space) =>
-    monthlyOnly ? `₹${Number(s.monthly_price ?? 0).toLocaleString("en-IN")}` :
-    s.min_hourly_rate && s.max_hourly_rate ? `₹${s.min_hourly_rate}–${s.max_hourly_rate}` : s.hourly_rate ? `₹${s.hourly_rate}` : "—";
+    monthlyOnly ? [Number(s.monthly_car_price ?? s.monthly_price) > 0 ? `Car ₹${Number(s.monthly_car_price ?? s.monthly_price).toLocaleString("en-IN")}` : "", Number(s.monthly_bike_price ?? s.monthly_price) > 0 && (s.bike_capacity ?? 0) > 0 ? `Bike ₹${Number(s.monthly_bike_price ?? s.monthly_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") :
+    s.min_hourly_rate && s.max_hourly_rate ? `₹${s.min_hourly_rate}–₹${s.max_hourly_rate}` : s.hourly_rate ? `₹${s.hourly_rate}` : "—";
 
   // Missing API key / errors
   if (!apiKey || loadError) {
