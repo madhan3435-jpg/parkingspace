@@ -199,6 +199,11 @@ const AddParkingSpace = () => {
 
     const ownerPhone = normalizeIndianPhone(formData.owner_phone);
 
+    const acceptsCars = formData.vehicle_type !== "bike" &&
+      (formData.vehicle_type !== "both" || formData.car_capacity.trim() === "" || Number(formData.car_capacity) > 0);
+    const acceptsBikes = formData.vehicle_type !== "car" &&
+      (formData.vehicle_type !== "both" || formData.bike_capacity.trim() === "" || Number(formData.bike_capacity) > 0);
+
     // Fields the admin has made mandatory (Admin → Settings)
     const missing =
       (req.listing_address && formData.address.trim().length < 15 && "Please enter the full address, including building, street, area and PIN code") ||
@@ -207,13 +212,13 @@ const AddParkingSpace = () => {
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
       checkSpaceDetails(details, formData.vehicle_type !== "bike") ||
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
-      (monthlyOnly && formData.vehicle_type !== "bike" && !(parseFloat(formData.monthly_car_price) > 0) && "Please set the car price for 30 days") ||
-      (monthlyOnly && formData.vehicle_type !== "car" && !(parseFloat(formData.monthly_bike_price) > 0) && "Please set the bike price for 30 days") ||
+      (monthlyOnly && acceptsCars && !(parseFloat(formData.monthly_car_price) > 0) && "Please set the car price for 30 days") ||
+      (monthlyOnly && acceptsBikes && !(parseFloat(formData.monthly_bike_price) > 0) && "Please set the bike price for 30 days") ||
       (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
         "Please set a price per hour, or choose Free") ||
       (!monthlyOnly && formData.parking_type === "paid" && formData.monthly_enabled &&
-        ((formData.vehicle_type !== "bike" && !(parseFloat(formData.monthly_car_price) > 0)) ||
-         (formData.vehicle_type !== "car" && !(parseFloat(formData.monthly_bike_price) > 0))) &&
+        ((acceptsCars && !(parseFloat(formData.monthly_car_price) > 0)) ||
+         (acceptsBikes && !(parseFloat(formData.monthly_bike_price) > 0))) &&
         "Please set a separate monthly price for each vehicle, or switch the monthly pass off");
     if (missing) {
       toast({ title: "Missing details", description: missing, variant: "destructive" });
@@ -315,10 +320,10 @@ const AddParkingSpace = () => {
       status: "pending",
       // Monthly pass (columns added in the monthly-pass update)
       monthly_enabled: monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled),
-      monthly_car_price: (monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled)) && formData.vehicle_type !== "bike" ? parseFloat(formData.monthly_car_price) : null,
-      monthly_bike_price: (monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled)) && formData.vehicle_type !== "car" ? parseFloat(formData.monthly_bike_price) : null,
+      monthly_car_price: (monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled)) && carCapacity > 0 ? parseFloat(formData.monthly_car_price) : null,
+      monthly_bike_price: (monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled)) && bikeCapacity > 0 ? parseFloat(formData.monthly_bike_price) : null,
       monthly_price: (monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled))
-        ? (formData.vehicle_type === "bike" ? parseFloat(formData.monthly_bike_price) : parseFloat(formData.monthly_car_price)) : null,
+        ? (carCapacity > 0 ? parseFloat(formData.monthly_car_price) : parseFloat(formData.monthly_bike_price)) : null,
     } as never]);
 
     if (error) {
