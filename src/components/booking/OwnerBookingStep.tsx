@@ -142,7 +142,10 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
         {b.for_self === false && b.driver_name && (
           <p className="text-xs font-medium mt-1">Parking: {b.driver_name} (friend or family)</p>
         )}
-        <p className="text-xs text-muted-foreground line-clamp-1">{b.parking_spaces?.name}</p>
+        <p className="mt-1 text-xs font-medium text-foreground">{b.parking_spaces?.name}</p>
+        {b.parking_spaces?.address && (
+          <p className="text-xs text-muted-foreground">{b.parking_spaces.address}</p>
+        )}
         <p className="text-xs text-muted-foreground">
           {monthly
             ? `Monthly pass · ${formatRupees(b.total_amount)} · starts ${format(new Date(b.start_time), "d MMM")}`
