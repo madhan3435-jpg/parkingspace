@@ -9,14 +9,15 @@ import { EarningsCalculator, CalcValue } from "@/components/landing/EarningsCalc
 
 interface MySpace {
   id: string; name: string; status: string; is_available: boolean | null;
-  monthly_enabled: boolean | null; monthly_price: number | null; images: string[] | null;
+  monthly_enabled: boolean | null; monthly_price: number | null; monthly_car_price?: number | null; monthly_bike_price?: number | null; images: string[] | null;
 }
 
 /** One plain line about a space the person has listed. */
 const spaceState = (s: MySpace): { text: string; ok: boolean } => {
   if (s.status === "pending") return { text: "Waiting for approval", ok: false };
   if (s.status !== "approved") return { text: "Not approved. Write to support@theparkingspace.in", ok: false };
-  if (!(s.monthly_enabled && Number(s.monthly_price) > 0)) return { text: "No price yet: hidden from search until you set one", ok: false };
+  const hasMonthlyPrice = s.monthly_enabled && [s.monthly_car_price, s.monthly_bike_price, s.monthly_price].some((price) => Number(price) > 0);
+  if (!hasMonthlyPrice) return { text: "No price yet: hidden from search until you set one", ok: false };
   if (s.is_available === false) return { text: "Bookings are switched off", ok: false };
   return { text: "Taking bookings", ok: true };
 };
@@ -44,7 +45,7 @@ export const EarnCard = () => {
     queryFn: async () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data, error } = await (supabase.from("parking_spaces") as any)
-        .select("id, name, status, is_available, monthly_enabled, monthly_price, images")
+        .select("id, name, status, is_available, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, images")
         .eq("owner_id", user!.id).is("deleted_at", null)
         .order("created_at", { ascending: false });
       return error || !data ? [] : (data as MySpace[]);
