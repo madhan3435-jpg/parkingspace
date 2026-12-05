@@ -169,6 +169,7 @@ const OwnerDashboard = () => {
   const [removingSpaceId, setRemovingSpaceId] = useState<string | null>(null);
   const [spaces, setSpaces] = useState<ParkingSpace[]>([]);
   const [spacesLoading, setSpacesLoading] = useState(true);
+  const [spacesLoadError, setSpacesLoadError] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(true);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -285,6 +286,7 @@ const OwnerDashboard = () => {
   const fetchSpaces = async () => {
     if (!user?.id) { setSpaces([]); setSpacesLoading(false); return; }
     setSpacesLoading(true);
+    setSpacesLoadError(false);
     try {
       const { data: spacesData, error } = await supabase
         .from("parking_spaces")
@@ -297,6 +299,7 @@ const OwnerDashboard = () => {
       setSpaces((spacesData ?? []) as unknown as ParkingSpace[]);
     } catch (error) {
       console.error("Could not load the owner's spaces:", error);
+      setSpacesLoadError(true);
       toast({ title: "Couldn't load My Spaces", description: "Please check your connection and try again.", variant: "destructive" });
     } finally {
       setSpacesLoading(false);
@@ -753,6 +756,11 @@ const OwnerDashboard = () => {
               <div className="text-center py-8 sm:py-12">
                 <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin mx-auto mb-3 sm:mb-4 text-primary" />
                 <p className="text-muted-foreground text-sm">Loading...</p>
+              </div>
+            ) : spacesLoadError ? (
+              <div className="text-center py-8 sm:py-12">
+                <p className="text-sm text-muted-foreground">We couldn't load your spaces. Please refresh and try again.</p>
+                <Button variant="outline" size="sm" className="mt-3" onClick={fetchSpaces}>Try again</Button>
               </div>
             ) : spaces.length === 0 ? (
               <div className="text-center py-8 sm:py-12">
