@@ -306,7 +306,7 @@ export const BookingForm = ({
       {/* Verification notice shown before every booking request */}
       <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 space-y-1.5">
         <p className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4 text-primary" />Verification notice</p>
-        <p className="text-xs text-muted-foreground">TPS Team verification is coming soon. Before parking, both parties must check the vehicle and parking details and relevant documents themselves.</p>
+        <p className="text-xs text-muted-foreground">Both the Space Seeker and Space Provider are responsible for checking the vehicle and parking details before parking.</p>
       </div>
 
       {/* Terms */}
