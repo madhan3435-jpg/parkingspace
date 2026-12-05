@@ -173,8 +173,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
     };
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => apply(session, event));
-    supabase.auth.getSession().then(({ data: { session } }) => apply(session));
+    // Supabase emits INITIAL_SESSION through the listener and getSession() also
+    // reads storage. Whichever completes first must win: a slower getSession()
+    // response must never overwrite a newer auth event with a stale null session.
+    let receivedAuthEvent = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      receivedAuthEvent = true;
+      apply(session, event);
+    });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!receivedAuthEvent) apply(session);
+    }).catch((error) => {
+      console.error("Could not restore login session:", error);
+      if (!receivedAuthEvent) setLoading(false);
+    });
 
     return () => subscription.unsubscribe();
   }, [loadAccount]);
