@@ -140,6 +140,24 @@ const Index = () => {
   }, [cityDirectory, where]);
   const heroState = matchedCity?.state ?? "Telangana";
   const heroLandmark = stateLandmarks[heroState] ?? "Local landmark";
+  const { data: landmarkImage } = useQuery({
+    queryKey: ["home-state-landmark", heroLandmark],
+    staleTime: 24 * 60 * 60 * 1000,
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        action: "query", generator: "search", gsrsearch: heroLandmark,
+        gsrnamespace: "6", gsrlimit: "5", prop: "imageinfo", iiprop: "url",
+        iiurlwidth: "1200", format: "json", origin: "*",
+      });
+      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
+      if (!response.ok) throw new Error("Landmark image unavailable");
+      const result = await response.json();
+      const pages = Object.values(result?.query?.pages ?? {}) as Array<{ imageinfo?: Array<{ thumburl?: string; url?: string }> }>;
+      return pages.find((page) => page.imageinfo?.[0]?.thumburl || page.imageinfo?.[0]?.url)?.imageinfo?.[0]?.thumburl
+        ?? pages.find((page) => page.imageinfo?.[0]?.url)?.imageinfo?.[0]?.url
+        ?? null;
+    },
+  });
   const name = firstName(profileName, user?.email);
   const { nearest, loading: nearestLoading, hasLocation, asked, locate, loc, spaces, places } = useNearest(!!user);
   // The home map centres on the person, or on the nearest thing we can show
@@ -158,6 +176,12 @@ const Index = () => {
       {/* ── Location-aware home hero ── */}
       <section className="relative isolate overflow-hidden">
         <div className="pointer-events-none absolute inset-0 grid-texture opacity-[0.28] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
+        {landmarkImage && (
+          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] overflow-hidden md:block">
+            <img src={landmarkImage} alt="" aria-hidden="true" className="h-full w-full object-cover object-center opacity-[0.12] grayscale" />
+            <div className="absolute inset-0 bg-gradient-to-r from-background via-background/75 to-background/35" />
+          </div>
+        )}
         <div className="pointer-events-none absolute right-[-3rem] top-8 hidden h-64 w-64 items-center justify-center rounded-full bg-primary/[0.04] text-primary/15 md:flex">
           <Landmark className="h-40 w-40" strokeWidth={0.7} />
         </div>
