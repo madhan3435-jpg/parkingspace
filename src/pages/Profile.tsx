@@ -71,6 +71,7 @@ const Profile = () => {
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [switchingRole, setSwitchingRole] = useState(false);
   const [profile, setProfile] = useState<ProfileData | null>(null);
@@ -204,6 +205,44 @@ const Profile = () => {
     }
 
     setSaving(false);
+  };
+
+  const handleResendEmailVerification = async () => {
+    const email = realEmail(user?.email);
+    if (!email || isPhoneLoginEmail(user?.email)) {
+      toast({
+        title: "No email address available",
+        description: "This account uses mobile-number sign-in and has no email address to verify.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (user?.email_confirmed_at) {
+      toast({ title: "Email already verified", description: "Your email address is already verified." });
+      return;
+    }
+
+    setResendingVerification(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    setResendingVerification(false);
+
+    if (error) {
+      toast({
+        title: "Couldn't send verification email",
+        description: error.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Verification email sent",
+      description: `We sent a new confirmation link to ${email}. Please check your inbox and spam folder.`,
+    });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -394,6 +433,18 @@ const Profile = () => {
                         </span>
                       )}
                     </div>
+                    {formData.email && !isPhoneLoginEmail(user?.email) && !user?.email_confirmed_at && (
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
+                        <div className="text-sm">
+                          <p className="font-medium text-amber-700">Email not verified</p>
+                          <p className="text-xs text-muted-foreground">Click below and we’ll send a fresh confirmation link to your email.</p>
+                        </div>
+                        <Button type="button" variant="outline" size="sm" onClick={handleResendEmailVerification} disabled={resendingVerification} className="shrink-0">
+                          {resendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
+                          {resendingVerification ? "Sending..." : "Verify Email"}
+                        </Button>
+                      </div>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       This is your sign-in email and can't be changed. Contact support if you need to update it.
                     </p>
