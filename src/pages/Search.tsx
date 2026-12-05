@@ -129,7 +129,6 @@ const Search = () => {
         const match = cities.find(c => c.name.toLowerCase() === cityParam.toLowerCase() || c.state.toLowerCase() === cityParam.toLowerCase());
         if (match) { setSelectedCity(match.state); return; }
       }
-      if (!selectedCity) setSelectedCity("Telangana");
     }
   }, [cityParam, cities]);
 
@@ -265,7 +264,7 @@ const Search = () => {
     let list: PublicPlace[] = allPlaces.filter((pl) =>
       !pl.is_hidden &&
       (placeKind === "all" || pl.kind === placeKind) &&
-      (!selectedCity || useNearby || selectedStateCityNames.has(pl.city.toLowerCase())) &&
+      (useNearby || (!!selectedCity && selectedStateCityNames.has(pl.city.toLowerCase()))) &&
       (!text || pl.name.toLowerCase().includes(text) || (pl.where_text ?? "").toLowerCase().includes(text)) &&
       (vehicle === "any" || pl[vehicle] !== "no"));
     if (useNearby && userLocation) {
@@ -312,7 +311,6 @@ const Search = () => {
                           cities={stateOptions}
                           value={useNearby ? null : selectedCity}
                           onChange={(stateName) => { setUseNearby(false); setUserLocation(null); setSelectedCity(stateName); }}
-                          allowAll
                           placeholder="Search state..."
                           className="h-11 w-[116px] justify-start border-0 bg-transparent px-2 text-xs text-white shadow-none hover:bg-white/5 sm:h-12 sm:w-[150px] sm:text-sm"
                         />
@@ -455,7 +453,7 @@ const Search = () => {
                     </div>
                     <h3 className="font-display font-semibold text-lg mb-1">No spots found</h3>
                     <p className="text-sm text-muted-foreground text-center max-w-[240px]">
-                      {selectedCity ? "Try a different area or adjust your filters." : "Select a city to see parking spots."}
+                      {selectedCity ? "Try a different area or adjust your filters." : "Select a state to see parking spots."}
                     </p>
                   </div>
                 ) : (
