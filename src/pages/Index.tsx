@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { firstName, timeGreeting } from "@/lib/greeting";
-import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet, Navigation, LocateFixed } from "lucide-react";
+import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet, Navigation, LocateFixed, Landmark } from "lucide-react";
 
 // Promises we can keep today (real numbers will replace these later)
 const promises = [
@@ -47,6 +47,22 @@ const kmBetween = (a: { lat: number; lng: number }, lat: number, lng: number) =>
   return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 };
 const away = (km: number | null) => (km == null ? null : km < 1 ? `${Math.max(50, Math.round(km * 20) * 50)} m away` : `${km.toFixed(1)} km away`);
+const stateLandmarks: Record<string, string> = {
+  "Andhra Pradesh": "Tirumala Temple", "Arunachal Pradesh": "Tawang Monastery", "Assam": "Kamakhya Temple",
+  "Bihar": "Mahabodhi Temple", "Chhattisgarh": "Chitrakote Falls", "Goa": "Basilica of Bom Jesus",
+  "Gujarat": "Statue of Unity", "Haryana": "Brahma Sarovar", "Himachal Pradesh": "Kangra Fort",
+  "Jharkhand": "Baidyanath Temple", "Karnataka": "Vidhana Soudha", "Kerala": "Chinese Fishing Nets",
+  "Madhya Pradesh": "Sanchi Stupa", "Maharashtra": "Gateway of India", "Manipur": "Kangla Fort",
+  "Meghalaya": "Living Root Bridges", "Mizoram": "Solomon's Temple", "Nagaland": "Kohima War Cemetery",
+  "Odisha": "Konark Sun Temple", "Punjab": "Golden Temple", "Rajasthan": "Hawa Mahal",
+  "Sikkim": "Rumtek Monastery", "Tamil Nadu": "Shore Temple", "Telangana": "Charminar",
+  "Tripura": "Ujjayanta Palace", "Uttar Pradesh": "Taj Mahal", "Uttarakhand": "Kedarnath Temple",
+  "West Bengal": "Howrah Bridge", "Andaman and Nicobar Islands": "Cellular Jail",
+  "Chandigarh": "Capitol Complex", "Dadra and Nagar Haveli and Daman and Diu": "Diu Fort",
+  "Delhi": "India Gate", "Jammu and Kashmir": "Dal Lake", "Ladakh": "Thiksey Monastery",
+  "Lakshadweep": "Agatti Island", "Puducherry": "French Quarter"
+};
+
 
 /** The nearest real private space (or public parking) for the card on the home picture. */
 const useNearest = (loggedIn: boolean) => {
@@ -105,6 +121,25 @@ const Index = () => {
   const { user, profileName } = useAuth();
   const navigate = useNavigate();
   const [where, setWhere] = useState("");
+  const { data: cityDirectory = [] } = useQuery({
+    queryKey: ["home-city-directory"],
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("cities").select("name,state").eq("is_active", true).order("name");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const matchedCity = useMemo(() => {
+    const query = where.trim().toLocaleLowerCase();
+    if (!query) return cityDirectory.find((city) => city.name.toLowerCase() === "hyderabad") ?? null;
+    const cityQuery = query.split(",")[0].trim();
+    return cityDirectory.find((city) => city.name.toLowerCase() === cityQuery)
+      ?? cityDirectory.find((city) => city.name.toLowerCase().startsWith(cityQuery))
+      ?? null;
+  }, [cityDirectory, where]);
+  const heroState = matchedCity?.state ?? "Telangana";
+  const heroLandmark = stateLandmarks[heroState] ?? "Local landmark";
   const name = firstName(profileName, user?.email);
   const { nearest, loading: nearestLoading, hasLocation, asked, locate, loc, spaces, places } = useNearest(!!user);
   // The home map centres on the person, or on the nearest thing we can show
@@ -120,9 +155,13 @@ const Index = () => {
   return (
     <MainLayout>
       {/* ── Split hero ── */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 grid-texture opacity-[0.4] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
-        <div className="container relative grid lg:grid-cols-2 gap-12 lg:gap-8 items-center py-14 sm:py-20 lg:py-24">
+      {/* ── Location-aware home hero ── */}
+      <section className="relative isolate overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 grid-texture opacity-[0.28] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
+        <div className="pointer-events-none absolute right-[-3rem] top-8 hidden h-64 w-64 items-center justify-center rounded-full bg-primary/[0.04] text-primary/15 md:flex">
+          <Landmark className="h-40 w-40" strokeWidth={0.7} />
+        </div>
+        <div className="container relative grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-8 lg:py-20">
           {/* Left — message */}
           <div className="space-y-7 max-w-xl min-w-0">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-xs">
@@ -155,7 +194,7 @@ const Index = () => {
               <input
                 value={where}
                 onChange={(e) => setWhere(e.target.value)}
-                placeholder="Where are you going?"
+                placeholder="Enter a city or where you are going"\n                list="tps-home-city-suggestions"
                 aria-label="Where are you going?"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
               />
@@ -202,7 +241,9 @@ const Index = () => {
           {/* Right — live map visual */}
           <div className="relative">
             {/* A real map: zoom and move it; green dots are private spaces, blue dots are public parking */}
-            <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] w-full rounded-[2rem] border border-border shadow-xl overflow-hidden bg-muted">
+            <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] w-full rounded-[2rem] border border-border shadow-xl overflow-hidden bg-muted">\n              <div className="pointer-events-none absolute left-4 top-4 z-[400] rounded-full border border-primary/15 bg-background/90 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
+                <span className="text-primary">{heroState}</span><span className="mx-1.5 text-muted-foreground">·</span>{heroLandmark}
+              </div>
               <MapView
                 parkingSpaces={spaces.filter((sp) => sp.latitude && sp.longitude)}
                 publicPlaces={places.filter((pl) => !pl.is_hidden)}
