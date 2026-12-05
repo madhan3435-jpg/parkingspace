@@ -30,7 +30,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     listing_address: true,
     listing_title: false,
     listing_description: false,
-    listing_photo: true,
+    listing_photo: false,
     listing_hours: false,
   },
 };
