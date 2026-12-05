@@ -126,11 +126,10 @@ const Search = () => {
   useEffect(() => {
     if (cities.length > 0) {
       if (cityParam) {
-        const match = cities.find(c => c.name.toLowerCase() === cityParam.toLowerCase());
-        if (match) { setSelectedCity(match.id); return; }
+        const match = cities.find(c => c.name.toLowerCase() === cityParam.toLowerCase() || c.state.toLowerCase() === cityParam.toLowerCase());
+        if (match) { setSelectedCity(match.state); return; }
       }
-      const hyd = cities.find(c => c.name.toLowerCase() === "hyderabad");
-      if (hyd && !selectedCity) setSelectedCity(hyd.id);
+      if (!selectedCity) setSelectedCity("Telangana");
     }
   }, [cityParam, cities]);
 
@@ -161,6 +160,8 @@ const Search = () => {
     if (data) setCities(data);
   };
 
+  const stateOptions = useMemo(() => [...new Set(cities.map((city) => city.state).filter(Boolean))].sort().map((state) => ({ id: state, name: state, state })), [cities]);
+
   const fetchParkingSpaces = async () => {
     // Several searches can be running at once (city, filters): only the newest one is shown
     const mine = ++fetchSeq.current;
@@ -170,7 +171,11 @@ const Search = () => {
     // Leave out spaces the space partner has closed for now
     const nowIso = new Date().toISOString();
     query = query.or(`closed_from.is.null,closed_from.gt."${nowIso}",closed_until.lte."${nowIso}"`);
-    if (selectedCity) query = query.eq("city_id", selectedCity);
+    if (selectedCity) {
+      const stateCityIds = cities.filter((city) => city.state === selectedCity).map((city) => city.id);
+      if (stateCityIds.length) query = query.in("city_id", stateCityIds);
+      else query = query.eq("city_id", "__no_matching_city__");
+    }
     // Commas and brackets in the typed text would break the filter, so the text goes in quotes
     const text = searchQuery.trim().replace(/["\\%*]/g, " ").replace(/\s+/g, " ").trim();
     if (text) query = query.or(`name.ilike."%${text}%",address.ilike."%${text}%"`);
@@ -240,7 +245,8 @@ const Search = () => {
     setChatDialog({ open: true, receiverId: space.owner_id, receiverName: partners[space.id]?.name || "Space partner", parkingSpaceId: space.id, parkingSpaceName: space.name });
   };
 
-  const selectedCityName = cities.find(c => c.id === selectedCity)?.name || "Location";
+  const selectedCityName = selectedCity || "Location";
+  const selectedStateCityNames = new Set(cities.filter((city) => city.state === selectedCity).map((city) => city.name.toLowerCase()));
 
   // Private spaces after the Car / Bike choice
   const shownSpaces = useMemo(() => parkingSpaces.filter((sp) => {
@@ -255,12 +261,11 @@ const Search = () => {
 
   // Public places: same city and search text; "No" for the chosen vehicle is left out
   const shownPlaces = useMemo(() => {
-    const cityName = cities.find((c) => c.id === selectedCity)?.name.toLowerCase();
     const text = searchQuery.trim().toLowerCase();
     let list: PublicPlace[] = allPlaces.filter((pl) =>
       !pl.is_hidden &&
       (placeKind === "all" || pl.kind === placeKind) &&
-      (!cityName || useNearby || pl.city.toLowerCase() === cityName) &&
+      (!selectedCity || useNearby || selectedStateCityNames.has(pl.city.toLowerCase())) &&
       (!text || pl.name.toLowerCase().includes(text) || (pl.where_text ?? "").toLowerCase().includes(text)) &&
       (vehicle === "any" || pl[vehicle] !== "no"));
     if (useNearby && userLocation) {
@@ -275,10 +280,9 @@ const Search = () => {
   }, [allPlaces, cities, selectedCity, searchQuery, vehicle, useNearby, userLocation, placeKind]);
   // Only offer the types that exist in the chosen city
   const kindsHere = useMemo(() => {
-    const cityName = cities.find((c) => c.id === selectedCity)?.name.toLowerCase();
-    const present = new Set(allPlaces.filter((pl) => !pl.is_hidden && (!cityName || useNearby || pl.city.toLowerCase() === cityName)).map((pl) => pl.kind));
+    const present = new Set(allPlaces.filter((pl) => !pl.is_hidden && (!selectedCity || useNearby || selectedStateCityNames.has(pl.city.toLowerCase()))).map((pl) => pl.kind));
     return PLACE_KINDS.filter((k) => present.has(k));
-  }, [allPlaces, cities, selectedCity, useNearby]);
+  }, [allPlaces, cities, selectedCity, useNearby, selectedStateCityNames]);
 
   return (
     <>
@@ -305,11 +309,11 @@ const Search = () => {
                     <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-blue-400/30 bg-slate-950/80 focus-within:border-blue-400/70">
                       <div className="shrink-0 border-r border-blue-400/20 px-1.5 sm:px-2">
                         <CityCombobox
-                          cities={cities}
+                          cities={stateOptions}
                           value={useNearby ? null : selectedCity}
-                          onChange={(cityId) => { setUseNearby(false); setUserLocation(null); setSelectedCity(cityId); }}
+                          onChange={(stateName) => { setUseNearby(false); setUserLocation(null); setSelectedCity(stateName); }}
                           allowAll
-                          placeholder="Type at least 2 letters..."
+                          placeholder="Search state..."
                           className="h-11 w-[116px] justify-start border-0 bg-transparent px-2 text-xs text-white shadow-none hover:bg-white/5 sm:h-12 sm:w-[150px] sm:text-sm"
                         />
                       </div>
@@ -420,7 +424,7 @@ const Search = () => {
 
                 {/* Event parking on now, for the chosen city (or every city) */}
                 {user && scope !== "private" && (
-                  <EventParkingSection mode="live" city={selectedCity ? cities.find((c) => c.id === selectedCity)?.name : null} />
+                  <EventParkingSection mode="live" city={null} />
                 )}
 
                 {user && scope !== "public" && (loading ? (
