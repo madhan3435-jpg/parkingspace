@@ -170,25 +170,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setProfileName(null);
         setRoleLoading(false);
       }
-      setLoading(false);
+      // Initial loading is completed only after getSession() has resolved.
+      // Auth events can fire before persisted storage has been fully restored;
+      // ending loading here can redirect a signed-in user to /auth on refresh.
     };
 
-    // Supabase emits INITIAL_SESSION through the listener and getSession() also
-    // reads storage. Whichever completes first must win: a slower getSession()
-    // response must never overwrite a newer auth event with a stale null session.
+    // Subscribe first so no auth changes are missed, but keep routes waiting
+    // until the initial persisted session lookup has completed.
     let receivedAuthEvent = false;
+    let active = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       receivedAuthEvent = true;
       apply(session, event);
     });
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+      // A listener event is newer than this storage lookup; never overwrite it.
       if (!receivedAuthEvent) apply(session);
+      setLoading(false);
     }).catch((error) => {
       console.error("Could not restore login session:", error);
-      if (!receivedAuthEvent) setLoading(false);
+      if (active) setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, [loadAccount]);
 
   const refreshProfile = useCallback(async () => {
