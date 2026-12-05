@@ -239,8 +239,8 @@ const ParkingDetail = () => {
   const availabilityPercent = Math.round((space.available_slots / space.total_slots) * 100);
   const isAvailable = space.available_slots > 0;
   const primaryRate = space.car_rate || space.hourly_rate;
-  const monthlyCarPrice = Number(space.monthly_car_price ?? ((space.car_capacity ?? 0) > 0 || (space.bike_capacity ?? 0) === 0 ? space.monthly_price : 0)) || 0;
-  const monthlyBikePrice = Number(space.monthly_bike_price ?? ((space.bike_capacity ?? 0) > 0 ? space.monthly_price : 0)) || 0;
+  const monthlyCarPrice = Number(space.monthly_car_price) || 0;
+  const monthlyBikePrice = Number(space.monthly_bike_price) || 0;
   const hasMonthly = !!space.monthly_enabled && (monthlyCarPrice > 0 || monthlyBikePrice > 0);
 
   const takesCars = (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0);
