@@ -15,7 +15,9 @@ import { CAR_SIZES, carSizeLabel, carTooBig, type CarSize } from "@/lib/spaceDet
 
 interface Props {
   parkingSpaceId: string;
-  monthlyPrice: number;
+  monthlyPrice?: number;
+  monthlyCarPrice?: number | null;
+  monthlyBikePrice?: number | null;
   availableSlots: number;
   carAvailable?: number | null;
   bikeAvailable?: number | null;
@@ -28,17 +30,21 @@ interface Props {
 const toInput = (d: Date) => format(d, "yyyy-MM-dd");
 
 /** Ask for a 30-day pass at a fixed price. */
-export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlots, carAvailable, bikeAvailable, bikeCapacity, maxCarSize, onBookingComplete }: Props) => {
+export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice: legacyPrice, monthlyCarPrice, monthlyBikePrice, availableSlots, carAvailable, bikeAvailable, bikeCapacity, maxCarSize, onBookingComplete }: Props) => {
   const today = new Date();
   const [start, setStart] = useState(toInput(today));
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [vehicleType, setVehicleType] = useState<"car" | "bike">("car");
+  const carPrice = Number(monthlyCarPrice ?? (Number(bikeCapacity ?? 0) === 0 ? legacyPrice : 0)) || 0;
+  const bikePrice = Number(monthlyBikePrice ?? (Number(bikeCapacity ?? 0) > 0 ? legacyPrice : 0)) || 0;
+  const [vehicleType, setVehicleType] = useState<"car" | "bike">(() => carPrice > 0 ? "car" : "bike");
   const [vehicle, setVehicle] = useState<VehicleDetailsValue>(emptyVehicleDetails);
   const [carSize, setCarSize] = useState<CarSize | "">("");
   const tooBig = vehicleType === "car" && carTooBig(carSize, maxCarSize);
-  const showBikeOption = Number(bikeCapacity ?? 0) > 0;
-  const vehicleTypes: ("car" | "bike")[] = showBikeOption ? ["car", "bike"] : ["car"];
+  const showCarOption = carPrice > 0 && (Number(bikeCapacity ?? 0) > 0 || carPrice > 0);
+  const showBikeOption = bikePrice > 0 && Number(bikeCapacity ?? 0) > 0;
+  const vehicleTypes: ("car" | "bike")[] = [ ...(showCarOption ? ["car" as const] : []), ...(showBikeOption ? ["bike" as const] : []) ];
+  const monthlyPrice = vehicleType === "bike" ? bikePrice : carPrice;
   const freeOfType = vehicleType === "bike"
     ? (bikeAvailable ?? availableSlots)
     : (carAvailable ?? availableSlots);
@@ -107,7 +113,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
       <CardContent className="p-5 space-y-5">
         <div className="flex items-center gap-2">
           <CalendarRange className="h-5 w-5 text-amber-500" />
-          <p className="font-semibold">Monthly pass</p>
+          <p className="font-semibold">{vehicleType === "bike" ? "Bike monthly pass" : "Car monthly pass"}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Vehicle type">
@@ -177,7 +183,7 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice, availableSlot
         <div className="rounded-2xl bg-muted p-4 text-center">
           <p className="text-3xl font-bold">{formatRupees(total)}</p>
           <p className="text-sm text-muted-foreground">
-            30 days for one vehicle{fee > 0 ? `, includes ${formatRupees(fee)} platform fee` : ""}
+            {vehicleType === "bike" ? "Bike" : "Car"} · 30 days{fee > 0 ? `, includes ${formatRupees(fee)} platform fee` : ""}
           </p>
           <p className="mt-1 text-sm font-medium">
             {format(startDate, "d MMM")} – {format(endDate, "d MMM")}
