@@ -29,7 +29,7 @@ export function CityCombobox({ cities, value, onChange, placeholder = "Search st
     <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(""); }}>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" role="combobox" aria-expanded={open} className={cn("w-full justify-between font-normal", className)}>
-          <span className="truncate">{selected ? selected.name : allowAll ? "All States" : "Select a state"}</span>
+          <span className="truncate">{selected ? selected.name : "Select a state"}</span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
