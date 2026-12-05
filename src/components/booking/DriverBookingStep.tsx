@@ -14,6 +14,7 @@ import { SpacePartnerLine } from "./SpacePartnerLine";
 import { ViewPassButton } from "./BookingPass";
 import { DriverExtension } from "./ExtensionPanel";
 import { Extension } from "@/lib/extensions";
+import { MutualBookingCheck } from "./MutualBookingCheck";
 
 export interface DriverBooking extends BookingTimes {
   id: string;
@@ -22,6 +23,8 @@ export interface DriverBooking extends BookingTimes {
   car_size?: string | null;
   for_self?: boolean | null;
   driver_name?: string | null;
+  seeker_self_checked?: boolean;
+  provider_self_checked?: boolean;
   start_time: string;
   end_time: string;
   vehicle_count: number | null;
@@ -164,15 +167,15 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
           {header}
           <div className="text-center space-y-3 border-t pt-5">
             <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Booking confirmed</p>
-            <BigCode code={code} />
-            <p className="text-base font-semibold">
-              {monthly ? "Show this on your first day" : "Show this to the Space Provider when you arrive"}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {monthly
-                ? "Your 30 days start when the Space Provider enters it. After that, no code is needed."
-                : "Parking time starts when the Space Provider enters it."}
-            </p>
+            {!(b.seeker_self_checked && b.provider_self_checked) ? (
+              <MutualBookingCheck bookingId={b.id} role="seeker" seekerChecked={!!b.seeker_self_checked} providerChecked={!!b.provider_self_checked} onChanged={onChanged ?? (() => undefined)} />
+            ) : (
+              <>
+                <BigCode code={code} />
+                <p className="text-base font-semibold">{monthly ? "Show this on your first day" : "Show this to the Space Provider when you arrive"}</p>
+                <p className="text-xs text-muted-foreground">{monthly ? "Your 30 days start when the Space Provider enters it. After that, no code is needed." : "Parking time starts when the Space Provider enters it."}</p>
+              </>
+            )}
           </div>
           {extensionPanel}
           <div className={`grid gap-2 ${directions ? "grid-cols-2" : ""}`}>
