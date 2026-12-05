@@ -155,5 +155,8 @@ ${styleLinks}${modulePreloads}${structuredData}</head><body><div id="root">${bod
   await writeFile(path.join(dist, "sitemap.xml"), sitemap);
   console.log(`Pre-rendered the real React landing page, parking area index, ${areas.length} area pages, the owner page and ${infoPages.length} info pages. Private parking listings were not fetched or included.`);
 } finally {
-  await vite.close();
+  // The prerendered files are fully written above. Do not keep the Vercel build
+  // process alive for stray handles left by SSR-loaded application modules.
+  void vite.close().catch(() => undefined);
 }
+process.exit(0);
