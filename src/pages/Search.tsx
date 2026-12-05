@@ -24,6 +24,7 @@ import { EventParkingSection, EventParkingTeaser } from "@/components/EventParki
 import MapView from "@/components/MapView";
 import { ChatDialog } from "@/components/ChatDialog";
 import { ParkingSpaceCard } from "@/components/ParkingSpaceCard";
+import { CityCombobox } from "@/components/CityCombobox";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -305,15 +306,14 @@ const Search = () => {
                     <span className="ml-1.5">Nearby</span>
                   </Button>
 
-                  <select
-                    value={useNearby ? "" : (selectedCity || "")}
-                    onChange={(e) => { setUseNearby(false); setUserLocation(null); setSelectedCity(e.target.value || null); }}
-                    className="h-9 rounded-full border border-input bg-background px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring appearance-none cursor-pointer max-w-[140px] min-w-0"
-                    disabled={useNearby}
-                  >
-                    <option value="">All Cities</option>
-                    {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
+                  <CityCombobox
+                    cities={cities}
+                    value={useNearby ? null : selectedCity}
+                    onChange={(cityId) => { setUseNearby(false); setUserLocation(null); setSelectedCity(cityId); }}
+                    allowAll
+                    placeholder="Type at least 2 letters..."
+                    className="h-9 w-auto max-w-[190px] rounded-full text-xs"
+                  />
                   {useNearby && <span className="text-xs text-primary font-medium">Near your location</span>}
                 </div>
 
