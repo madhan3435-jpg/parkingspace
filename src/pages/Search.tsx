@@ -285,100 +285,116 @@ const Search = () => {
       <div className="fixed inset-0 bg-background -z-10" />
       <MainLayout hideFooter>
         <div className="relative flex flex-col h-[calc(100vh-3.5rem)]">
-          {/* Search Bar */}
-          <div className="bg-background border-b border-border/40 z-10">
-            <form onSubmit={handleSearch} className="container py-3 px-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant={useNearby ? "default" : "outline"}
-                    size="sm"
-                    onClick={handleNearbyClick}
-                    disabled={locationLoading}
-                    className="rounded-full h-9 px-3 shrink-0 text-xs font-medium"
-                  >
-                    {locationLoading ? (
-                      <div className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Navigation className="h-3.5 w-3.5" />
-                    )}
-                    <span className="ml-1.5">Nearby</span>
-                  </Button>
-
-                  <CityCombobox
-                    cities={cities}
-                    value={useNearby ? null : selectedCity}
-                    onChange={(cityId) => { setUseNearby(false); setUserLocation(null); setSelectedCity(cityId); }}
-                    allowAll
-                    placeholder="Type at least 2 letters..."
-                    className="h-9 w-auto max-w-[190px] rounded-full text-xs"
-                  />
-                  {useNearby && <span className="text-xs text-primary font-medium">Near your location</span>}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1 min-w-0">
-                    <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder={`Search in ${useNearby ? "nearby" : selectedCityName}...`}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-9 h-10 rounded-full border-input text-sm"
-                    />
+          {/* Search and filters */}
+          <div className="relative z-10 border-b border-border/50 bg-background px-3 py-3 sm:px-5 sm:py-4">
+            <form onSubmit={handleSearch} className="container">
+              <section className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-slate-950 via-slate-950 to-blue-950/50 p-3 shadow-[0_12px_36px_-24px_rgba(37,99,235,0.45)] sm:p-5">
+                <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-blue-500/10 blur-3xl" />
+                <div className="relative">
+                  <div className="mb-3 flex items-center gap-3 sm:mb-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/25 sm:h-12 sm:w-12">
+                      <MapPin className="h-5 w-5 sm:h-6 sm:w-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <h1 className="text-base font-bold tracking-tight text-white sm:text-xl">Find Parking Spaces</h1>
+                      <p className="text-xs text-blue-100/70 sm:text-sm">Search public and private parking near you</p>
+                    </div>
                   </div>
 
-                  <Button type="submit" size="sm" disabled={loading} aria-label="Search parking" className="rounded-full h-10 px-3 shrink-0">
-                    <SearchIcon className="h-4 w-4" />
-                    <span className="ml-1.5">Search</span>
-                  </Button>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-blue-400/30 bg-slate-950/80 focus-within:border-blue-400/70">
+                      <div className="shrink-0 border-r border-blue-400/20 px-1.5 sm:px-2">
+                        <CityCombobox
+                          cities={cities}
+                          value={useNearby ? null : selectedCity}
+                          onChange={(cityId) => { setUseNearby(false); setUserLocation(null); setSelectedCity(cityId); }}
+                          allowAll
+                          placeholder="Type at least 2 letters..."
+                          className="h-11 w-[116px] justify-start border-0 bg-transparent px-2 text-xs text-white shadow-none hover:bg-white/5 sm:h-12 sm:w-[150px] sm:text-sm"
+                        />
+                      </div>
+                      <div className="relative min-w-0 flex-1">
+                        <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-200/70 sm:left-3" />
+                        <Input
+                          placeholder={`Search in ${useNearby ? "nearby" : selectedCityName}...`}
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="h-11 rounded-none border-0 bg-transparent pl-8 text-xs text-white shadow-none placeholder:text-slate-400 focus-visible:ring-0 sm:h-12 sm:pl-10 sm:text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <Button type="submit" disabled={loading} className="h-11 flex-1 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-md shadow-blue-600/20 hover:bg-blue-500 sm:h-12 sm:flex-none sm:px-6 sm:text-sm">
+                        <SearchIcon className="mr-1.5 h-4 w-4" /> Search
+                      </Button>
+                      <div className="[&>button]:h-11 [&>button]:rounded-xl [&>button]:border-blue-400/30 [&>button]:bg-slate-950/70 [&>button]:text-white [&>button]:hover:bg-white/10 sm:[&>button]:h-12">
+                        <SearchFilters filters={filters} onFiltersChange={setFilters} onClearFilters={() => setFilters(defaultFilters)} monthly={monthlyOnly} />
+                      </div>
+                      <Button
+                        type="button"
+                        variant={useNearby ? "default" : "outline"}
+                        onClick={handleNearbyClick}
+                        disabled={locationLoading}
+                        className="h-11 rounded-xl border-blue-400/30 bg-slate-950/70 px-3 text-xs text-white hover:bg-white/10 sm:h-12"
+                        aria-label="Find parking near me"
+                      >
+                        {locationLoading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <Navigation className="h-4 w-4" />}
+                        <span className="ml-1.5 sm:inline">Nearby</span>
+                      </Button>
+                    </div>
+                  </div>
 
-                  <SearchFilters filters={filters} onFiltersChange={setFilters} onClearFilters={() => setFilters(defaultFilters)} monthly={monthlyOnly} />
+                  {useNearby && <p className="mt-2 text-xs font-medium text-blue-200">Showing parking near your current location</p>}
+                  <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} monthly={monthlyOnly} />
+
+                  <div className="mt-3 flex flex-col gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:gap-3">
+                    <div role="tablist" aria-label="What to show" className="flex w-fit max-w-full flex-shrink-0 gap-1 overflow-x-auto rounded-full border border-white/10 bg-slate-900/80 p-1">
+                      {([["all", "All"], ["public", "Public parking"], ["private", "Private spaces"]] as const).map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={scope === key}
+                          onClick={() => setScope(key)}
+                          className={`rounded-full px-3 py-2 text-[11px] font-semibold whitespace-nowrap transition-all sm:px-4 sm:text-xs ${scope === key ? "bg-blue-600 text-white shadow-md shadow-blue-600/20" : "text-slate-300 hover:bg-white/5"}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      {([["car", "Car"], ["bike", "Bike"]] as const).map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          aria-pressed={vehicle === key}
+                          onClick={() => setVehicle((v) => (v === key ? "any" : key))}
+                          className={`flex-shrink-0 rounded-full border px-4 py-2 text-[11px] font-semibold transition-all sm:text-xs ${vehicle === key ? "border-blue-400 bg-blue-600 text-white" : "border-white/15 bg-slate-900/70 text-slate-200 hover:border-blue-400/50"}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {user && scope !== "private" && kindsHere.length > 1 && (
+                    <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide" role="group" aria-label="Type of public parking">
+                      <span className="hidden shrink-0 text-xs font-semibold text-blue-100/80 sm:inline">Parking type:</span>
+                      {(["all", ...kindsHere] as const).map((k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          aria-pressed={placeKind === k}
+                          onClick={() => setPlaceKind(k)}
+                          className={`flex-shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium whitespace-nowrap transition-all sm:px-4 sm:py-2 sm:text-xs ${placeKind === k ? "border-blue-400 bg-blue-600 text-white shadow-sm" : "border-white/15 bg-slate-900/70 text-slate-300 hover:border-blue-400/50 hover:text-white"}`}
+                        >
+                          {k === "all" ? "All types" : KIND_LABEL[k]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
-              <ActiveFilters filters={filters} onRemoveFilter={handleRemoveFilter} monthly={monthlyOnly} />
-              <div className="mt-2.5 flex items-center gap-2 overflow-x-auto scrollbar-hide">
-                <div role="tablist" aria-label="What to show" className="flex flex-shrink-0 gap-1 rounded-full bg-muted p-1">
-                  {([["all", "All"], ["public", "Public parking"], ["private", "Private spaces"]] as const).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={scope === key}
-                      onClick={() => setScope(key)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${scope === key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                {([["car", "Car"], ["bike", "Bike"]] as const).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={vehicle === key}
-                    onClick={() => setVehicle((v) => (v === key ? "any" : key))}
-                    className={`flex-shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${vehicle === key ? "border-primary bg-primary text-primary-foreground" : "border-input text-foreground"}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {user && scope !== "private" && kindsHere.length > 1 && (
-                <div className="mt-2 flex items-center gap-1.5 overflow-x-auto scrollbar-hide" role="group" aria-label="Type of public parking">
-                  {(["all", ...kindsHere] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      aria-pressed={placeKind === k}
-                      onClick={() => setPlaceKind(k)}
-                      className={`flex-shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${placeKind === k ? "border-sky-600 bg-sky-600 text-white" : "border-input text-muted-foreground"}`}
-                    >
-                      {k === "all" ? "All types" : KIND_LABEL[k]}
-                    </button>
-                  ))}
-                </div>
-              )}
+              </section>
             </form>
           </div>
 
