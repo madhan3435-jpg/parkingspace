@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { rpc } from "@/lib/rpc";
 import { toast } from "@/hooks/use-toast";
 import { useParkingCounts, areaParkingCount, countLine, plural, CityCount } from "@/lib/counts";
-import { BellRing, Check, Loader2, MapPin, Search } from "lucide-react";
+import { BellRing, Check, ChevronDown, ChevronUp, Loader2, MapPin, Search } from "lucide-react";
 
 /**
  * For visitors who are not logged in: how many places there are, never which ones.
@@ -95,6 +95,7 @@ export const CityCards = () => {
   const { counts, loading } = useParkingCounts();
   const qc = useQueryClient();
   const [busyCity, setBusyCity] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const { data: mine = [] } = useQuery({
     queryKey: ["my-city-interest"],
     queryFn: async () => {
@@ -112,40 +113,40 @@ export const CityCards = () => {
     toast({ title: "Noted", description: `We'll tell you when monthly passes open in ${city}.` });
   };
 
+  const orderedCities = useMemo(
+    () => [...counts].sort((a, b) => (b.private_spaces + b.public_places) - (a.private_spaces + a.public_places) || a.city.localeCompare(b.city)),
+    [counts],
+  );
   if (loading || counts.length === 0) return null;
+  const visibleCities = showAll ? orderedCities : orderedCities.slice(0, 4);
   return (
-    <section className="container pb-10" aria-labelledby="by-city">
-      <h2 id="by-city" className="mb-5 font-display text-2xl font-bold sm:text-3xl">Parking by city</h2>
-      <ul className="grid gap-4 md:grid-cols-3">
-        {counts.map((c: CityCount) => {
+    <section className="container pb-8 sm:pb-10" aria-labelledby="by-city">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div>
+          <h2 id="by-city" className="font-display text-xl font-bold sm:text-2xl">Parking by city</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">Explore available parking across cities</p>
+        </div>
+        <span className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">{counts.length} cities</span>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {visibleCities.map((c: CityCount) => {
           const soon = c.private_spaces === 0;
           const asked = mine.includes(c.city);
+          const total = c.private_spaces + c.public_places;
           return (
-            <li key={c.city} className="flex flex-col rounded-3xl border border-border bg-card p-6">
-              <h3 className="text-xl font-bold">{c.city}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {c.private_spaces > 0 && <>{plural(c.private_spaces, "private space", "private spaces")} with a monthly pass<br /></>}
-                {c.public_places > 0 ? plural(c.public_places, "public parking place", "public parking places") : "Public parking is being added"}
-              </p>
-              {soon && (
-                <p className="mt-3 inline-flex w-fit rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold uppercase text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-                  Monthly passes coming soon
-                </p>
-              )}
-              <div className="mt-auto flex flex-wrap gap-2 pt-5">
-                {(c.private_spaces > 0 || c.public_places > 0) && (
-                  <Button asChild size="sm" className="h-10 rounded-xl">
-                    <Link to={`/search?city=${encodeURIComponent(c.city)}`}>See parking</Link>
-                  </Button>
-                )}
+            <li key={c.city} className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 sm:px-4">
+              <div className="min-w-0">
+                <h3 className="truncate text-sm font-semibold">{c.city}</h3>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">{total > 0 ? countLine(c) : "Parking listings coming soon"}</p>
+                {soon && total > 0 && <span className="mt-1 inline-block text-[10px] font-medium text-amber-700 dark:text-amber-300">Monthly passes coming soon</span>}
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {total > 0 && <Button asChild size="sm" className="h-8 rounded-lg px-3 text-xs"><Link to={`/search?city=${encodeURIComponent(c.city)}`}>View</Link></Button>}
                 {soon && (asked ? (
-                  <span className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-medium text-muted-foreground">
-                    <Check className="h-4 w-4 text-emerald-600" /> We'll tell you
-                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground"><Check className="h-3.5 w-3.5 text-emerald-600" /> Notified</span>
                 ) : (
-                  <Button size="sm" variant="outline" className="h-10 rounded-xl" disabled={busyCity === c.city} onClick={() => tellMe(c.city)}>
-                    {busyCity === c.city ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <BellRing className="mr-1.5 h-4 w-4" />}
-                    Tell me when it opens
+                  <Button size="sm" variant="ghost" className="h-8 rounded-lg px-2 text-[11px]" disabled={busyCity === c.city} onClick={() => tellMe(c.city)}>
+                    {busyCity === c.city ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BellRing className="mr-1 h-3.5 w-3.5" />}Notify me
                   </Button>
                 ))}
               </div>
@@ -153,6 +154,9 @@ export const CityCards = () => {
           );
         })}
       </ul>
+      {counts.length > 4 && <Button type="button" variant="ghost" onClick={() => setShowAll((v) => !v)} className="mt-2 h-9 w-full rounded-xl text-sm text-primary hover:bg-primary/5">
+        {showAll ? <>Show fewer cities <ChevronUp className="ml-1 h-4 w-4" /></> : <>View all {counts.length} cities <ChevronDown className="ml-1 h-4 w-4" /></>}
+      </Button>}
     </section>
   );
 };
