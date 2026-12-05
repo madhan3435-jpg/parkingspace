@@ -168,7 +168,9 @@ const OwnerDashboard = () => {
   const [removeSpace, setRemoveSpace] = useState<ParkingSpace | null>(null);
   const [removingSpaceId, setRemovingSpaceId] = useState<string | null>(null);
   const [spaces, setSpaces] = useState<ParkingSpace[]>([]);
+  const [spacesLoading, setSpacesLoading] = useState(true);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookingsLoading, setBookingsLoading] = useState(true);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [stats, setStats] = useState<DashboardStats>({
     totalSpaces: 0,
@@ -281,16 +283,23 @@ const OwnerDashboard = () => {
   };
 
   const fetchSpaces = async () => {
-    const { data: spacesData } = await supabase
-      .from("parking_spaces")
-      .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, closed_from, closed_until, closed_for_vehicle, space_kind, max_car_size, phone_visibility")
-      .eq("owner_id", user?.id)
-      // Spaces removed by the admin are not shown here
-      .is("deleted_at" as never, null)
-      .order("created_at", { ascending: false });
-
-    if (spacesData) {
-      setSpaces(spacesData as unknown as ParkingSpace[]);
+    if (!user?.id) { setSpaces([]); setSpacesLoading(false); return; }
+    setSpacesLoading(true);
+    try {
+      const { data: spacesData, error } = await supabase
+        .from("parking_spaces")
+        .select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, closed_from, closed_until, closed_for_vehicle, space_kind, max_car_size, phone_visibility")
+        .eq("owner_id", user.id)
+        // Spaces removed by the admin are not shown here
+        .is("deleted_at" as never, null)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      setSpaces((spacesData ?? []) as unknown as ParkingSpace[]);
+    } catch (error) {
+      console.error("Could not load the owner's spaces:", error);
+      toast({ title: "Couldn't load My Spaces", description: "Please check your connection and try again.", variant: "destructive" });
+    } finally {
+      setSpacesLoading(false);
     }
   };
 
@@ -740,7 +749,7 @@ const OwnerDashboard = () => {
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
-            {loading ? (
+            {spacesLoading ? (
               <div className="text-center py-8 sm:py-12">
                 <Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin mx-auto mb-3 sm:mb-4 text-primary" />
                 <p className="text-muted-foreground text-sm">Loading...</p>
