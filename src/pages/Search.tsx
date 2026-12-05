@@ -246,10 +246,10 @@ const Search = () => {
     const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : (sp.bike_capacity ?? 0) > 0;
     if (!acceptsVehicle) return false;
     if (!monthlyOnly) return true;
-    const price = vehicle === "bike" ? Number(sp.monthly_bike_price)
-      : vehicle === "car" ? Number(sp.monthly_car_price)
-      : Math.min(...[Number(sp.monthly_car_price), Number(sp.monthly_bike_price)].filter(v => v > 0));
-    return price > 0 && price >= filters.priceRange[0] && price <= filters.priceRange[1];
+    const prices = vehicle === "bike" ? [Number(sp.monthly_bike_price)]
+      : vehicle === "car" ? [Number(sp.monthly_car_price)]
+      : [Number(sp.monthly_car_price), Number(sp.monthly_bike_price)];
+    return prices.some(price => price > 0 && price >= filters.priceRange[0] && price <= filters.priceRange[1]);
   }), [parkingSpaces, vehicle, monthlyOnly, filters.priceRange]);
 
   // Public places: same city and search text; "No" for the chosen vehicle is left out
