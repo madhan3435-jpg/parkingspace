@@ -25,6 +25,7 @@ import { useAppSettings } from "@/hooks/useAppSettings";
 import { PaymentMethods } from "@/components/booking/PaymentMethods";
 import { VehicleDetails, emptyVehicleDetails, checkVehicleDetails, vehicleRpcArgs, VehicleDetailsValue } from "@/components/booking/VehicleDetails";
 import { rpc } from "@/lib/rpc";
+import { ShieldCheck } from "lucide-react";
 
 interface BookingFormProps {
   parkingSpaceId: string;
@@ -301,6 +302,12 @@ export const BookingForm = ({
       </div>
 
       <PaymentMethods free={grandTotal === 0} />
+
+      {/* Verification notice shown before every booking request */}
+      <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 space-y-1.5">
+        <p className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4 text-primary" />Verification notice</p>
+        <p className="text-xs text-muted-foreground">TPS Team verification is coming soon. Before parking, both parties must check the vehicle and parking details and relevant documents themselves.</p>
+      </div>
 
       {/* Terms */}
       <div className="p-3 bg-muted/50 rounded-lg">
