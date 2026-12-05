@@ -78,23 +78,18 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
   const extensionPanel = <DriverExtension booking={b} extension={extension} onChanged={onChanged ?? (() => undefined)} />;
 
   const header = (
-    <div className="min-w-0">
-      {space ? (
-        <span className="flex items-center gap-1.5 min-w-0">
-          <Link to={`/parking/${space.id}`} className="font-semibold hover:text-primary line-clamp-1">
-            {tidyText(space.name)}
-          </Link>
-          <VerifiedTick show={ownerVerified} />
-        </span>
-      ) : (
-        <p className="font-semibold text-muted-foreground">Listing no longer available</p>
+    <div className="min-w-0 space-y-2">
+      {space && b.status !== "cancelled" && (
+        <SpacePartnerLine
+          name={ownerName}
+          phone={ownerPhone}
+          verified={ownerVerified}
+          compact
+          details={`${tidyText(space.name)}${space.address ? ` · ${tidyText(space.address)}` : ""}`}
+          note={b.status === "pending" ? "The number shows here after your request is accepted." : undefined}
+        />
       )}
-      {space?.address && (
-        <p className="text-xs text-muted-foreground flex items-start gap-1 mt-0.5">
-          <MapPin className="h-3.5 w-3.5 shrink-0 mt-px" />
-          <span className="line-clamp-2">{tidyText(space.address)}</span>
-        </p>
-      )}
+      {!space && <p className="font-semibold text-muted-foreground">Listing no longer available</p>}
       {monthly && (
         <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
           <CalendarRange className="h-3 w-3" /> Monthly pass · {formatRupees(b.total_amount)}{extension?.status === "approved" && extension.paid_at ? " in all" : ""}
@@ -113,17 +108,6 @@ export const DriverBookingStep = ({ booking: b, code, ownerPhone, ownerName, onC
           {b.vehicle_type === "bike" ? "Bike" : carSizeLabel(b.car_size) ?? "Car"} {formatVehicleNumber(b.vehicle_number)}
           {b.for_self === false && b.driver_name ? ` · for ${b.driver_name}` : ""}
         </p>
-      )}
-      {space && b.status !== "cancelled" && (
-        <div className="mt-3">
-          <SpacePartnerLine
-            name={ownerName}
-            phone={ownerPhone}
-            verified={ownerVerified}
-            compact
-            note={b.status === "pending" ? "The number shows here after your request is accepted." : undefined}
-          />
-        </div>
       )}
     </div>
   );
