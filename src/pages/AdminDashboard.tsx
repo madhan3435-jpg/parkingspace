@@ -254,7 +254,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     })]);
     if (spacesData) setParkingSpaces(spacesData);
     if (profilesData) setProfiles(profilesData as unknown as Profile[]);
-    const { data: tpsIdsData, error: tpsIdsError } = await supabase.rpc("get_tps_user_ids");
+    const { data: tpsIdsData, error: tpsIdsError } = await rpc("get_tps_user_ids");
     if (!tpsIdsError && tpsIdsData) setTpsUserIds(tpsIdsData as TpsUserId[]);
     if (rolesData) setUserRoles(rolesData);
     if (bookingsData) setBookings(bookingsData);
