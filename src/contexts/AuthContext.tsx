@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { rpc } from "@/lib/rpc";
+import { isPhoneLoginEmail } from "@/lib/phoneLogin";
 
 type AppRole = "admin" | "driver" | "owner";
 
@@ -148,8 +149,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (next?.user) {
         const id = next.user.id;
         if (loadedFor.current !== id) setRoleLoading(true);
-        // Outside the auth callback, as Supabase asks
-        setTimeout(() => { loadAccount(id); }, 0);
+        // Outside the auth callback, as Supabase asks.
+        // Once a real email is confirmed, send the one-time success email.
+        // The Edge Function records delivery by user ID, so tab focus and repeat
+        // logins cannot send duplicate messages.
+        setTimeout(() => {
+          loadAccount(id);
+          if (next.user.email_confirmed_at && !isPhoneLoginEmail(next.user.email)) {
+            void supabase.functions.invoke("email-verified-notification").then(({ error }) => {
+              if (error) console.error("Email verification confirmation could not be sent:", error.message);
+            });
+          }
+        }, 0);
       } else {
         loadedFor.current = null;
         setRole(null);
