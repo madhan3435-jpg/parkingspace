@@ -35,8 +35,8 @@ export const MonthlyBookingForm = ({ parkingSpaceId, monthlyPrice: legacyPrice, 
   const [start, setStart] = useState(toInput(today));
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const carPrice = Number(monthlyCarPrice ?? (Number(bikeCapacity ?? 0) === 0 ? legacyPrice : 0)) || 0;
-  const bikePrice = Number(monthlyBikePrice ?? (Number(bikeCapacity ?? 0) > 0 ? legacyPrice : 0)) || 0;
+  const carPrice = Number(monthlyCarPrice) || 0;
+  const bikePrice = Number(monthlyBikePrice) || 0;
   const [vehicleType, setVehicleType] = useState<"car" | "bike">(() => carPrice > 0 ? "car" : "bike");
   const [vehicle, setVehicle] = useState<VehicleDetailsValue>(emptyVehicleDetails);
   const [carSize, setCarSize] = useState<CarSize | "">("");
