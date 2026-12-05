@@ -169,7 +169,7 @@ const FullMap = () => {
     if (activeFilters.has("two")) list = list.filter((s) => (s.bike_capacity ?? 0) > 0);
     if (activeFilters.has("four")) list = list.filter((s) => (s.car_capacity ?? 0) > 0 || !((s.bike_capacity ?? 0) > 0));
     if (activeFilters.has("nearby")) list = list.filter((s) => (s.distance ?? Infinity) < 1);
-    const priceOf = (s: Space) => monthlyOnly ? Math.min(...[Number(s.monthly_car_price ?? s.monthly_price), Number(s.monthly_bike_price ?? s.monthly_price)].filter(v => v > 0)) : (s.hourly_rate ?? 1e9);
+    const priceOf = (s: Space) => monthlyOnly ? Math.min(...[Number(s.monthly_car_price), Number(s.monthly_bike_price)].filter(v => v > 0)) : (s.hourly_rate ?? 1e9);
     if (activeFilters.has("lowest")) list.sort((a, b) => priceOf(a) - priceOf(b));
     return list;
   }, [spacesWithDistance, activeFilters, monthlyOnly]);
@@ -231,7 +231,7 @@ const FullMap = () => {
 
   const fmtTime = (t: string | null) => (t ? t.slice(0, 5) : null);
   const priceLabel = (s: Space) =>
-    monthlyOnly ? [Number(s.monthly_car_price ?? s.monthly_price) > 0 ? `Car ₹${Number(s.monthly_car_price ?? s.monthly_price).toLocaleString("en-IN")}` : "", Number(s.monthly_bike_price ?? s.monthly_price) > 0 && (s.bike_capacity ?? 0) > 0 ? `Bike ₹${Number(s.monthly_bike_price ?? s.monthly_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") :
+    monthlyOnly ? [Number(s.monthly_car_price) > 0 ? `Car ₹${Number(s.monthly_car_price).toLocaleString("en-IN")}` : "", Number(s.monthly_bike_price) > 0 ? `Bike ₹${Number(s.monthly_bike_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") :
     s.min_hourly_rate && s.max_hourly_rate ? `₹${s.min_hourly_rate}–₹${s.max_hourly_rate}` : s.hourly_rate ? `₹${s.hourly_rate}` : "—";
 
   // Missing API key / errors
