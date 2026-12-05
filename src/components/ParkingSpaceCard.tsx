@@ -90,8 +90,8 @@ export const ParkingSpaceCard = memo(({
 }: ParkingSpaceCardProps) => {
   const isAdmin = variant === "admin";
   const tc = !monthlyOnly && space.parking_type ? typeConfig[space.parking_type] : null;
-  const carMonthly = Number(space.monthly_car_price ?? (space.car_capacity || !space.bike_capacity ? space.monthly_price : 0)) || 0;
-  const bikeMonthly = Number(space.monthly_bike_price ?? (space.bike_capacity ? space.monthly_price : 0)) || 0;
+  const carMonthly = Number(space.monthly_car_price) || 0;
+  const bikeMonthly = Number(space.monthly_bike_price) || 0;
   const hasMonthly = !!space.monthly_enabled && (carMonthly > 0 || bikeMonthly > 0);
   const available = space.available_slots ?? 0;
   const total = space.total_slots ?? 0;
