@@ -67,6 +67,14 @@ interface UserWarning {
   is_read: boolean;
   created_at: string;
 }
+interface TpsUserId {
+  user_id: string;
+  tps_id: string;
+  registration_month: string;
+  registered_at: string;
+  full_name: string | null;
+  email: string | null;
+}
 interface UserRole {
   id: string;
   user_id: string;
@@ -136,6 +144,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   // Data states
   const [parkingSpaces, setParkingSpaces] = useState<ParkingSpace[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [tpsUserIds, setTpsUserIds] = useState<TpsUserId[]>([]);
   const [userSearch, setUserSearch] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState<"all" | "driver" | "owner" | "admin">("all");
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
@@ -245,6 +254,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     })]);
     if (spacesData) setParkingSpaces(spacesData);
     if (profilesData) setProfiles(profilesData as unknown as Profile[]);
+    const { data: tpsIdsData, error: tpsIdsError } = await supabase.rpc("get_tps_user_ids");
+    if (!tpsIdsError && tpsIdsData) setTpsUserIds(tpsIdsData as TpsUserId[]);
     if (rolesData) setUserRoles(rolesData);
     if (bookingsData) setBookings(bookingsData);
     if (citiesData) setCities(citiesData);
@@ -1054,6 +1065,40 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             </TableCell>
                           </TableRow>;
                     })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="bg-card border-border mt-4">
+              <CardHeader>
+                <CardTitle className="text-foreground text-base sm:text-lg">Private TPS IDs</CardTitle>
+                <CardDescription className="text-muted-foreground text-sm">Internal account reference numbers. Visible only to the Founder and staff accounts authorised to view customers. IDs are read-only and never shown to users or on public pages.</CardDescription>
+              </CardHeader>
+              <CardContent className="p-0 sm:p-6">
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-border">
+                        <TableHead className="text-muted-foreground">TPS ID</TableHead>
+                        <TableHead className="text-muted-foreground">Name</TableHead>
+                        <TableHead className="text-muted-foreground hidden sm:table-cell">Email</TableHead>
+                        <TableHead className="text-muted-foreground">Registered</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {tpsUserIds.filter(item => {
+                        const q = userSearch.trim().toLowerCase();
+                        return !q || item.tps_id.toLowerCase().includes(q) || (item.full_name || "").toLowerCase().includes(q) || (item.email || "").toLowerCase().includes(q);
+                      }).map(item => (
+                        <TableRow key={item.user_id} className="border-border">
+                          <TableCell className="font-mono font-semibold text-primary whitespace-nowrap">{item.tps_id}</TableCell>
+                          <TableCell className="text-foreground">{item.full_name || "Name unavailable"}</TableCell>
+                          <TableCell className="text-muted-foreground hidden sm:table-cell">{item.email || "—"}</TableCell>
+                          <TableCell className="text-muted-foreground whitespace-nowrap">{new Date(item.registered_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</TableCell>
+                        </TableRow>
+                      ))}
+                      {tpsUserIds.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">TPS IDs are unavailable for this account or are still loading.</TableCell></TableRow>}
                     </TableBody>
                   </Table>
                 </div>
