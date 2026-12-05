@@ -18,6 +18,7 @@ import { useAppSettings } from "@/hooks/useAppSettings";
 import { ImageUploader } from "@/components/ImageUploader";
 import { AI_ENABLED } from "@/lib/features";
 import { NOTE_MAX } from "@/lib/spaceDetails";
+import { CityCombobox } from "@/components/CityCombobox";
 import {
   SpaceDetailFields, PhoneVisibilityChoice, checkSpaceDetails, spaceDetailColumns, emptySpaceDetailDraft,
   type SpaceDetailDraft,
@@ -470,21 +471,12 @@ const AddParkingSpace = () => {
 
                 <div className="space-y-2">
                   <Label htmlFor="city_id">City *</Label>
-                  <select
-                    id="city_id"
-                    name="city_id"
-                    value={formData.city_id}
-                    onChange={handleChange}
-                    required
-                    className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
-                  >
-                    <option value="">Select a city</option>
-                    {cities.map((city) => (
-                      <option key={city.id} value={city.id}>
-                        {city.name}, {city.state}
-                      </option>
-                    ))}
-                  </select>
+                  <CityCombobox
+                    cities={cities}
+                    value={formData.city_id || null}
+                    onChange={(cityId) => setFormData((prev) => ({ ...prev, city_id: cityId || "" }))}
+                    placeholder="Type at least 2 letters to search cities..."
+                  />
                 </div>
               </div>
 
