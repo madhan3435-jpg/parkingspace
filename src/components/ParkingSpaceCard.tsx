@@ -47,6 +47,8 @@ interface ParkingSpaceCardProps {
     owner_name?: string | null;
     monthly_enabled?: boolean | null;
     monthly_price?: number | null;
+    monthly_car_price?: number | null;
+    monthly_bike_price?: number | null;
     latitude?: number;
     longitude?: number;
   };
@@ -88,7 +90,9 @@ export const ParkingSpaceCard = memo(({
 }: ParkingSpaceCardProps) => {
   const isAdmin = variant === "admin";
   const tc = !monthlyOnly && space.parking_type ? typeConfig[space.parking_type] : null;
-  const hasMonthly = !!space.monthly_enabled && Number(space.monthly_price) > 0;
+  const carMonthly = Number(space.monthly_car_price ?? (space.car_capacity || !space.bike_capacity ? space.monthly_price : 0)) || 0;
+  const bikeMonthly = Number(space.monthly_bike_price ?? (space.bike_capacity ? space.monthly_price : 0)) || 0;
+  const hasMonthly = !!space.monthly_enabled && (carMonthly > 0 || bikeMonthly > 0);
   const available = space.available_slots ?? 0;
   const total = space.total_slots ?? 0;
   const hasSlots = available > 0;
@@ -97,7 +101,7 @@ export const ParkingSpaceCard = memo(({
   const details = detailLabels(space, { cars: (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0) });
 
   const price = monthlyOnly
-    ? (hasMonthly ? `₹${Number(space.monthly_price).toLocaleString("en-IN")}` : null)
+    ? (hasMonthly ? [carMonthly > 0 ? `Car ₹${carMonthly.toLocaleString("en-IN")}` : "", bikeMonthly > 0 ? `Bike ₹${bikeMonthly.toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") : null)
     : space.min_hourly_rate && space.max_hourly_rate
     ? `₹${space.min_hourly_rate}–${space.max_hourly_rate}`
     : space.hourly_rate
@@ -167,7 +171,7 @@ export const ParkingSpaceCard = memo(({
               )}
               {!monthlyOnly && hasMonthly && (
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-                  Monthly ₹{Number(space.monthly_price).toLocaleString("en-IN")}
+                  Monthly: {[carMonthly > 0 ? `Car ₹${carMonthly.toLocaleString("en-IN")}` : "", bikeMonthly > 0 ? `Bike ₹${bikeMonthly.toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ")}
                 </span>
               )}
               {space.has_cctv && <Shield className="h-3.5 w-3.5 text-muted-foreground/40" />}
