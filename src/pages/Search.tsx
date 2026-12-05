@@ -287,7 +287,7 @@ const Search = () => {
     <>
       <div className="fixed inset-0 bg-background -z-10" />
       <MainLayout hideFooter>
-        <div className="relative flex flex-col h-[calc(100vh-3.5rem)]">
+        <div className="relative flex flex-col min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)]">
           {/* Search and filters */}
           <div className="relative z-10 border-b border-border/50 bg-background px-3 py-3 sm:px-5 sm:py-4">
             <form onSubmit={handleSearch} className="container">
@@ -401,8 +401,8 @@ const Search = () => {
           </div>
 
           {/* Content */}
-          <div className="flex-1 grid lg:grid-cols-2 overflow-hidden">
-            <div ref={containerRef} className="overflow-y-auto overscroll-contain scroll-smooth scrollbar-hide pb-20 md:pb-0">
+          <div className="flex-1 grid lg:grid-cols-2 lg:overflow-hidden">
+            <div ref={containerRef} className="overscroll-contain scroll-smooth scrollbar-hide pb-24 lg:overflow-y-auto lg:pb-0">
               <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
               <div className="p-5 space-y-3">
                 {!user && (
