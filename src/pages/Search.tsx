@@ -37,7 +37,7 @@ interface ParkingSpace {
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[];
   parking_type: string | null; parking_category: string | null; owner_id: string;
   owner_phone?: string | null; space_kind?: string | null; max_car_size?: string | null; phone_visibility?: string | null; is_available: boolean; cities: City; distance?: number;
-  monthly_enabled?: boolean | null; monthly_price?: number | null; admin_checked?: boolean | null;
+  monthly_enabled?: boolean | null; monthly_price?: number | null; monthly_car_price?: number | null; monthly_bike_price?: number | null; admin_checked?: boolean | null;
 }
 
 const filtersFor = (monthly: boolean): FilterState => ({ parkingTypes: [], amenities: [], priceRange: [0, priceMaxFor(monthly)], onlyAvailable: false });
@@ -165,7 +165,7 @@ const Search = () => {
     const mine = ++fetchSeq.current;
     setLoading(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
+    let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
     // Leave out spaces the space partner has closed for now
     const nowIso = new Date().toISOString();
     query = query.or(`closed_from.is.null,closed_from.gt."${nowIso}",closed_until.lte."${nowIso}"`);
@@ -174,10 +174,10 @@ const Search = () => {
     const text = searchQuery.trim().replace(/["\\%*]/g, " ").replace(/\s+/g, " ").trim();
     if (text) query = query.or(`name.ilike."%${text}%",address.ilike."%${text}%"`);
     if (filters.parkingTypes.length > 0) query = query.in("parking_type", filters.parkingTypes as any);
-    const priceCol = monthlyOnly ? "monthly_price" : "hourly_rate";
-    if (monthlyOnly) query = query.eq("monthly_enabled", true).gt("monthly_price", 0);
-    if (filters.priceRange[0] > 0) query = query.gte(priceCol, filters.priceRange[0]);
-    if (filters.priceRange[1] < priceMax || !monthlyOnly) query = query.lte(priceCol, filters.priceRange[1]);
+    const priceCol = "hourly_rate";
+    if (monthlyOnly) query = query.eq("monthly_enabled", true);
+    if (!monthlyOnly && filters.priceRange[0] > 0) query = query.gte(priceCol, filters.priceRange[0]);
+    if (!monthlyOnly && filters.priceRange[1] < priceMax) query = query.lte(priceCol, filters.priceRange[1]);
     if (filters.onlyAvailable) query = query.gt("available_slots", 0);
     if (filters.amenities.includes("covered")) query = query.eq("is_covered", true);
     if (filters.amenities.includes("cctv")) query = query.eq("has_cctv", true);
@@ -186,6 +186,17 @@ const Search = () => {
     if (mine !== fetchSeq.current) return;
     if (data) {
       let spaces = data as unknown as ParkingSpace[];
+      if (monthlyOnly) {
+        const monthlyFor = (s: ParkingSpace) => vehicle === "bike"
+          ? Number(s.monthly_bike_price ?? ((s.bike_capacity ?? 0) > 0 ? s.monthly_price : 0))
+          : vehicle === "car"
+          ? Number(s.monthly_car_price ?? ((s.car_capacity ?? 0) > 0 || (s.bike_capacity ?? 0) === 0 ? s.monthly_price : 0))
+          : Math.min(...[Number(s.monthly_car_price ?? ((s.car_capacity ?? 0) > 0 || (s.bike_capacity ?? 0) === 0 ? s.monthly_price : 0)), Number(s.monthly_bike_price ?? ((s.bike_capacity ?? 0) > 0 ? s.monthly_price : 0))].filter(v => v > 0));
+        spaces = spaces.filter(s => {
+          const price = monthlyFor(s);
+          return price > 0 && price >= filters.priceRange[0] && price <= filters.priceRange[1];
+        });
+      }
       if (useNearby && userLocation) {
         spaces = spaces.map(s => ({ ...s, distance: calculateDistance(userLocation.lat, userLocation.lng, s.latitude, s.longitude) }))
           .filter(s => s.latitude !== 0 && s.longitude !== 0)
