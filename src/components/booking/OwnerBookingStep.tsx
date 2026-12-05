@@ -169,6 +169,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
           {!(b.seeker_self_checked && b.provider_self_checked) ? (
             <MutualBookingCheck bookingId={b.id} role="provider" seekerChecked={!!b.seeker_self_checked} providerChecked={!!b.provider_self_checked} onChanged={onChanged} />
           ) : (
+          <>
           <CodeEntry
             label={monthly ? "Enter code to start the monthly pass" : "Enter code to start"}
             button={monthly ? "Start monthly pass" : "Start parking"}
@@ -182,6 +183,7 @@ export const OwnerBookingStep = ({ booking: b, onChanged, extension }: Props) =>
           )}
           <p className="text-xs text-center text-muted-foreground">Ask the Space Seeker for the 4-digit code in their app.</p>
           {!monthly && passButton}
+          </>
           )}
         </CardContent>
       </Card>
