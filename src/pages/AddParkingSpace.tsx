@@ -76,6 +76,8 @@ const AddParkingSpace = () => {
     parking_type: "paid" as "paid" | "free",
     monthly_enabled: false,
     monthly_price: fromCalc.price,
+    monthly_car_price: fromCalc.vehicle !== "bike" ? fromCalc.price : "",
+    monthly_bike_price: fromCalc.vehicle !== "car" ? fromCalc.price : "",
     has_cctv: false,
     has_ev_charging: false,
     is_available: true,
@@ -205,11 +207,14 @@ const AddParkingSpace = () => {
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
       checkSpaceDetails(details, formData.vehicle_type !== "bike") ||
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
-      (monthlyOnly && !(parseFloat(formData.monthly_price) > 0) && "Please set the price for 30 days") ||
+      (monthlyOnly && formData.vehicle_type !== "bike" && !(parseFloat(formData.monthly_car_price) > 0) && "Please set the car price for 30 days") ||
+      (monthlyOnly && formData.vehicle_type !== "car" && !(parseFloat(formData.monthly_bike_price) > 0) && "Please set the bike price for 30 days") ||
       (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
         "Please set a price per hour, or choose Free") ||
-      (!monthlyOnly && formData.parking_type === "paid" && formData.monthly_enabled && !(parseFloat(formData.monthly_price) > 0) &&
-        "Please set the monthly price, or switch the monthly pass off");
+      (!monthlyOnly && formData.parking_type === "paid" && formData.monthly_enabled &&
+        ((formData.vehicle_type !== "bike" && !(parseFloat(formData.monthly_car_price) > 0)) ||
+         (formData.vehicle_type !== "car" && !(parseFloat(formData.monthly_bike_price) > 0))) &&
+        "Please set a separate monthly price for each vehicle, or switch the monthly pass off");
     if (missing) {
       toast({ title: "Missing details", description: missing, variant: "destructive" });
       return;
@@ -310,7 +315,10 @@ const AddParkingSpace = () => {
       status: "pending",
       // Monthly pass (columns added in the monthly-pass update)
       monthly_enabled: monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled),
-      monthly_price: monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled) ? parseFloat(formData.monthly_price) : null,
+      monthly_car_price: (monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled)) && formData.vehicle_type !== "bike" ? parseFloat(formData.monthly_car_price) : null,
+      monthly_bike_price: (monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled)) && formData.vehicle_type !== "car" ? parseFloat(formData.monthly_bike_price) : null,
+      monthly_price: (monthlyOnly || (formData.parking_type === "paid" && formData.monthly_enabled))
+        ? (formData.vehicle_type === "bike" ? parseFloat(formData.monthly_bike_price) : parseFloat(formData.monthly_car_price)) : null,
     } as never]);
 
     if (error) {
@@ -622,26 +630,20 @@ const AddParkingSpace = () => {
                 </div>
                 )}
 
-                {/* Monthly pass only: one price, for 30 days */}
+                {/* Monthly pass only: separate vehicle prices */}
                 {monthlyOnly && (
-                <div className="space-y-2 p-4 border rounded-lg bg-muted/30">
-                  <div className="flex items-center justify-between gap-4">
-                    <Label htmlFor="monthly_price" className="font-medium">Price for 30 days (₹) *</Label>
-                    <Input
-                      id="monthly_price"
-                      name="monthly_price"
-                      type="number"
-                      min="1"
-                      placeholder="2500"
-                      value={formData.monthly_price}
-                      onChange={handleChange}
-                      className="max-w-[120px]"
-                    />
+                  <div className="space-y-3 p-4 border rounded-lg bg-muted/30">
+                    <p className="font-medium">Monthly parking prices (30 days)</p>
+                    {formData.vehicle_type !== "bike" && <div className="flex items-center justify-between gap-4">
+                      <Label htmlFor="monthly_car_price">Car price (₹) *</Label>
+                      <Input id="monthly_car_price" name="monthly_car_price" type="number" min="1" placeholder="2500" value={formData.monthly_car_price} onChange={handleChange} className="max-w-[120px]" />
+                    </div>}
+                    {formData.vehicle_type !== "car" && <div className="flex items-center justify-between gap-4">
+                      <Label htmlFor="monthly_bike_price">Bike price (₹) *</Label>
+                      <Input id="monthly_bike_price" name="monthly_bike_price" type="number" min="1" placeholder="500" value={formData.monthly_bike_price} onChange={handleChange} className="max-w-[120px]" />
+                    </div>}
+                    <p className="text-xs text-muted-foreground">Set the price for each vehicle type you accept. Each price covers 30 days.</p>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    A monthly pass is 30 days for one vehicle. The car partner pays you the full amount on the first day.
-                  </p>
-                </div>
                 )}
 
                 {/* Monthly pass (paid spaces only) */}
@@ -659,18 +661,15 @@ const AddParkingSpace = () => {
                     />
                   </div>
                   {formData.monthly_enabled && (
-                    <div className="flex items-center justify-between gap-4">
-                      <Label htmlFor="monthly_price">Price for 30 days (₹)</Label>
-                      <Input
-                        id="monthly_price"
-                        name="monthly_price"
-                        type="number"
-                        min="1"
-                        placeholder="2500"
-                        value={formData.monthly_price}
-                        onChange={handleChange}
-                        className="max-w-[120px]"
-                      />
+                    <div className="space-y-3">
+                      {formData.vehicle_type !== "bike" && <div className="flex items-center justify-between gap-4">
+                        <Label htmlFor="monthly_car_price">Car · 30 days (₹)</Label>
+                        <Input id="monthly_car_price" name="monthly_car_price" type="number" min="1" placeholder="2500" value={formData.monthly_car_price} onChange={handleChange} className="max-w-[120px]" />
+                      </div>}
+                      {formData.vehicle_type !== "car" && <div className="flex items-center justify-between gap-4">
+                        <Label htmlFor="monthly_bike_price">Bike · 30 days (₹)</Label>
+                        <Input id="monthly_bike_price" name="monthly_bike_price" type="number" min="1" placeholder="500" value={formData.monthly_bike_price} onChange={handleChange} className="max-w-[120px]" />
+                      </div>}
                     </div>
                   )}
                 </div>
