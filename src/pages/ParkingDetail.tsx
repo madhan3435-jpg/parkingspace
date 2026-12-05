@@ -525,7 +525,6 @@ const ParkingDetail = () => {
                 parkingSpaceId={space.id}
                 monthlyCarPrice={monthlyCarPrice}
                 monthlyBikePrice={monthlyBikePrice}
-                monthlyPrice={Number(space.monthly_price)}
                 availableSlots={space.available_slots}
                 carAvailable={space.car_available}
                 bikeAvailable={space.bike_available}
