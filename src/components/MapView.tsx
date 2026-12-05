@@ -23,6 +23,8 @@ interface ParkingSpace {
   parking_type?: string;
   monthly_enabled?: boolean | null;
   monthly_price?: number | null;
+  monthly_car_price?: number | null;
+  monthly_bike_price?: number | null;
 }
 
 interface MapViewProps {
@@ -282,7 +284,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
                     </div>
                     <span className="font-bold text-primary text-sm">
                       {monthlyOnly
-                        ? `₹${Number(selectedMarker.monthly_price ?? 0).toLocaleString("en-IN")} for 30 days`
+                        ? [Number(selectedMarker.monthly_car_price) > 0 ? `Car ₹${Number(selectedMarker.monthly_car_price).toLocaleString("en-IN")}` : "", Number(selectedMarker.monthly_bike_price) > 0 ? `Bike ₹${Number(selectedMarker.monthly_bike_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") + " for 30 days"
                         : `₹${selectedMarker.hourly_rate}/hr`}
                     </span>
                   </div>
