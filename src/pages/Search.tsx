@@ -58,7 +58,7 @@ const Search = () => {
   const partners = useSpacePartners(parkingSpaces.map((p) => p.id), !!user);
   const { ratings, loaded: ratingsLoaded } = useSpaceRatings(parkingSpaces.map((p) => p.id), !!user);
   const [loading, setLoading] = useState(false);
-  // Hourly booking off = monthly passes only: search shows spaces with a price for 30 days
+  // Search includes monthly-pass residential spaces and all commercial directory listings.
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
   const priceMax = priceMaxFor(monthlyOnly);
   const defaultFilters = filtersFor(monthlyOnly);
@@ -180,7 +180,7 @@ const Search = () => {
     if (text) query = query.or(`name.ilike."%${text}%",address.ilike."%${text}%"`);
     if (filters.parkingTypes.length > 0) query = query.in("parking_type", filters.parkingTypes as any);
     const priceCol = "hourly_rate";
-    if (monthlyOnly) query = query.eq("monthly_enabled", true);
+    if (monthlyOnly) query = query.or("monthly_enabled.eq.true,space_kind.eq.commercial");
     if (!monthlyOnly && filters.priceRange[0] > 0) query = query.gte(priceCol, filters.priceRange[0]);
     if (!monthlyOnly && filters.priceRange[1] < priceMax) query = query.lte(priceCol, filters.priceRange[1]);
     if (filters.onlyAvailable) query = query.gt("available_slots", 0);
@@ -460,7 +460,7 @@ const Search = () => {
                   <>
                     <div className="flex items-center justify-between px-1">
                       <p className="text-xs text-muted-foreground font-medium">
-                        {shownSpaces.length} private space{shownSpaces.length !== 1 ? "s" : ""} · monthly pass
+                        {shownSpaces.length} private space{shownSpaces.length !== 1 ? "s" : ""}
                       </p>
                       {AI_ENABLED && (
                       <button
