@@ -201,21 +201,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signUp = async (email: string, password: string, fullName: string, phone: string) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: window.location.origin,
-          // handle_new_user() copies these into the profiles table
-          data: { full_name: fullName, phone },
-        },
+      // TPS creates the account with email confirmation disabled at the account level.
+      // Optional TPS email verification is handled separately from authentication.
+      const { data, error } = await supabase.functions.invoke("tps-signup", {
+        body: { email, password, fullName, phone },
       });
+      if (error || data?.error || !data?.ok) {
+        return { error: new Error(data?.error || error?.message || "Signup failed") };
+      }
 
-      if (error) return { error };
-
-      // The "driver" role is added by the handle_new_user() database trigger.
-      // If Supabase "Confirm email" is ON, there is no session until the link is clicked.
-      return { error: null, needsConfirmation: !data.session };
+      // Create the normal client session immediately; no email link is required.
+      const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+      if (loginError) return { error: loginError };
+      return { error: null, needsConfirmation: false };
     } catch (error) {
       return { error: error as Error };
     }
