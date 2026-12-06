@@ -9,8 +9,12 @@ BEGIN
     WHERE schemaname = 'public'
       AND 'public' = ANY(roles)
       AND (
-        coalesce(qual, '') ~* '(has_role|is_founder|has_admin_permission)\\s*\\('
-        OR coalesce(with_check, '') ~* '(has_role|is_founder|has_admin_permission)\\s*\\('
+        position('has_role(' in coalesce(qual, '')) > 0
+        OR position('is_founder(' in coalesce(qual, '')) > 0
+        OR position('has_admin_permission(' in coalesce(qual, '')) > 0
+        OR position('has_role(' in coalesce(with_check, '')) > 0
+        OR position('is_founder(' in coalesce(with_check, '')) > 0
+        OR position('has_admin_permission(' in coalesce(with_check, '')) > 0
       )
   LOOP
     EXECUTE format('ALTER POLICY %I ON %I.%I TO authenticated',
