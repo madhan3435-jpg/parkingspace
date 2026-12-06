@@ -526,7 +526,7 @@ const AddParkingSpace = () => {
                   value={details}
                   onChange={setDetails}
                   takesCars={formData.vehicle_type !== "bike"}
-                  showPhoneChoice
+                  showPhoneChoice={false}
                   idPrefix="new-space"
                 />
               </div>
