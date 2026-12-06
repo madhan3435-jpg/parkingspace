@@ -191,9 +191,16 @@ export const ParkingSpaceCard = memo(({
         {tc && <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${tc.class}`}>{tc.label}</span>}
         {space.has_cctv && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[10px] text-muted-foreground"><Shield className="h-3 w-3"/> CCTV</span>}
         {space.has_ev_charging && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[10px] text-muted-foreground"><Zap className="h-3 w-3"/> EV charging</span>}
-        <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-          <Car className="h-3 w-3"/> {(space.car_capacity ?? 0) > 0 ? "Car" : ""}{(space.car_capacity ?? 0) > 0 && (space.bike_capacity ?? 0) > 0 ? " · " : ""}{(space.bike_capacity ?? 0) > 0 ? "Bike" : ""}
-        </span>
+        {isCommercial ? (
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 text-[11px] text-muted-foreground">
+            {(space.car_capacity ?? 0) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1"><Car className="h-3.5 w-3.5" /> Car parking: <strong className="text-foreground">{space.car_capacity}</strong></span>}
+            {(space.bike_capacity ?? 0) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1"><Bike className="h-3.5 w-3.5" /> Bike parking: <strong className="text-foreground">{space.bike_capacity}</strong></span>}
+          </div>
+        ) : (
+          <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+            <Car className="h-3 w-3"/> {(space.car_capacity ?? 0) > 0 ? "Car" : ""}{(space.car_capacity ?? 0) > 0 && (space.bike_capacity ?? 0) > 0 ? " · " : ""}{(space.bike_capacity ?? 0) > 0 ? "Bike" : ""}
+          </span>
+        )}
       </div>
 
       {isLoggedIn && !isCommercial && <div className="mt-2 pt-2 border-t border-border/50"><RatingLine rating={space.rating} /></div>}
@@ -212,9 +219,9 @@ export const ParkingSpaceCard = memo(({
                     <Phone className="mr-1 h-3.5 w-3.5" />Call
                   </Button>
                 )}
-                <Button size="sm" variant="outline" className="h-10 rounded-xl px-1.5 text-xs" onClick={(e) => { stopAction(e); onChatOwner?.(e); }}>
+{!isCommercial && <Button size="sm" variant="outline" className="h-10 rounded-xl px-1.5 text-xs" onClick={(e) => { stopAction(e); onChatOwner?.(e); }}>
                   <MessageCircle className="mr-1 h-3.5 w-3.5" />Chat
-                </Button>
+                </Button>}
                 <Button size="sm" variant="outline" className="h-10 rounded-xl px-1.5 text-xs" onClick={(e) => { stopAction(e); onNavigate?.(e); }}>
                   <Navigation className="mr-1 h-3.5 w-3.5" />Navigate
                 </Button>
