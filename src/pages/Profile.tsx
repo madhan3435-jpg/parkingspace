@@ -35,6 +35,8 @@ interface ProfileData {
   govt_id_type: string | null;
   govt_id_number: string | null;
   govt_id_verified: boolean;
+  email_verified?: boolean;
+  email_verified_at?: string | null;
 }
 
 const Profile = () => {
@@ -208,41 +210,24 @@ const Profile = () => {
   };
 
   const handleResendEmailVerification = async () => {
-    const email = realEmail(user?.email);
-    if (!email || isPhoneLoginEmail(user?.email)) {
-      toast({
-        title: "No email address available",
-        description: "This account uses mobile-number sign-in and has no email address to verify.",
-        variant: "destructive",
-      });
+    if (!user?.id || !formData.email || phoneIsLogin) {
+      toast({ title: "No email address available", description: "This account does not have an email address to verify.", variant: "destructive" });
       return;
     }
-    if (user?.email_confirmed_at) {
-      toast({ title: "Email already verified", description: "Your email address is already verified." });
+    if (profile?.email_verified) {
+      toast({ title: "Email already verified", description: "Your email address has been verified." });
       return;
     }
-
     setResendingVerification(true);
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: window.location.origin },
+    const { data, error } = await supabase.functions.invoke("optional-email-verification", {
+      body: { action: "send" },
     });
     setResendingVerification(false);
-
-    if (error) {
-      toast({
-        title: "Couldn't send verification email",
-        description: error.message,
-        variant: "destructive",
-      });
+    if (error || data?.error) {
+      toast({ title: "Couldn't send verification email", description: data?.error || error?.message || "Please try again later.", variant: "destructive" });
       return;
     }
-
-    toast({
-      title: "Verification email sent",
-      description: `We sent a new confirmation link to ${email}. Please check your inbox and spam folder.`,
-    });
+    toast({ title: "Verification email sent", description: `We sent a verification link to ${formData.email}. It expires in 24 hours.` });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -426,18 +411,18 @@ const Profile = () => {
                         disabled
                         className="min-w-0 w-full pr-24 text-xs sm:text-sm cursor-not-allowed"
                       />
-                      {user?.email_confirmed_at && formData.email && (
+                      {profile?.email_verified && formData.email && (
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
                           <BadgeCheck className="h-4 w-4" />
                           Verified
                         </span>
                       )}
                     </div>
-                    {formData.email && !isPhoneLoginEmail(user?.email) && !user?.email_confirmed_at && (
+                    {formData.email && !phoneIsLogin && !profile?.email_verified && (
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
                         <div className="text-sm">
                           <p className="font-medium text-amber-700">Email not verified</p>
-                          <p className="text-xs text-muted-foreground">Click below and we’ll send a fresh confirmation link to your email.</p>
+                          <p className="text-xs text-muted-foreground">Email verification is optional. Click below to receive a verification link.</p>
                         </div>
                         <Button type="button" variant="outline" size="sm" onClick={handleResendEmailVerification} disabled={resendingVerification} className="shrink-0">
                           {resendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
@@ -446,7 +431,7 @@ const Profile = () => {
                       </div>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      This is your sign-in email and can't be changed. Contact support if you need to update it.
+                      Email verification is optional and does not affect your ability to sign in.
                     </p>
                   </div>
 
