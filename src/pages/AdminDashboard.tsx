@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SimpleMap from "@/components/SimpleMap";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
-import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, MoreHorizontal, Home, MapPinned, Building2 } from "lucide-react";
+import { Users, MapPin, Calendar, IndianRupee, CheckCircle, XCircle, Clock, Eye, Trash2, TicketIcon, AlertCircle, Shield, Globe, Activity, UserCheck, LogIn, FileText, Plus, Ban, AlertTriangle, MoreHorizontal, Home, MapPinned, Building2, Search } from "lucide-react";
 import { rpc } from "@/lib/rpc";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -150,6 +150,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [cities, setCities] = useState<City[]>([]);
+  const [citySearch, setCitySearch] = useState("");
+  const [bookingSearch, setBookingSearch] = useState("");
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [pageVisits, setPageVisits] = useState<PageVisit[]>([]);
   const [userActivity, setUserActivity] = useState<UserActivity[]>([]);
@@ -1114,6 +1116,12 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 <CardDescription className="text-muted-foreground text-sm">View all parking bookings</CardDescription>
               </CardHeader>
               <CardContent className="p-0 sm:p-6">
+                <div className="pb-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input value={bookingSearch} onChange={(e) => setBookingSearch(e.target.value)} placeholder="Search booking ID, user, email or status..." className="pl-9" aria-label="Search bookings" />
+                  </div>
+                </div>
                 {bookings.length === 0 ? <p className="text-muted-foreground text-center py-8">No bookings yet</p> : 
                 <div className="overflow-x-auto">
                   <Table>
@@ -1128,7 +1136,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {bookings.map(booking => <TableRow key={booking.id} className="border-border hover:bg-muted/50">
+                      {bookings.filter(booking => { const q = bookingSearch.trim().toLowerCase(); if (!q) return true; const user = profiles.find(p => p.user_id === booking.user_id); return `${booking.id} ${booking.status} ${user?.full_name ?? ""} ${user?.email ?? ""}`.toLowerCase().includes(q); }).map(booking => <TableRow key={booking.id} className="border-border hover:bg-muted/50">
                           <TableCell className="font-mono text-[10px] sm:text-xs text-muted-foreground">
                             {booking.id.slice(0, 6)}..
                           </TableCell>
@@ -1210,6 +1218,12 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 </Button>
               </CardHeader>
               <CardContent className="p-0 sm:p-6">
+                <div className="px-4 sm:px-0 pb-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input value={citySearch} onChange={(e) => setCitySearch(e.target.value)} placeholder="Search city or state..." className="pl-9" aria-label="Search cities" />
+                  </div>
+                </div>
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
@@ -1223,7 +1237,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {cities.map(city => {
+                      {cities.filter(city => `${city.name} ${city.state}`.toLowerCase().includes(citySearch.trim().toLowerCase())).map(city => {
                         const spacesInCity = parkingSpaces.filter(s => s.city_id === city.id).length;
                         return (
                           <TableRow key={city.id} className="border-border">
