@@ -100,7 +100,7 @@ const useNearest = (loggedIn: boolean) => {
       return ((data ?? []) as HomeSpace[]).filter(s => Number(s.monthly_car_price) > 0 || Number(s.monthly_bike_price) > 0);
     },
   });
-  const { places } = usePublicPlaces(loggedIn);
+  const { places } = usePublicPlaces(true);
 
   const nearest = useMemo<Nearest>(() => {
     const pinned = spaces.filter((sp) => sp.latitude && sp.longitude);
