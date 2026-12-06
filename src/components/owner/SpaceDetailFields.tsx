@@ -12,10 +12,10 @@ export const emptySpaceDetailDraft: SpaceDetailDraft = { kind: "", covered: null
 
 /** What is still missing, in plain words, or null when everything is answered. */
 export const checkSpaceDetails = (d: SpaceDetailDraft, takesCars: boolean): string | null =>
-  (!d.kind && "Please choose what kind of space it is") ||
-  (d.covered === null && "Please choose Covered or Open to sky") ||
-  (takesCars && !d.maxCarSize && "Please choose the biggest car that fits") ||
-  null;
+  (!d.kind && "Please choose Residential or Commercial") ||
+  (d.kind === "commercial" ? null :
+    (d.covered === null && "Please choose Covered or Open to sky") ||
+    (takesCars && !d.maxCarSize && "Please choose the biggest car that fits") || null);
 
 /** The columns to save for these answers */
 export const spaceDetailColumns = (d: SpaceDetailDraft, takesCars: boolean) => ({
@@ -92,6 +92,7 @@ export const SpaceDetailFields = ({ value, onChange, takesCars, showPhoneChoice 
         </div>
       </div>
 
+      {value.kind === "residential" && <>
       <div className="space-y-2">
         <p className="text-sm font-semibold" id={`${idPrefix}-covered`}>Is it covered? *</p>
         <div role="radiogroup" aria-labelledby={`${idPrefix}-covered`} className="grid grid-cols-2 gap-2">
@@ -110,6 +111,8 @@ export const SpaceDetailFields = ({ value, onChange, takesCars, showPhoneChoice 
           </div>
         </div>
       )}
+
+      </>}
 
       {showPhoneChoice && (
         <PhoneVisibilityChoice value={value.phoneVisibility} onChange={(phoneVisibility) => set({ phoneVisibility })} idPrefix={idPrefix} />
