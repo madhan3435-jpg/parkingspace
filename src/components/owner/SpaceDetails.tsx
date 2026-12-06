@@ -26,7 +26,7 @@ export const spaceTakesCars = (s: { car_capacity?: number | null; bike_capacity?
   (s.car_capacity ?? 0) > 0 || !((s.bike_capacity ?? 0) > 0);
 
 /** true when the Space Provider still has to answer the questions */
-export const detailsMissing = (s: DetailSpace) => !s.space_kind || (spaceTakesCars(s) && !s.max_car_size);
+export const detailsMissing = (s: DetailSpace) => !s.space_kind || (s.space_kind === "residential" && (spaceTakesCars(s) && !s.max_car_size));
 
 /** One line for My Spaces: "Residential · Covered · Fits up to Sedan · Number: after you accept" */
 export const detailsLine = (s: DetailSpace) =>
