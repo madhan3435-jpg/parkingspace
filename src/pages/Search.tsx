@@ -175,7 +175,7 @@ const Search = () => {
     setLoading(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
-    // Leave out spaces the space partner has closed for now
+    // Leave out spaces the Space Provider has closed for now
     const nowIso = new Date().toISOString();
     query = query.or(`closed_from.is.null,closed_from.gt."${nowIso}",closed_until.lte."${nowIso}"`);
     if (selectedCity) {
@@ -248,7 +248,7 @@ const Search = () => {
     if (!user) { window.location.href = "/login"; return; }
     // My own space: open my chats instead of a chat with myself
     if (space.owner_id === user.id) { window.location.href = "/messages"; return; }
-    setChatDialog({ open: true, receiverId: space.owner_id, receiverName: partners[space.id]?.name || "Space partner", parkingSpaceId: space.id, parkingSpaceName: space.name });
+    setChatDialog({ open: true, receiverId: space.owner_id, receiverName: partners[space.id]?.name || "Space Provider", parkingSpaceId: space.id, parkingSpaceName: space.name });
   };
 
   const selectedCityName = selectedCity || "Location";
@@ -609,7 +609,7 @@ const Search = () => {
                 <BrandMark size="lg" />
               </div>
               <DialogTitle className="font-display text-xl font-bold text-center">Welcome to TheParkingSpace</DialogTitle>
-              <DialogDescription className="text-center text-sm">Sign in to book spots and contact space partners.</DialogDescription>
+              <DialogDescription className="text-center text-sm">Sign in to book spots and contact Space Providers.</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2.5 mt-3">
               <Button asChild className="h-11 font-semibold rounded-xl bg-gradient-primary shadow-primary hover:opacity-95 transition-opacity">
