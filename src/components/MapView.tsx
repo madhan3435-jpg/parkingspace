@@ -96,6 +96,23 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
     }
   }, [selectedSpaceId, parkingSpaces, map]);
 
+  // The desktop search layout can resize the map after Google Maps has
+  // initialized. Notify the Maps canvas so tiles and markers redraw at the
+  // new dimensions instead of leaving blank/placeholder tiles.
+  useEffect(() => {
+    if (!map) return;
+    const mapElement = map.getDiv();
+    const resizeMap = () => {
+      google.maps.event.trigger(map, "resize");
+      map.setCenter(mapCenter);
+    };
+    resizeMap();
+    const observer = new ResizeObserver(resizeMap);
+    observer.observe(mapElement);
+    if (mapElement.parentElement) observer.observe(mapElement.parentElement);
+    return () => observer.disconnect();
+  }, [map, mapCenter.lat, mapCenter.lng]);
+
   const onLoad = useCallback((map: google.maps.Map) => {
     setMap(map);
   }, []);
