@@ -23,6 +23,10 @@ import AreaParkingPage from "./pages/AreaParkingPage";
 import ParkingAreasIndex from "./pages/ParkingAreasIndex";
 import ListYourSpace from "./pages/ListYourSpace";
 import Terms from "./pages/Terms";
+import About from "./pages/About";
+import HowItWorks from "./pages/HowItWorks";
+import Privacy from "./pages/Privacy";
+import Help from "./pages/Help";
 
 // Lazy loaded app routes
 const SelectRole = lazy(() => import("./pages/SelectRole"));
@@ -37,11 +41,7 @@ const EventParkingRegister = lazy(() => import("./pages/EventParkingRegister"));
 const EventParkingPartnerReview = lazy(() => import("./pages/EventParkingPartnerReview"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ParkingDetail = lazy(() => import("./pages/ParkingDetail"));
-const Privacy = lazy(() => import("./pages/Privacy"));
-const About = lazy(() => import("./pages/About"));
-const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 const Messages = lazy(() => import("./pages/Messages"));
-const Help = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
