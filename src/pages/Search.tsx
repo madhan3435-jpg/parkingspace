@@ -133,7 +133,7 @@ const Search = () => {
     }
   }, [cityParam, cities]);
 
-  useEffect(() => { fetchParkingSpaces(); }, [selectedCity, filters, useNearby, userLocation]);
+  useEffect(() => { fetchParkingSpaces(); }, [selectedCity, filters, useNearby, userLocation, user?.id]);
 
   const handleNearbyClick = useCallback(() => {
     if (useNearby) { setUseNearby(false); setUserLocation(null); return; }
@@ -163,8 +163,15 @@ const Search = () => {
   const stateOptions = useMemo(() => [...new Set(cities.map((city) => city.state).filter(Boolean))].sort().map((state) => ({ id: state, name: state, state })), [cities]);
 
   const fetchParkingSpaces = async () => {
-    // Several searches can be running at once (city, filters): only the newest one is shown
+    // Private listings are available only after sign-in. Avoid anonymous REST
+    // requests (and clear stale results immediately on sign-out).
     const mine = ++fetchSeq.current;
+    if (!user) {
+      setParkingSpaces([]);
+      setLoading(false);
+      return;
+    }
+    // Several searches can be running at once (city, filters): only the newest one is shown
     setLoading(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
