@@ -77,11 +77,11 @@ try {
   // homepage HTML is not a valid hydration shell for /search, /login, /admin,
   // and other client-only routes.
   const appShell = shell
-    .replace(/<title>[\\s\\S]*?<\\/title>/i, "<title>TheParkingSpace | Parking in Hyderabad</title>")
-    .replace(/<link\\b[^>]*rel="canonical"[^>]*>/i, "")
-    .replace(/<meta\\s+name="description"[^>]*>/i, '<meta name="robots" content="noindex,follow">')
-    .replace(/<meta\\s+property="og:(?:title|description|url)"[^>]*>/gi, "")
-    .replace(/<script\\s+type="application\\/ld\\+json">[\\s\\S]*?<\\/script>/i, "");
+    .replace(/<title>[\s\S]*?<\/title>/i, "<title>TheParkingSpace | Parking in Hyderabad</title>")
+    .replace(/<link\b[^>]*rel="canonical"[^>]*>/i, "")
+    .replace(/<meta\s+name="description"[^>]*>/i, '<meta name="robots" content="noindex,follow">')
+    .replace(/<meta\s+property="og:(?:title|description|url)"[^>]*>/gi, "")
+    .replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i, "");
   await writeFile(path.join(dist, "app.html"), appShell);
 
   const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
