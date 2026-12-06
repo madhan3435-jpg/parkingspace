@@ -45,6 +45,7 @@ const Help = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const EmailVerification = lazy(() => import("./pages/EmailVerification"));
 
 const GuestOnly = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
@@ -102,6 +103,7 @@ const App = () => (
                 <Route path="/support" element={<Help />} />
                 <Route path="/event-parking/register" element={<EventParkingRegister />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/email-verification" element={<EmailVerification />} />
 
                 {/* Protected Routes */}
                 <Route path="/select-role" element={<ProtectedRoute><SelectRole /></ProtectedRoute>} />
