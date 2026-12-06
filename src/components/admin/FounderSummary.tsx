@@ -87,7 +87,7 @@ export const FounderSummary = () => {
                 {all.bookings.pending > 0 && ` ${all.bookings.pending} waiting for space partner`}
                 {all.bookings.pending > 0 && all.bookings.confirmed > 0 && ","}
                 {all.bookings.confirmed > 0 && ` ${all.bookings.confirmed} accepted or parked`}.
-                {" "}They count once the car partner checks out.
+                {" "}They count once the Space Seeker checks out.
               </p>
             )}
           </>
