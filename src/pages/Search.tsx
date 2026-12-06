@@ -251,7 +251,7 @@ const Search = () => {
   const shownSpaces = useMemo(() => parkingSpaces.filter((sp) => {
     const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : (sp.bike_capacity ?? 0) > 0;
     if (!acceptsVehicle) return false;
-    if (!monthlyOnly) return true;
+    if (!monthlyOnly || !sp.monthly_enabled) return true;
     const prices = vehicle === "bike" ? [Number(sp.monthly_bike_price)]
       : vehicle === "car" ? [Number(sp.monthly_car_price)]
       : [Number(sp.monthly_car_price), Number(sp.monthly_bike_price)];
