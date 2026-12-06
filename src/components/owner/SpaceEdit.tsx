@@ -150,7 +150,7 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
       });
       return;
     }
-    toast({ title: "Space removed", description: "It is no longer shown to car partners. Your finished bookings are kept." });
+    toast({ title: "Space removed", description: "It is no longer shown to Space Seekers. Your finished bookings are kept." });
     setOpen(false);
     onSaved();
   };
@@ -235,7 +235,7 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
               disabled={loadingPhone}
               className="h-11"
             />
-            <p className="text-xs text-muted-foreground">Car partners call this number about the space.</p>
+            <p className="text-xs text-muted-foreground">Space Seekers call this number about the space.</p>
           </div>
 
           <div className="space-y-2">
@@ -312,7 +312,7 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {space.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              It will no longer be shown to car partners, and it leaves My Spaces. Your finished bookings and ratings are kept.
+              It will no longer be shown to Space Seekers, and it leaves My Spaces. Your finished bookings and ratings are kept.
               To stop new bookings for a while instead, use the “Taking bookings” switch.
             </AlertDialogDescription>
           </AlertDialogHeader>
