@@ -94,6 +94,8 @@ export const ParkingSpaceCard = memo(({
   const carMonthly = Number(space.monthly_car_price) || 0;
   const bikeMonthly = Number(space.monthly_bike_price) || 0;
   const hasMonthly = !!space.monthly_enabled && (carMonthly > 0 || bikeMonthly > 0);
+  const isCommercial = space.space_kind === "commercial";
+  const canBook = !isCommercial && (!monthlyOnly || hasMonthly);
   const available = space.available_slots ?? 0;
   const total = space.total_slots ?? 0;
   const hasSlots = available > 0;
@@ -171,18 +173,20 @@ export const ParkingSpaceCard = memo(({
         </div>
       )}
 
-      {isLoggedIn && !hasMonthly && !monthlyOnly && (
+      {isLoggedIn && !isCommercial && !hasMonthly && !monthlyOnly && (
         <div className="mt-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-2">
           <p className="text-sm font-bold text-primary">{space.min_hourly_rate && space.max_hourly_rate ? `₹${space.min_hourly_rate}–₹${space.max_hourly_rate}` : space.hourly_rate ? `₹${space.hourly_rate}` : "Contact for price"} <span className="text-[10px] font-normal text-muted-foreground">/ hour</span></p>
         </div>
       )}
 
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        {monthlyOnly && (
+        {monthlyOnly && hasMonthly && (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
             <CalendarCheck className="h-3 w-3" /> Monthly pass
           </span>
         )}
+        {isCommercial && <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">Location listing</span>}
+        {!isCommercial && !hasMonthly && monthlyOnly && <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">Contact provider</span>}
         {tc && <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${tc.class}`}>{tc.label}</span>}
         {space.has_cctv && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[10px] text-muted-foreground"><Shield className="h-3 w-3"/> CCTV</span>}
         {space.has_ev_charging && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[10px] text-muted-foreground"><Zap className="h-3 w-3"/> EV charging</span>}
@@ -197,9 +201,10 @@ export const ParkingSpaceCard = memo(({
         <div className="mt-3 space-y-2.5">
           {isLoggedIn ? (
             <>
-              <Button className="h-11 w-full rounded-xl bg-gradient-primary text-sm font-bold shadow-sm" onClick={(e) => { stopAction(e); openDetails(); }}>
+              {canBook && <Button className="h-11 w-full rounded-xl bg-gradient-primary text-sm font-bold shadow-sm" onClick={(e) => { stopAction(e); openDetails(); }}>
                 <CalendarCheck className="mr-2 h-4 w-4" /> Book Parking
-              </Button>
+              </Button>}
+              {!canBook && <Button variant="outline" className="h-11 w-full rounded-xl text-sm font-semibold" onClick={(e) => { stopAction(e); openDetails(); }}>View location & details</Button>}
               <div className={`grid gap-2 ${space.owner_phone ? "grid-cols-3" : "grid-cols-2"}`}>
                 {space.owner_phone && (
                   <Button size="sm" variant="outline" className="h-10 rounded-xl px-1.5 text-xs" onClick={(e) => { stopAction(e); onCallOwner?.(space.owner_phone!, e); }}>
