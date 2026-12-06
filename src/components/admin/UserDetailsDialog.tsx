@@ -15,6 +15,7 @@ interface UserDetails {
   roles: string[];
   profile: {
     user_id: string;
+    user_code: string | null;
     full_name: string | null;
     phone: string | null;
     email: string | null;
@@ -205,8 +206,14 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
               </div>
             </Section>
 
-            <Section title="ID">
-              {!p.has_govt_id ? <None>No ID given.</None> : (
+            <Section title="TPS User ID">
+              {p.user_code ? (
+                <p className="font-mono text-sm font-semibold tracking-wide">{p.user_code}</p>
+              ) : <None>TPS ID not assigned yet.</None>}
+            </Section>
+
+            <Section title="Government ID">
+              {!p.has_govt_id ? <None>Not provided.</None> : (
                 <div className="text-sm">
                   <p>{idName(p.govt_id_type)}, {p.govt_id_verified ? "checked" : "not checked yet"}</p>
                   {founder && p.govt_id_number && (
