@@ -3,13 +3,13 @@ import { Link, useParams } from "react-router-dom";
 
 const AREA_CONFIG: Record<string, { name: string; description: string }> = {
   gachibowli: { name: "Gachibowli", description: "Explore monthly parking options in Gachibowli, Hyderabad. TheParkingSpace helps drivers find parking options in this neighbourhood." },
-  madhapur: { name: "Madhapur", description: "Find monthly parking options in Madhapur, Hyderabad. Check the app for spaces shared by local parking partners." },
-  kukatpally: { name: "Kukatpally", description: "Explore parking options in Kukatpally, Hyderabad. Sign in to review private parking spaces and contact space partners." },
-  "hitech-city": { name: "Hitech City", description: "Explore monthly parking options in Hitech City, Hyderabad. Sign in to check spaces shared by local parking partners." },
+  madhapur: { name: "Madhapur", description: "Find monthly parking options in Madhapur, Hyderabad. Check the app for spaces shared by local Space Providers." },
+  kukatpally: { name: "Kukatpally", description: "Explore parking options in Kukatpally, Hyderabad. Sign in to review private parking spaces and contact Space Providers." },
+  "hitech-city": { name: "Hitech City", description: "Explore monthly parking options in Hitech City, Hyderabad. Sign in to check spaces shared by local Space Providers." },
   kondapur: { name: "Kondapur", description: "Find parking options in Kondapur, Hyderabad. Review available private spaces after signing in to TheParkingSpace." },
-  "banjara-hills": { name: "Banjara Hills", description: "Explore parking spaces in Banjara Hills, Hyderabad. Sign in to view private listings and confirm availability with space partners." },
+  "banjara-hills": { name: "Banjara Hills", description: "Explore parking spaces in Banjara Hills, Hyderabad. Sign in to view private listings and confirm availability with Space Providers." },
   "financial-district": { name: "Financial District", description: "Explore parking options in Hyderabad's Financial District. Check current monthly parking listings and confirm price and access arrangements with the Space Provider." },
-  nanakramguda: { name: "Nanakramguda", description: "Find monthly parking options in Nanakramguda, Hyderabad. Review available space details after signing in and confirm current terms with the parking partner." },
+  nanakramguda: { name: "Nanakramguda", description: "Find monthly parking options in Nanakramguda, Hyderabad. Review available space details after signing in and confirm current terms with the Space Provider." },
   "jubilee-hills": { name: "Jubilee Hills", description: "Explore parking spaces in Jubilee Hills, Hyderabad. Check current listing details and confirm availability, price and parking rules with the Space Provider." },
   manikonda: { name: "Manikonda", description: "Find parking options in Manikonda, Hyderabad. Explore monthly parking listings and confirm space availability and access details with the Space Provider." },
   miyapur: { name: "Miyapur", description: "Explore monthly parking options in Miyapur, Hyderabad. Sign in to review private-space listings and confirm current availability with the Space Provider." },
@@ -48,7 +48,7 @@ const AreaParkingPage = () => {
         <p className="mt-3 text-muted-foreground">Sign in to view available private parking spaces, review the details shared by Space Providers and send a parking request. Confirm current availability, price and access arrangements with the Space Provider.</p>
         <div className="mt-5 flex flex-wrap gap-3"><Link to="/login" className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Sign in to view parking</Link><Link to="/signup" className="inline-flex rounded-full border border-border px-6 py-3 font-semibold">Create an account</Link></div>
       </section>
-      <section className="mt-12"><h2 className="text-xl font-bold">How to find monthly parking in {config.name}</h2><ol className="mt-4 list-decimal space-y-2 pl-6 text-muted-foreground"><li>Create an account or sign in to TheParkingSpace.</li><li>Search for parking in {config.name} and review available spaces in the app.</li><li>Contact the space partner through the app to confirm price, availability and parking rules.</li></ol></section>
+      <section className="mt-12"><h2 className="text-xl font-bold">How to find monthly parking in {config.name}</h2><ol className="mt-4 list-decimal space-y-2 pl-6 text-muted-foreground"><li>Create an account or sign in to TheParkingSpace.</li><li>Search for parking in {config.name} and review available spaces in the app.</li><li>Contact the Space Provider through the app to confirm price, availability and parking rules.</li></ol></section>
       <section className="mt-10"><h2 className="text-xl font-bold">Other Hyderabad parking areas</h2><ul className="mt-4 flex flex-wrap gap-3">{Object.entries(AREA_CONFIG).filter(([slug]) => slug !== id).map(([slug, area]) => <li key={slug}><a className="text-primary underline underline-offset-4" href={`/parking/${slug}/`}>{area.name}</a></li>)}</ul></section>
       <p className="mt-10 text-sm text-muted-foreground">Have an unused parking space? <Link to="/list-your-space" className="font-semibold text-primary underline">Learn how to list it</Link>.</p>
     </div>
