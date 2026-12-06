@@ -24,9 +24,9 @@ const promises = [
 
 // How it works: a real sequence, so the steps are numbered
 const steps = [
-  { icon: Search, title: "Find a space", desc: "Search near your home or office and ask for a monthly pass. The space partner accepts it." },
+  { icon: Search, title: "Find a space", desc: "Search near your home or office and ask for a monthly pass. The Space Provider accepts it." },
   { icon: KeyRound, title: "Show your code", desc: "On the first day, show the 4-digit code from My Bookings. Your 30 days start then." },
-  { icon: Wallet, title: "Pay and park", desc: "Pay the space partner for the 30 days by cash or UPI. After that, come and go without a code." },
+  { icon: Wallet, title: "Pay and park", desc: "Pay the Space Provider for the 30 days by cash or UPI. After that, come and go without a code." },
 ];
 
 interface HomeSpace {
@@ -209,7 +209,7 @@ const Index = () => {
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
-              See public parking with directions, or get a monthly pass in a private space and pay the space partner directly.
+              See public parking with directions, or get a monthly pass in a private space and pay the Space Provider directly.
             </p>
 
             {/* Search straight from the home page */}
