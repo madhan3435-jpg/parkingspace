@@ -43,7 +43,7 @@ interface AdminSpace {
 
 type Draft = { name: string; address: string; price: string; pin: string };
 
-/** The answers the space partner gave about the space (read when a space is opened) */
+/** The answers the Space Provider gave about the space (read when a space is opened) */
 type DetailRow = {
   space_kind: string | null; is_covered: boolean | null; max_car_size: string | null;
   phone_visibility: string | null; description: string | null;
@@ -93,7 +93,7 @@ interface Props {
   onChanged?: () => void;
 }
 
-/** Admin: every private space with its space partner. Modify, check, manage photos, remove. */
+/** Admin: every private space with its Space Provider. Modify, check, manage photos, remove. */
 export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
   const { toast } = useToast();
   const [spaces, setSpaces] = useState<AdminSpace[]>([]);
@@ -252,7 +252,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
           Private spaces
         </CardTitle>
         <CardDescription className="text-muted-foreground text-sm">
-          Spaces listed by space partners, booked with a monthly pass.
+          Spaces listed by Space Providers, booked with a monthly pass.
           {!loading && !loadError && ` ${live.length} space${live.length === 1 ? "" : "s"} · ${live.filter((s) => s.admin_checked).length} checked · ${live.filter((s) => s.images.length === 0).length} without a photo · ${live.filter((s) => s.status === "pending").length} waiting for approval.`}
         </CardDescription>
       </CardHeader>
@@ -318,7 +318,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
           <DialogHeader>
             <DialogTitle>{open?.name}</DialogTitle>
             <DialogDescription>
-              {open && <>Space partner: {open.partner_name || "No name"}{open.partner_phone ? ` · ${open.partner_phone}` : ""}. {stateOf(open).text}.</>}
+              {open && <>Space Provider: {open.partner_name || "No name"}{open.partner_phone ? ` · ${open.partner_phone}` : ""}. {stateOf(open).text}.</>}
             </DialogDescription>
           </DialogHeader>
 
@@ -326,7 +326,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
                 This space was removed on {new Date(open.deleted_at).toLocaleDateString("en-IN")}. Its finished bookings are kept.
-                Putting it back returns it to the space partner’s My Spaces with bookings switched off.
+                Putting it back returns it to the Space Provider’s My Spaces with bookings switched off.
               </p>
               <Button onClick={restore} disabled={busy} className="h-11 w-full">
                 {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Put this space back
@@ -363,14 +363,14 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
                 </div>
                 <p className="text-xs text-muted-foreground">
                   For the pin: in Google Maps, right-click the parking spot and click the numbers at the top to copy them.
-                  The space partner gets a message saying what you changed.
+                  The Space Provider gets a message saying what you changed.
                 </p>
                 <Button onClick={save} disabled={busy} className="h-11 w-full">
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save changes
                 </Button>
               </div>
 
-              {/* Details the space partner gave */}
+              {/* Details the Space Provider gave */}
               <div className="space-y-3 border-t pt-4">
                 <p className="text-sm font-medium">Details of the space</p>
                 {detailsError ? (
@@ -383,19 +383,19 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
                   <>
                     {!details.kind && (
                       <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
-                        The space partner has not answered these yet. You can fill them in, or leave them.
+                        The Space Provider has not answered these yet. You can fill them in, or leave them.
                       </p>
                     )}
                     <SpaceDetailFields value={details} onChange={setDetails} takesCars={takesCars} idPrefix="admin-space" />
                     <div className="space-y-1.5">
-                      <Label htmlFor="ps-note">Note from the space partner</Label>
+                      <Label htmlFor="ps-note">Note from the Space Provider</Label>
                       <Textarea id="ps-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))} maxLength={NOTE_MAX} rows={3} placeholder="No note" />
                       <p className="text-right text-xs text-muted-foreground">{note.length}/{NOTE_MAX}</p>
                     </div>
                     <Button onClick={saveDetails} disabled={busy} variant="outline" className="h-11 w-full">
                       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save details
                     </Button>
-                    <p className="text-xs text-muted-foreground">The space partner gets a message saying what you changed.</p>
+                    <p className="text-xs text-muted-foreground">The Space Provider gets a message saying what you changed.</p>
                   </>
                 )}
               </div>
@@ -435,7 +435,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
                   <p className="text-sm font-medium">Checked by TheParkingSpace</p>
                   <p className="text-xs text-muted-foreground">
                     Turn on only after you have checked that this space is real. Space Seekers see it on the listing.
-                    It turns off by itself if the space partner changes the address or the pin.
+                    It turns off by itself if the Space Provider changes the address or the pin.
                   </p>
                 </div>
                 <Switch checked={open.admin_checked} disabled={busy || open.status !== "approved"} onCheckedChange={setChecked} aria-label="Checked by TheParkingSpace" />
@@ -449,7 +449,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
                 <p className="text-xs text-muted-foreground">
                   {open.open_bookings > 0
                     ? `Not possible now: ${open.open_bookings} open booking${open.open_bookings > 1 ? "s" : ""}. It can be removed after they finish or are cancelled.`
-                    : "It disappears from search and from the space partner’s My Spaces. Finished bookings are kept, and you can put it back later."}
+                    : "It disappears from search and from the Space Provider’s My Spaces. Finished bookings are kept, and you can put it back later."}
                 </p>
               </div>
             </div>
@@ -464,9 +464,9 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
             <AlertDialogDescription>
               {confirm?.kind === "photo"
                 ? (open && open.images.length === 1
-                    ? "This is the last photo. Photos are optional, so the space can still appear in search. The space partner gets a message."
-                    : "The space partner gets a message that a photo was removed.")
-                : "The space disappears from search and from the space partner’s My Spaces. They get a message. You can put it back later from “Show removed”."}
+                    ? "This is the last photo. Photos are optional, so the space can still appear in search. The Space Provider gets a message."
+                    : "The Space Provider gets a message that a photo was removed.")
+                : "The space disappears from search and from the Space Provider’s My Spaces. They get a message. You can put it back later from “Show removed”."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
