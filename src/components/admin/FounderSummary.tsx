@@ -84,7 +84,7 @@ export const FounderSummary = () => {
             {(all.bookings.pending > 0 || all.bookings.confirmed > 0) && (
               <p className="text-xs text-amber-600 dark:text-amber-400 mt-3">
                 Not in turnover yet:
-                {all.bookings.pending > 0 && ` ${all.bookings.pending} waiting for space partner`}
+                {all.bookings.pending > 0 && ` ${all.bookings.pending} waiting for Space Provider`}
                 {all.bookings.pending > 0 && all.bookings.confirmed > 0 && ","}
                 {all.bookings.confirmed > 0 && ` ${all.bookings.confirmed} accepted or parked`}.
                 {" "}They count once the Space Seeker checks out.
