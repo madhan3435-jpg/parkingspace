@@ -69,7 +69,7 @@ const Search = () => {
   const [vehicle, setVehicle] = useState<"any" | "car" | "bike">("any");
   // One type of public place at a time: Metro, Railway, Mall…
   const [placeKind, setPlaceKind] = useState<PlaceKind | "all">("all");
-  const { places: allPlaces } = usePublicPlaces(!!user);
+  const { places: allPlaces } = usePublicPlaces(true);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
   const [mobileMapOpen, setMobileMapOpen] = useState(false);
   const [useNearby, setUseNearby] = useState(false);
