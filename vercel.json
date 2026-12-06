@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/((?!parking/(?:gachibowli|madhapur|kukatpally|hitech-city|kondapur|banjara-hills|financial-district|nanakramguda|jubilee-hills|manikonda|miyapur|ameerpet|begumpet|secunderabad|kondapur-extension|raidurg)(?:/|$)|(?:list-your-space|about|how-it-works|help|privacy|terms)(?:/|$)|.*\\.).*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "headers": [
