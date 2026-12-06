@@ -7,7 +7,6 @@ import { SpacePhotos } from "@/components/owner/SpacePhotos";
 import { SpaceEdit } from "@/components/owner/SpaceEdit";
 import { SpaceDetails, detailsMissing, detailsLine } from "@/components/owner/SpaceDetails";
 import { carSizeLabel } from "@/lib/spaceDetails";
-import { SpaceClosure, closureText } from "@/components/owner/SpaceClosure";
 import { parkingImage } from "@/lib/spaceImages";
 import { ViewPassButton } from "@/components/booking/BookingPass";
 import { ExtensionMap, extensionUnpaid, fetchExtensions } from "@/lib/extensions";
@@ -849,14 +848,6 @@ const OwnerDashboard = () => {
                         onCheckedChange={(on) => setTakingBookings(space.id, on)}
                         aria-label={`Taking bookings at ${space.name}`}
                       />
-                    </div>
-                  )}
-                  {space.status === "approved" && space.is_available !== false && (
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
-                      <p className={`text-sm ${closureText(space) ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
-                        {closureText(space) ?? "Open for bookings"}
-                      </p>
-                      <SpaceClosure space={space} onSaved={fetchSpaces} />
                     </div>
                   )}
                   </div>
