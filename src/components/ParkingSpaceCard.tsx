@@ -41,6 +41,7 @@ interface ParkingSpaceCardProps {
     max_car_size?: string | null;
     phone_visibility?: string | null;
     owner_verified?: boolean;
+    owner_email_verified?: boolean;
     admin_checked?: boolean | null;
     /** undefined = not known, null = no ratings yet */
     rating?: RatingSummary | null;
@@ -137,7 +138,7 @@ export const ParkingSpaceCard = memo(({
           {isLoggedIn && space.owner_name && (
             <p className="mt-1 text-xs sm:text-sm text-muted-foreground truncate">
               <span className="inline-flex items-center gap-1"><span aria-hidden="true">♙</span> Space Provider:</span>{" "}
-              <span className="font-bold text-foreground">{space.owner_name}</span>
+              <span className="font-bold text-foreground">{space.owner_name}</span>{space.owner_email_verified && <span className="ml-1 inline-flex items-center rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">Email verified ✓</span>}
             </p>
           )}
           <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2">
