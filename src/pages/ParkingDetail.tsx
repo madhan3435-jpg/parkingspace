@@ -321,7 +321,7 @@ const ParkingDetail = () => {
         </div>
 
         {/* Quick Stats */}
-        {user ? (
+        {user && !isCommercial ? (
           <div className="grid grid-cols-3 gap-3">
             {hourlyOn
               ? <StatCard icon={IndianRupee} label="Per hour" value={`₹${primaryRate}`} accent />
@@ -352,7 +352,7 @@ const ParkingDetail = () => {
         )}
 
         {/* Vehicle Capacity */}
-        {user && (
+        {user && !isCommercial && (
           <Card className="border-border/60">
             <CardContent className="p-4">
               <h3 className="text-sm font-semibold mb-3">Parking Capacity</h3>
@@ -369,7 +369,7 @@ const ParkingDetail = () => {
         )}
 
         {/* Amenities */}
-        {amenities.length > 0 && (
+        {!isCommercial && amenities.length > 0 && (
           <Card className="border-border/60">
             <CardContent className="p-4">
               <h3 className="text-sm font-semibold mb-3">Amenities</h3>
@@ -386,7 +386,7 @@ const ParkingDetail = () => {
         )}
 
         {/* About the space: kind, covered, car size, and the space partner's note */}
-        {(aboutRows.length > 0 || space.description) && (
+        {!isCommercial && (aboutRows.length > 0 || space.description) && (
           <Card className="border-border/60">
             <CardContent className="p-4 space-y-3">
               <h3 className="text-sm font-semibold">About this space</h3>
