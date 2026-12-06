@@ -321,7 +321,7 @@ const ParkingDetail = () => {
         </div>
 
         {/* Quick Stats */}
-        {user && !isCommercial ? (
+        {user ? (!isCommercial ? (
           <div className="grid grid-cols-3 gap-3">
             {hourlyOn
               ? <StatCard icon={IndianRupee} label="Per hour" value={`₹${primaryRate}`} accent />
@@ -343,7 +343,7 @@ const ParkingDetail = () => {
               }
             />
           </div>
-        ) : (
+        ) : null) : (
           <LoginPromptCard
             icon={IndianRupee}
             title="Pricing & Availability"
