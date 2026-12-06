@@ -69,9 +69,9 @@ export const FounderSummary = () => {
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-3 text-center">
               {[
                 ["Platform earnings", inr(all.bookings.platform_earnings)],
-                ["Space Partner earnings", inr(all.bookings.owner_earnings)],
+                ["Space Provider earnings", inr(all.bookings.owner_earnings)],
                 ["Users", `${all.users.total} (+${month?.users.new ?? 0} this month)`],
-                ["Space Partners", String(all.owners.with_listings_total)],
+                ["Space Providers", String(all.owners.with_listings_total)],
                 ["Live listings", `${all.listings.approved}${all.listings.pending ? ` · ${all.listings.pending} pending` : ""}`],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-lg bg-background/50 p-2">
