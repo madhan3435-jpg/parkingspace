@@ -434,7 +434,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
                 <div>
                   <p className="text-sm font-medium">Checked by TheParkingSpace</p>
                   <p className="text-xs text-muted-foreground">
-                    Turn on only after you have checked that this space is real. Car partners see it on the space.
+                    Turn on only after you have checked that this space is real. Space Seekers see it on the listing.
                     It turns off by itself if the space partner changes the address or the pin.
                   </p>
                 </div>
