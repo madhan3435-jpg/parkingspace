@@ -242,6 +242,7 @@ const ParkingDetail = () => {
   const monthlyCarPrice = Number(space.monthly_car_price) || 0;
   const monthlyBikePrice = Number(space.monthly_bike_price) || 0;
   const hasMonthly = !!space.monthly_enabled && (monthlyCarPrice > 0 || monthlyBikePrice > 0);
+  const isCommercial = space.space_kind === "commercial";
 
   const takesCars = (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0);
   // Answers the space partner gave. "Open to sky" is only said once they have answered.
@@ -456,6 +457,8 @@ const ParkingDetail = () => {
           />
         )}
 
+        {/* Commercial listings and non-pass listings in monthly-only mode are contact-only. */}
+        {!isCommercial && (hourlyOn || hasMonthly) && <>
         {/* Booking Section */}
         {user ? (
           bookingComplete ? (
@@ -556,6 +559,8 @@ const ParkingDetail = () => {
             description={hourlyOn ? "Login to reserve a parking spot" : "Log in to ask for a monthly pass at this space"}
           />
         )}
+
+        </>}
 
         {/* Map */}
         <Card className="border-border/60 overflow-hidden">
