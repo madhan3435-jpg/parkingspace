@@ -46,6 +46,7 @@ export const detailLabels = (s: SpaceDetailValues, opts: { cars?: boolean } = {}
   const out: string[] = [];
   const kind = kindLabel(s.space_kind);
   if (kind) out.push(kind);
+  if (s.space_kind === "commercial") return out;
   if (s.is_covered) out.push("Covered");
   else if (kind) out.push("Open to sky");
   const size = carSizeLabel(s.max_car_size);
