@@ -8,6 +8,7 @@ export interface SpacePartner {
   name: string | null;
   phone: string | null;
   verified: boolean;
+  email_verified: boolean;
 }
 
 /** "+919876543210" → "98765 43210" */
