@@ -22,6 +22,7 @@ import Auth from "./pages/Auth";
 import AreaParkingPage from "./pages/AreaParkingPage";
 import ParkingAreasIndex from "./pages/ParkingAreasIndex";
 import ListYourSpace from "./pages/ListYourSpace";
+import Terms from "./pages/Terms";
 
 // Lazy loaded app routes
 const SelectRole = lazy(() => import("./pages/SelectRole"));
@@ -40,7 +41,6 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const About = lazy(() => import("./pages/About"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 const Messages = lazy(() => import("./pages/Messages"));
-const Terms = lazy(() => import("./pages/Terms"));
 const Help = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
