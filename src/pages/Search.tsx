@@ -305,14 +305,14 @@ const Search = () => {
                   </div>
 
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-blue-400/30 bg-slate-950/80 focus-within:border-blue-400/70">
-                      <div className="shrink-0 border-r border-blue-400/20 px-1.5 sm:px-2">
+                    <div className="flex min-w-0 flex-1 flex-col overflow-visible rounded-xl border border-blue-400/30 bg-slate-950/80 focus-within:border-blue-400/70 sm:flex-row sm:overflow-hidden">
+                      <div className="w-full min-w-0 border-b border-blue-400/20 px-1.5 sm:w-auto sm:shrink-0 sm:border-b-0 sm:border-r sm:px-2">
                         <CityCombobox
                           cities={stateOptions}
                           value={useNearby ? null : selectedCity}
                           onChange={(stateName) => { setUseNearby(false); setUserLocation(null); setSelectedCity(stateName); }}
-                          placeholder="Search state..."
-                          className="h-11 w-[116px] justify-start border-0 bg-transparent px-2 text-xs text-white shadow-none hover:bg-white/5 sm:h-12 sm:w-[150px] sm:text-sm"
+                          placeholder="Search states by name..."
+                          className="h-11 w-full justify-between border-0 bg-transparent px-2 text-sm text-white shadow-none hover:bg-white/5 sm:h-12 sm:w-[190px] sm:justify-start sm:text-sm"
                         />
                       </div>
                       <div className="relative min-w-0 flex-1">
@@ -321,7 +321,7 @@ const Search = () => {
                           placeholder={`Search in ${useNearby ? "nearby" : selectedCityName}...`}
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          className="h-11 rounded-none border-0 bg-transparent pl-8 text-xs text-white shadow-none placeholder:text-slate-400 focus-visible:ring-0 sm:h-12 sm:pl-10 sm:text-sm"
+                          className="h-11 rounded-none border-0 bg-transparent pl-8 text-sm text-white shadow-none placeholder:text-slate-400 focus-visible:ring-0 sm:h-12 sm:pl-10 sm:text-sm"
                         />
                       </div>
                     </div>
