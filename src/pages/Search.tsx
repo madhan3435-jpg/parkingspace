@@ -71,6 +71,7 @@ const Search = () => {
   const [placeKind, setPlaceKind] = useState<PlaceKind | "all">("all");
   const { places: allPlaces } = usePublicPlaces(!!user);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
+  const [mobileMapOpen, setMobileMapOpen] = useState(false);
   const [useNearby, setUseNearby] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
@@ -286,7 +287,7 @@ const Search = () => {
     <>
       <div className="fixed inset-0 bg-background -z-10" />
       <MainLayout hideFooter>
-        <div className="relative flex flex-col min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)]">
+        <div className="relative flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col">
           {/* Search and filters */}
           <div className="relative z-10 border-b border-border/50 bg-background px-3 py-3 sm:px-5 sm:py-4">
             <form onSubmit={handleSearch} className="container">
@@ -378,6 +379,11 @@ const Search = () => {
                     </div>
                   </div>
 
+                  <div className="mt-3 flex justify-end lg:hidden">
+                    <Button type="button" size="sm" variant="outline" onClick={() => setMobileMapOpen((open) => !open)} className="h-9 rounded-xl">
+                      <MapPin className="mr-1.5 h-4 w-4" />{mobileMapOpen ? "Show parking list" : "Show map"}
+                    </Button>
+                  </div>
                   {user && scope !== "private" && kindsHere.length > 1 && (
                     <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide" role="group" aria-label="Type of public parking">
                       <span className="hidden shrink-0 text-xs font-semibold text-blue-100/80 sm:inline">Parking type:</span>
@@ -400,8 +406,8 @@ const Search = () => {
           </div>
 
           {/* Content */}
-          <div className="flex-1 grid lg:grid-cols-2 lg:overflow-hidden">
-            <div ref={containerRef} className="overscroll-contain scroll-smooth scrollbar-hide pb-24 lg:overflow-y-auto lg:pb-0">
+          <div className="min-h-0 flex-1 grid lg:grid-cols-2 lg:overflow-hidden">
+            <div ref={containerRef} className={`${mobileMapOpen ? "hidden lg:block" : "block"} min-h-0 overscroll-contain scroll-smooth scrollbar-hide pb-24 lg:overflow-y-auto lg:pb-0`}>
               <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
               <div className="p-5 space-y-3">
                 {!user && (
