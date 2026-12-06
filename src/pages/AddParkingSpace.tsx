@@ -430,13 +430,13 @@ const AddParkingSpace = () => {
                     required={req.listing_address}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Auto-filled from the map. Please check it and add your building number, landmark and PIN code so car partners can find you.
+                    Auto-filled from the map. Please check it and add your building number, landmark and PIN code so Space Seekers can find you.
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="description">Anything else to tell car partners? {req.listing_description ? "*" : "(optional)"}</Label>
+                    <Label htmlFor="description">Anything else to tell Space Seekers? {req.listing_description ? "*" : "(optional)"}</Label>
                     {AI_ENABLED && (
                     <Button
                       type="button"
@@ -457,7 +457,7 @@ const AddParkingSpace = () => {
                   </div>
                   {AI_ENABLED && (
                   <p className="text-xs text-muted-foreground">
-                    Let AI turn your space details into a description car partners will love. You can always edit it.
+                    Let AI turn your space details into a description Space Seekers will find useful. You can always edit it.
                   </p>
                   )}
                   <Textarea
@@ -575,7 +575,7 @@ const AddParkingSpace = () => {
                 <h3 className="font-semibold">Parking Type</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { value: "paid", label: "Paid", hint: "Car Partners pay per hour" },
+                    { value: "paid", label: "Paid", hint: "Space Seekers pay per hour" },
                     { value: "free", label: "Free", hint: "No charge" },
                   ].map((type) => (
                     <label
@@ -760,7 +760,7 @@ const AddParkingSpace = () => {
                       {req.listing_hours ? "Opening hours *" : "Set opening hours (optional)"}
                     </Label>
                     <p className="text-sm text-muted-foreground">
-                      {req.listing_hours ? "Tell car partners when the space is open" : "Leave off if the space is open 24/7"}
+                      {req.listing_hours ? "Tell Space Seekers when the space is open" : "Leave off if the space is open 24/7"}
                     </p>
                   </div>
                   <Switch
