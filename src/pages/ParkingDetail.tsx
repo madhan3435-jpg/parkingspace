@@ -420,6 +420,7 @@ const ParkingDetail = () => {
                   {partner?.name || "Space partner"}
                   <VerifiedTick show={ownerVerified} />
                 </p>
+                {partner?.email_verified && <span className="mt-1 inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">Email verified ✓</span>}
                 {ownerPhone ? (
                   <a href={`tel:${ownerPhone}`} className="mt-0.5 flex items-center gap-2 text-sm tabular-nums text-muted-foreground hover:text-primary">
                     <Phone className="h-4 w-4" />{formatPhone(ownerPhone)}
