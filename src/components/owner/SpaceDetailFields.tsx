@@ -53,7 +53,7 @@ export const PhoneVisibilityChoice = ({
         selected={value === "after_accept"}
         onClick={() => onChange("after_accept")}
         label="Only after I accept a request"
-        hint="The car partner sees it once you say yes"
+        hint="The Space Seeker sees it once you say yes"
       />
       <Choice
         selected={value === "all"}
