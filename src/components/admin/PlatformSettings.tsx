@@ -89,8 +89,8 @@ export const PlatformSettings = () => {
                 <span className="text-sm text-muted-foreground">% of each booking</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Added on top of the space partner's price and shown to the car partner before booking.
-                Example: a ₹{example} booking → car partner pays ₹{example + fee}, space partner gets ₹{example}, platform earns ₹{fee}.
+                Added on top of the space partner's price and shown to the Space Seeker before booking.
+                Example: a ₹{example} booking → Space Seeker pays ₹{example + fee}, space partner gets ₹{example}, platform earns ₹{fee}.
                 Existing bookings keep the fee they were made with.
               </p>
             </div>
@@ -111,7 +111,7 @@ export const PlatformSettings = () => {
               <div>
                 <p className="font-medium text-sm">Hourly booking</p>
                 <p className="text-xs text-muted-foreground">
-                  Off: spaces are booked with a monthly pass only. On: car partners can also book by the hour.
+                  Off: spaces are booked with a monthly pass only. On: Space Seekers can also book by the hour.
                 </p>
               </div>
               <Switch checked={hourly} onCheckedChange={setHourly} aria-label="Hourly booking" />
