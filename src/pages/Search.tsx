@@ -480,6 +480,7 @@ const Search = () => {
                           owner_verified: verifiedOwners.has(space.owner_id),
                           rating: ratingsLoaded ? ratings[space.id] ?? null : undefined,
                           owner_name: partners[space.id]?.name ?? null,
+                          owner_email_verified: partners[space.id]?.email_verified ?? false,
                           owner_phone: partners[space.id]?.phone ?? null,
                         }}
                         isLoggedIn={!!user}
