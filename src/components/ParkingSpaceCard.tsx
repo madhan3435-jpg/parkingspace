@@ -126,7 +126,7 @@ export const ParkingSpaceCard = memo(({
               <span className="truncate">{tidyText(space.name)}</span>
               <VerifiedTick show={space.owner_verified} />
             </h3>
-            {isLoggedIn && !isAdmin && total > 0 && (
+            {isLoggedIn && !isAdmin && !isCommercial && total > 0 && (
               <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] sm:text-xs font-semibold ${hasSlots ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-destructive/10 text-destructive"}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${hasSlots ? "bg-emerald-500" : "bg-destructive"}`} />
                 {hasSlots ? `${available} / ${total} available` : "Full"}
@@ -143,7 +143,7 @@ export const ParkingSpaceCard = memo(({
           <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2">
             <MapPin className="inline h-3 w-3 mr-1 -mt-px" />{tidyText(space.address)}
           </p>
-          {details.length > 0 && (
+          {!isCommercial && details.length > 0 && (
             <p className="mt-1.5 text-[11px] sm:text-xs text-muted-foreground line-clamp-1">
               <Layers className="inline h-3 w-3 mr-1 -mt-px" />{details.join(" · ")}
             </p>
@@ -151,7 +151,7 @@ export const ParkingSpaceCard = memo(({
         </div>
       </div>
 
-      {isLoggedIn && hasMonthly && (
+      {isLoggedIn && !isCommercial && hasMonthly && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           {(["car", "bike"] as const).map((vehicle) => {
             const amount = monthlyPrice(vehicle);
@@ -195,7 +195,7 @@ export const ParkingSpaceCard = memo(({
         </span>
       </div>
 
-      {isLoggedIn && <div className="mt-2 pt-2 border-t border-border/50"><RatingLine rating={space.rating} /></div>}
+      {isLoggedIn && !isCommercial && <div className="mt-2 pt-2 border-t border-border/50"><RatingLine rating={space.rating} /></div>}
 
       {showActions && (
         <div className="mt-3 space-y-2.5">
