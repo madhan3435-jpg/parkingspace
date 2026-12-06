@@ -8,7 +8,7 @@ import { StarRating, ratingWord } from "./StarRating";
 
 /**
  * Rate the other person after a finished booking.
- * Car partner → rates the space. Space partner → rates the car partner.
+ * Space Seeker → rates the space. Space Provider → rates the Space Seeker.
  */
 export const RateBooking = ({
   bookingId, title, given, onRated,
