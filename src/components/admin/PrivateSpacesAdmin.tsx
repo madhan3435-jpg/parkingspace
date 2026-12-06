@@ -59,7 +59,8 @@ const stateOf = (s: AdminSpace): { text: string; warn: boolean } => {
   if (s.deleted_at) return { text: "Removed", warn: true };
   if (s.status === "pending") return { text: "Waiting for approval", warn: true };
   if (s.status !== "approved") return { text: s.status === "rejected" ? "Rejected" : "Suspended", warn: true };
-  if (!hasPrice(s)) return { text: "No price yet (hidden from search)", warn: true };
+  if (s.monthly_enabled && !hasPrice(s)) return { text: "Monthly price missing", warn: true };
+  if (!s.monthly_enabled) return { text: "Contact listing · no monthly pass", warn: false };
   if (!s.is_available) return { text: "Bookings switched off", warn: false };
   const now = Date.now();
   if (s.closed_from && new Date(s.closed_from).getTime() <= now && (!s.closed_until || new Date(s.closed_until).getTime() > now)) {
