@@ -93,7 +93,7 @@ export const AdminOverview = () => {
     { label: "New users", value: stats.users.new.toLocaleString("en-IN"), sub: `${stats.users.total} in total`, icon: Users },
     { label: "Active owners", value: stats.owners.with_listings_new.toLocaleString("en-IN"), sub: `${stats.owners.with_listings_total} owners with listings`, icon: UserCheck },
     { label: "New listings", value: stats.listings.new.toLocaleString("en-IN"), sub: `${stats.listings.approved} live · ${stats.listings.pending} pending`, icon: MapPin },
-    { label: "Cancelled", value: stats.bookings.cancelled.toLocaleString("en-IN"), sub: `${stats.bookings.pending} still waiting for space partner`, icon: TrendingUp },
+    { label: "Cancelled", value: stats.bookings.cancelled.toLocaleString("en-IN"), sub: `${stats.bookings.pending} still waiting for Space Provider`, icon: TrendingUp },
   ] : [];
 
   return (
