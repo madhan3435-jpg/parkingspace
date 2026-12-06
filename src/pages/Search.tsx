@@ -180,7 +180,6 @@ const Search = () => {
     if (text) query = query.or(`name.ilike."%${text}%",address.ilike."%${text}%"`);
     if (filters.parkingTypes.length > 0) query = query.in("parking_type", filters.parkingTypes as any);
     const priceCol = "hourly_rate";
-    if (monthlyOnly) query = query.or("monthly_enabled.eq.true,space_kind.eq.commercial");
     if (!monthlyOnly && filters.priceRange[0] > 0) query = query.gte(priceCol, filters.priceRange[0]);
     if (!monthlyOnly && filters.priceRange[1] < priceMax) query = query.lte(priceCol, filters.priceRange[1]);
     if (filters.onlyAvailable) query = query.gt("available_slots", 0);
