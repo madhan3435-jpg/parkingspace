@@ -88,6 +88,10 @@ RETURNS boolean LANGUAGE sql STABLE AS $$
      AND (ps.closed_from IS NULL OR ps.closed_from > now() OR ps.closed_until <= now());
 $$;
 
+UPDATE public.parking_spaces SET monthly_enabled = false, monthly_price = NULL,
+  monthly_car_price = NULL, monthly_bike_price = NULL, hourly_rate = 0, car_rate = 0, bike_rate = 0
+WHERE space_kind = 'commercial';
+
 SELECT
   'Residential / commercial listing rules installed' AS status,
   (SELECT count(*) FROM public.parking_spaces WHERE space_kind IN ('residential','commercial')) AS categorized_spaces,
