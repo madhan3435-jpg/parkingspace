@@ -266,7 +266,8 @@ const Index = () => {
           {/* Right — live map visual */}
           <div className="relative">
             {/* A real map: zoom and move it; green dots are private spaces, blue dots are public parking */}
-            <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] w-full rounded-[2rem] border border-border shadow-xl overflow-hidden bg-muted">\n              <div className="pointer-events-none absolute left-4 top-4 z-[400] rounded-full border border-primary/15 bg-background/90 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
+            <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] w-full rounded-[2rem] border border-border shadow-xl overflow-hidden bg-muted">
+              <div className="pointer-events-none absolute left-4 top-4 z-[400] rounded-full border border-primary/15 bg-background/90 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
                 <span className="text-primary">{heroState}</span><span className="mx-1.5 text-muted-foreground">·</span>{heroLandmark}
               </div>
               <div className="absolute inset-0">
