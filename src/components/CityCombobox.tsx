@@ -33,10 +33,10 @@ export function CityCombobox({ cities, value, onChange, placeholder = "Search st
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+      <PopoverContent className="z-[100] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] p-0" align="start">
         <Command shouldFilter={false}>
-          <CommandInput value={query} onValueChange={setQuery} placeholder={placeholder} />
-          <CommandList>
+          <CommandInput value={query} onValueChange={setQuery} placeholder={placeholder} className="h-11 text-sm" />
+          <CommandList className="max-h-[min(55vh,360px)] overflow-y-auto">
             {allowAll && (
               <CommandGroup>
                 <CommandItem value="all-states" onSelect={() => { onChange(null); setOpen(false); }}>
