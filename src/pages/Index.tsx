@@ -269,13 +269,15 @@ const Index = () => {
             <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] w-full rounded-[2rem] border border-border shadow-xl overflow-hidden bg-muted">\n              <div className="pointer-events-none absolute left-4 top-4 z-[400] rounded-full border border-primary/15 bg-background/90 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
                 <span className="text-primary">{heroState}</span><span className="mx-1.5 text-muted-foreground">·</span>{heroLandmark}
               </div>
-              <MapView
-                parkingSpaces={spaces.filter((sp) => sp.latitude && sp.longitude)}
-                publicPlaces={places.filter((pl) => !pl.is_hidden)}
-                center={mapCenter}
-                monthlyOnly
-                askLocation={false}
-              />
+              <div className="absolute inset-0">
+                <MapView
+                  parkingSpaces={spaces.filter((sp) => sp.latitude && sp.longitude)}
+                  publicPlaces={places.filter((pl) => !pl.is_hidden)}
+                  center={mapCenter}
+                  monthlyOnly
+                  askLocation={false}
+                />
+              </div>
               {/* opens the full map */}
               <Link to="/map" className="absolute right-3 bottom-3 rounded-full border border-border bg-card/95 backdrop-blur px-3 py-1.5 shadow-md text-xs font-medium flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> Open the full map
