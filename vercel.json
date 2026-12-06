@@ -4,5 +4,28 @@
       "source": "/((?!parking/(?:gachibowli|madhapur|kukatpally|hitech-city|kondapur|banjara-hills|financial-district|nanakramguda|jubilee-hills|manikonda|miyapur|ameerpet|begumpet|secunderabad|kondapur-extension|raidurg)(?:/|$)|(?:list-your-space|about|how-it-works|help|privacy|terms)(?:/|$)|.*\\.).*)",
       "destination": "/index.html"
     }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(self), camera=(), microphone=()"
+        }
+      ]
+    }
   ]
 }
