@@ -207,7 +207,7 @@ const ParkingDetail = () => {
             <Lock className="h-10 w-10 mx-auto text-muted-foreground/40" />
             <h2 className="text-lg font-semibold">Log in to see this parking space</h2>
             <p className="text-sm text-muted-foreground">
-              The price, the location and the space partner are shown to people who are logged in.
+              The price, the location and the Space Provider are shown to people who are logged in.
             </p>
             <div className="grid grid-cols-2 gap-2 pt-2">
               <Button asChild className="h-11 rounded-xl"><Link to="/login" state={{ from: location }}>Log in</Link></Button>
@@ -245,7 +245,7 @@ const ParkingDetail = () => {
   const isCommercial = space.space_kind === "commercial";
 
   const takesCars = (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0);
-  // Answers the space partner gave. "Open to sky" is only said once they have answered.
+  // Answers the Space Provider gave. "Open to sky" is only said once they have answered.
   const aboutRows = [
     kindLabel(space.space_kind) && { label: "Kind of space", value: kindLabel(space.space_kind)! },
     (space.is_covered || space.space_kind) && { label: "Covered", value: space.is_covered ? "Covered" : "Open to sky" },
@@ -294,7 +294,7 @@ const ParkingDetail = () => {
           {space.admin_checked && <p><CheckedBadge show /></p>}
           {ownerVerified && (
             <p className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">
-              <VerifiedTick show /> Verified space partner
+              <VerifiedTick show /> Verified Space Provider
             </p>
           )}
           <div className="flex items-start gap-1.5 text-muted-foreground">
@@ -385,7 +385,7 @@ const ParkingDetail = () => {
           </Card>
         )}
 
-        {/* About the space: kind, covered, car size, and the space partner's note */}
+        {/* About the space: kind, covered, car size, and the Space Provider's note */}
         {!isCommercial && (aboutRows.length > 0 || space.description) && (
           <Card className="border-border/60">
             <CardContent className="p-4 space-y-3">
@@ -402,7 +402,7 @@ const ParkingDetail = () => {
               )}
               {space.description && (
                 <div>
-                  <p className="text-xs text-muted-foreground">From the space partner</p>
+                  <p className="text-xs text-muted-foreground">From the Space Provider</p>
                   <p className="text-sm leading-relaxed whitespace-pre-line">{space.description}</p>
                 </div>
               )}
@@ -414,10 +414,10 @@ const ParkingDetail = () => {
         {user ? (
           <Card className="border-border/60">
             <CardContent className="p-4 space-y-3">
-              <h3 className="text-sm font-semibold">Space partner</h3>
+              <h3 className="text-sm font-semibold">Space Provider</h3>
               <div>
                 <p className="flex items-center gap-1.5 text-base font-semibold">
-                  {partner?.name || "Space partner"}
+                  {partner?.name || "Space Provider"}
                   <VerifiedTick show={ownerVerified} />
                 </p>
                 {partner?.email_verified && <span className="mt-1 inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">Email verified ✓</span>}
@@ -429,13 +429,13 @@ const ParkingDetail = () => {
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {space.phone_visibility === "all"
                       ? "No phone number on this listing."
-                      : "The number shows here after the space partner accepts your request. You can chat now."}
+                      : "The number shows here after the Space Provider accepts your request. You can chat now."}
                   </p>
                 )}
               </div>
               {space.owner_id !== user.id && (
                 <Button onClick={() => setChatOpen(true)} className="h-11 w-full">
-                  <MessageCircle className="h-4 w-4 mr-1.5" /> Chat with the space partner
+                  <MessageCircle className="h-4 w-4 mr-1.5" /> Chat with the Space Provider
                 </Button>
               )}
               <div className={`grid gap-2.5 ${ownerPhone ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -453,8 +453,8 @@ const ParkingDetail = () => {
         ) : (
           <LoginPromptCard
             icon={Phone}
-            title="Space partner"
-            description="Log in to see the space partner's name and number, and to book"
+            title="Space Provider"
+            description="Log in to see the Space Provider's name and number, and to book"
           />
         )}
 
@@ -467,7 +467,7 @@ const ParkingDetail = () => {
               <CardContent className="p-5 text-center space-y-2">
                 <CalendarCheck className="h-10 w-10 mx-auto text-emerald-600" />
                 <p className="font-semibold text-emerald-700 dark:text-emerald-400">{plan === "monthly" ? "Monthly pass request sent" : "Booking request sent"}</p>
-                <p className="text-sm text-muted-foreground">Waiting for the space partner to confirm. Your arrival code will appear in My Bookings.</p>
+                <p className="text-sm text-muted-foreground">Waiting for the Space Provider to confirm. Your arrival code will appear in My Bookings.</p>
                 <Button size="lg" onClick={() => navigate("/bookings")} className="mt-2 h-11 w-full rounded-xl">
                   Go to My Bookings
                 </Button>
@@ -477,7 +477,7 @@ const ParkingDetail = () => {
             <Card className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
               <CardContent className="p-5 text-center space-y-1">
                 <p className="text-lg font-semibold">Not taking bookings right now</p>
-                <p className="text-sm text-muted-foreground">The space partner has paused new bookings. Please check again later.</p>
+                <p className="text-sm text-muted-foreground">The Space Provider has paused new bookings. Please check again later.</p>
               </CardContent>
             </Card>
           ) : closureState(space) === "closed" && !space.closed_for_vehicle ? (
@@ -487,7 +487,7 @@ const ParkingDetail = () => {
                 <p className="text-sm text-muted-foreground">
                   {space.closed_until
                     ? `It opens again on ${formatDate(new Date(space.closed_until), "d MMM")}.`
-                    : "The space partner will open it again later."}
+                    : "The Space Provider will open it again later."}
                 </p>
               </CardContent>
             </Card>
@@ -520,7 +520,7 @@ const ParkingDetail = () => {
                 <CardContent className="p-5 text-center space-y-1">
                   <p className="text-lg font-semibold">No monthly pass here yet</p>
                   <p className="text-sm text-muted-foreground">
-                    The space partner hasn't set a price for 30 days. Please pick another space.
+                    The Space Provider hasn't set a price for 30 days. Please pick another space.
                   </p>
                 </CardContent>
               </Card>
@@ -606,7 +606,7 @@ const ParkingDetail = () => {
           open={chatOpen}
           onOpenChange={setChatOpen}
           receiverId={space.owner_id}
-          receiverName={partner?.name || "Space partner"}
+          receiverName={partner?.name || "Space Provider"}
           parkingSpaceId={space.id}
           parkingSpaceName={tidyText(space.name)}
         />
