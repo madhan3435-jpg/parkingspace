@@ -39,7 +39,7 @@ export const closureText = (s: ClosableSpace) => {
     : `Closed. ${until}${kept}`;
 };
 
-/** Close / open control for one of the space partner's spaces. */
+/** Close / open control for one of the Space Provider's spaces. */
 export const SpaceClosure = ({ space, onSaved }: { space: ClosableSpace; onSaved: () => void }) => {
   const [open, setOpen] = useState(false);
   const [unit, setUnit] = useState<Unit>("days");
