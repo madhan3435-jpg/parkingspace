@@ -89,7 +89,7 @@ export const AdminOverview = () => {
     { label: "Bookings", value: stats.bookings.total.toLocaleString("en-IN"), sub: `${stats.bookings.completed} completed, ${stats.bookings.confirmed} in progress`, icon: Calendar },
     { label: "Revenue", value: inr(stats.bookings.revenue), sub: "Completed parking only", icon: IndianRupee },
     { label: "Platform earnings", value: inr(stats.bookings.platform_earnings), sub: `Commission now ${settings.commissionPercent}%`, icon: Landmark },
-    { label: "Space Partner earnings", value: inr(stats.bookings.owner_earnings), sub: "Revenue minus platform fee", icon: Wallet },
+    { label: "Space Provider earnings", value: inr(stats.bookings.owner_earnings), sub: "Revenue minus platform fee", icon: Wallet },
     { label: "New users", value: stats.users.new.toLocaleString("en-IN"), sub: `${stats.users.total} in total`, icon: Users },
     { label: "Active owners", value: stats.owners.with_listings_new.toLocaleString("en-IN"), sub: `${stats.owners.with_listings_total} owners with listings`, icon: UserCheck },
     { label: "New listings", value: stats.listings.new.toLocaleString("en-IN"), sub: `${stats.listings.approved} live · ${stats.listings.pending} pending`, icon: MapPin },
