@@ -223,7 +223,7 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
 
   const setChecked = (checked: boolean) => open && run(
     () => rpc("admin_set_space_checked", { _space_id: open.id, _checked: checked }),
-    checked ? "Marked as checked. The space partner has been told." : "Check removed",
+    checked ? "Marked as checked. The Space Provider has been notified." : "Check removed",
   );
 
   const doConfirm = async () => {
@@ -231,8 +231,8 @@ export const PrivateSpacesAdmin = ({ onAdd, onChanged }: Props) => {
     const c = confirm;
     setConfirm(null);
     if (c.kind === "photo") {
-      await run(() => rpc("admin_remove_space_photo", { _space_id: open.id, _url: c.url }), "Photo removed. The space partner has been told.");
-    } else if (await run(() => rpc("admin_delete_space", { _space_id: open.id }), "Space removed. The space partner has been told.")) {
+      await run(() => rpc("admin_remove_space_photo", { _space_id: open.id, _url: c.url }), "Photo removed. The Space Provider has been notified.");
+    } else if (await run(() => rpc("admin_delete_space", { _space_id: open.id }), "Space removed. The Space Provider has been notified.")) {
       close();
     }
   };
