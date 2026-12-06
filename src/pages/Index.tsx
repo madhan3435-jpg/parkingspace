@@ -88,6 +88,7 @@ const useNearest = (loggedIn: boolean) => {
   const { data: spaces = [], isLoading } = useQuery({
     queryKey: ["home-spaces"],
     staleTime: 60_000,
+    enabled: loggedIn,
     queryFn: async () => {
       const now = new Date().toISOString();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
