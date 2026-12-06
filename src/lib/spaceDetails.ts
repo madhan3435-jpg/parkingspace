@@ -4,15 +4,13 @@
  * and who may see their mobile number.
  */
 
-export type SpaceKind = "residential" | "commercial" | "open_land" | "other";
+export type SpaceKind = "residential" | "commercial";
 export type CarSize = "small" | "sedan" | "big";
 export type PhoneVisibility = "all" | "after_accept";
 
 export const SPACE_KINDS: { value: SpaceKind; label: string; hint: string }[] = [
   { value: "residential", label: "Residential", hint: "House or apartment" },
   { value: "commercial", label: "Commercial", hint: "Shop, office or building parking" },
-  { value: "open_land", label: "Open land", hint: "Empty plot" },
-  { value: "other", label: "Other", hint: "Anything else" },
 ];
 
 export const CAR_SIZES: { value: CarSize; label: string; hint: string }[] = [
