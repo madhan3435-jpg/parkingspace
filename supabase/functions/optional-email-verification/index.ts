@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
     const transporter = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
     try {
       await transporter.sendMail({
-        from: { name: "The Parking Space", address: user },
+        from: { name: "TheParkingSpace", address: user },
         to: email,
         subject: "Verify your email – The Parking Space",
         text: `Please verify your email address for The Parking Space by opening this link: ${link}\n\nThis link expires in 24 hours. If you did not request this, you can ignore this email.`,
