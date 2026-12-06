@@ -85,7 +85,7 @@ const FullMap = () => {
   // Hourly booking off = monthly passes only
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
   // Public parking places (information only): blue dots on the map
-  const { places: publicPlaces } = usePublicPlaces(!!user);
+  const { places: publicPlaces } = usePublicPlaces(true);
   const [showPublic, setShowPublic] = useState(true);
   const [selectedPlace, setSelectedPlace] = useState<PublicPlace | null>(null);
   const navigate = useNavigate();
