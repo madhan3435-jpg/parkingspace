@@ -38,6 +38,9 @@ const AddParkingSpace = () => {
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [cities, setCities] = useState<City[]>([]);
+  const [selectedState, setSelectedState] = useState("");
+  const states = Array.from(new Set(cities.map((city) => city.state).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  const citiesInSelectedState = selectedState ? cities.filter((city) => city.state === selectedState) : [];
   const [images, setImages] = useState<string[]>([]);
   const { settings } = useAppSettings();
   // Kind of space, covered or not, biggest car that fits, who sees the number
@@ -470,13 +473,31 @@ const AddParkingSpace = () => {
                 </div>
 
                 <div className="space-y-2">
+                  <Label htmlFor="state">State *</Label>
+                  <select
+                    id="state"
+                    value={selectedState}
+                    onChange={(e) => {
+                      setSelectedState(e.target.value);
+                      setFormData((prev) => ({ ...prev, city_id: "" }));
+                    }}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    required
+                  >
+                    <option value="">Select a state</option>
+                    {states.map((state) => <option key={state} value={state}>{state}</option>)}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
                   <Label htmlFor="city_id">City *</Label>
                   <CityCombobox
-                    cities={cities}
+                    cities={citiesInSelectedState}
                     value={formData.city_id || null}
                     onChange={(cityId) => setFormData((prev) => ({ ...prev, city_id: cityId || "" }))}
-                    placeholder="Type at least 2 letters to search cities..."
+                    placeholder={selectedState ? "Search cities in selected state..." : "Select a state first"}
                   />
+                  {!selectedState && <p className="text-xs text-muted-foreground">Choose a state first to see its cities.</p>}
                 </div>
               </div>
 
