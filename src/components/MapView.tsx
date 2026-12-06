@@ -58,6 +58,8 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
   const [selectedMarker, setSelectedMarker] = useState<ParkingSpace | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
 
+  const mapCenter = center || userLocation || defaultCenter;
+
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
   const { isLoaded, loadError } = useJsApiLoader({
@@ -140,7 +142,6 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
     };
   };
 
-  const mapCenter = center || userLocation || defaultCenter;
 
   if (!apiKey) {
     return (
