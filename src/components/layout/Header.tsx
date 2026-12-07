@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Menu, X, User, LogOut, Shield, ChevronDown, Bell, Calendar, ParkingSquare, Plus, Star, MessageCircle } from "lucide-react";
+import { Menu, X, User, LogOut, Shield, ChevronDown, Bell, Calendar, ParkingSquare, Plus, Star, MessageCircle, AlertTriangle, Info } from "lucide-react";
 import { useUnreadChats } from "@/lib/chat";
 import { RateAppDialog } from "@/components/rating/RateAppDialog";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -275,7 +275,10 @@ const NotificationBell = ({
             <div className="divide-y divide-border/40">
               {notifications.map((n) => (
                 <button key={n.id} onClick={() => onNotificationClick(n)} className={`w-full p-3.5 text-left hover:bg-muted/50 transition-colors cursor-pointer ${!n.is_read ? "bg-primary/5" : ""}`}>
-                  <p className="text-sm font-medium leading-tight">{n.title}</p>
+                  <div className="flex items-center gap-2">
+                    {n.type === "admin_warning" ? <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" /> : n.type === "admin_information" ? <Info className="h-4 w-4 shrink-0 text-blue-600" /> : null}
+                    <p className={`text-sm font-medium leading-tight ${n.type === "admin_warning" ? "text-amber-700 dark:text-amber-400" : n.type === "admin_information" ? "text-blue-700 dark:text-blue-400" : ""}`}>{n.type === "admin_warning" ? "Warning from TheParkingSpace" : n.type === "admin_information" ? "A message from TheParkingSpace" : n.title}</p>
+                  </div>
                   <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
                   <p className="text-[10px] text-muted-foreground/50 mt-1">{formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}</p>
                 </button>
