@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
   });
   if (error || !data.user) {
     const message = error?.message || "Account could not be created";
-    const duplicate = /already|registered|exists/i.test(message);
+    const duplicate = /duplicate|unique constraint|already|registered|exists/i.test(message);
     return json({ error: duplicate ? "An account with this email or mobile number already exists. Please log in instead." : message }, duplicate ? 409 : 400);
   }
 
