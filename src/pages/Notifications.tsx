@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
-import { Bell, CheckCheck, Loader2, MessageCircle, Calendar, MapPin } from "lucide-react";
+import { Bell, CheckCheck, Loader2, MessageCircle, Calendar, MapPin, AlertTriangle, Info } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -85,18 +85,22 @@ const Notifications = () => {
       {unread > 0 && <p className="mb-3 text-sm text-muted-foreground">{unread} unread</p>}
       {loading ? <Card><CardContent className="py-12 text-center"><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /><p className="mt-3 text-sm text-muted-foreground">Loading notifications...</p></CardContent></Card>
       : items.length === 0 ? <Card><CardContent className="py-14 text-center"><Bell className="mx-auto mb-3 h-9 w-9 text-muted-foreground/40" /><h2 className="font-semibold">No notifications yet</h2><p className="mt-1 text-sm text-muted-foreground">Updates about your bookings and parking spaces will appear here.</p></CardContent></Card>
-      : <div className="space-y-2">{items.map((item) => <button key={item.id} onClick={() => openNotification(item)} className={`w-full rounded-xl border p-4 text-left transition-colors hover:bg-muted/50 ${item.is_read ? "bg-card" : "border-primary/30 bg-primary/[0.04]"}`}>
-        <div className="flex items-start gap-3">
-          <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.is_read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>
-            {item.type === "chat_message" ? <MessageCircle className="h-4 w-4" /> : item.type.includes("booking") ? <Calendar className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-2"><span className="font-semibold">{item.title}</span>{!item.is_read && <Badge variant="secondary" className="text-[10px]">New</Badge>}</span>
-            <span className="mt-1 block text-sm text-muted-foreground">{item.message}</span>
-            <span className="mt-2 block text-xs text-muted-foreground">{format(new Date(item.created_at), "dd MMM yyyy, hh:mm a")}</span>
-          </span>
-        </div>
-      </button>)}</div>}
+      : <div className="space-y-2">{items.map((item) => {
+        const warning = item.type === "admin_warning";
+        const info = item.type === "admin_information";
+        return <button key={item.id} onClick={() => openNotification(item)} className={`w-full rounded-xl border p-4 text-left transition-colors hover:bg-muted/50 ${warning ? "border-amber-300/70 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-500/[0.07]" : info ? "border-blue-300/70 bg-blue-50/70 dark:border-blue-500/30 dark:bg-blue-500/[0.07]" : item.is_read ? "bg-card" : "border-primary/30 bg-primary/[0.04]"}`}>
+          <div className="flex items-start gap-3">
+            <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${warning ? "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400" : info ? "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400" : item.is_read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>
+              {warning ? <AlertTriangle className="h-4 w-4" /> : info ? <Info className="h-4 w-4" /> : item.type === "chat_message" ? <MessageCircle className="h-4 w-4" /> : item.type.includes("booking") ? <Calendar className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-2"><span className="font-semibold">{warning ? "Warning from TheParkingSpace" : info ? "A message from TheParkingSpace" : item.title}</span>{(warning || info) && <Badge className={warning ? "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300" : "border-blue-300 bg-blue-100 text-blue-800 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300"}>{warning ? "Warning" : "Information"}</Badge>}{!item.is_read && <Badge variant="secondary" className="text-[10px]">New</Badge>}</span>
+              <span className="mt-1 block text-sm text-muted-foreground">{item.message}</span>
+              <span className="mt-2 block text-xs text-muted-foreground">{format(new Date(item.created_at), "dd MMM yyyy, hh:mm a")}</span>
+            </span>
+          </div>
+        </button>;
+      })}</div>}
     </div>
   </MainLayout>;
 };
