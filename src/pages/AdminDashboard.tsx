@@ -57,6 +57,7 @@ interface Profile {
   blocked_at?: string;
   blocked_reason?: string;
   is_verified?: boolean;
+  closed_at?: string | null;
 }
 interface UserWarning {
   id: string;
@@ -177,6 +178,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   // User management states
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
+  const [showDeleteUserDialog, setShowDeleteUserDialog] = useState(false);
   // The person whose details are open (update 29)
   const [detailsUserId, setDetailsUserId] = useState<string | null>(null);
   const detailsProfile = profiles.find(p => p.user_id === detailsUserId);
@@ -242,7 +244,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       data: warningsData
     }] = await Promise.all([supabase.from("parking_spaces").select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity").order("created_at", {
       ascending: false
-    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, created_at, updated_at, is_blocked, blocked_at, blocked_reason, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified").order("created_at", {
+    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, created_at, updated_at, is_blocked, blocked_at, blocked_reason, closed_at, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified").order("created_at", {
       ascending: false
     }), supabase.from("user_roles").select("*"), supabase.from("bookings").select("*").order("created_at", {
       ascending: false
@@ -520,14 +522,14 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     const r = getUserRole(userId);
     return r === "founder" ? "admin" : r;
   };
-  const searchedProfiles = profiles.filter(p => {
+  const searchedProfiles = profiles.filter(p => !p.closed_at && (() => {
     const q = userSearch.trim().toLowerCase();
     if (!q) return true;
     const digits = q.replace(/\D/g, "");
     return (p.full_name || "").toLowerCase().includes(q)
       || (p.email || "").toLowerCase().includes(q)
       || (digits.length >= 3 && (p.phone || "").replace(/\D/g, "").includes(digits));
-  });
+  })());
   const filteredProfiles = searchedProfiles.filter(p => userRoleFilter === "all" || userRoleGroup(p.user_id) === userRoleFilter);
   const roleCount = (role: "driver" | "owner" | "admin") => searchedProfiles.filter(p => userRoleGroup(p.user_id) === role).length;
   const getUserName = (userId: string | null) => {
@@ -590,6 +592,20 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       fetchAllData();
     }
     setProcessingAction(false);
+  };
+  const handleDeleteUser = async () => {
+    if (!isFounder || !selectedUser) return;
+    setProcessingAction(true);
+    const { error } = await rpc("founder_delete_user", { _user_id: selectedUser.user_id });
+    setProcessingAction(false);
+    if (error) {
+      toast({ title: "Unable to delete user", description: error.message || "Please try again.", variant: "destructive" });
+      return;
+    }
+    toast({ title: "User moved to Deleted History", description: "Sign-in is disabled. Profile details and booking/payment history are retained." });
+    setShowDeleteUserDialog(false);
+    setSelectedUser(null);
+    await fetchAllData();
   };
   const handleSendWarning = async () => {
     if (!selectedUser || !warningMessage.trim()) return;
@@ -1055,6 +1071,13 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                   </Button>
                                 </div>
                               )}
+                                {isFounder && !profile.closed_at && (
+                                  <Button variant="ghost" size="sm" className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                    onClick={() => { setSelectedUser(profile); setShowDeleteUserDialog(true); }}
+                                    title="Delete User" aria-label={`Delete ${profile.full_name || profile.email || "user"}`}>
+                                    <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
+                                  </Button>
+                                )}
                               </div>
                             </TableCell>
                           </TableRow>;
@@ -1064,6 +1087,35 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 </div>
               </CardContent>
             </Card>
+            {isFounder && (
+              <Card className="bg-card border-border mt-4">
+                <CardHeader>
+                  <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</CardTitle>
+                  <CardDescription className="text-muted-foreground text-sm">Deleted accounts remain here for reference. Their profile details and booking/payment history are retained; sign-in is disabled.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0 sm:p-6">
+                  <div className="overflow-x-auto"><Table>
+                    <TableHeader><TableRow className="border-border">
+                      <TableHead>Name</TableHead><TableHead className="hidden sm:table-cell">Email</TableHead><TableHead className="hidden lg:table-cell">Phone</TableHead><TableHead>Deleted On</TableHead><TableHead>Details</TableHead>
+                    </TableRow></TableHeader>
+                    <TableBody>
+                      {profiles.filter(p => !!p.closed_at && (() => {
+                        const q = userSearch.trim().toLowerCase();
+                        const digits = q.replace(/\D/g, "");
+                        return !q || (p.full_name || "").toLowerCase().includes(q) || (p.email || "").toLowerCase().includes(q) || (digits.length >= 3 && (p.phone || "").replace(/\D/g, "").includes(digits));
+                      })()).map(profile => <TableRow key={profile.id} className="border-border">
+                        <TableCell className="font-medium text-foreground">{profile.full_name || "N/A"}</TableCell>
+                        <TableCell className="hidden sm:table-cell text-muted-foreground">{profile.email || "—"}</TableCell>
+                        <TableCell className="hidden lg:table-cell text-muted-foreground">{profile.phone || "—"}</TableCell>
+                        <TableCell className="text-muted-foreground whitespace-nowrap">{new Date(profile.closed_at!).toLocaleString("en-IN")}</TableCell>
+                        <TableCell><Button size="sm" variant="outline" onClick={() => setDetailsUserId(profile.user_id)}><Eye className="h-3.5 w-3.5 mr-1" /> View</Button></TableCell>
+                      </TableRow>)}
+                      {profiles.filter(p => !!p.closed_at).length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">No deleted users yet.</TableCell></TableRow>}
+                    </TableBody>
+                  </Table></div>
+                </CardContent>
+              </Card>
+            )}
             <Card className="bg-card border-border mt-4">
               <CardHeader>
                 <CardTitle className="text-foreground text-base sm:text-lg">Private TPS IDs</CardTitle>
@@ -1612,6 +1664,25 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
               <AlertDialogAction onClick={handleBlockUser} disabled={processingAction} className={selectedUser?.is_blocked ? "bg-emerald-500 hover:bg-emerald-600" : "bg-orange-500 hover:bg-orange-600"}>
                 {processingAction ? "Processing..." : selectedUser?.is_blocked ? "Unblock" : "Block User"}
               </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog open={showDeleteUserDialog} onOpenChange={setShowDeleteUserDialog}>
+          <AlertDialogContent className="bg-slate-900 border-border">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-foreground">Move this user to Deleted History?</AlertDialogTitle>
+              <AlertDialogDescription className="text-muted-foreground">
+                This permanently disables sign-in and withdraws the user's active parking listings. Profile details, bookings, payments, reviews and support history remain available in Deleted History. This action cannot be undone from the dashboard.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="rounded-lg bg-muted p-3 text-sm text-foreground">
+              <div className="font-medium">{selectedUser?.full_name || "User"}</div>
+              <div className="text-muted-foreground">{selectedUser?.email || selectedUser?.phone || selectedUser?.user_id}</div>
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="bg-muted border-border text-muted-foreground">Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeleteUser} disabled={processingAction} className="bg-red-600 hover:bg-red-700">{processingAction ? "Deleting..." : "Delete User"}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
