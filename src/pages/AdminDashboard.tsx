@@ -184,6 +184,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [showUserWarningsDialog, setShowUserWarningsDialog] = useState(false);
   const [blockReason, setBlockReason] = useState("");
   const [warningMessage, setWarningMessage] = useState("");
+  const [warningType, setWarningType] = useState<"warning" | "information">("warning");
   const [warningSeverity, setWarningSeverity] = useState<'low' | 'medium' | 'high'>('low');
   const [processingAction, setProcessingAction] = useState(false);
   const [clearingPending, setClearingPending] = useState(false);
@@ -593,28 +594,19 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const handleSendWarning = async () => {
     if (!selectedUser || !warningMessage.trim()) return;
     setProcessingAction(true);
-    const {
-      error
-    } = await supabase.from("user_warnings").insert({
-      user_id: selectedUser.user_id,
-      admin_id: user?.id,
-      warning_message: warningMessage.trim(),
-      severity: warningSeverity
-    });
-    if (error) {
-      toast({
-        title: "Error",
-        description: "Failed to send warning",
-        variant: "destructive"
-      });
+    const result = warningType === "warning"
+      ? await supabase.from("user_warnings").insert({
+          user_id: selectedUser.user_id, admin_id: user?.id,
+          warning_message: warningMessage.trim(), severity: warningSeverity
+        })
+      : await rpc("admin_send_user_information", {
+          _user_id: selectedUser.user_id, _message: warningMessage.trim()
+        });
+    if (result.error) {
+      toast({ title: "Error", description: `Failed to send ${warningType}`, variant: "destructive" });
     } else {
-      toast({
-        title: "Success",
-        description: "Warning sent. They see it in their notifications."
-      });
-      setShowWarningDialog(false);
-      setWarningMessage("");
-      setWarningSeverity("low");
+      toast({ title: "Success", description: `${warningType === "warning" ? "Warning" : "Information"} sent to the user.` });
+      setShowWarningDialog(false); setWarningMessage(""); setWarningSeverity("low"); setWarningType("warning");
       fetchAllData();
     }
     setProcessingAction(false);
@@ -1632,27 +1624,30 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 <AlertTriangle className="h-5 w-5 text-amber-400" />
                 Send Warning to {selectedUser?.full_name || selectedUser?.email}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
-                This warning will be recorded and visible to the user.
-              </DialogDescription>
+              <DialogDescription className="text-muted-foreground">Choose whether this is a formal warning or general information.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <Label className="text-muted-foreground">Severity</Label>
-                <Select value={warningSeverity} onValueChange={v => setWarningSeverity(v as 'low' | 'medium' | 'high')}>
-                  <SelectTrigger className="mt-2 bg-muted border-border text-foreground">
-                    <SelectValue />
-                  </SelectTrigger>
+                <Label className="text-muted-foreground">Message Type</Label>
+                <Select value={warningType} onValueChange={v => setWarningType(v as "warning" | "information")}>
+                  <SelectTrigger className="mt-2 bg-muted border-border text-foreground"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-muted border-border">
-                    <SelectItem value="low">Low - Minor Issue</SelectItem>
-                    <SelectItem value="medium">Medium - Needs Attention</SelectItem>
-                    <SelectItem value="high">High - Serious Violation</SelectItem>
+                    <SelectItem value="warning">Warning</SelectItem><SelectItem value="information">Information</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+              {warningType === "warning" && <div>
+                <Label className="text-muted-foreground">Severity</Label>
+                <Select value={warningSeverity} onValueChange={v => setWarningSeverity(v as 'low' | 'medium' | 'high')}>
+                  <SelectTrigger className="mt-2 bg-muted border-border text-foreground"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-muted border-border">
+                    <SelectItem value="low">Low - Minor Issue</SelectItem><SelectItem value="medium">Medium - Needs Attention</SelectItem><SelectItem value="high">High - Serious Violation</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>}
               <div>
-                <Label className="text-muted-foreground">Warning Message *</Label>
-                <Textarea value={warningMessage} onChange={e => setWarningMessage(e.target.value)} placeholder="Describe the issue or violation..." className="mt-2 bg-muted border-border text-foreground min-h-[100px]" />
+                <Label className="text-muted-foreground">{warningType === "warning" ? "Warning Message *" : "Information Message *"}</Label>
+                <Textarea value={warningMessage} onChange={e => setWarningMessage(e.target.value)} placeholder={warningType === "warning" ? "Describe the issue or violation..." : "Enter information for the user..."} className="mt-2 bg-muted border-border text-foreground min-h-[100px]" />
               </div>
             </div>
             <DialogFooter>
@@ -1660,7 +1655,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 Cancel
               </Button>
               <Button onClick={handleSendWarning} disabled={processingAction || !warningMessage.trim()} className="bg-amber-500 hover:bg-amber-600">
-                {processingAction ? "Sending..." : "Send Warning"}
+                {processingAction ? "Sending..." : warningType === "warning" ? "Send Warning" : "Send Information"}
               </Button>
             </DialogFooter>
           </DialogContent>
