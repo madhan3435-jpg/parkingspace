@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     q: "Is my payment secure?",
-    a: "Yes, all payments are processed through secure payment gateways. We never store your card details on our servers.",
+    a: "Payments are made directly to the Space Provider by cash or UPI. TheParkingSpace does not collect or process parking payments through a payment gateway.",
   },
   {
     q: "How do I list my parking space?",
