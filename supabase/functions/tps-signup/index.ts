@@ -32,8 +32,14 @@ Deno.serve(async (req: Request) => {
   if (fullName.length < 2 || fullName.length > 100) return json({ error: "Please enter your full name" }, 400);
   if (!/^\+?[0-9]{10,13}$/.test(phone.replace(/[\s()-]/g, ""))) return json({ error: "Enter a valid mobile number" }, 400);
 
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const ipHash = await sha256(forwarded + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || ""));
+  // Supabase Edge Functions are fronted by Cloudflare. Use the proxy-generated
+  // client IP, not X-Forwarded-For, which can contain client-supplied values.
+  const clientIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (!clientIp || clientIp.length > 64 || clientIp.includes(",") || /\s/.test(clientIp)) {
+    console.error("Signup rate check unavailable: trusted client IP header missing or invalid");
+    return json({ error: "Signup is temporarily unavailable. Please try again later." }, 503);
+  }
+  const ipHash = await sha256(clientIp + serviceKey);
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: allowed, error: rateError } = await admin.rpc("allow_tps_signup", { _ip_hash: ipHash });
   if (rateError) {
