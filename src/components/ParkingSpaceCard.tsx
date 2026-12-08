@@ -115,7 +115,7 @@ export const ParkingSpaceCard = memo(({
       tabIndex={0}
       onClick={openDetails}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetails(); } }}
-      className={`rounded-2xl border bg-card p-3.5 sm:p-4 transition-all duration-200 cursor-pointer ${isSelected ? "border-primary ring-2 ring-primary/30 shadow-md" : "border-border/70 shadow-sm hover:border-primary/40 hover:shadow-md"} ${isAdmin ? "bg-muted/50 border-border" : ""}`}
+      className={`w-full min-w-0 max-w-full rounded-2xl border bg-card p-3.5 sm:p-4 transition-all duration-200 cursor-pointer ${isSelected ? "border-primary ring-2 ring-primary/30 shadow-md" : "border-border/70 shadow-sm hover:border-primary/40 hover:shadow-md"} ${isAdmin ? "bg-muted/50 border-border" : ""}`}
     >
       <div className="flex items-start gap-2.5 sm:gap-3">
         <div className="h-[68px] w-[68px] sm:h-[76px] sm:w-[76px] rounded-xl flex-shrink-0 overflow-hidden bg-muted">
@@ -192,7 +192,7 @@ export const ParkingSpaceCard = memo(({
         {space.has_cctv && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[10px] text-muted-foreground"><Shield className="h-3 w-3"/> CCTV</span>}
         {space.has_ev_charging && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[10px] text-muted-foreground"><Zap className="h-3 w-3"/> EV charging</span>}
         {isCommercial ? (
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 text-[11px] text-muted-foreground">
+          <div className="ml-auto flex w-full min-w-0 max-w-full flex-wrap items-center justify-start gap-2 text-[11px] text-muted-foreground sm:w-auto sm:justify-end">
             {(space.car_capacity ?? 0) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1"><Car className="h-3.5 w-3.5" /> Car parking: <strong className="text-foreground">{space.car_capacity}</strong></span>}
             {(space.bike_capacity ?? 0) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1"><Bike className="h-3.5 w-3.5" /> Bike parking: <strong className="text-foreground">{space.bike_capacity}</strong></span>}
           </div>
@@ -238,7 +238,7 @@ export const ParkingSpaceCard = memo(({
   );
 
   return (
-    <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+    <div className="w-full min-w-0 max-w-full" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
       {card}
       <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
         <DialogContent className="sm:max-w-sm rounded-3xl">
