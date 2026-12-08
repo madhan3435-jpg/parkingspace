@@ -294,10 +294,10 @@ const Search = () => {
     <>
       <div className="fixed inset-0 bg-background -z-10" />
       <MainLayout hideFooter>
-        <div className="relative flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col lg:h-auto lg:min-h-[calc(100vh-3.5rem)]">
+        <div className="relative flex w-full min-w-0 max-w-full overflow-x-clip h-[calc(100dvh-3.5rem)] min-h-0 flex-col lg:h-auto lg:min-h-[calc(100vh-3.5rem)]">
           {/* Search and filters */}
           <div className="relative z-10 border-b border-border/50 bg-background px-3 py-3 sm:px-5 sm:py-4">
-            <form onSubmit={handleSearch} className="container">
+            <form onSubmit={handleSearch} className="container w-full min-w-0 max-w-full">
               <section className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-slate-950 via-slate-950 to-blue-950/50 p-3 shadow-[0_12px_36px_-24px_rgba(37,99,235,0.45)] sm:p-5">
                 <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-blue-500/10 blur-3xl" />
                 <div className="relative">
@@ -413,10 +413,10 @@ const Search = () => {
           </div>
 
           {/* Content */}
-          <div className="min-h-0 flex-1 grid lg:flex-none lg:grid-cols-2 lg:items-stretch lg:overflow-visible">
-            <div ref={containerRef} className={`${mobileMapOpen ? "hidden lg:block" : "block"} min-h-0 overscroll-contain scroll-smooth scrollbar-hide pb-24 lg:overflow-visible lg:pb-0`}>
+          <div className="grid w-full min-w-0 max-w-full min-h-0 flex-1 grid-cols-1 overflow-x-clip lg:flex-none lg:grid-cols-2 lg:items-stretch lg:overflow-visible">
+            <div ref={containerRef} className={`${mobileMapOpen ? "hidden lg:block" : "block"} w-full min-w-0 max-w-full min-h-0 overscroll-contain scroll-smooth scrollbar-hide pb-24 lg:overflow-visible lg:pb-0`}>
               <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
-              <div className="p-5 space-y-3">
+              <div className="w-full min-w-0 max-w-full p-3 space-y-3 sm:p-5">
                 {!user && (
                   <div className="rounded-3xl border border-border bg-card p-6 text-center">
                     <h2 className="font-display text-xl font-bold">Parking places in the app</h2>
