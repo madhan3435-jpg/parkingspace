@@ -120,3 +120,25 @@ END;
 $$;
 REVOKE EXECUTE ON FUNCTION public.founder_set_admin_permission(uuid, text, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.founder_set_admin_permission(uuid, text, boolean) TO authenticated;
+
+-- The chat moderation table was also created outside the original migration
+-- history. Recreate its production shape for fresh database bootstraps.
+CREATE TABLE IF NOT EXISTS public.chat_reports (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  reporter_id uuid NOT NULL,
+  reported_id uuid NOT NULL,
+  parking_space_id uuid NOT NULL REFERENCES public.parking_spaces(id) ON DELETE CASCADE,
+  reason text NOT NULL CHECK (reason = ANY (ARRAY['abusive','spam','money','other']::text[])),
+  note text CHECK (note IS NULL OR length(note) <= 500),
+  status text NOT NULL DEFAULT 'open'::text CHECK (status = ANY (ARRAY['open','closed']::text[])),
+  admin_note text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  closed_at timestamptz,
+  closed_by uuid
+);
+ALTER TABLE public.chat_reports ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.chat_reports FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.chat_reports TO service_role;
+CREATE UNIQUE INDEX IF NOT EXISTS chat_reports_one_open
+ON public.chat_reports (reporter_id, reported_id, parking_space_id)
+WHERE status = 'open';
