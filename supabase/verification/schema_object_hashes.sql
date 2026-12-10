@@ -8,8 +8,8 @@ WITH objects AS (
   WHERE table_schema IN ('public','private')
   UNION ALL
   SELECT 'column_grant',
-         n.nspname||'.'||c.relname||'.'||a.attname||'.'||COALESCE(r.rolname,'PUBLIC'),
-         x.privilege_type||'|'||x.is_grantable::text
+         n.nspname||'.'||c.relname||'.'||a.attname||'.'||COALESCE(r.rolname,'PUBLIC')||'.'||x.privilege_type,
+         x.is_grantable::text
   FROM pg_attribute a
   JOIN pg_class c ON c.oid=a.attrelid
   JOIN pg_namespace n ON n.oid=c.relnamespace
