@@ -59,6 +59,8 @@ interface Profile {
   is_verified?: boolean;
   email_verified?: boolean;
   closed_at?: string | null;
+  city?: string | null;
+  state?: string | null;
 }
 interface UserWarning {
   id: string;
@@ -150,6 +152,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [userSearch, setUserSearch] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState<"all" | "driver" | "owner" | "admin">("all");
   const [userEmailVerificationFilter, setUserEmailVerificationFilter] = useState<"all" | "verified" | "unverified">("all");
+  const [userCityFilter, setUserCityFilter] = useState("all");
+  const [userStateFilter, setUserStateFilter] = useState("all");
   const [showDeletedHistory, setShowDeletedHistory] = useState(false);
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -247,7 +251,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       data: warningsData
     }] = await Promise.all([supabase.from("parking_spaces").select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity").order("created_at", {
       ascending: false
-    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, created_at, updated_at, is_blocked, blocked_at, blocked_reason, closed_at, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified, email_verified").order("created_at", {
+    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, city, state, created_at, updated_at, is_blocked, blocked_at, blocked_reason, closed_at, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified, email_verified").order("created_at", {
       ascending: false
     }), supabase.from("user_roles").select("*"), supabase.from("bookings").select("*").order("created_at", {
       ascending: false    }), supabase.from("cities").select("*").order("name"), supabase.from("support_tickets").select("*").order("created_at", {
@@ -529,13 +533,24 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     const digits = q.replace(/\D/g, "");
     return (p.full_name || "").toLowerCase().includes(q)
       || (p.email || "").toLowerCase().includes(q)
-      || (digits.length >= 3 && (p.phone || "").replace(/\D/g, "").includes(digits));
+      || (digits.length >= 3 && (p.phone || "").replace(/\D/g, "").includes(digits))
+      || (p.city || "").toLowerCase().includes(q)
+      || (p.state || "").toLowerCase().includes(q);
   })());
   const filteredProfiles = searchedProfiles.filter(p =>
     (userRoleFilter === "all" || userRoleGroup(p.user_id) === userRoleFilter)
     && (!isFounder || userEmailVerificationFilter === "all"
       || (userEmailVerificationFilter === "verified" ? !!p.email_verified : !p.email_verified))
+    && (!isFounder || userCityFilter === "all" || (p.city || "") === userCityFilter)
+    && (!isFounder || userStateFilter === "all" || (p.state || "") === userStateFilter)
   );
+  const locationSignupStats = Object.values(profiles.filter(p => !p.closed_at && p.city?.trim() && p.state?.trim()).reduce((acc, p) => {
+    const key = `${p.city!.trim()}|||${p.state!.trim()}`;
+    acc[key] = acc[key] || { city: p.city!.trim(), state: p.state!.trim(), count: 0 };
+    acc[key].count++;
+    return acc;
+  }, {} as Record<string, { city: string; state: string; count: number }>)).sort((a, b) => b.count - a.count);
+  const usersWithoutLocation = profiles.filter(p => !p.closed_at && (!p.city?.trim() || !p.state?.trim())).length;
   const roleCount = (role: "driver" | "owner" | "admin") => searchedProfiles.filter(p => userRoleGroup(p.user_id) === role).length;
   const getUserName = (userId: string | null) => {
     if (!userId) return "Anonymous";
@@ -944,6 +959,29 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
 
           {/* Users Tab */}
           <TabsContent value="users">
+            {isFounder && (
+              <Card className="bg-card border-border mb-4">
+                <CardHeader>
+                  <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> Signup locations</CardTitle>
+                  <CardDescription className="text-muted-foreground text-sm">Self-reported city and state from user profiles. This is not GPS tracking.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Locations collected</p><p className="text-2xl font-semibold">{profiles.filter(p => !p.closed_at && p.city?.trim() && p.state?.trim()).length}</p></div>
+                    <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Awaiting location</p><p className="text-2xl font-semibold">{usersWithoutLocation}</p></div>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader><TableRow><TableHead>City</TableHead><TableHead>State</TableHead><TableHead className="text-right">Signups</TableHead></TableRow></TableHeader>
+                      <TableBody>
+                        {locationSignupStats.slice(0, 20).map(row => <TableRow key={row.city + row.state}><TableCell>{row.city}</TableCell><TableCell>{row.state}</TableCell><TableCell className="text-right tabular-nums">{row.count}</TableCell></TableRow>)}
+                        {locationSignupStats.length === 0 && <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-6">No location details have been submitted yet.</TableCell></TableRow>}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground text-base sm:text-lg">All Users</CardTitle>
@@ -953,7 +991,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     type="search"
                     value={userSearch}
                     onChange={e => setUserSearch(e.target.value)}
-                    placeholder="Search name, email or phone"
+                    placeholder="Search name, email, phone, city or state"
                     aria-label="Search users"
                     className="sm:max-w-xs"
                   />
@@ -968,6 +1006,28 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       </SelectContent>
                     </Select>
                   </div>
+                  {isFounder && (
+                    <div className="w-full sm:w-44">
+                      <Select value={userStateFilter} onValueChange={setUserStateFilter}>
+                        <SelectTrigger aria-label="Filter users by state"><SelectValue placeholder="All states" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All states</SelectItem>
+                          {[...new Set(profiles.map(p => p.state).filter((v): v is string => !!v?.trim()))].sort().map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                  {isFounder && (
+                    <div className="w-full sm:w-44">
+                      <Select value={userCityFilter} onValueChange={setUserCityFilter}>
+                        <SelectTrigger aria-label="Filter users by city"><SelectValue placeholder="All cities" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All cities</SelectItem>
+                          {[...new Set(profiles.map(p => p.city).filter((v): v is string => !!v?.trim()))].sort().map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                   {isFounder && (
                     <div className="w-full sm:w-52">
                       <Select value={userEmailVerificationFilter} onValueChange={value => setUserEmailVerificationFilter(value as "all" | "verified" | "unverified")}>
@@ -991,6 +1051,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell">Email</TableHead>
                         {isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">Email verification</TableHead>}
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Phone</TableHead>
+                        {isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">City</TableHead>}
+                        {isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">State</TableHead>}
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Role</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Warns</TableHead>
@@ -1001,7 +1063,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     <TableBody>
                       {filteredProfiles.length === 0 && (
                         <TableRow>
-                          <TableCell colSpan={isFounder ? 9 : 8} className="text-center text-sm text-muted-foreground py-10">
+                          <TableCell colSpan={isFounder ? 11 : 8} className="text-center text-sm text-muted-foreground py-10">
                             No users match “{userSearch}”. Try part of the name, email or the last digits of the phone.
                           </TableCell>
                         </TableRow>
@@ -1023,6 +1085,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
                             {isFounder && <TableCell><Badge className={profile.email_verified ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : "bg-amber-500/10 text-amber-600 border-amber-500/20"}>{profile.email_verified ? "Verified" : "Not verified"}</Badge></TableCell>}
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
+                            {isFounder && <TableCell className="text-muted-foreground text-xs sm:text-sm">{profile.city || "—"}</TableCell>}
+                            {isFounder && <TableCell className="text-muted-foreground text-xs sm:text-sm">{profile.state || "—"}</TableCell>}
                             <TableCell>
                               <Badge className={`whitespace-nowrap capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
                                 {({ driver: "Space Seeker", owner: "Space Provider" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}
