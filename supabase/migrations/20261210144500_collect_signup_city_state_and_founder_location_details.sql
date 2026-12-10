@@ -2,6 +2,8 @@ alter table public.profiles
   add column if not exists city text,
   add column if not exists state text;
 
+grant update (city, state) on table public.profiles to authenticated;
+
 alter table public.profiles
   drop constraint if exists profiles_city_length_check,
   add constraint profiles_city_length_check check (city is null or char_length(btrim(city)) between 2 and 100),
