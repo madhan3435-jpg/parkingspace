@@ -7,7 +7,6 @@ WITH objects AS (
   FROM information_schema.columns
   WHERE table_schema IN ('public','private')
   UNION ALL
-  UNION ALL
   SELECT 'column_grant',
          n.nspname||'.'||c.relname||'.'||a.attname||'.'||COALESCE(r.rolname,'PUBLIC'),
          x.privilege_type||'|'||x.is_grantable::text
