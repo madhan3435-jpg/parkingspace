@@ -1,1 +1,14 @@
 project_id = "pvawlgszjutauvlukpos"
+
+# These Edge Functions validate their own bearer/secret credentials.
+[functions.tps-signup]
+verify_jwt = false
+
+[functions.optional-email-verification]
+verify_jwt = false
+
+[functions.signup-email-alert]
+verify_jwt = false
+
+[functions.email-verified-notification]
+verify_jwt = false
