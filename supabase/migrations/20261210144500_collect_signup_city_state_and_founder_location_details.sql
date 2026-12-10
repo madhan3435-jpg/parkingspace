@@ -47,8 +47,11 @@ $function$;
 
 do $migration$
 begin
-  if to_regprocedure('public.admin_user_details_base(uuid)') is null then
+  if to_regprocedure('public.admin_user_details_base(uuid)') is null and to_regprocedure('private.admin_user_details_base(uuid)') is null then
     alter function public.admin_user_details(uuid) rename to admin_user_details_base;
+  end if;
+  if to_regprocedure('private.admin_user_details_base(uuid)') is null and to_regprocedure('public.admin_user_details_base(uuid)') is not null then
+    alter function public.admin_user_details_base(uuid) set schema private;
   end if;
 end;
 $migration$;
@@ -65,7 +68,7 @@ declare
   _city text;
   _state text;
 begin
-  _result := public.admin_user_details_base(_user_id);
+  _result := private.admin_user_details_base(_user_id);
   select p.city, p.state into _city, _state from public.profiles p where p.user_id = _user_id;
 
   _result := jsonb_set(
@@ -97,5 +100,6 @@ $function$;
 
 revoke all on function public.admin_user_details(uuid) from public, anon;
 grant execute on function public.admin_user_details(uuid) to authenticated;
-revoke all on function public.admin_user_details_base(uuid) from public, anon;
-grant execute on function public.admin_user_details_base(uuid) to authenticated;
+grant usage on schema private to authenticated;
+revoke all on function private.admin_user_details_base(uuid) from public, anon;
+grant execute on function private.admin_user_details_base(uuid) to authenticated;
