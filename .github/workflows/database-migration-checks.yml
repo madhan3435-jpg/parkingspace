@@ -42,6 +42,11 @@ jobs:
           echo "Schema object hash rows: $(wc -l < /tmp/schema-object-hashes.txt)"
           cat /tmp/schema-object-hashes.txt
 
+      - name: Print focused schema drift diagnostics
+        run: |
+          PGPASSWORD=postgres psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -X -A -t -F '|' -v ON_ERROR_STOP=1 -f supabase/verification/schema_constraint_details.sql
+
       - name: Stop isolated Supabase stack
         if: always()
         run: supabase stop --no-backup
