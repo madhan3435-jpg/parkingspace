@@ -293,7 +293,7 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
                         {s.address && <p className="text-xs text-muted-foreground">{s.address}</p>}
                         {s.latitude != null && s.longitude != null && <a className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline" href={`https://www.google.com/maps?q=${s.latitude},${s.longitude}`} target="_blank" rel="noreferrer"><MapPin className="h-3 w-3" /> View on map</a>}
                         <p className="mt-1 text-xs text-muted-foreground">{s.is_available === false ? "Unavailable" : "Availability not restricted"}{s.hourly_rate != null ? ` · ₹${Number(s.hourly_rate).toLocaleString("en-IN")}/hour` : ""}{s.car_rate != null ? ` · Car ₹${Number(s.car_rate).toLocaleString("en-IN")}` : ""}{s.bike_rate != null ? ` · Bike ₹${Number(s.bike_rate).toLocaleString("en-IN")}` : ""}</p>
-                        {s.images?.[0] && <a className="mt-1 inline-block text-xs text-primary hover:underline" href={s.images[0]} target="_blank" rel="noreferrer">View parking photo</a>}
+                        {s.images?.[0] && /^https?:\\/\\//i.test(s.images[0]) && <a className="mt-1 inline-block text-xs text-primary hover:underline" href={s.images[0]} target="_blank" rel="noreferrer">View parking photo</a>}
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="text-xs font-medium">{s.deleted ? "Deleted" : STATUS_TEXT[s.status] ?? s.status}</p>
