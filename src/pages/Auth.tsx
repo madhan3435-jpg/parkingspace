@@ -23,6 +23,8 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
   const [loading, setLoading] = useState(false);
   const location = useLocation();
   const [activeTab, setActiveTab] = useState<"login" | "signup">(location.pathname === "/signup" ? "signup" : "login");
@@ -144,10 +146,10 @@ const Auth = () => {
     // Email is optional. Without it, the mobile number is how they log in.
     // Full name, mobile number and password are always required. Email stays optional.
     const mobileNeeded = true;
-    if (!password || !fullName.trim() || fullName.trim().length < 2 || (mobileNeeded && !phone)) {
+    if (!password || !fullName.trim() || fullName.trim().length < 2 || (mobileNeeded && !phone) || city.trim().length < 2 || state.trim().length < 2) {
       toast({
         title: "Missing Fields",
-        description: fullName.trim().length < 2 ? "Please enter your full name" : !phone && mobileNeeded ? "Please enter your mobile number" : "Please choose a password",
+        description: fullName.trim().length < 2 ? "Please enter your full name" : !phone && mobileNeeded ? "Please enter your mobile number" : city.trim().length < 2 ? "Please enter your city" : state.trim().length < 2 ? "Please enter your state" : "Please choose a password",
         variant: "destructive",
       });
       return;
@@ -174,7 +176,7 @@ const Auth = () => {
 
     setLoading(true);
     const signupEmail = email.trim() || phoneLoginEmail(normalizedPhone);
-    const { error, needsConfirmation } = await signUp(signupEmail, password, fullName.trim(), normalizedPhone);
+    const { error, needsConfirmation } = await signUp(signupEmail, password, fullName.trim(), normalizedPhone, city.trim(), state.trim());
     
     if (error) {
       const msg = error.message || "";
@@ -373,6 +375,16 @@ const Auth = () => {
                       required
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-city">City *</Label>
+                      <Input id="signup-city" value={city} onChange={e => setCity(e.target.value)} maxLength={100} autoComplete="address-level2" placeholder="e.g. Hyderabad" required className="h-11 bg-background border-border" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-state">State *</Label>
+                      <Input id="signup-state" value={state} onChange={e => setState(e.target.value)} maxLength={100} autoComplete="address-level1" placeholder="e.g. Telangana" required className="h-11 bg-background border-border" />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-email" className="flex items-center gap-2 text-foreground font-medium">
