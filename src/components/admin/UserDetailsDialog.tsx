@@ -19,6 +19,8 @@ interface UserDetails {
     full_name: string | null;
     phone: string | null;
     email: string | null;
+    city: string | null;
+    state: string | null;
     joined_at: string;
     last_login_at: string | null;
     phone_verified: boolean;
@@ -34,7 +36,7 @@ interface UserDetails {
   };
   vehicles: { number: string; type: string; name: string | null }[];
   warnings: { message: string; severity: string | null; created_at: string | null }[];
-  spaces: { id: string; name: string; address: string | null; status: string; monthly_price: number | null; deleted: boolean }[];
+  spaces: { id: string; name: string; address: string | null; status: string; monthly_price: number | null; deleted: boolean; latitude: number | null; longitude: number | null; images: string[]; hourly_rate: number | null; car_rate: number | null; bike_rate: number | null; is_available: boolean | null }[];
   bookings_made_count: number;
   bookings_made: Booking[];
   bookings_received_count: number;
@@ -206,6 +208,15 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
               </div>
             </Section>
 
+            <Section title="Registered Location">
+              {p.city && p.state ? (
+                <div className="flex items-center gap-2 rounded-lg border p-3 text-sm">
+                  <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="font-medium">{p.city}, {p.state}</span>
+                </div>
+              ) : <None>Location has not been provided yet.</None>}
+            </Section>
+
             <Section title="TPS User ID">
               {p.user_code ? (
                 <p className="font-mono text-sm font-semibold tracking-wide">{p.user_code}</p>
@@ -279,7 +290,10 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
                     <li key={s.id} className="flex items-start justify-between gap-3 p-2.5">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{s.name}</p>
-                        {s.address && <p className="truncate text-xs text-muted-foreground">{s.address}</p>}
+                        {s.address && <p className="text-xs text-muted-foreground">{s.address}</p>}
+                        {s.latitude != null && s.longitude != null && <a className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline" href={`https://www.google.com/maps?q=${s.latitude},${s.longitude}`} target="_blank" rel="noreferrer"><MapPin className="h-3 w-3" /> View on map</a>}
+                        <p className="mt-1 text-xs text-muted-foreground">{s.is_available === false ? "Unavailable" : "Availability not restricted"}{s.hourly_rate != null ? ` · ₹${Number(s.hourly_rate).toLocaleString("en-IN")}/hour` : ""}{s.car_rate != null ? ` · Car ₹${Number(s.car_rate).toLocaleString("en-IN")}` : ""}{s.bike_rate != null ? ` · Bike ₹${Number(s.bike_rate).toLocaleString("en-IN")}` : ""}</p>
+                        {s.images?.[0] && <a className="mt-1 inline-block text-xs text-primary hover:underline" href={s.images[0]} target="_blank" rel="noreferrer">View parking photo</a>}
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="text-xs font-medium">{s.deleted ? "Deleted" : STATUS_TEXT[s.status] ?? s.status}</p>
