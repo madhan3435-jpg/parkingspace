@@ -88,3 +88,7 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+-- Trigger functions do not need client EXECUTE grants. Revoke the default
+-- PUBLIC grant after assign_tps_user_code() has been created.
+REVOKE EXECUTE ON FUNCTION public.assign_tps_user_code() FROM PUBLIC, anon, authenticated;
