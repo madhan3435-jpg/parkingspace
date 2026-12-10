@@ -29,6 +29,11 @@ jobs:
       - name: Apply every migration to the isolated database
         run: supabase db reset --local
 
+      - name: Fingerprint the clean database schema
+        run: |
+          PGPASSWORD=postgres psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -X -v ON_ERROR_STOP=1 -f supabase/verification/schema_fingerprint.sql
+
       - name: Stop isolated Supabase stack
         if: always()
         run: supabase stop --no-backup
