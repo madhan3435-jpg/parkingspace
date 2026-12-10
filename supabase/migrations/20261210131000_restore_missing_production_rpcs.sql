@@ -373,3 +373,121 @@ BEGIN
   END IF;
 END;
 $$;
+
+
+-- Retain disabled legacy routines for schema compatibility. They are not
+-- attached to active triggers or exposed to anon/authenticated callers.
+CREATE OR REPLACE FUNCTION public.auto_approve_parking_space()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.status = 'pending' THEN
+    NEW.status := 'approved';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.protect_booking_confirmation()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.status = 'confirmed'
+     AND OLD.status IS DISTINCT FROM 'confirmed'
+     AND auth.uid() IS NOT NULL
+     AND NOT EXISTS (
+       SELECT 1 FROM public.parking_spaces ps
+       WHERE ps.id = NEW.parking_space_id AND ps.owner_id = auth.uid()
+     )
+     AND NOT public.has_role(auth.uid(), 'admin'::public.app_role)
+  THEN
+    RAISE EXCEPTION 'Only the parking space owner can confirm this booking';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.protect_booking_confirmation() FROM PUBLIC, anon, authenticated, service_role;
+
+-- The old organiser-update RPC remains service-role-only. Client access was
+-- retired in production in favour of update_my_verified_event_parking_submission_v2.
+CREATE OR REPLACE FUNCTION public.update_my_verified_event_parking_submission(
+  _submission_id uuid,
+  _event_name text,
+  _organiser_name text,
+  _organisation_name text,
+  _phone text,
+  _city text,
+  _venue text,
+  _area text,
+  _address text,
+  _maps_link text,
+  _starts_on date,
+  _ends_on date,
+  _parking_capacity integer,
+  _parking_locations text,
+  _vehicle_types text[]
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  s public.event_parking_submissions%ROWTYPE;
+  v_groups jsonb;
+  v_note text;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Sign in required' USING ERRCODE='42501'; END IF;
+  SELECT * INTO s
+  FROM public.event_parking_submissions
+  WHERE id=_submission_id AND user_id=auth.uid()
+    AND status='approved' AND published_event_id IS NOT NULL
+  FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Only the verified organiser can edit an approved event'; END IF;
+  IF _ends_on < _starts_on OR _ends_on > _starts_on + 60 THEN RAISE EXCEPTION 'Check the event dates'; END IF;
+  IF cardinality(_vehicle_types) NOT BETWEEN 1 AND 2
+     OR NOT (_vehicle_types <@ ARRAY['car','bike']::text[]) THEN
+    RAISE EXCEPTION 'Choose car, bike, or both';
+  END IF;
+  IF _maps_link IS NOT NULL AND (length(_maps_link)>2048 OR _maps_link !~* '^https?://') THEN
+    RAISE EXCEPTION 'Enter a valid map link';
+  END IF;
+
+  UPDATE public.event_parking_submissions
+  SET event_name=trim(_event_name), organiser_name=trim(_organiser_name),
+      organisation_name=trim(_organisation_name), phone=trim(_phone),
+      city=trim(_city), venue=trim(_venue), area=NULLIF(trim(_area),''),
+      address=trim(_address), maps_link=NULLIF(trim(_maps_link),''),
+      starts_on=_starts_on, ends_on=_ends_on, parking_capacity=_parking_capacity,
+      parking_locations=trim(_parking_locations), vehicle_types=_vehicle_types,
+      updated_at=now()
+  WHERE id=_submission_id;
+
+  v_groups:=jsonb_build_array(jsonb_build_object(
+    'from','',
+    'places',to_jsonb(regexp_split_to_array(trim(_parking_locations), E'\\s*\\n\\s*'))
+  ));
+  v_note:=concat_ws(E'\\n\\n','Venue: '||trim(_venue),'Address: '||trim(_address),
+                    'Parking capacity: '||_parking_capacity::text);
+
+  UPDATE public.event_parking
+  SET title=trim(_event_name), city=trim(_city), area=NULLIF(trim(_area),''),
+      starts_on=_starts_on, ends_on=_ends_on, note=v_note, groups=v_groups,
+      maps_link=NULLIF(trim(_maps_link),''), vehicle_types=_vehicle_types,
+      verified_partner_name=trim(_organisation_name), updated_at=now()
+  WHERE id=s.published_event_id;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.update_my_verified_event_parking_submission(
+  uuid,text,text,text,text,text,text,text,text,text,date,date,integer,text,text[]
+) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.update_my_verified_event_parking_submission(
+  uuid,text,text,text,text,text,text,text,text,text,date,date,integer,text,text[]
+) TO service_role;
+
+GRANT EXECUTE ON FUNCTION public.auto_approve_parking_space() TO anon, authenticated, service_role;
