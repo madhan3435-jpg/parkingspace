@@ -133,3 +133,51 @@ BEGIN
   END IF;
 END;
 $$;
+
+
+-- Exercise the real Auth triggers without persisting a test account.
+BEGIN;
+DO $$
+DECLARE
+  _id uuid := gen_random_uuid();
+  _alias text;
+  _real_email text;
+  _profile public.profiles%ROWTYPE;
+BEGIN
+  _alias := _id::text || '@phone.theparkingspace.in';
+  _real_email := _id::text || '@example.test';
+
+  INSERT INTO auth.users (
+    id, instance_id, aud, role, email, encrypted_password,
+    raw_user_meta_data, created_at, updated_at
+  )
+  VALUES (
+    _id, '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', _alias, '',
+    jsonb_build_object('full_name', 'TPS Security Test'),
+    now(), now()
+  );
+
+  SELECT * INTO _profile FROM public.profiles WHERE user_id = _id;
+  IF NOT FOUND OR _profile.email IS NOT NULL OR _profile.email_verified
+     OR _profile.user_code IS NULL THEN
+    RAISE EXCEPTION 'Phone-only signup did not create a profile with a null/unverified email and generated user code';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM private.tps_user_ids WHERE user_id = _id)
+     OR NOT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _id AND role='driver'::public.app_role) THEN
+    RAISE EXCEPTION 'Auth signup did not create TPS ID and driver role';
+  END IF;
+
+  UPDATE auth.users
+  SET email = _real_email, email_confirmed_at = NULL
+  WHERE id = _id;
+
+  SELECT * INTO _profile FROM public.profiles WHERE user_id = _id;
+  IF _profile.email IS DISTINCT FROM _real_email
+     OR _profile.email_verified
+     OR _profile.email_verified_at IS NOT NULL THEN
+    RAISE EXCEPTION 'Auth email change did not clear the old email verification state';
+  END IF;
+END;
+$$;
+ROLLBACK;
