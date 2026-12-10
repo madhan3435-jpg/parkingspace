@@ -60,7 +60,7 @@ BEGIN
   -- Phone-only Auth aliases must not be stored as email addresses, and changing
   -- an Auth email must invalidate the previous email-verification badge.
   SELECT pg_get_functiondef('public.handle_new_user()'::regprocedure) INTO _def;
-  IF position('VALUES (NEW.id, _name, _email, _phone' IN _def) = 0
+  IF position('_email, _phone, _email_verified' IN _def) = 0
      OR position('NEW.email_confirmed_at IS NOT NULL' IN _def) = 0 THEN
     RAISE EXCEPTION 'handle_new_user must normalise phone aliases and use Auth email confirmation state';
   END IF;
