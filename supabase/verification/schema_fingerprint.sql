@@ -59,7 +59,7 @@ WITH objects AS (
     AND acl.privilege_type='EXECUTE'
   UNION ALL
   SELECT 'type', n.nspname||'.'||t.typname,
-         t.typtype||'|'||COALESCE(string_agg(e.enumlabel, ',' ORDER BY e.enumsortorder),'')
+         t.typtype::text||'|'||COALESCE(string_agg(e.enumlabel, ',' ORDER BY e.enumsortorder),'')
   FROM pg_type t
   JOIN pg_namespace n ON n.oid=t.typnamespace
   LEFT JOIN pg_enum e ON e.enumtypid=t.oid
