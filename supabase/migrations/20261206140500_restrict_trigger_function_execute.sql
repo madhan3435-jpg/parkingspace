@@ -1,3 +1,4 @@
--- This function is only used by the profiles BEFORE INSERT trigger.
--- Prevent callers from invoking it as an RPC; trigger execution remains intact.
-REVOKE EXECUTE ON FUNCTION public.assign_tps_user_code() FROM PUBLIC, anon, authenticated;
+-- The profile code-assignment trigger function is created by the later
+-- 20261206190000 migration. Its EXECUTE privilege is revoked immediately
+-- after creation in 20261206191000_restrict_profile_column_permissions.sql.
+-- Keep this historical migration safe for clean database replays.

@@ -68,7 +68,7 @@ DECLARE
   _month_key text;
   _next integer;
 BEGIN
-  IF current_user IN ('authenticated', 'anon') THEN
+  IF auth.role() IN ('authenticated', 'anon') THEN
     NEW.user_code := NULL;
   END IF;
 
@@ -88,3 +88,13 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+-- Trigger functions do not need client EXECUTE grants. Revoke the default
+-- PUBLIC grant after assign_tps_user_code() has been created.
+REVOKE EXECUTE ON FUNCTION public.assign_tps_user_code() FROM PUBLIC, anon, authenticated, service_role;
+
+-- The profile trigger uses the protected server-side user-code allocator.
+DROP TRIGGER IF EXISTS assign_tps_user_code_before_insert ON public.profiles;
+CREATE TRIGGER assign_tps_user_code_before_insert
+BEFORE INSERT ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.assign_tps_user_code();
