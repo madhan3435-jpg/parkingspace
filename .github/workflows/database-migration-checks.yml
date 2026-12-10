@@ -34,6 +34,14 @@ jobs:
           PGPASSWORD=postgres psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
             -X -v ON_ERROR_STOP=1 -f supabase/verification/schema_fingerprint.sql
 
+      - name: Export per-object hashes for schema drift diagnosis
+        run: |
+          PGPASSWORD=postgres psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -X -A -t -v ON_ERROR_STOP=1 -f supabase/verification/schema_object_hashes.sql \
+            > /tmp/schema-object-hashes.txt
+          echo "Schema object hash rows: $(wc -l < /tmp/schema-object-hashes.txt)"
+          cat /tmp/schema-object-hashes.txt
+
       - name: Stop isolated Supabase stack
         if: always()
         run: supabase stop --no-backup
