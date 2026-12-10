@@ -118,3 +118,86 @@ BEGIN
   RETURN jsonb_build_object('ok', true);
 END;
 $$;
+
+
+-- Store a phone-only account as having no email address in the profile.
+-- A synthetic Auth alias must never appear as a verified/contactable email.
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  _name text := COALESCE(
+    NULLIF(trim(NEW.raw_user_meta_data->>'full_name'), ''),
+    NULLIF(trim(NEW.raw_user_meta_data->>'name'), '')
+  );
+  _phone text := NULLIF(trim(COALESCE(NEW.raw_user_meta_data->>'phone', NEW.phone)), '');
+  _email text := CASE
+    WHEN NEW.email ILIKE '%@phone.theparkingspace.in' THEN NULL
+    ELSE NEW.email
+  END;
+  _email_verified boolean := (
+    NEW.email_confirmed_at IS NOT NULL
+    AND NEW.email IS NOT NULL
+    AND NEW.email NOT ILIKE '%@phone.theparkingspace.in'
+  );
+BEGIN
+  INSERT INTO public.profiles (
+    user_id, full_name, email, phone, email_verified, email_verified_at
+  )
+  VALUES (
+    NEW.id, _name, _email, _phone, _email_verified,
+    CASE WHEN _email_verified THEN NEW.email_confirmed_at ELSE NULL END
+  )
+  ON CONFLICT (user_id) DO NOTHING;
+
+  INSERT INTO public.user_roles (user_id, role)
+  VALUES (NEW.id, 'driver'::public.app_role)
+  ON CONFLICT (user_id, role) DO NOTHING;
+
+  BEGIN
+    PERFORM public.tell_admins(
+      'new_signup',
+      'New sign-up',
+      concat_ws(' · ', COALESCE(_name, 'No name given'), COALESCE(_phone, 'No mobile number'), _email),
+      '/admin/users',
+      jsonb_build_object('user_id', NEW.id),
+      NEW.id
+    );
+  EXCEPTION WHEN others THEN
+    RAISE NOTICE 'Sign-up admin alert not sent: %', SQLERRM;
+  END;
+
+  RETURN NEW;
+END;
+$$;
+
+-- Changing the Auth email invalidates verification for the old address.
+-- Phone-only synthetic aliases are normalised to NULL in profiles.
+CREATE OR REPLACE FUNCTION public.sync_profile_email()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  _email text := CASE
+    WHEN NEW.email ILIKE '%@phone.theparkingspace.in' THEN NULL
+    ELSE NEW.email
+  END;
+  _verified boolean := (
+    NEW.email_confirmed_at IS NOT NULL
+    AND NEW.email IS NOT NULL
+    AND NEW.email NOT ILIKE '%@phone.theparkingspace.in'
+  );
+BEGIN
+  UPDATE public.profiles
+  SET email = _email,
+      email_verified = _verified,
+      email_verified_at = CASE WHEN _verified THEN NEW.email_confirmed_at ELSE NULL END
+  WHERE user_id = NEW.id;
+  RETURN NEW;
+END;
+$$;
