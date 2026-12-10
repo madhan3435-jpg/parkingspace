@@ -143,6 +143,12 @@ END;
 $$;
 
 
+-- Execute the public parking view as the actual anonymous role.
+BEGIN;
+SET LOCAL ROLE anon;
+SELECT count(*) AS anonymous_public_parking_rows FROM public.parking_spaces_public;
+ROLLBACK;
+
 -- Exercise the real Auth triggers without persisting a test account.
 BEGIN;
 DO $$
