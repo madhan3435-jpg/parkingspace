@@ -31,7 +31,7 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='event_parking_vehicle_types_check' AND conrelid='public.event_parking'::regclass) THEN
     ALTER TABLE public.event_parking ADD CONSTRAINT event_parking_vehicle_types_check
-      CHECK (cardinality(vehicle_types) >= 0 AND cardinality(vehicle_types) <= 2 AND vehicle_types <@ ARRAY['car','bike']::text[]);
+      CHECK (((cardinality(vehicle_types) >= 0) AND (cardinality(vehicle_types) <= 2)) AND (vehicle_types <@ ARRAY['car'::text, 'bike'::text]));
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='event_parking_submissions_maps_link_check' AND conrelid='public.event_parking_submissions'::regclass) THEN
     ALTER TABLE public.event_parking_submissions ADD CONSTRAINT event_parking_submissions_maps_link_check
@@ -39,7 +39,7 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='event_parking_submissions_vehicle_types_check' AND conrelid='public.event_parking_submissions'::regclass) THEN
     ALTER TABLE public.event_parking_submissions ADD CONSTRAINT event_parking_submissions_vehicle_types_check
-      CHECK (cardinality(vehicle_types) >= 1 AND cardinality(vehicle_types) <= 2 AND vehicle_types <@ ARRAY['car','bike']::text[]);
+      CHECK (((cardinality(vehicle_types) >= 1) AND (cardinality(vehicle_types) <= 2)) AND (vehicle_types <@ ARRAY['car'::text, 'bike'::text]));
   END IF;
 END;
 $$;
