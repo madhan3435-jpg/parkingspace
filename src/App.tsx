@@ -8,6 +8,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, type ReactNode } from "react";
 import { PushManager } from "@/components/push/PushManager";
+import { UserLocationPrompt } from "@/components/UserLocationPrompt";
 import { useAnalytics } from "@/hooks/useAnalytics";
 
 /** Notes each page a logged-in person opens, for Admin → Analytics */
@@ -79,6 +80,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <UserLocationPrompt />
             <PushManager />
             <PageVisitTracker />
             <Suspense fallback={null}>
