@@ -130,15 +130,27 @@ export const CityCards = () => {
           );
         })}
       </ul>
-      {visibleCount < counts.length && (
-        <Button type="button" variant="ghost" onClick={() => setVisibleCount((current) => Math.min(current + 10, counts.length))} className="mt-2 h-9 w-full rounded-xl text-sm text-primary hover:bg-primary/5">
-          Show 10 more cities <ChevronDown className="ml-1 h-4 w-4" />
-        </Button>
-      )}
-      {visibleCount >= counts.length && counts.length > 3 && (
-        <Button type="button" variant="ghost" onClick={() => setVisibleCount(3)} className="mt-2 h-9 w-full rounded-xl text-sm text-primary hover:bg-primary/5">
-          Show fewer cities <ChevronUp className="ml-1 h-4 w-4" />
-        </Button>
+      {counts.length > 3 && (
+        <div className="mt-2 flex items-center gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={visibleCount >= counts.length}
+            onClick={() => setVisibleCount((current) => Math.min(current + 10, counts.length))}
+            className="h-9 flex-1 rounded-xl text-sm text-primary hover:bg-primary/5"
+          >
+            Show more cities <ChevronDown className="ml-1 h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={visibleCount <= 3}
+            onClick={() => setVisibleCount((current) => Math.max(3, current - 10))}
+            className="h-9 flex-1 rounded-xl text-sm text-primary hover:bg-primary/5"
+          >
+            Show less <ChevronUp className="ml-1 h-4 w-4" />
+          </Button>
+        </div>
       )}
     </section>
   );
