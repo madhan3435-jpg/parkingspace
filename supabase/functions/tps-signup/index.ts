@@ -21,16 +21,20 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return json({ error: "Signup service is not configured" }, 500);
 
-  let body: { email?: string; password?: string; fullName?: string; phone?: string };
+  let body: { email?: string; password?: string; fullName?: string; phone?: string; city?: string; state?: string };
   try { body = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
   const email = body.email?.trim().toLowerCase() || "";
   const password = body.password || "";
   const fullName = body.fullName?.trim() || "";
   const phone = body.phone?.trim() || "";
+  const city = body.city?.trim().replace(/\s+/g, " ") || "";
+  const state = body.state?.trim().replace(/\s+/g, " ") || "";
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address or use mobile-number signup" }, 400);
   if (password.length < 6 || password.length > 128) return json({ error: "Password must be between 6 and 128 characters" }, 400);
   if (fullName.length < 2 || fullName.length > 100) return json({ error: "Please enter your full name" }, 400);
   if (!/^\+?[0-9]{10,13}$/.test(phone.replace(/[\s()-]/g, ""))) return json({ error: "Enter a valid mobile number" }, 400);
+  if (city.length < 2 || city.length > 100) return json({ error: "Enter a valid city (2–100 characters)" }, 400);
+  if (state.length < 2 || state.length > 100) return json({ error: "Enter a valid state (2–100 characters)" }, 400);
 
   // Supabase Edge Functions are fronted by Cloudflare. Use the proxy-generated
   // client IP, not X-Forwarded-For, which can contain client-supplied values.
@@ -52,7 +56,7 @@ Deno.serve(async (req: Request) => {
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name: fullName, phone },
+    user_metadata: { full_name: fullName, phone, city, state },
   });
   if (error || !data.user) {
     const message = error?.message || "Account could not be created";
