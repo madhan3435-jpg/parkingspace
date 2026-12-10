@@ -20,8 +20,11 @@ BEGIN
 
   -- A government-ID edit must not retain the previous verification state.
   SELECT pg_get_functiondef('public.guard_profile_update()'::regprocedure) INTO _def;
-  IF position('NEW.govt_id_verified := OLD.govt_id_verified' IN _def) > 0 THEN
-    RAISE EXCEPTION 'guard_profile_update must not restore the old government-ID verification flag';
+  IF position('NEW.govt_id_verified := false' IN _def) = 0
+     OR position('NEW.govt_id_verified := OLD.govt_id_verified' IN _def) = 0
+     OR position('NEW.govt_id_verified := OLD.govt_id_verified' IN _def)
+        > position('NEW.is_blocked := OLD.is_blocked' IN _def) THEN
+    RAISE EXCEPTION 'guard_profile_update must reset verification on ID changes and only preserve it in the matching ELSE branch';
   END IF;
 
   -- Booking code lookups must authorize the owner before loading booking state.
