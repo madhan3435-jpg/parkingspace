@@ -2,7 +2,7 @@
 -- with the live Supabase catalog. Excludes row data and object ownership.
 WITH objects AS (
   SELECT 'table_column' AS kind,
-         table_schema||'.'||table_name||'.'||ordinal_position||'.'||column_name AS object_key,
+         table_schema||'.'||table_name||'.'||column_name AS object_key,
          data_type||'|'||udt_name||'|'||is_nullable||'|'||COALESCE(column_default,'') AS definition
   FROM information_schema.columns
   WHERE table_schema IN ('public','private')
@@ -11,6 +11,14 @@ WITH objects AS (
   FROM pg_constraint con
   JOIN pg_class c ON c.oid=con.conrelid
   JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname IN ('public','private')
+  UNION ALL
+  UNION ALL
+  SELECT 'index', n.nspname||'.'||tbl.relname||'.'||idx.relname, pg_get_indexdef(i.indexrelid)
+  FROM pg_index i
+  JOIN pg_class tbl ON tbl.oid=i.indrelid
+  JOIN pg_class idx ON idx.oid=i.indexrelid
+  JOIN pg_namespace n ON n.oid=tbl.relnamespace
   WHERE n.nspname IN ('public','private')
   UNION ALL
   SELECT 'policy', schemaname||'.'||tablename||'.'||policyname,
