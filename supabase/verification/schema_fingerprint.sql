@@ -13,7 +13,6 @@ WITH objects AS (
   JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE n.nspname IN ('public','private')
   UNION ALL
-  UNION ALL
   SELECT 'index', n.nspname||'.'||tbl.relname||'.'||idx.relname, pg_get_indexdef(i.indexrelid)
   FROM pg_index i
   JOIN pg_class tbl ON tbl.oid=i.indrelid
