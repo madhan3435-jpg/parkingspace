@@ -65,3 +65,77 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION public.has_admin_permission(text, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.has_admin_permission(text, uuid) TO authenticated, service_role;
+
+-- Founder-only permission management used by the Founder > Admins screen.
+CREATE OR REPLACE FUNCTION public.founder_set_admin_permission(
+  _admin_id uuid,
+  _permission text,
+  _enabled boolean
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.is_founder(auth.uid()) THEN
+    RAISE EXCEPTION 'Only the Founder can manage Admin permissions'
+      USING errcode = '42501';
+  END IF;
+
+  IF NOT public.has_role(_admin_id, 'admin'::public.app_role)
+     OR public.is_founder(_admin_id) THEN
+    RAISE EXCEPTION 'Target must be a non-Founder Admin';
+  END IF;
+
+  IF _permission NOT IN (
+    'view_dashboard', 'view_analytics', 'view_customers', 'manage_customers',
+    'view_spaces', 'approve_spaces', 'view_bookings', 'view_support',
+    'manage_support', 'view_event_applications', 'manage_public_places',
+    'manage_cities'
+  ) THEN
+    RAISE EXCEPTION 'Invalid or Founder-only permission';
+  END IF;
+
+  INSERT INTO public.admin_permissions(user_id, permission_key, enabled, updated_at, updated_by)
+  VALUES (_admin_id, _permission, _enabled, now(), auth.uid())
+  ON CONFLICT (user_id, permission_key) DO UPDATE
+    SET enabled = EXCLUDED.enabled, updated_at = now(), updated_by = auth.uid();
+
+  IF _permission = 'manage_customers' AND _enabled THEN
+    INSERT INTO public.admin_permissions(user_id, permission_key, enabled, updated_at, updated_by)
+    VALUES (_admin_id, 'view_customers', true, now(), auth.uid())
+    ON CONFLICT (user_id, permission_key) DO UPDATE
+      SET enabled = true, updated_at = now(), updated_by = auth.uid();
+  ELSIF _permission = 'view_customers' AND NOT _enabled THEN
+    UPDATE public.admin_permissions
+    SET enabled = false, updated_at = now(), updated_by = auth.uid()
+    WHERE user_id = _admin_id AND permission_key = 'manage_customers';
+  END IF;
+
+  IF _permission = 'approve_spaces' AND _enabled THEN
+    INSERT INTO public.admin_permissions(user_id, permission_key, enabled, updated_at, updated_by)
+    VALUES (_admin_id, 'view_spaces', true, now(), auth.uid())
+    ON CONFLICT (user_id, permission_key) DO UPDATE
+      SET enabled = true, updated_at = now(), updated_by = auth.uid();
+  ELSIF _permission = 'view_spaces' AND NOT _enabled THEN
+    UPDATE public.admin_permissions
+    SET enabled = false, updated_at = now(), updated_by = auth.uid()
+    WHERE user_id = _admin_id AND permission_key = 'approve_spaces';
+  END IF;
+
+  IF _permission = 'manage_support' AND _enabled THEN
+    INSERT INTO public.admin_permissions(user_id, permission_key, enabled, updated_at, updated_by)
+    VALUES (_admin_id, 'view_support', true, now(), auth.uid())
+    ON CONFLICT (user_id, permission_key) DO UPDATE
+      SET enabled = true, updated_at = now(), updated_by = auth.uid();
+  ELSIF _permission = 'view_support' AND NOT _enabled THEN
+    UPDATE public.admin_permissions
+    SET enabled = false, updated_at = now(), updated_by = auth.uid()
+    WHERE user_id = _admin_id AND permission_key = 'manage_support';
+  END IF;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.founder_set_admin_permission(uuid, text, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.founder_set_admin_permission(uuid, text, boolean) TO authenticated;
