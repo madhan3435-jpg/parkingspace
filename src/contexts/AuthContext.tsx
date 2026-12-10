@@ -18,7 +18,7 @@ interface AuthContextType {
   isFirstLogin: boolean;
   /** Name from the Profile page (used for "Good morning, Madhan") */
   profileName: string | null;
-  signUp: (email: string, password: string, fullName: string, phone: string) => Promise<{ error: Error | null; needsConfirmation?: boolean }>;
+  signUp: (email: string, password: string, fullName: string, phone: string, city: string, state: string) => Promise<{ error: Error | null; needsConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   updateProfile: (data: { full_name?: string; phone?: string }) => Promise<{ error: Error | null }>;
@@ -199,12 +199,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const signUp = async (email: string, password: string, fullName: string, phone: string) => {
+  const signUp = async (email: string, password: string, fullName: string, phone: string, city: string, state: string) => {
     try {
       // TPS creates the account with email confirmation disabled at the account level.
       // Optional TPS email verification is handled separately from authentication.
       const { data, error } = await supabase.functions.invoke("tps-signup", {
-        body: { email, password, fullName, phone },
+        body: { email, password, fullName, phone, city, state },
       });
       if (error || data?.error || !data?.ok) {
         return { error: new Error(data?.error || error?.message || "Signup failed") };
