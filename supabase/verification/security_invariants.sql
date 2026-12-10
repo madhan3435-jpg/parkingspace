@@ -57,6 +57,22 @@ BEGIN
     RAISE EXCEPTION 'owner_mark_paid must be scoped to the parking-space owner';
   END IF;
 
+  -- Every Auth user must have a profile and a private TPS ID.
+  IF EXISTS (
+    SELECT 1 FROM auth.users u
+    LEFT JOIN public.profiles p ON p.user_id=u.id
+    WHERE p.user_id IS NULL
+  ) THEN
+    RAISE EXCEPTION 'Auth users are missing profile rows';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM auth.users u
+    LEFT JOIN private.tps_user_ids t ON t.user_id=u.id
+    WHERE t.user_id IS NULL
+  ) THEN
+    RAISE EXCEPTION 'Auth users are missing private TPS IDs';
+  END IF;
+
   -- Private notification logs and chat-block writes are never directly client writable.
   IF NOT (SELECT c.relrowsecurity FROM pg_class c WHERE c.oid='public.email_verified_notifications'::regclass) THEN
     RAISE EXCEPTION 'email_verified_notifications must have RLS enabled';
