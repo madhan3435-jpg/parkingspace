@@ -57,6 +57,20 @@ BEGIN
     RAISE EXCEPTION 'owner_mark_paid must be scoped to the parking-space owner';
   END IF;
 
+  -- Phone-only Auth aliases must not be stored as email addresses, and changing
+  -- an Auth email must invalidate the previous email-verification badge.
+  SELECT pg_get_functiondef('public.handle_new_user()'::regprocedure) INTO _def;
+  IF position('VALUES (NEW.id, _name, _email, _phone' IN _def) = 0
+     OR position('NEW.email_confirmed_at IS NOT NULL' IN _def) = 0 THEN
+    RAISE EXCEPTION 'handle_new_user must normalise phone aliases and use Auth email confirmation state';
+  END IF;
+
+  SELECT pg_get_functiondef('public.sync_profile_email()'::regprocedure) INTO _def;
+  IF position('email_verified = _verified' IN _def) = 0
+     OR position('email_verified_at = CASE WHEN _verified' IN _def) = 0 THEN
+    RAISE EXCEPTION 'sync_profile_email must reset verification when the Auth email changes';
+  END IF;
+
   -- Every Auth user must have a profile and a private TPS ID.
   IF EXISTS (
     SELECT 1 FROM auth.users u
