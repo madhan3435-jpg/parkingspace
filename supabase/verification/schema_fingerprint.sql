@@ -71,7 +71,7 @@ WITH objects AS (
   JOIN pg_namespace n ON n.oid=e.extnamespace
 )
 SELECT kind, count(*) AS object_count,
-       md5(string_agg(object_key||E'\\n'||COALESCE(definition,''), E'\\n' ORDER BY object_key)) AS fingerprint
+       md5(string_agg(object_key||chr(10)||COALESCE(definition,''), chr(10) ORDER BY object_key)) AS fingerprint
 FROM objects
 GROUP BY kind
 ORDER BY kind;
