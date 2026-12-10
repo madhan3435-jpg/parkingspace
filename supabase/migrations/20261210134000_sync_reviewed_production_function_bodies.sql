@@ -1,6 +1,6 @@
 -- Restore the reviewed production implementations for all public/private
--- application functions. Later migrations reapply the deliberate TPS hardening
--- overrides (JWT-role validation and fully-qualified chat trigger function).
+-- application functions. The following migration reapplies deliberate TPS
+-- hardening overrides (JWT-role validation and pre-authorisation for booking codes).
 
 CREATE OR REPLACE FUNCTION private.assign_tps_id(p_user_id uuid, p_created_at timestamp with time zone)
  RETURNS text
@@ -35,8 +35,7 @@ begin
 
   return generated_id;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION private.handle_new_auth_user_tps_id()
  RETURNS trigger
@@ -48,8 +47,7 @@ begin
   perform private.assign_tps_id(new.id, new.created_at);
   return new;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION private.tps_alpha_label(p_index bigint)
  RETURNS text
@@ -71,8 +69,7 @@ begin
   end loop;
   return result;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.accept_booking_request(_booking_id uuid)
  RETURNS void
@@ -133,8 +130,7 @@ BEGIN
   UPDATE public.bookings SET status = 'confirmed'
   WHERE id = _booking_id AND status = 'pending';
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_app_feedback()
  RETURNS jsonb
@@ -169,8 +165,7 @@ BEGIN
     ), '[]'::jsonb)
   );
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_chat_reports()
  RETURNS TABLE(id uuid, status text, reason text, note text, admin_note text, created_at timestamp with time zone, closed_at timestamp with time zone, reporter_id uuid, reporter_name text, reporter_phone text, reported_id uuid, reported_name text, reported_phone text, reported_blocked boolean, space_id uuid, space_name text, reports_against integer)
@@ -198,8 +193,7 @@ BEGIN
   ORDER BY (r.status = 'open') DESC, r.created_at DESC
   LIMIT 200;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_city_interest()
  RETURNS TABLE(city text, people integer)
@@ -211,8 +205,7 @@ BEGIN
   IF NOT public.has_admin_permission('view_analytics') THEN RAISE EXCEPTION 'Admins only'; END IF;
   RETURN QUERY SELECT ci.city, count(*)::int FROM public.city_interest ci GROUP BY ci.city ORDER BY 2 DESC, 1;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_close_account(_user_id uuid, _reason text DEFAULT NULL::text)
  RETURNS text
@@ -279,8 +272,7 @@ BEGIN
 
   RETURN CASE WHEN _login_removed THEN 'closed' ELSE 'closed_login_kept' END;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_close_chat_report(_report_id uuid, _admin_note text DEFAULT NULL::text)
  RETURNS void
@@ -309,8 +301,7 @@ BEGIN
     RAISE NOTICE 'Reporter not told: %', SQLERRM;
   END;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_delete_public_place(_place_id uuid)
  RETURNS void
@@ -327,8 +318,7 @@ BEGIN
   ON CONFLICT (kind, name) DO UPDATE SET removed_at = now();
   DELETE FROM public.public_places WHERE id = _place_id;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_delete_space(_space_id uuid)
  RETURNS void
@@ -357,8 +347,7 @@ BEGIN
   PERFORM public.tell_space_partner(_s.owner_id, 'space_removed', 'Your space was removed',
     'TheParkingSpace removed "' || _s.name || '" from the app. Finished bookings are kept. Write to support@theparkingspace.in if this is wrong.', _space_id);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_get_reported_chat(_report_id uuid)
  RETURNS TABLE(id uuid, sender_id uuid, content text, created_at timestamp with time zone)
@@ -381,8 +370,7 @@ BEGIN
   ORDER BY m.created_at
   LIMIT 500;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_list_spaces()
  RETURNS TABLE(id uuid, name text, address text, city text, owner_id uuid, partner_name text, partner_phone text, monthly_enabled boolean, monthly_price numeric, status text, is_available boolean, closed_from timestamp with time zone, closed_until timestamp with time zone, images text[], latitude numeric, longitude numeric, admin_checked boolean, deleted_at timestamp with time zone, created_at timestamp with time zone, open_bookings integer)
@@ -412,8 +400,7 @@ BEGIN
   LEFT JOIN public.profiles p ON p.user_id = ps.owner_id
   ORDER BY ps.created_at DESC;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_remove_space_photo(_space_id uuid, _url text)
  RETURNS integer
@@ -438,8 +425,7 @@ BEGIN
             ELSE ' Please check that the other photos show the parking spot clearly.' END, _space_id);
   RETURN cardinality(_left);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_restore_space(_space_id uuid)
  RETURNS void
@@ -461,8 +447,7 @@ BEGIN
   PERFORM public.tell_space_partner(_s.owner_id, 'space_restored', 'Your space is back',
     'TheParkingSpace put "' || _s.name || '" back. Turn on "Taking bookings" in My Spaces when you are ready.', _space_id);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_search_stats(_days integer DEFAULT 30)
  RETURNS jsonb
@@ -495,8 +480,7 @@ BEGIN
         LIMIT 30) y), '[]'::jsonb)
   );
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_send_user_information(_user_id uuid, _message text)
  RETURNS void
@@ -519,8 +503,7 @@ BEGIN
     left(trim(_message), 300), '/', '{}'::jsonb
   );
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_set_space_checked(_space_id uuid, _checked boolean)
  RETURNS void
@@ -546,8 +529,7 @@ BEGIN
       'TheParkingSpace has checked "' || _s.name || '". Car partners now see "Checked by TheParkingSpace" on it.', _space_id);
   END IF;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_set_space_details(_space_id uuid, _kind text DEFAULT NULL::text, _covered boolean DEFAULT NULL::boolean, _max_car_size text DEFAULT NULL::text, _note text DEFAULT NULL::text, _phone_visibility text DEFAULT NULL::text)
  RETURNS text
@@ -604,8 +586,7 @@ BEGIN
     'TheParkingSpace changed "' || _s.name || '": ' || _summary || '. Write to support@theparkingspace.in if this is wrong.', _space_id);
   RETURN 'Changed: ' || _summary;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_set_user_blocked(_user_id uuid, _blocked boolean, _reason text DEFAULT NULL::text)
  RETURNS void
@@ -636,8 +617,7 @@ begin
     'profile', _user_id,
     jsonb_build_object('target_user_id', _user_id, 'reason', case when _blocked then nullif(left(trim(coalesce(_reason, '')), 500), '') else null end));
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_set_verified(_user_id uuid, _verified boolean)
  RETURNS void
@@ -667,8 +647,7 @@ BEGIN
     END;
   END IF;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_stats(_from timestamp with time zone DEFAULT NULL::timestamp with time zone, _to timestamp with time zone DEFAULT NULL::timestamp with time zone)
  RETURNS jsonb
@@ -740,8 +719,7 @@ BEGIN
 
   RETURN _result;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_update_space(_space_id uuid, _name text DEFAULT NULL::text, _address text DEFAULT NULL::text, _monthly_price numeric DEFAULT NULL::numeric, _latitude numeric DEFAULT NULL::numeric, _longitude numeric DEFAULT NULL::numeric)
  RETURNS text
@@ -795,8 +773,7 @@ BEGIN
     'TheParkingSpace changed "' || _name2 || '": ' || _summary || '. Write to support@theparkingspace.in if this is wrong.', _space_id);
   RETURN 'Changed: ' || _summary;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_user_details(_user_id uuid)
  RETURNS jsonb
@@ -929,8 +906,7 @@ BEGIN
     ) ELSE NULL END
   );
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.allow_tps_signup(_ip_hash text)
  RETURNS boolean
@@ -955,8 +931,7 @@ BEGIN
   RETURNING * INTO current_row;
   RETURN current_row.attempts <= 5;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.answer_extension(_extension_id uuid, _approve boolean)
  RETURNS jsonb
@@ -1029,8 +1004,7 @@ BEGIN
 
   RETURN jsonb_build_object('ok', true, 'status', 'approved', 'new_end_time', _new_end);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.area_parking_count(_text text)
  RETURNS TABLE(private_spaces integer, public_places integer)
@@ -1052,8 +1026,7 @@ BEGIN
       WHERE pp.confirmed AND NOT pp.is_hidden
         AND (pp.name ILIKE '%' || _q || '%' OR pp.where_text ILIKE '%' || _q || '%' OR pp.city ILIKE _q));
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.assign_tps_user_code()
  RETURNS trigger
@@ -1084,8 +1057,7 @@ BEGIN
   NEW.user_code := public.tps_user_code_for_number(_month_key, _next);
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.auto_approve_listing()
  RETURNS trigger
@@ -1104,8 +1076,7 @@ BEGIN
   END;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.auto_approve_parking_space()
  RETURNS trigger
@@ -1118,8 +1089,7 @@ begin
   end if;
   return new;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.block_hourly_bookings()
  RETURNS trigger
@@ -1132,8 +1102,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.block_listing_when_blocked()
  RETURNS trigger
@@ -1154,8 +1123,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.book_monthly_pass(_parking_space_id uuid, _start_date date, _vehicle_type text, _vehicle_number text, _for_self boolean DEFAULT true, _driver_name text DEFAULT NULL::text, _driver_phone text DEFAULT NULL::text, _offer_price numeric DEFAULT NULL::numeric)
  RETURNS uuid
@@ -1223,8 +1191,7 @@ BEGIN
   RETURNING id INTO _id;
   RETURN _id;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.book_parking(_parking_space_id uuid, _hours integer, _vehicle_type text, _vehicle_number text, _for_self boolean DEFAULT true, _driver_name text DEFAULT NULL::text, _driver_phone text DEFAULT NULL::text, _start_time timestamp with time zone DEFAULT now())
  RETURNS uuid
@@ -1284,8 +1251,7 @@ BEGIN
 
   RETURN _id;   -- free slots are recounted by the trigger
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.booking_is_earned(b bookings)
  RETURNS boolean
@@ -1295,8 +1261,7 @@ CREATE OR REPLACE FUNCTION public.booking_is_earned(b bookings)
 AS $function$
   SELECT (b.booking_type = 'hourly' AND b.status = 'completed')
       OR (b.booking_type = 'monthly' AND b.paid_at IS NOT NULL AND b.status IN ('active', 'completed'));
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.cancel_my_booking(_booking_id uuid)
  RETURNS void
@@ -1326,8 +1291,7 @@ BEGIN
 
   RAISE EXCEPTION 'A confirmed booking can be cancelled only before its start time';
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.check_booking_code(_booking_id uuid, _code text, _stage text)
  RETURNS jsonb
@@ -1404,8 +1368,7 @@ BEGIN
 
   RETURN jsonb_build_object('ok', true);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.check_new_booking_rules(_user_id uuid, _booking_type text, _vehicle_type text, _vehicle_number text, _for_self boolean, _driver_name text, _driver_phone text)
  RETURNS void
@@ -1445,8 +1408,7 @@ BEGIN
     RAISE EXCEPTION 'This vehicle (%) already has an open booking or pass', _vehicle_number;
   END IF;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.close_my_account()
  RETURNS text
@@ -1531,8 +1493,7 @@ BEGIN
 
   RETURN 'closed';
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.close_space(_space_id uuid, _from date DEFAULT NULL::date, _amount integer DEFAULT NULL::integer, _unit text DEFAULT 'days'::text, _vehicle_number text DEFAULT NULL::text)
  RETURNS jsonb
@@ -1585,8 +1546,7 @@ BEGIN
   RETURN jsonb_build_object('closed_from', _closed_from, 'closed_until', _closed_until,
                             'closed_for_vehicle', _number, 'open_bookings', _open);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.commission_percent()
  RETURNS numeric
@@ -1595,8 +1555,7 @@ CREATE OR REPLACE FUNCTION public.commission_percent()
  SET search_path TO ''
 AS $function$
   SELECT LEAST(GREATEST(COALESCE((SELECT (value->>'percent')::numeric FROM public.app_settings WHERE key = 'commission'), 0), 0), 50);
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.confirm_booking_self_check(_booking_id uuid)
  RETURNS jsonb
@@ -1651,8 +1610,7 @@ BEGIN
     FROM public.bookings WHERE id = _booking_id
   );
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.create_booking(_parking_space_id uuid, _hours integer, _vehicle_type text DEFAULT 'car'::text, _vehicle_count integer DEFAULT 1, _start_time timestamp with time zone DEFAULT now())
  RETURNS uuid
@@ -1663,8 +1621,7 @@ AS $function$
 BEGIN
   RAISE EXCEPTION 'The app was updated. Please refresh the page and book again.';
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.create_monthly_booking(_parking_space_id uuid, _start_date date)
  RETURNS uuid
@@ -1675,8 +1632,7 @@ AS $function$
 BEGIN
   RAISE EXCEPTION 'The app was updated. Please refresh the page and book again.';
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.create_phone_verification(_user_id uuid, _phone text, _otp_code text)
  RETURNS boolean
@@ -1714,8 +1670,7 @@ BEGIN
   
   RETURN true;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.demand_min_people()
  RETURNS integer
@@ -1724,8 +1679,7 @@ CREATE OR REPLACE FUNCTION public.demand_min_people()
  SET search_path TO ''
 AS $function$
   SELECT GREATEST(1, COALESCE((SELECT (value->>'min_people')::int FROM public.app_settings WHERE key = 'demand'), 3));
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ensure_my_account()
  RETURNS jsonb
@@ -1768,8 +1722,7 @@ BEGIN
 
   RETURN jsonb_build_object('is_founder', _founder, 'repaired', _repaired);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.event_parking_teaser()
  RETURNS TABLE(title text, city text, starts_on date, ends_on date)
@@ -1784,8 +1737,7 @@ AS $function$
     AND e.ends_on >= public.india_today()
   ORDER BY e.starts_on
   LIMIT 5;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.expire_unanswered_booking_requests()
  RETURNS integer
@@ -1804,8 +1756,7 @@ BEGIN
   GET DIAGNOSTICS _expired = ROW_COUNT;
   RETURN _expired;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.extension_label(_minutes integer)
  RETURNS text
@@ -1818,8 +1769,7 @@ AS $function$
     WHEN _minutes % 60 = 0 THEN (_minutes / 60) || CASE WHEN _minutes = 60 THEN ' hour' ELSE ' hours' END
     WHEN _minutes < 60 THEN _minutes || ' min'
     ELSE (_minutes / 60) || ' h ' || (_minutes % 60) || ' min' END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.extension_mark_paid(_extension_id uuid)
  RETURNS void
@@ -1849,8 +1799,7 @@ BEGIN
       total_amount = total_amount + _e.amount + _e.platform_fee
   WHERE id = _e.booking_id;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.finish_expired_bookings()
  RETURNS integer
@@ -1980,8 +1929,7 @@ BEGIN
 
   RETURN _count;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.founder_delete_customer_profile(_user_id uuid, _reason text DEFAULT NULL::text)
  RETURNS text
@@ -2077,8 +2025,7 @@ BEGIN
 
   RETURN CASE WHEN _login_removed THEN 'deleted' ELSE 'deleted_login_not_disabled' END;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.founder_delete_user(_user_id uuid)
  RETURNS void
@@ -2180,8 +2127,7 @@ BEGIN
 
   DELETE FROM public.notifications WHERE user_id = _user_id;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.founder_review_event_parking_submission(_submission_id uuid, _decision text, _review_note text DEFAULT NULL::text)
  RETURNS uuid
@@ -2222,8 +2168,7 @@ begin
  where id=_submission_id;
  return v_event_id;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.founder_set_admin_permission(_admin_id uuid, _permission text, _enabled boolean)
  RETURNS void
@@ -2257,8 +2202,7 @@ begin
    update public.admin_permissions set enabled=false,updated_at=now(),updated_by=auth.uid() where user_id=_admin_id and permission_key='manage_support';
  end if;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.founder_set_admin_role(_user_id uuid, _enabled boolean)
  RETURNS void
@@ -2297,8 +2241,7 @@ BEGIN
   VALUES (auth.uid(), CASE WHEN _enabled THEN 'founder_assign_admin' ELSE 'founder_remove_admin' END,
     'user_role', _user_id, jsonb_build_object('target_user_id',_user_id,'admin_enabled',_enabled));
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_booking_pass(_booking_id uuid)
  RETURNS jsonb
@@ -2349,8 +2292,7 @@ BEGIN
                         WHERE e.booking_id = _b.id AND e.status = 'approved')
   );
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_car_partner_ratings(_user_ids uuid[])
  RETURNS TABLE(user_id uuid, average numeric, total integer)
@@ -2372,8 +2314,7 @@ AS $function$
         AND ps.owner_id = auth.uid()
     )
   GROUP BY r.car_partner_id;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_my_app_rating()
  RETURNS integer
@@ -2382,8 +2323,7 @@ CREATE OR REPLACE FUNCTION public.get_my_app_rating()
  SET search_path TO 'public'
 AS $function$
   SELECT stars FROM public.app_feedback WHERE user_id = auth.uid();
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_my_booking_codes()
  RETURNS TABLE(booking_id uuid, stage text, code text)
@@ -2401,8 +2341,7 @@ AS $function$
       (b.status = 'active' AND b.booking_type = 'hourly')
       OR (b.status = 'confirmed' AND b.seeker_self_checked AND b.provider_self_checked)
     );
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_my_booking_drivers()
  RETURNS TABLE(user_id uuid, full_name text, phone text, email text)
@@ -2420,8 +2359,7 @@ AS $function$
   JOIN public.profiles p ON p.user_id = b.user_id
   WHERE auth.uid() IS NOT NULL
   GROUP BY p.user_id, p.full_name, p.phone;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_my_chats()
  RETURNS TABLE(space_id uuid, space_name text, space_image text, other_id uuid, other_name text, i_am_owner boolean, last_text text, last_at timestamp with time zone, last_from_me boolean, unread integer)
@@ -2457,8 +2395,7 @@ AS $function$
                 ORDER BY m.created_at DESC LIMIT 1) l ON true
   ORDER BY t.last_at DESC
   LIMIT 200;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_my_extensions()
  RETURNS TABLE(id uuid, booking_id uuid, extra_minutes integer, total numeric, status text, new_end_time timestamp with time zone, requested_at timestamp with time zone, decided_at timestamp with time zone, paid_at timestamp with time zone)
@@ -2475,8 +2412,7 @@ AS $function$
   WHERE (b.user_id = auth.uid() OR ps.owner_id = auth.uid())
     AND e.requested_at > now() - interval '180 days'
   ORDER BY e.booking_id, e.requested_at DESC;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_my_given_ratings()
  RETURNS TABLE(booking_id uuid, stars integer)
@@ -2487,8 +2423,7 @@ AS $function$
   SELECT r.booking_id, r.rating FROM public.reviews r WHERE r.user_id = auth.uid()
   UNION ALL
   SELECT c.booking_id, c.stars FROM public.car_partner_ratings c WHERE c.rater_id = auth.uid();
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_owner_phone(_parking_space_id uuid)
  RETURNS text
@@ -2497,8 +2432,7 @@ CREATE OR REPLACE FUNCTION public.get_owner_phone(_parking_space_id uuid)
  SET search_path TO 'public'
 AS $function$
   SELECT phone FROM public.get_space_partners(ARRAY[_parking_space_id]) LIMIT 1;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_parking_space_details(_parking_id uuid)
  RETURNS jsonb
@@ -2558,8 +2492,7 @@ BEGIN
     
   RETURN result;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_public_parking_spaces(_city_id uuid DEFAULT NULL::uuid, _search_query text DEFAULT NULL::text, _limit integer DEFAULT 50)
  RETURNS TABLE(id uuid, name text, address text, description text, latitude numeric, longitude numeric, parking_type parking_type, parking_category text, city_id uuid, is_covered boolean, has_cctv boolean, has_ev_charging boolean, amenities text[], images text[], car_capacity integer, bike_capacity integer, city_name text, city_state text, hourly_rate numeric, available_slots integer, total_slots integer, owner_phone text, owner_id uuid, operating_hours_start time without time zone, operating_hours_end time without time zone)
@@ -2609,8 +2542,7 @@ BEGIN
   ORDER BY ps.created_at DESC
   LIMIT _limit;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_public_parking_spaces(_city_id uuid DEFAULT NULL::uuid, _search_query text DEFAULT NULL::text)
  RETURNS TABLE(id uuid, name text, address text, description text, latitude numeric, longitude numeric, parking_type parking_type, parking_category text, city_id uuid, is_covered boolean, has_cctv boolean, has_ev_charging boolean, amenities text[], images text[], car_capacity integer, bike_capacity integer)
@@ -2641,8 +2573,7 @@ AS $function$
     AND (_city_id IS NULL OR ps.city_id = _city_id)
     AND (_search_query IS NULL OR ps.name ILIKE '%' || _search_query || '%' OR ps.address ILIKE '%' || _search_query || '%')
   ORDER BY ps.created_at DESC;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_space_partners(_space_ids uuid[])
  RETURNS TABLE(space_id uuid, owner_id uuid, name text, phone text, verified boolean, email_verified boolean)
@@ -2681,8 +2612,7 @@ AS $function$
         WHERE b.parking_space_id = ps.id AND b.user_id = auth.uid()
       )
     );
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_space_ratings(_space_ids uuid[])
  RETURNS TABLE(parking_space_id uuid, average numeric, total integer)
@@ -2694,8 +2624,7 @@ AS $function$
   FROM public.reviews r
   WHERE r.parking_space_id = ANY(_space_ids)
   GROUP BY r.parking_space_id;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_tps_user_ids()
  RETURNS TABLE(user_id uuid, tps_id text, registration_month text, registered_at timestamp with time zone, full_name text, email text)
@@ -2725,8 +2654,7 @@ begin
     left join public.profiles p on p.user_id = u.id
     order by u.created_at, u.id;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_user_role(_user_id uuid)
  RETURNS app_role
@@ -2738,8 +2666,7 @@ AS $function$
   FROM public.user_roles
   WHERE user_id = _user_id
   LIMIT 1
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_verified_user_ids(_user_ids uuid[])
  RETURNS uuid[]
@@ -2760,8 +2687,7 @@ AS $function$
       WHERE ps.owner_id = auth.uid()
         AND b.user_id = p.user_id
     );
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.grant_space_columns()
  RETURNS void
@@ -2781,8 +2707,7 @@ BEGIN
   REVOKE SELECT ON public.parking_spaces FROM anon, authenticated;
   EXECUTE format('GRANT SELECT (%s) ON public.parking_spaces TO anon, authenticated', _cols);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.guard_booking_changes()
  RETURNS trigger
@@ -2861,8 +2786,7 @@ BEGIN
   NEW.car_size         := OLD.car_size;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.guard_message_insert()
  RETURNS trigger
@@ -2934,8 +2858,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.guard_message_update()
  RETURNS trigger
@@ -2950,8 +2873,7 @@ BEGIN
   NEW.is_read := _read;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.guard_profile_insert()
  RETURNS trigger
@@ -2971,8 +2893,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.guard_profile_update()
  RETURNS trigger
@@ -3020,8 +2941,7 @@ BEGIN
   NEW.closed_at := OLD.closed_at;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.guard_space_admin_fields()
  RETURNS trigger
@@ -3064,8 +2984,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
  RETURNS trigger
@@ -3101,8 +3020,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.has_admin_permission(_permission text, _user_id uuid DEFAULT auth.uid())
  RETURNS boolean
@@ -3119,8 +3037,7 @@ AS $function$
       where ap.user_id = _user_id and ap.permission_key = _permission
     ), false)
   end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role app_role)
  RETURNS boolean
@@ -3156,8 +3073,7 @@ AS $function$
       ))
     ELSE false
   END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.hash_otp(otp_code text)
  RETURNS text
@@ -3168,8 +3084,7 @@ AS $function$
 BEGIN
   RETURN encode(digest(otp_code, 'sha256'), 'hex');
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.hide_phone_login_email()
  RETURNS trigger
@@ -3182,8 +3097,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.hourly_enabled()
  RETURNS boolean
@@ -3192,8 +3106,7 @@ CREATE OR REPLACE FUNCTION public.hourly_enabled()
  SET search_path TO ''
 AS $function$
   SELECT public.setting_flag('booking_modes', 'hourly', false);
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.i_booked_space(_space_id uuid)
  RETURNS boolean
@@ -3203,8 +3116,7 @@ CREATE OR REPLACE FUNCTION public.i_booked_space(_space_id uuid)
 AS $function$
   SELECT EXISTS (SELECT 1 FROM public.bookings b
                  WHERE b.parking_space_id = _space_id AND b.user_id = auth.uid());
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.india_today()
  RETURNS date
@@ -3213,8 +3125,7 @@ CREATE OR REPLACE FUNCTION public.india_today()
  SET search_path TO ''
 AS $function$
   SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.insert_payment_transaction(_user_id uuid, _booking_id uuid, _amount numeric, _type text, _razorpay_payment_id text DEFAULT NULL::text, _razorpay_order_id text DEFAULT NULL::text, _status text DEFAULT 'completed'::text)
  RETURNS uuid
@@ -3253,8 +3164,7 @@ BEGIN
   
   RETURN transaction_id;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.is_founder(_user_id uuid DEFAULT auth.uid())
  RETURNS boolean
@@ -3272,8 +3182,7 @@ AS $function$
       THEN EXISTS (SELECT 1 FROM public.founders target WHERE target.user_id = _user_id)
     ELSE false
   END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.listing_monthly_rules()
  RETURNS trigger
@@ -3303,8 +3212,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.listing_price_rules()
  RETURNS trigger
@@ -3360,8 +3268,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.make_booking_codes()
  RETURNS trigger
@@ -3386,8 +3293,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.mark_chat_read(_space_id uuid, _other_id uuid)
  RETURNS void
@@ -3399,8 +3305,7 @@ AS $function$
   WHERE auth.uid() IS NOT NULL
     AND parking_space_id = _space_id AND sender_id = _other_id AND receiver_id = auth.uid()
     AND NOT COALESCE(is_read, false);
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.my_unread_chats()
  RETURNS integer
@@ -3411,8 +3316,7 @@ AS $function$
   SELECT count(*)::int FROM public.messages m
   WHERE auth.uid() IS NOT NULL AND m.receiver_id = auth.uid()
     AND m.parking_space_id IS NOT NULL AND NOT COALESCE(m.is_read, false);
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.normalize_vehicle_number(_n text)
  RETURNS text
@@ -3421,8 +3325,7 @@ CREATE OR REPLACE FUNCTION public.normalize_vehicle_number(_n text)
  SET search_path TO ''
 AS $function$
   SELECT upper(regexp_replace(COALESCE(_n, ''), '[^A-Za-z0-9]', '', 'g'));
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.notify_on_message()
  RETURNS trigger
@@ -3458,8 +3361,7 @@ EXCEPTION WHEN others THEN
   RAISE NOTICE 'Chat alert not sent: %', SQLERRM;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.notify_on_warning()
  RETURNS trigger
@@ -3478,8 +3380,7 @@ EXCEPTION WHEN others THEN
   RAISE NOTICE 'Warning alert not sent: %', SQLERRM;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.notify_owner_on_booking()
  RETURNS trigger
@@ -3508,8 +3409,7 @@ BEGIN
   );
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.notify_user_on_booking_status_change()
  RETURNS trigger
@@ -3577,8 +3477,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.open_space(_space_id uuid)
  RETURNS void
@@ -3594,8 +3493,7 @@ BEGIN
     AND (owner_id = auth.uid());
   IF NOT FOUND THEN RAISE EXCEPTION 'Only the space partner can open this space'; END IF;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.owner_check_in(_booking_id uuid, _code text)
  RETURNS jsonb
@@ -3648,8 +3546,7 @@ BEGIN
 
   RETURN jsonb_build_object('ok', true, 'checked_in_at', now());
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.owner_check_out(_booking_id uuid, _code text)
  RETURNS jsonb
@@ -3696,8 +3593,7 @@ BEGIN
 
   RETURN jsonb_build_object('ok', true, 'minutes', _minutes, 'hours', _hours, 'total_amount', _total, 'is_free', _total = 0);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.owner_mark_paid(_booking_id uuid)
  RETURNS void
@@ -3719,8 +3615,7 @@ BEGIN
     RAISE EXCEPTION 'Couldn''t mark this booking as paid';
   END IF;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.owner_remove_space(_space_id uuid)
  RETURNS void
@@ -3752,8 +3647,7 @@ BEGIN
     '"' || _s.name || '" · ' || left(_s.address, 120),
     '/admin/spaces', jsonb_build_object('parking_space_id', _space_id), auth.uid());
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.owner_update_space(_space_id uuid, _name text, _address text, _owner_phone text, _total_slots integer, _car_capacity integer, _bike_capacity integer, _latitude numeric DEFAULT NULL::numeric, _longitude numeric DEFAULT NULL::numeric)
  RETURNS text
@@ -3870,8 +3764,7 @@ BEGIN
     THEN 'Saved. The "Checked" badge is removed until we check the new address.'
     ELSE 'Saved' END;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.parking_counts()
  RETURNS TABLE(city text, private_spaces integer, public_places integer)
@@ -3887,8 +3780,7 @@ AS $function$
   FROM public.cities c
   WHERE c.is_active
   ORDER BY 2 DESC, 3 DESC, c.name;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.protect_booking_confirmation()
  RETURNS trigger
@@ -3911,8 +3803,7 @@ begin
   end if;
   return new;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.protect_founder_profile()
  RETURNS trigger
@@ -3944,8 +3835,7 @@ BEGIN
   END IF;
   RETURN COALESCE(NEW, OLD);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.protect_founder_roles()
  RETURNS trigger
@@ -3960,8 +3850,7 @@ BEGIN
   END IF;
   RETURN COALESCE(NEW, OLD);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.push_on_notification()
  RETURNS trigger
@@ -4005,8 +3894,7 @@ BEGIN
 EXCEPTION WHEN others THEN
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.push_send(_user_id uuid, _title text, _message text, _path text DEFAULT '/'::text)
  RETURNS void
@@ -4043,8 +3931,7 @@ BEGIN
 EXCEPTION WHEN others THEN
   RAISE NOTICE 'Push not sent: %', SQLERRM;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.random_4_digit_code()
  RETURNS text
@@ -4052,8 +3939,7 @@ CREATE OR REPLACE FUNCTION public.random_4_digit_code()
  SET search_path TO ''
 AS $function$
   SELECT lpad((floor(random() * 10000))::int::text, 4, '0');
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rate_app(_stars integer, _comment text DEFAULT NULL::text)
  RETURNS void
@@ -4069,8 +3955,7 @@ BEGIN
   ON CONFLICT (user_id) DO UPDATE
     SET stars = EXCLUDED.stars, comment = EXCLUDED.comment, updated_at = now();
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rate_booking(_booking_id uuid, _stars integer, _comment text DEFAULT NULL::text)
  RETURNS text
@@ -4108,8 +3993,7 @@ BEGIN
 
   RAISE EXCEPTION 'You can only rate your own bookings';
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.record_search(_city text, _query text)
  RETURNS void
@@ -4150,8 +4034,7 @@ BEGIN
 
   INSERT INTO public.search_events (user_id, city, area, query) VALUES (_uid, _c, _area, _q);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.recount_on_booking_change()
  RETURNS trigger
@@ -4168,8 +4051,7 @@ BEGIN
   END IF;
   RETURN NULL;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.recount_on_space_change()
  RETURNS trigger
@@ -4181,8 +4063,7 @@ BEGIN
   PERFORM public.recount_space_slots(NEW.id);
   RETURN NULL;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.recount_space_slots(_space_id uuid)
  RETURNS void
@@ -4215,8 +4096,7 @@ BEGIN
       bike_available  = GREATEST(LEAST(_free, _bcap - _bike), 0)
   WHERE id = _space_id;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.reject_booking_request(_booking_id uuid, _reason text DEFAULT NULL::text)
  RETURNS void
@@ -4255,8 +4135,7 @@ BEGIN
       rejection_reason = NULLIF(left(trim(COALESCE(_reason, '')), 300), '')
   WHERE id = _booking_id AND status = 'pending';
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.report_chat(_space_id uuid, _other_id uuid, _reason text, _note text DEFAULT NULL::text)
  RETURNS text
@@ -4301,8 +4180,7 @@ BEGIN
 
   RETURN 'Reported. TheParkingSpace will read this chat and act on it.';
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.request_extension(_booking_id uuid, _minutes integer DEFAULT NULL::integer)
  RETURNS jsonb
@@ -4368,8 +4246,7 @@ BEGIN
 
   RETURN jsonb_build_object('ok', true, 'id', _id);
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.require_listing_contact()
  RETURNS trigger
@@ -4412,8 +4289,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.restore_slots_on_booking_end()
  RETURNS trigger
@@ -4439,8 +4315,7 @@ BEGIN
   END IF;
   RETURN NULL;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.send_booking_time_reminders()
  RETURNS integer
@@ -4502,8 +4377,7 @@ BEGIN
 
   RETURN _sent;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.send_daily_signup_report()
  RETURNS void
@@ -4550,8 +4424,7 @@ BEGIN
     timeout_milliseconds := 10000
   );
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.set_booking_car_size(_booking_id uuid, _car_size text)
  RETURNS void
@@ -4572,8 +4445,7 @@ BEGIN
   IF COALESCE(_b.vehicle_type, 'car') <> 'car' THEN RETURN; END IF;
   UPDATE public.bookings SET car_size = _car_size WHERE id = _booking_id;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.set_booking_rate()
  RETURNS trigger
@@ -4594,8 +4466,7 @@ BEGIN
   NEW.paid_at        := NULL;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.set_chat_block(_other_id uuid, _blocked boolean)
  RETURNS boolean
@@ -4623,8 +4494,7 @@ BEGIN
   ON CONFLICT DO NOTHING;
   RETURN true;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.setting_flag(_key text, _field text, _default boolean)
  RETURNS boolean
@@ -4633,8 +4503,7 @@ CREATE OR REPLACE FUNCTION public.setting_flag(_key text, _field text, _default 
  SET search_path TO ''
 AS $function$
   SELECT COALESCE((SELECT (value->>_field)::boolean FROM public.app_settings WHERE key = _key), _default);
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.skip_removed_public_place()
  RETURNS trigger
@@ -4651,8 +4520,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.space_closed_between(_closed_from timestamp with time zone, _closed_until timestamp with time zone, _closed_for text, _from timestamp with time zone, _to timestamp with time zone, _vehicle text)
  RETURNS boolean
@@ -4664,8 +4532,7 @@ AS $function$
      AND _to > _closed_from
      AND (_closed_until IS NULL OR _from < _closed_until)
      AND (_closed_for IS NULL OR _closed_for IS DISTINCT FROM _vehicle);
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.space_closed_message(_closed_until timestamp with time zone, _closed_for text)
  RETURNS text
@@ -4677,8 +4544,7 @@ AS $function$
       || CASE WHEN _closed_until IS NULL THEN ' for now'
               ELSE ' until ' || to_char(_closed_until AT TIME ZONE 'Asia/Kolkata', 'FMDD Mon') END
       || CASE WHEN _closed_for IS NULL THEN '.' ELSE '. It is kept for one vehicle.' END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.space_is_listed(ps parking_spaces)
  RETURNS boolean
@@ -4691,8 +4557,7 @@ AS $function$
           OR ((COALESCE(ps.car_capacity,0) <= 0 OR COALESCE(ps.monthly_car_price,0) > 0)
               AND (COALESCE(ps.bike_capacity,0) <= 0 OR COALESCE(ps.monthly_bike_price,0) > 0)))
      AND (ps.closed_from IS NULL OR ps.closed_from > now() OR ps.closed_until <= now());
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.sync_profile_email()
  RETURNS trigger
@@ -4704,8 +4569,7 @@ BEGIN
   UPDATE public.profiles SET email = NEW.email WHERE user_id = NEW.id;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.tell_admins(_type text, _title text, _message text, _path text, _data jsonb, _except uuid DEFAULT NULL::uuid)
  RETURNS void
@@ -4731,8 +4595,7 @@ BEGIN
 EXCEPTION WHEN others THEN
   RAISE NOTICE 'Admins not told: %', SQLERRM;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.tell_me_city(_city text)
  RETURNS void
@@ -4748,8 +4611,7 @@ BEGIN
   INSERT INTO public.city_interest (user_id, city) VALUES (auth.uid(), _name)
   ON CONFLICT (user_id, city) DO NOTHING;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.tell_space_partner(_owner uuid, _type text, _title text, _message text, _space uuid)
  RETURNS void
@@ -4764,8 +4626,7 @@ BEGIN
 EXCEPTION WHEN others THEN
   RAISE NOTICE 'Space partner not told: %', SQLERRM;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.tell_user(_user_id uuid, _type text, _title text, _message text, _path text, _data jsonb)
  RETURNS void
@@ -4781,8 +4642,7 @@ BEGIN
   EXCEPTION WHEN others THEN NULL;
   END;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.top_search_areas(_limit integer DEFAULT 6)
  RETURNS TABLE(city text, area text, needs_spaces boolean)
@@ -4802,8 +4662,7 @@ AS $function$
   HAVING count(DISTINCT e.user_id) >= public.demand_min_people()
   ORDER BY count(DISTINCT e.user_id) DESC, count(*) DESC, e.area
   LIMIT LEAST(GREATEST(COALESCE(_limit, 6), 1), 20);
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.touch_app_settings()
  RETURNS trigger
@@ -4815,8 +4674,7 @@ BEGIN
   NEW.updated_by := auth.uid();
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.tps_user_code_for_number(_month_key text, _n integer)
  RETURNS text
@@ -4841,8 +4699,7 @@ BEGIN
   END LOOP;
   RETURN _month_key || _letters || lpad(_suffix::text, 2, '0');
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.update_my_verified_event_parking_submission(_submission_id uuid, _event_name text, _organiser_name text, _organisation_name text, _phone text, _city text, _venue text, _area text, _address text, _maps_link text, _starts_on date, _ends_on date, _parking_capacity integer, _parking_locations text, _vehicle_types text[])
  RETURNS void
@@ -4862,8 +4719,7 @@ BEGIN
  v_groups:=jsonb_build_array(jsonb_build_object('from','','places',to_jsonb(regexp_split_to_array(trim(_parking_locations), E'\\s*\\n\\s*'))));
  v_note:=concat_ws(E'\\n\\n','Venue: '||trim(_venue),'Address: '||trim(_address),'Parking capacity: '||_parking_capacity::text);
  UPDATE public.event_parking SET title=trim(_event_name),city=trim(_city),area=NULLIF(trim(_area),''),starts_on=_starts_on,ends_on=_ends_on,note=v_note,groups=v_groups,maps_link=NULLIF(trim(_maps_link),''),vehicle_types=_vehicle_types,verified_partner_name=trim(_organisation_name),updated_at=now() WHERE id=s.published_event_id;
-END; $function$
-
+END; $function$;
 
 CREATE OR REPLACE FUNCTION public.update_my_verified_event_parking_submission_v2(_submission_id uuid, _event_name text, _organiser_name text, _organisation_name text, _phone text, _city text, _venue text, _area text, _address text, _maps_link text, _starts_on date, _ends_on date, _parking_capacity integer, _parking_locations text, _vehicle_types text[], _parking_sites jsonb)
  RETURNS void
@@ -5004,8 +4860,7 @@ BEGIN
     RAISE EXCEPTION 'The published event could not be found. Contact support before editing this event';
   END IF;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.update_updated_at_column()
  RETURNS trigger
@@ -5016,8 +4871,7 @@ BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.valid_vehicle_number(_n text)
  RETURNS boolean
@@ -5027,8 +4881,7 @@ CREATE OR REPLACE FUNCTION public.valid_vehicle_number(_n text)
 AS $function$
   SELECT _n ~ '^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{4}$'
       OR _n ~ '^[0-9]{2}BH[0-9]{4}[A-Z]{1,2}$';
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.verify_phone_otp(_user_id uuid, _phone text, _otp_code text)
  RETURNS boolean
@@ -5075,5 +4928,4 @@ BEGIN
   
   RETURN true;
 END;
-$function$
-
+$function$;
