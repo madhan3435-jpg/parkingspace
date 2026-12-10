@@ -7,6 +7,19 @@ WITH objects AS (
   FROM information_schema.columns
   WHERE table_schema IN ('public','private')
   UNION ALL
+  UNION ALL
+  SELECT 'column_grant',
+         n.nspname||'.'||c.relname||'.'||a.attname||'.'||COALESCE(r.rolname,'PUBLIC'),
+         x.privilege_type||'|'||x.is_grantable::text
+  FROM pg_attribute a
+  JOIN pg_class c ON c.oid=a.attrelid
+  JOIN pg_namespace n ON n.oid=c.relnamespace
+  CROSS JOIN LATERAL aclexplode(a.attacl) x
+  LEFT JOIN pg_roles r ON r.oid=x.grantee
+  WHERE a.attnum>0 AND NOT a.attisdropped
+    AND n.nspname IN ('public','private')
+    AND COALESCE(r.rolname,'PUBLIC') IN ('anon','authenticated','service_role','PUBLIC')
+  UNION ALL
   SELECT 'constraint', n.nspname||'.'||c.relname||'.'||con.conname, pg_get_constraintdef(con.oid)
   FROM pg_constraint con
   JOIN pg_class c ON c.oid=con.conrelid
