@@ -30,6 +30,21 @@ WITH objects AS (
   JOIN pg_namespace n ON n.oid=p.pronamespace
   WHERE n.nspname IN ('public','private') AND p.prokind='f'
   UNION ALL
+  SELECT 'function_body', n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')',
+         p.prosrc||'|'||l.lanname||'|'||p.prosecdef::text||'|'||p.provolatile::text||'|'||
+         p.proisstrict::text||'|'||p.proretset::text||'|'||pg_get_function_result(p.oid)||'|'||
+         pg_get_function_arguments(p.oid)
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  JOIN pg_language l ON l.oid=p.prolang
+  WHERE n.nspname IN ('public','private') AND p.prokind='f'
+  UNION ALL
+  SELECT 'function_config', n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')',
+         COALESCE(array_to_string(p.proconfig, ','), '')
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname IN ('public','private') AND p.prokind='f'
+  UNION ALL
   SELECT 'view', n.nspname||'.'||c.relname, pg_get_viewdef(c.oid,true)
   FROM pg_class c
   JOIN pg_namespace n ON n.oid=c.relnamespace
