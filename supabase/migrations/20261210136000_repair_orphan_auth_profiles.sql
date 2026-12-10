@@ -19,6 +19,7 @@ WITH missing AS (
   FROM auth.users u
   LEFT JOIN public.profiles p ON p.user_id = u.id
   WHERE p.user_id IS NULL
+  ORDER BY u.created_at, u.id
 ),
 inserted_profiles AS (
   INSERT INTO public.profiles (
