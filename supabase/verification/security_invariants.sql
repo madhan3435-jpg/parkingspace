@@ -113,6 +113,14 @@ BEGIN
   IF NOT has_column_privilege('anon','public.parking_spaces','id','SELECT') THEN
     RAISE EXCEPTION 'anonymous parking listing columns are missing';
   END IF;
+  IF NOT has_column_privilege('authenticated','public.profiles','full_name','UPDATE')
+     OR NOT has_column_privilege('authenticated','public.profiles','phone','INSERT') THEN
+    RAISE EXCEPTION 'authenticated profile column grants are missing';
+  END IF;
+  IF has_column_privilege('authenticated','public.profiles','is_verified','UPDATE')
+     OR has_column_privilege('authenticated','public.profiles','user_code','UPDATE') THEN
+    RAISE EXCEPTION 'authenticated users must not update protected profile system fields';
+  END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='parking_spaces'
