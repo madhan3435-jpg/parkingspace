@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { rpc } from "@/lib/rpc";
-import { AlertTriangle, Ban, Crown, Loader2, Mail, Phone } from "lucide-react";
+import { AlertTriangle, Ban, Crown, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import { format } from "date-fns";
 
 /** What admin_user_details() returns (update 29). Money and the ID number come only for the founder. */
