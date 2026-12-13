@@ -85,6 +85,13 @@ interface UserRole {
   role: string;
   created_at: string;
 }
+interface DeletedUserHistory {
+  user_id: string;
+  full_name: string;
+  deleted_by: string;
+  deleted_at: string;
+  deletion_reason: string;
+}
 interface Booking {
   id: string;
   user_id: string;
@@ -155,6 +162,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [userCityFilter, setUserCityFilter] = useState("all");
   const [userStateFilter, setUserStateFilter] = useState("all");
   const [showDeletedHistory, setShowDeletedHistory] = useState(false);
+  const [deletedUserHistory, setDeletedUserHistory] = useState<DeletedUserHistory[]>([]);
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [cities, setCities] = useState<City[]>([]);
@@ -265,6 +273,10 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     })]);
     if (spacesData) setParkingSpaces(spacesData);
     if (profilesData) setProfiles(profilesData as unknown as Profile[]);
+    if (isFounder) {
+      const { data: deletedHistoryData, error: deletedHistoryError } = await rpc("founder_get_deleted_user_history");
+      if (!deletedHistoryError && deletedHistoryData) setDeletedUserHistory(deletedHistoryData as DeletedUserHistory[]);
+    }
     const { data: tpsIdsData, error: tpsIdsError } = await rpc("get_tps_user_ids");
     if (!tpsIdsError && tpsIdsData) setTpsUserIds(tpsIdsData as TpsUserId[]);
     if (rolesData) setUserRoles(rolesData);
@@ -1175,26 +1187,25 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 <Card className="bg-card border-border mt-4">
                   <CardHeader>
                     <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</CardTitle>
-                    <CardDescription className="text-muted-foreground text-sm">Deleted accounts remain here for reference. Their profile details and booking/payment history are retained; sign-in is disabled.</CardDescription>
+                    <CardDescription className="text-muted-foreground text-sm">Founder-only record of deleted accounts. Original names are retained here; email and phone are anonymised. Booking/payment history remains separate.</CardDescription>
                   </CardHeader>
                   <CardContent className="p-0 sm:p-6">
                     <div className="overflow-x-auto"><Table>
                       <TableHeader><TableRow className="border-border">
-                        <TableHead>Name</TableHead><TableHead className="hidden sm:table-cell">Email</TableHead><TableHead className="hidden lg:table-cell">Phone</TableHead><TableHead>Deleted On</TableHead><TableHead>Details</TableHead>
+                        <TableHead>Name</TableHead><TableHead className="hidden sm:table-cell">Email</TableHead><TableHead className="hidden lg:table-cell">Phone</TableHead><TableHead>Deleted On</TableHead><TableHead>Reason</TableHead>
                       </TableRow></TableHeader>
                       <TableBody>
-                        {profiles.filter(p => !!p.closed_at && (() => {
+                        {deletedUserHistory.filter(item => {
                           const q = userSearch.trim().toLowerCase();
-                          const digits = q.replace(/\D/g, "");
-                          return !q || (p.full_name || "").toLowerCase().includes(q) || (p.email || "").toLowerCase().includes(q) || (digits.length >= 3 && (p.phone || "").replace(/\D/g, "").includes(digits));
-                        })()).map(profile => <TableRow key={profile.id} className="border-border">
-                          <TableCell className="font-medium text-foreground">{profile.full_name || "N/A"}</TableCell>
-                          <TableCell className="hidden sm:table-cell text-muted-foreground">{profile.email || "—"}</TableCell>
-                          <TableCell className="hidden lg:table-cell text-muted-foreground">{profile.phone || "—"}</TableCell>
-                          <TableCell className="text-muted-foreground whitespace-nowrap">{new Date(profile.closed_at!).toLocaleString("en-IN")}</TableCell>
-                          <TableCell><Button size="sm" variant="outline" onClick={() => setDetailsUserId(profile.user_id)}><Eye className="h-3.5 w-3.5 mr-1" /> View</Button></TableCell>
+                          return !q || item.full_name.toLowerCase().includes(q) || item.user_id.toLowerCase().includes(q);
+                        }).map(item => <TableRow key={item.user_id} className="border-border">
+                          <TableCell className="font-medium text-foreground">{item.full_name || "Name not available"}</TableCell>
+                          <TableCell className="hidden sm:table-cell text-muted-foreground">Anonymised</TableCell>
+                          <TableCell className="hidden lg:table-cell text-muted-foreground">Anonymised</TableCell>
+                          <TableCell className="text-muted-foreground whitespace-nowrap">{new Date(item.deleted_at).toLocaleString("en-IN")}</TableCell>
+                          <TableCell className="text-muted-foreground">{item.deletion_reason}</TableCell>
                         </TableRow>)}
-                        {profiles.filter(p => !!p.closed_at).length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">No deleted users yet.</TableCell></TableRow>}
+                        {deletedUserHistory.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">No deleted-user history is available yet.</TableCell></TableRow>}
                       </TableBody>
                     </Table></div>
                   </CardContent>
