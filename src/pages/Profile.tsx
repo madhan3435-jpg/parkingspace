@@ -451,7 +451,7 @@ const Profile = () => {
                         {updatingEmail ? "Updating..." : "Update Email"}
                       </Button>
                     )}
-                    {formData.email && !phoneIsLogin && !profile?.email_verified && (
+                    {formData.email && !phoneIsLogin && !profile?.email_verified && formData.email.trim().toLowerCase() === (realEmail(user?.email) || "").toLowerCase() && (
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
                         <div className="text-sm">
                           <p className="font-medium text-amber-700">Email not verified</p>
