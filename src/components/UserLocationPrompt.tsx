@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin } from "lucide-react";
+import { CityStateFields } from "@/components/CityStateFields";
 
 /** Existing accounts are asked once until their city and state are saved. */
 export const UserLocationPrompt = () => {
@@ -67,10 +68,7 @@ export const UserLocationPrompt = () => {
           <DialogTitle className="flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> Add your location</DialogTitle>
           <DialogDescription>Help TheParkingSpace understand where our users are joining from. We only ask for your city and state—not GPS or your exact address.</DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 py-2">
-          <div className="space-y-2"><Label htmlFor="profile-city">City</Label><Input id="profile-city" value={city} maxLength={100} onChange={e => setCity(e.target.value)} placeholder="Hyderabad" /></div>
-          <div className="space-y-2"><Label htmlFor="profile-state">State</Label><Input id="profile-state" value={state} maxLength={100} onChange={e => setState(e.target.value)} placeholder="Telangana" /></div>
-        </div>
+        <CityStateFields city={city} state={state} idPrefix="profile-location" onChange={({ city, state }) => { setCity(city); setState(state); }} className="grid grid-cols-1 gap-4 sm:grid-cols-2 py-2" />
         <DialogFooter><Button onClick={save} disabled={saving}>{saving ? "Saving..." : "Save location"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
