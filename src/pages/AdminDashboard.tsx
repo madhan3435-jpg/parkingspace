@@ -1019,10 +1019,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                         <TableHead>Name</TableHead><TableHead className="hidden sm:table-cell">Email</TableHead><TableHead className="hidden lg:table-cell">Phone</TableHead><TableHead>Deleted On</TableHead><TableHead>Reason</TableHead>
                       </TableRow></TableHeader>
                       <TableBody>
-                        {deletedUserHistory.filter(item => {
-                          const q = userSearch.trim().toLowerCase();
-                          return !q || item.full_name.toLowerCase().includes(q) || item.user_id.toLowerCase().includes(q);
-                        }).map(item => <TableRow key={item.user_id} className="border-border">
+                        {deletedUserHistory.map(item => <TableRow key={item.user_id} className="border-border">
                           <TableCell className="font-medium text-foreground">{item.full_name || "Name not available"}</TableCell>
                           <TableCell className="hidden sm:table-cell text-muted-foreground">Anonymised</TableCell>
                           <TableCell className="hidden lg:table-cell text-muted-foreground">Anonymised</TableCell>
