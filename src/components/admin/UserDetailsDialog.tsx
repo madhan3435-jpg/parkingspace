@@ -1,10 +1,11 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { rpc } from "@/lib/rpc";
+import { useToast } from "@/hooks/use-toast";
 import { AlertTriangle, Ban, Crown, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import { format } from "date-fns";
 
@@ -128,6 +129,8 @@ const BookingList = ({ rows, total, founder }: { rows: Booking[]; total: number;
 
 /** Admin > Users > one person. The founder also gets money and the ID number. Chats are never shown here. */
 export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: UserDetailsDialogProps) => {
+  const { toast } = useToast();
+  const [verificationBusy, setVerificationBusy] = useState(false);
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["admin-user-details", userId],
     enabled: !!userId,
@@ -147,6 +150,21 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
   }, [stamp]);
 
   const p = data?.profile;
+  const setVerified = async () => {
+    if (!founder || !p || verificationBusy) return;
+    setVerificationBusy(true);
+    const { error: updateError } = await rpc("founder_set_user_verified", {
+      _user_id: p.user_id,
+      _verified: !p.is_verified,
+    });
+    setVerificationBusy(false);
+    if (updateError) {
+      toast({ title: "Unable to update verification", description: updateError.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Verification updated", description: `TPS Verified badge ${p.is_verified ? "removed" : "granted"}.` });
+    await refetch();
+  };
   const founder = !!data?.viewer_is_founder;
   const isStaff = !!data && (data.is_founder || data.roles.includes("admin"));
   const roleText = data
@@ -222,6 +240,21 @@ export const UserDetailsDialog = ({ userId, onClose, stamp, onWarn, onBlock }: U
                 <p className="font-mono text-sm font-semibold tracking-wide">{p.user_code}</p>
               ) : <None>TPS ID not assigned yet.</None>}
             </Section>
+
+            {founder && (
+              <Section title="TPS Verified badge" note="Founder-only control">
+                <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{p.is_verified ? "Verified badge is active" : "No TPS Verified badge"}</p>
+                    <p className="text-xs text-muted-foreground">Separate from email verification and government ID checks.</p>
+                  </div>
+                  <Button type="button" variant={p.is_verified ? "outline" : "default"} disabled={verificationBusy} onClick={setVerified}>
+                    {verificationBusy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
+                    {p.is_verified ? "Remove badge" : "Mark verified"}
+                  </Button>
+                </div>
+              </Section>
+            )}
 
             <Section title="Government ID">
               {!p.has_govt_id ? <None>Not provided.</None> : (
