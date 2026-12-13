@@ -307,7 +307,7 @@ const Search = () => {
                     </div>
                     <div className="min-w-0">
                       <h1 className="text-base font-bold tracking-tight text-white sm:text-xl">Find Parking Spaces</h1>
-                      <p className="text-xs text-blue-100/70 sm:text-sm">Public parking: directions only. Private spaces: request a 30-day pass.</p>
+                      <p className="text-xs text-blue-100/70 sm:text-sm">Public parking: charges may apply; pay the operator. Private spaces: request a 30-day pass.</p>
                     </div>
                   </div>
 
@@ -358,7 +358,7 @@ const Search = () => {
 
                   <div className="mt-3 flex flex-col gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:gap-3">
                     <div role="tablist" aria-label="What to show" className="flex w-fit max-w-full flex-shrink-0 gap-1 overflow-x-auto rounded-full border border-white/10 bg-slate-900/80 p-1">
-                      {([["all", "All parking"], ["public", "Public · Directions only"], ["private", "Private · Monthly pass"]] as const).map(([key, label]) => (
+                      {([["all", "All parking"], ["public", "Public · Charges may apply"], ["private", "Private · Monthly pass"]] as const).map(([key, label]) => (
                         <button
                           key={key}
                           type="button"
@@ -420,7 +420,7 @@ const Search = () => {
                 {!user && (
                   <div className="rounded-3xl border border-border bg-card p-6 text-center">
                     <h2 className="font-display text-xl font-bold">Two types of parking</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Public parking locations are for information and directions only. Private spaces are listed by Space Providers and can be requested with a monthly pass.</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Public parking locations are for information and directions only; charges may apply and are paid to the operator. Private spaces are listed by Space Providers and can be requested with a 30-day pass.</p>
                     <div className="mt-4"><EventParkingTeaser /></div>
                     <LockedMap className="mt-4 text-left" />
                     <div className="mt-4 flex justify-center"><CityCountsPublic /></div>
@@ -516,7 +516,7 @@ const Search = () => {
                       <>
                         <div className="px-1 pt-2">
                           <p className="text-xs font-medium text-muted-foreground">
-                            {shownPlaces.length} public parking location{shownPlaces.length !== 1 ? "s" : ""} · information and directions only · not bookable on TPS
+                            {shownPlaces.length} public parking location{shownPlaces.length !== 1 ? "s" : ""} · directions only · charges may apply · pay operator · not bookable on TPS
                           </p>
                         </div>
                         {shownPlaces.map((pl) => <PublicPlaceCard key={pl.id} place={pl} />)}
