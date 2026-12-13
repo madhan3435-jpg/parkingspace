@@ -471,6 +471,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           blocked_at: string | null
+          blocked_until: string | null
           blocked_reason: string | null
           closed_at: string | null
           created_at: string
@@ -491,6 +492,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           blocked_at?: string | null
+          blocked_until?: string | null
           blocked_reason?: string | null
           closed_at?: string | null
           created_at?: string
