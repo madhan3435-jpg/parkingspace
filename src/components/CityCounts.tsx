@@ -65,11 +65,11 @@ export const AreaCheck = () => {
         <div className="mt-3 rounded-2xl bg-white p-4 text-[#0F1A2E]" aria-live="polite">
           {answer.total > 0 ? (
             <>
-              <p className="text-lg font-bold">{plural(answer.total, "parking place", "parking places")} for "{answer.area}"</p>
+              <p className="text-lg font-bold">Parking options in "{answer.area}"</p>
               <p className="text-sm text-[#0F1A2E]/70">
-                {[answer.private_spaces > 0 ? plural(answer.private_spaces, "private space with a monthly pass", "private spaces with a monthly pass") : null,
-                  answer.public_places > 0 ? plural(answer.public_places, "public parking place", "public parking places") : null].filter(Boolean).join(" and ")}.
-                Sign up free to see where they are.
+                {[answer.private_spaces > 0 ? plural(answer.private_spaces, "private parking space with a 30-day pass", "private parking spaces with a 30-day pass") : null,
+                  answer.public_places > 0 ? `${plural(answer.public_places, "public parking location", "public parking locations")} · charges may apply` : null].filter(Boolean).join(" and ")}.
+                Public parking charges are set by the operator and paid at the location. Private spaces can be requested with a 30-day pass. Sign up free to see listings.
               </p>
             </>
           ) : (
