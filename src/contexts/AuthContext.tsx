@@ -13,6 +13,7 @@ interface AuthContextType {
   isFounder: boolean;
   preferredRole: "driver" | "owner" | null;
   loading: boolean;
+  isPasswordRecovery: boolean;
   /** true until the role of the logged-in person is known (admin pages wait for this) */
   roleLoading: boolean;
   isFirstLogin: boolean;
@@ -44,6 +45,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isFounder, setIsFounder] = useState(false);
   const [preferredRole, setPreferredRoleState] = useState<"driver" | "owner" | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [profileName, setProfileName] = useState<string | null>(null);
   const [isFirstLogin, setIsFirstLogin] = useState(false);
   const [roleLoading, setRoleLoading] = useState(false);
@@ -137,6 +139,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const apply = (next: Session | null, event?: string) => {
       setSession(next);
+      setIsPasswordRecovery(event === "PASSWORD_RECOVERY");
       // Keep the same user object while the same person is logged in, so pages
       // don't reload (and lose what was typed) when the tab comes back into view.
       setUser((prev) => {
@@ -311,6 +314,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isFounder,
         preferredRole,
         loading,
+        isPasswordRecovery,
         roleLoading,
         isFirstLogin,
         profileName,
