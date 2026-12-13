@@ -1008,17 +1008,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
               </Button>
             </div>
                         {isFounder && (
-              <div className="mt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full sm:w-auto justify-between"
-                  aria-expanded={showDeletedHistory}
-                  onClick={() => setShowDeletedHistory(open => !open)}
-                >
-                  <span className="flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</span>
-                  <span className="text-xs text-muted-foreground">{showDeletedHistory ? "Hide" : "Show"}</span>
-                </Button>
                 {showDeletedHistory && (
                 <Card className="bg-card border-border mt-4">
                   <CardHeader>
@@ -1047,8 +1036,8 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                   </CardContent>
                 </Card>
                 )}
-              </div>
             )}
+
 
                         {showPrivateTpsIds && (
             <Card className="bg-card border-border mt-2">
