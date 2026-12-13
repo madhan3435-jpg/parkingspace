@@ -118,7 +118,7 @@ export const Header = () => {
             { to: "/search", label: "Find Parking" },
             { to: "/about", label: "About" },
             // One account does both: book parking and list a space
-            ...(user ? [{ to: "/bookings", label: "My Bookings" }, { to: "/owner/dashboard", label: "My Spaces" }] : []),
+            ...(user ? [{ to: "/bookings", label: "My Bookings" }, { to: "/messages", label: unreadChats > 0 ? `Inbox (${unreadChats})` : "Inbox" }, { to: "/owner/dashboard", label: "My Spaces" }] : []),
           ].map((item) => (
             <Link key={item.to} to={item.to} className="relative px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground rounded-full transition-colors after:absolute after:inset-x-4 after:-bottom-px after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform hover:after:scale-x-100">
               {item.label}
