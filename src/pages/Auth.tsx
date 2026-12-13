@@ -122,21 +122,19 @@ const Auth = () => {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
+    const { error } = await supabase.functions.invoke("verified-email-password-recovery", {
+      body: { email: email.trim().toLowerCase() },
     });
     setLoading(false);
     if (error) {
       toast({
-        title: "Couldn't send reset email",
-        description: /rate limit/i.test(error.message)
-          ? "Too many emails were sent recently. Please try again in an hour."
-          : error.message,
+        title: "Couldn't process the request",
+        description: "Please try again later. If the issue continues, contact support@theparkingspace.in.",
         variant: "destructive",
       });
       return;
     }
-    // Same message whether or not the account exists (doesn't reveal who has an account)
+    // The endpoint always returns the same response to prevent account/email enumeration.
     setResetSent(true);
   };
 
@@ -280,7 +278,7 @@ const Auth = () => {
                         Send reset link
                       </Button>
                       <p className="text-center text-xs text-muted-foreground">
-                        Signed up with only a mobile number? A reset link can't reach you yet. Write to{" "}
+                        Using a mobile-only account? Add and verify an email in your Profile first. If you cannot access your account, contact{" "}
                         <a href="mailto:support@theparkingspace.in" className="font-medium text-primary">support@theparkingspace.in</a> from your phone and we'll help.
                       </p>
                       <button type="button" onClick={() => setForgotMode(false)} className="w-full text-sm text-muted-foreground hover:text-foreground">
