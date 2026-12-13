@@ -145,7 +145,7 @@ const Profile = () => {
       setFormData({
         full_name: data.full_name || "",
         phone: data.phone || "",
-        // Always show the sign-in email from Supabase Auth (it can't be edited here)
+        // Show a real Auth email when present; phone-only accounts can add one here.
         email: realEmail(user?.email) || realEmail(data.email),
       });
     } else {
@@ -178,7 +178,7 @@ const Profile = () => {
 
     setSaving(true);
 
-    // Email is deliberately not sent: it is read-only and managed by Supabase Auth.
+    // Email is managed by Supabase Auth and saved to profiles only after optional verification.
     // upsert: an old account with no profile record gets one now, instead of saving nothing
     const { data: saved, error } = await supabase
       .from("profiles")
@@ -419,8 +419,7 @@ const Profile = () => {
                         </span>
                       )}
                     </div>
-                    {!phoneIsLogin && (
-                      <Button
+                    <Button
                         type="button"
                         variant="outline"
                         size="sm"
@@ -449,7 +448,9 @@ const Profile = () => {
                       >
                         {updatingEmail ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
                         {updatingEmail ? "Updating..." : "Update Email"}
-                      </Button>
+                    </Button>
+                    {phoneIsLogin && !realEmail(user?.email) && (
+                      <p className="text-xs text-muted-foreground">Add an email address and confirm it from your inbox. Your mobile number will continue to work for sign-in.</p>
                     )}
                     {formData.email && !phoneIsLogin && !profile?.email_verified && formData.email.trim().toLowerCase() === (realEmail(user?.email) || "").toLowerCase() && (
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
