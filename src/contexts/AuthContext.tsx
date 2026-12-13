@@ -57,6 +57,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Account check at login: a missing profile or role is put back, and the
       // founder's admin role is restored. Harmless if the database function
       // is not installed yet.
+      try { await rpc("expire_my_suspension"); } catch { /* older database */ }
       try { await rpc("ensure_my_account"); } catch { /* older database */ }
 
       // Founders always count as admin (checked in the database)
