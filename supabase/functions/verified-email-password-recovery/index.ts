@@ -29,35 +29,29 @@ Deno.serve(async (req: Request) => {
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return response();
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  let matchedUser: { id: string; email?: string } | null = null;
-
-  // Auth Admin has no email lookup endpoint; page through users without exposing results.
-  for (let page = 1; page <= 10 && !matchedUser; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error || !data?.users?.length) break;
-    matchedUser = data.users.find((u) => u.email?.trim().toLowerCase() === email) ?? null;
-    if (data.users.length < 1000) break;
-  }
-
-  if (!matchedUser || !matchedUser.email || matchedUser.email.toLowerCase().endsWith("@phone.theparkingspace.in")) return response();
-
-  // Only the currently confirmed Auth email with TPS's verification flag is eligible.
+  // Look up only a TPS-verified profile email, then confirm it is still the Auth email.
   const { data: profile } = await admin.from("profiles")
-    .select("email, email_verified")
-    .eq("user_id", matchedUser.id)
+    .select("user_id, email, email_verified")
+    .eq("email", email)
+    .eq("email_verified", true)
     .maybeSingle();
-  if (!profile?.email_verified || profile.email?.trim().toLowerCase() !== email) return response();
+  if (!profile?.user_id || profile.email?.trim().toLowerCase() !== email) return response();
+
+  const { data: authData, error: authError } = await admin.auth.admin.getUserById(profile.user_id);
+  const authEmail = authData.user?.email?.trim().toLowerCase();
+  if (authError || authEmail !== email || authEmail?.endsWith("@phone.theparkingspace.in")) return response();
+  const userId = profile.user_id;
 
   // One recovery email per account per minute. Table is service-role-only.
   const { data: recent } = await admin.from("password_reset_requests")
     .select("id")
-    .eq("user_id", matchedUser.id)
+    .eq("user_id", userId)
     .gt("requested_at", new Date(Date.now() - 60_000).toISOString())
     .limit(1);
   if (recent?.length) return response();
 
   const { error: throttleError } = await admin.from("password_reset_requests")
-    .insert({ user_id: matchedUser.id });
+    .insert({ user_id: userId });
   if (throttleError) {
     console.error("Password recovery throttle insert failed");
     return response();
