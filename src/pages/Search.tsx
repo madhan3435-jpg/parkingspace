@@ -64,7 +64,7 @@ const Search = () => {
   const defaultFilters = filtersFor(monthlyOnly);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   useEffect(() => { setFilters(filtersFor(monthlyOnly)); }, [monthlyOnly]);
-  // All · Public parking (information only) · Private spaces (monthly pass)
+  // Public parking is a directions-only directory; private spaces are TPS listings with monthly-pass requests.
   const [scope, setScope] = useState<"all" | "public" | "private">("all");
   const [vehicle, setVehicle] = useState<"any" | "car" | "bike">("any");
   // One type of public place at a time: Metro, Railway, Mall…
@@ -307,7 +307,7 @@ const Search = () => {
                     </div>
                     <div className="min-w-0">
                       <h1 className="text-base font-bold tracking-tight text-white sm:text-xl">Find Parking Spaces</h1>
-                      <p className="text-xs text-blue-100/70 sm:text-sm">Search public and private parking near you</p>
+                      <p className="text-xs text-blue-100/70 sm:text-sm">Public parking: directions only. Private spaces: request a 30-day pass.</p>
                     </div>
                   </div>
 
@@ -358,7 +358,7 @@ const Search = () => {
 
                   <div className="mt-3 flex flex-col gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:gap-3">
                     <div role="tablist" aria-label="What to show" className="flex w-fit max-w-full flex-shrink-0 gap-1 overflow-x-auto rounded-full border border-white/10 bg-slate-900/80 p-1">
-                      {([["all", "All"], ["public", "Public parking"], ["private", "Private spaces"]] as const).map(([key, label]) => (
+                      {([["all", "All parking"], ["public", "Public · Directions only"], ["private", "Private · Monthly pass"]] as const).map(([key, label]) => (
                         <button
                           key={key}
                           type="button"
@@ -419,8 +419,8 @@ const Search = () => {
               <div className="w-full min-w-0 max-w-full p-3 space-y-3 sm:p-5">
                 {!user && (
                   <div className="rounded-3xl border border-border bg-card p-6 text-center">
-                    <h2 className="font-display text-xl font-bold">Parking places in the app</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Sign up free to see where they are, with names, prices and directions.</p>
+                    <h2 className="font-display text-xl font-bold">Two types of parking</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Public parking locations are for information and directions only. Private spaces are listed by Space Providers and can be requested with a monthly pass.</p>
                     <div className="mt-4"><EventParkingTeaser /></div>
                     <LockedMap className="mt-4 text-left" />
                     <div className="mt-4 flex justify-center"><CityCountsPublic /></div>
@@ -457,7 +457,7 @@ const Search = () => {
                   </div>
                 ) : shownSpaces.length === 0 ? (
                   scope === "all" && shownPlaces.length > 0 ? (
-                    <p className="px-1 text-sm text-muted-foreground">No private spaces here yet. Public parking is listed below.</p>
+                    <p className="px-1 text-sm text-muted-foreground">No private parking spaces are listed here yet. Public parking locations are shown below for directions only.</p>
                   ) :
                   <div className="flex flex-col items-center justify-center py-20">
                     <div className="h-16 w-16 rounded-2xl bg-accent flex items-center justify-center mb-4">
@@ -472,7 +472,7 @@ const Search = () => {
                   <>
                     <div className="flex items-center justify-between px-1">
                       <p className="text-xs text-muted-foreground font-medium">
-                        {shownSpaces.length} private space{shownSpaces.length !== 1 ? "s" : ""}
+                        {shownSpaces.length} private parking space{shownSpaces.length !== 1 ? "s" : ""} · monthly pass
                       </p>
                       {AI_ENABLED && (
                       <button
@@ -516,14 +516,14 @@ const Search = () => {
                       <>
                         <div className="px-1 pt-2">
                           <p className="text-xs font-medium text-muted-foreground">
-                            {shownPlaces.length} public parking place{shownPlaces.length !== 1 ? "s" : ""} · directions only, not booked here
+                            {shownPlaces.length} public parking location{shownPlaces.length !== 1 ? "s" : ""} · information and directions only · not bookable on TPS
                           </p>
                         </div>
                         {shownPlaces.map((pl) => <PublicPlaceCard key={pl.id} place={pl} />)}
                         <p className="px-1 text-[11px] text-muted-foreground">Some station locations © OpenStreetMap contributors.</p>
                       </>
                     ) : scope === "public" ? (
-                      <p className="px-1 py-10 text-center text-sm text-muted-foreground">No public parking found for this search.</p>
+                      <p className="px-1 py-10 text-center text-sm text-muted-foreground">No public parking locations found. Try another area or search term.</p>
                     ) : null
                   ) : null
                 )}
