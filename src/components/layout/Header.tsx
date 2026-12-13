@@ -129,7 +129,7 @@ export const Header = () => {
         <div className="hidden md:flex items-center gap-1.5">
           <ThemeToggle />
           {user && (
-            <Link to="/messages" aria-label={unreadChats > 0 ? `Messages, ${unreadChats} new` : "Messages"} className="relative rounded-lg p-2 hover:bg-muted/50 transition-colors">
+            <Link to="/messages" aria-label={unreadChats > 0 ? `Inbox, ${unreadChats} new` : "Inbox"} className="relative rounded-lg p-2 hover:bg-muted/50 transition-colors">
               <MessageCircle className="h-4 w-4" />
               {unreadChats > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
@@ -160,7 +160,7 @@ export const Header = () => {
                 )}
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/bookings" className="cursor-pointer gap-2"><Calendar className="h-4 w-4" />My Bookings</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/owner/dashboard" className="cursor-pointer gap-2"><ParkingSquare className="h-4 w-4" />My Spaces</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild className="rounded-lg"><Link to="/messages" className="cursor-pointer gap-2"><MessageCircle className="h-4 w-4" />Messages{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild className="rounded-lg"><Link to="/messages" className="cursor-pointer gap-2"><MessageCircle className="h-4 w-4" />Inbox{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/owner/spaces/new" className="cursor-pointer gap-2"><Plus className="h-4 w-4" />List a space</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild className="rounded-lg"><Link to="/profile" className="cursor-pointer gap-2"><User className="h-4 w-4" />Profile</Link></DropdownMenuItem>
                 <DropdownMenuSeparator className="my-1.5" />
@@ -179,7 +179,7 @@ export const Header = () => {
 
         <div className="md:hidden flex items-center gap-0.5">
           {user && (
-            <Link to="/messages" aria-label={unreadChats > 0 ? `Messages, ${unreadChats} new` : "Messages"} className="relative rounded-lg p-2 hover:bg-muted/50 transition-colors">
+            <Link to="/messages" aria-label={unreadChats > 0 ? `Inbox, ${unreadChats} new` : "Inbox"} className="relative rounded-lg p-2 hover:bg-muted/50 transition-colors">
               <MessageCircle className="h-4 w-4" />
               {unreadChats > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
@@ -213,7 +213,7 @@ export const Header = () => {
                   </Link>
                 )}
                 <Link to="/bookings" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Bookings</Link>
-                <Link to="/messages" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Messages{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link>
+                <Link to="/messages" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Inbox{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link>
                 <Link to="/owner/dashboard" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>My Spaces</Link>
                 <Link to="/owner/spaces/new" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>List a space</Link>
                 <Link to="/profile" className="text-sm font-medium p-3 rounded-xl hover:bg-muted/50 transition-colors" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
