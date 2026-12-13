@@ -88,7 +88,7 @@ BEGIN
     UPDATE public.profiles
     SET is_blocked = true, blocked_at = now(), blocked_until = _until, blocked_reason = _clean_reason
     WHERE user_id = _user_id;
-    UPDATE auth.users SET banned_until = _until::text WHERE id = _user_id;
+    UPDATE auth.users SET banned_until = _until WHERE id = _user_id;
     DELETE FROM auth.sessions WHERE user_id = _user_id;
   ELSE
     UPDATE public.profiles
