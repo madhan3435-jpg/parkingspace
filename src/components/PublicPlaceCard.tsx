@@ -41,7 +41,7 @@ export const PublicPlaceCard = ({ place, compact = false }: { place: PublicPlace
         />
         <div className="min-w-0 flex-1">
           <span className="inline-block rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-            {KIND_LABEL[place.kind]}
+            Public parking · {KIND_LABEL[place.kind]}
           </span>
           <h3 className="mt-1.5 text-sm font-semibold leading-snug text-foreground">{place.name}</h3>
           {place.where_text && (
@@ -76,7 +76,7 @@ export const PublicPlaceCard = ({ place, compact = false }: { place: PublicPlace
           <Navigation className="mr-1.5 h-3.5 w-3.5" /> Directions
         </a>
       </Button>
-      <p className="mt-2 text-center text-[11px] text-muted-foreground">Shown for information. Not booked through TheParkingSpace.</p>
+      <p className="mt-2 text-center text-xs font-medium text-sky-700 dark:text-sky-300">Information and directions only · Charges may apply · Pay the parking operator directly · Not bookable on TheParkingSpace.</p>
     </div>
   );
 };
