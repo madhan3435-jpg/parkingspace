@@ -625,6 +625,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       });
       setShowBlockDialog(false);
       setBlockReason("");
+      setBlockDurationHours("168");
       fetchAllData();
     }
     setProcessingAction(false);
@@ -1182,7 +1183,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                               </Badge>
                             </TableCell>
                             <TableCell>
-                              {profile.is_blocked ? <Badge className="bg-red-500/10 text-red-400 border-red-500/20 text-[10px] sm:text-xs">
+                              {profile.is_blocked && (!profile.blocked_until || new Date(profile.blocked_until).getTime() > Date.now()) ? <Badge className="bg-red-500/10 text-red-400 border-red-500/20 text-[10px] sm:text-xs">
                                   <Ban className="h-2.5 w-2.5 sm:h-3 sm:w-3 mr-0.5 sm:mr-1" />
                                   <span className="hidden sm:inline">Blocked</span>
                                 </Badge> : <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[10px] sm:text-xs">
