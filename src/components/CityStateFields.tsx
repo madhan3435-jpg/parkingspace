@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo } from "react";
+import { useEffect, useId, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,7 +23,7 @@ export function CityStateFields({ city, state, onChange, idPrefix, className }: 
     supabase.from("cities").select("name,state").eq("is_active", true).order("name")
       .then(({ data, error }) => {
         if (!active || error || !data) return;
-        citiesRef.current = data;
+        setOptions(data);
       });
     return () => { active = false; };
   }, [citiesRef]);
