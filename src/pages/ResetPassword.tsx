@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BrandMark } from "@/components/Brand";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Lock, Eye, EyeOff } from "lucide-react";
 
@@ -17,6 +18,7 @@ import { Loader2, Lock, Eye, EyeOff } from "lucide-react";
 const ResetPassword = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isPasswordRecovery } = useAuth();
   const [ready, setReady] = useState(false);
   const [expired, setExpired] = useState(false);
   const [password, setPassword] = useState("");
@@ -25,31 +27,17 @@ const ResetPassword = () => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || (session && event === "SIGNED_IN")) setReady(true);
-    });
-
-    // The link may already have been processed before this page mounted
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) setReady(true);
-    });
-
-    // Supabase puts an error in the URL when the link is old or already used
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const query = new URLSearchParams(window.location.search);
     if (hash.get("error") || query.get("error")) setExpired(true);
-
-    const timer = setTimeout(() => {
-      supabase.auth.getSession().then(({ data: { session } }) => {
-        if (!session) setExpired(true);
-      });
-    }, 4000);
-
-    return () => {
-      subscription.unsubscribe();
-      clearTimeout(timer);
-    };
-  }, []);
+    if (isPasswordRecovery) {
+      setReady(true);
+      setExpired(false);
+      return;
+    }
+    const timer = setTimeout(() => setExpired(true), 5000);
+    return () => clearTimeout(timer);
+  }, [isPasswordRecovery]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +60,8 @@ const ResetPassword = () => {
       return;
     }
     toast({ title: "Password updated", description: "You're signed in with your new password." });
-    navigate("/", { replace: true });
+    await supabase.auth.signOut();
+    navigate("/login", { replace: true });
   };
 
   return (
