@@ -74,6 +74,7 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [resendingVerification, setResendingVerification] = useState(false);
+  const [updatingEmail, setUpdatingEmail] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [switchingRole, setSwitchingRole] = useState(false);
   const [profile, setProfile] = useState<ProfileData | null>(null);
@@ -407,9 +408,9 @@ const Profile = () => {
                         type="email"
                         value={formData.email}
                         placeholder="Mobile-number sign-in (no email)"
-                        readOnly
-                        disabled
-                        className="min-w-0 w-full pr-24 text-xs sm:text-sm cursor-not-allowed"
+                        onChange={handleChange}
+                        autoComplete="email"
+                        className="min-w-0 w-full pr-24 text-xs sm:text-sm"
                       />
                       {profile?.email_verified && formData.email && (
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
@@ -418,6 +419,38 @@ const Profile = () => {
                         </span>
                       )}
                     </div>
+                    {!phoneIsLogin && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={updatingEmail || !formData.email.trim() || formData.email.trim().toLowerCase() === (realEmail(user?.email) || "").toLowerCase()}
+                        onClick={async () => {
+                          const nextEmail = formData.email.trim().toLowerCase();
+                          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail) || nextEmail.length > 254) {
+                            toast({ title: "Enter a valid email address", variant: "destructive" });
+                            return;
+                          }
+                          setUpdatingEmail(true);
+                          const { error } = await supabase.auth.updateUser(
+                            { email: nextEmail },
+                            { emailRedirectTo: window.location.origin + "/profile" }
+                          );
+                          setUpdatingEmail(false);
+                          if (error) {
+                            toast({ title: "Couldn't update email", description: error.message, variant: "destructive" });
+                            return;
+                          }
+                          toast({
+                            title: "Check your inbox",
+                            description: "Supabase sent confirmation instructions for " + nextEmail + ". Your login email changes only after the required confirmation is completed."
+                          });
+                        }}
+                      >
+                        {updatingEmail ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
+                        {updatingEmail ? "Updating..." : "Update Email"}
+                      </Button>
+                    )}
                     {formData.email && !phoneIsLogin && !profile?.email_verified && (
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
                         <div className="text-sm">
