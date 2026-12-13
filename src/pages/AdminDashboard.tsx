@@ -1218,14 +1218,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                   >
                                     <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4" />
                                   </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className={`h-6 w-6 sm:h-8 sm:w-8 p-0 ${profile.is_blocked ? "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10" : "text-orange-400 hover:text-orange-300 hover:bg-orange-500/10"}`}
-                                    onClick={() => {
-                                      setSelectedUser(profile);
-                                      setShowBlockDialog(true);
-                                    }}
 
                                 </div>
                               )}
