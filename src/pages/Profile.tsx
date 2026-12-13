@@ -411,7 +411,6 @@ const Profile = () => {
                         onChange={handleChange}
                         readOnly={!!profile?.email_verified}
                         autoComplete="email"
-                        aria-describedby={profile?.email_verified ? "verified-email-lock-note" : undefined}
                         className="min-w-0 w-full pr-24 text-xs sm:text-sm"
                       />
                       {profile?.email_verified && formData.email && (
@@ -451,16 +450,6 @@ const Profile = () => {
                         {updatingEmail ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
                         {updatingEmail ? "Updating..." : "Update Email"}
                     </Button>}
-                    {profile?.email_verified && (
-                      <div id="verified-email-lock-note" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
-                        <p className="flex items-center gap-2 font-medium text-emerald-700">
-                          <BadgeCheck className="h-4 w-4" /> Verified email locked
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          This email is permanently linked to your verified TPS account and cannot be edited. If you have lost access, contact support@theparkingspace.in for account recovery.
-                        </p>
-                      </div>
-                    )}
                     {phoneIsLogin && !realEmail(user?.email) && (
                       <p className="text-xs text-muted-foreground">Add an email address and confirm it from your inbox. Your mobile number will continue to work for sign-in.</p>
                     )}
