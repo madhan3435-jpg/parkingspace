@@ -514,6 +514,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          date_of_birth?: string | null
           blocked_at?: string | null
           blocked_until?: string | null
           blocked_reason?: string | null
