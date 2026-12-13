@@ -90,20 +90,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { data, error } = await supabase
         .from("profiles")
-        .select("preferred_role, is_first_login, full_name, closed_at")
+        .select("preferred_role, is_first_login, full_name, closed_at, is_blocked, blocked_until")
         .eq("user_id", userId)
         .single();
 
       if (error || !data) {
-        return { preferredRole: null, isFirstLogin: true, fullName: null, closed: false };
+        return { preferredRole: null, isFirstLogin: true, fullName: null, closed: false, suspended: false };
       }
 
-      const row = data as unknown as { preferred_role: string | null; is_first_login: boolean | null; full_name: string | null; closed_at: string | null };
+      const row = data as unknown as { preferred_role: string | null; is_first_login: boolean | null; full_name: string | null; closed_at: string | null; is_blocked: boolean | null; blocked_until: string | null };
       return {
         preferredRole: row.preferred_role as "driver" | "owner" | null,
         isFirstLogin: row.is_first_login ?? true,
         fullName: row.full_name,
         closed: !!row.closed_at,
+        suspended: !!row.is_blocked && (!row.blocked_until || new Date(row.blocked_until).getTime() > Date.now()),
       };
     } catch (error) {
       console.error("Error fetching preferred role:", error);
@@ -123,10 +124,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (loadedFor.current !== userId) return;
       setRole(userRole);
 
-      const { preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed } = await fetchPreferredRole(userId);
+      const { preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed, suspended } = await fetchPreferredRole(userId);
       if (loadedFor.current !== userId) return;
       // A closed account never stays logged in
-      if (closed) { await supabase.auth.signOut(); return; }
+      if (closed || suspended) { await supabase.auth.signOut(); return; }
       setPreferredRoleState(prefRole);
       setIsFirstLogin(firstLogin);
       setProfileName(fullName);
@@ -194,6 +195,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [loadAccount]);
 
+  // End an active session immediately when the Founder suspends this account.
+  // The database also revokes refresh sessions and enforces suspension in RLS.
+  useEffect(() => {
+    if (!user?.id) return;
+    const channel = supabase
+      .channel("account-suspension-" + user.id)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "profiles",
+        filter: "user_id=eq." + user.id,
+      }, (payload) => {
+        const profile = payload.new as { is_blocked?: boolean | null; blocked_until?: string | null; closed_at?: string | null };
+        const suspended = !!profile.is_blocked && (!profile.blocked_until || new Date(profile.blocked_until).getTime() > Date.now());
+        if (suspended || profile.closed_at) void supabase.auth.signOut();
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [user?.id]);
+
   const refreshProfile = useCallback(async () => {
     const id = loadedFor.current;
     if (!id) return;
@@ -224,8 +245,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = async (email: string, password: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      return { error };
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return { error };
+      if (data.user) {
+        const { data: profile } = await supabase.from("profiles")
+          .select("is_blocked, blocked_until, closed_at")
+          .eq("user_id", data.user.id)
+          .maybeSingle();
+        const suspended = !!profile?.is_blocked && (!profile.blocked_until || new Date(profile.blocked_until).getTime() > Date.now());
+        if (suspended || profile?.closed_at) {
+          await supabase.auth.signOut();
+          return { error: new Error("This account is temporarily suspended or closed. Please contact support@theparkingspace.in.") };
+        }
+      }
+      return { error: null };
     } catch (error) {
       return { error: error as Error };
     }
