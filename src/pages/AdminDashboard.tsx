@@ -1007,8 +1007,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 <span className="text-xs text-muted-foreground">{showPrivateTpsIds ? "Hide" : "Show"}</span>
               </Button>
             </div>
-                        {isFounder && (
-                {showDeletedHistory && (
+                        {isFounder && showDeletedHistory && (
                 <Card className="bg-card border-border mt-4">
                   <CardHeader>
                     <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</CardTitle>
@@ -1035,10 +1034,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     </Table></div>
                   </CardContent>
                 </Card>
-                )}
             )}
-
-
                         {showPrivateTpsIds && (
             <Card className="bg-card border-border mt-2">
               <CardHeader>
