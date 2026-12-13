@@ -211,8 +211,8 @@ const Profile = () => {
   };
 
   const handleResendEmailVerification = async () => {
-    if (!user?.id || !formData.email || phoneIsLogin) {
-      toast({ title: "No email address available", description: "This account does not have an email address to verify.", variant: "destructive" });
+    if (!user?.id || !formData.email.trim()) {
+      toast({ title: "Enter an email address", description: "Add the email address you want to verify.", variant: "destructive" });
       return;
     }
     if (profile?.email_verified) {
@@ -221,7 +221,7 @@ const Profile = () => {
     }
     setResendingVerification(true);
     const { data, error } = await supabase.functions.invoke("optional-email-verification", {
-      body: { action: "send" },
+      body: { action: "send", email: formData.email.trim().toLowerCase() },
     });
     setResendingVerification(false);
     if (error || data?.error) {
@@ -432,18 +432,17 @@ const Profile = () => {
                             return;
                           }
                           setUpdatingEmail(true);
-                          const { error } = await supabase.auth.updateUser(
-                            { email: nextEmail },
-                            { emailRedirectTo: window.location.origin + "/profile" }
-                          );
+                          const { data, error } = await supabase.functions.invoke("optional-email-verification", {
+                            body: { action: "send", email: nextEmail },
+                          });
                           setUpdatingEmail(false);
-                          if (error) {
-                            toast({ title: "Couldn't update email", description: error.message, variant: "destructive" });
+                          if (error || data?.error) {
+                            toast({ title: "Couldn't send verification email", description: data?.error || error?.message || "Please try again later.", variant: "destructive" });
                             return;
                           }
                           toast({
                             title: "Check your inbox",
-                            description: "Supabase sent confirmation instructions for " + nextEmail + ". Your login email changes only after the required confirmation is completed."
+                            description: "We sent a verification link to " + nextEmail + ". Your mobile sign-in will continue to work until you verify it."
                           });
                         }}
                       >
