@@ -162,6 +162,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [userCityFilter, setUserCityFilter] = useState("all");
   const [userStateFilter, setUserStateFilter] = useState("all");
   const [showDeletedHistory, setShowDeletedHistory] = useState(false);
+  const [showPrivateTpsIds, setShowPrivateTpsIds] = useState(false);
   const [deletedUserHistory, setDeletedUserHistory] = useState<DeletedUserHistory[]>([]);
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -994,6 +995,97 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 </CardContent>
               </Card>
             )}
+            <div className="flex flex-col sm:flex-row gap-2 mb-4">
+              {isFounder && (
+                <Button type="button" variant="outline" className="justify-between sm:min-w-48" aria-expanded={showDeletedHistory} onClick={() => setShowDeletedHistory(open => !open)}>
+                  <span className="flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</span>
+                  <span className="text-xs text-muted-foreground">{showDeletedHistory ? "Hide" : "Show"}</span>
+                </Button>
+              )}
+              <Button type="button" variant="outline" className="justify-between sm:min-w-48" aria-expanded={showPrivateTpsIds} onClick={() => setShowPrivateTpsIds(open => !open)}>
+                <span className="flex items-center gap-2"><Shield className="h-4 w-4" /> Private TPS IDs</span>
+                <span className="text-xs text-muted-foreground">{showPrivateTpsIds ? "Hide" : "Show"}</span>
+              </Button>
+            </div>
+                        {isFounder && (
+              <div className="mt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto justify-between"
+                  aria-expanded={showDeletedHistory}
+                  onClick={() => setShowDeletedHistory(open => !open)}
+                >
+                  <span className="flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</span>
+                  <span className="text-xs text-muted-foreground">{showDeletedHistory ? "Hide" : "Show"}</span>
+                </Button>
+                {showDeletedHistory && (
+                <Card className="bg-card border-border mt-4">
+                  <CardHeader>
+                    <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</CardTitle>
+                    <CardDescription className="text-muted-foreground text-sm">Founder-only record of deleted accounts. Original names are retained here; email and phone are anonymised. Booking/payment history remains separate.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-0 sm:p-6">
+                    <div className="overflow-x-auto"><Table>
+                      <TableHeader><TableRow className="border-border">
+                        <TableHead>Name</TableHead><TableHead className="hidden sm:table-cell">Email</TableHead><TableHead className="hidden lg:table-cell">Phone</TableHead><TableHead>Deleted On</TableHead><TableHead>Reason</TableHead>
+                      </TableRow></TableHeader>
+                      <TableBody>
+                        {deletedUserHistory.filter(item => {
+                          const q = userSearch.trim().toLowerCase();
+                          return !q || item.full_name.toLowerCase().includes(q) || item.user_id.toLowerCase().includes(q);
+                        }).map(item => <TableRow key={item.user_id} className="border-border">
+                          <TableCell className="font-medium text-foreground">{item.full_name || "Name not available"}</TableCell>
+                          <TableCell className="hidden sm:table-cell text-muted-foreground">Anonymised</TableCell>
+                          <TableCell className="hidden lg:table-cell text-muted-foreground">Anonymised</TableCell>
+                          <TableCell className="text-muted-foreground whitespace-nowrap">{new Date(item.deleted_at).toLocaleString("en-IN")}</TableCell>
+                          <TableCell className="text-muted-foreground">{item.deletion_reason}</TableCell>
+                        </TableRow>)}
+                        {deletedUserHistory.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">No deleted-user history is available yet.</TableCell></TableRow>}
+                      </TableBody>
+                    </Table></div>
+                  </CardContent>
+                </Card>
+                )}
+              </div>
+            )}
+
+                        {showPrivateTpsIds && (
+            <Card className="bg-card border-border mt-2">
+              <CardHeader>
+                <CardTitle className="text-foreground text-base sm:text-lg">Private TPS IDs</CardTitle>
+                <CardDescription className="text-muted-foreground text-sm">Internal account reference numbers. Visible only to the Founder and staff accounts authorised to view customers. IDs are read-only and never shown to users or on public pages.</CardDescription>
+              </CardHeader>
+              <CardContent className="p-0 sm:p-6">
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-border">
+                        <TableHead className="text-muted-foreground">TPS ID</TableHead>
+                        <TableHead className="text-muted-foreground">Name</TableHead>
+                        <TableHead className="text-muted-foreground hidden sm:table-cell">Email</TableHead>
+                        <TableHead className="text-muted-foreground">Registered</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {tpsUserIds.filter(item => {
+                        const q = userSearch.trim().toLowerCase();
+                        return !q || item.tps_id.toLowerCase().includes(q) || (item.full_name || "").toLowerCase().includes(q) || (item.email || "").toLowerCase().includes(q);
+                      }).map(item => (
+                        <TableRow key={item.user_id} className="border-border">
+                          <TableCell className="font-mono font-semibold text-primary whitespace-nowrap">{item.tps_id}</TableCell>
+                          <TableCell className="text-foreground">{item.full_name || "Name unavailable"}</TableCell>
+                          <TableCell className="text-muted-foreground hidden sm:table-cell">{item.email || "—"}</TableCell>
+                          <TableCell className="text-muted-foreground whitespace-nowrap">{new Date(item.registered_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</TableCell>
+                        </TableRow>
+                      ))}
+                      {tpsUserIds.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">TPS IDs are unavailable for this account or are still loading.</TableCell></TableRow>}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+            )}
             <Card className="bg-card border-border">
               <CardHeader>
                 <CardTitle className="text-foreground text-base sm:text-lg">All Users</CardTitle>
@@ -1171,82 +1263,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                 </div>
               </CardContent>
             </Card>
-            {isFounder && (
-              <div className="mt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full sm:w-auto justify-between"
-                  aria-expanded={showDeletedHistory}
-                  onClick={() => setShowDeletedHistory(open => !open)}
-                >
-                  <span className="flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</span>
-                  <span className="text-xs text-muted-foreground">{showDeletedHistory ? "Hide" : "Show"}</span>
-                </Button>
-                {showDeletedHistory && (
-                <Card className="bg-card border-border mt-4">
-                  <CardHeader>
-                    <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2"><Trash2 className="h-4 w-4" /> Deleted History</CardTitle>
-                    <CardDescription className="text-muted-foreground text-sm">Founder-only record of deleted accounts. Original names are retained here; email and phone are anonymised. Booking/payment history remains separate.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-0 sm:p-6">
-                    <div className="overflow-x-auto"><Table>
-                      <TableHeader><TableRow className="border-border">
-                        <TableHead>Name</TableHead><TableHead className="hidden sm:table-cell">Email</TableHead><TableHead className="hidden lg:table-cell">Phone</TableHead><TableHead>Deleted On</TableHead><TableHead>Reason</TableHead>
-                      </TableRow></TableHeader>
-                      <TableBody>
-                        {deletedUserHistory.filter(item => {
-                          const q = userSearch.trim().toLowerCase();
-                          return !q || item.full_name.toLowerCase().includes(q) || item.user_id.toLowerCase().includes(q);
-                        }).map(item => <TableRow key={item.user_id} className="border-border">
-                          <TableCell className="font-medium text-foreground">{item.full_name || "Name not available"}</TableCell>
-                          <TableCell className="hidden sm:table-cell text-muted-foreground">Anonymised</TableCell>
-                          <TableCell className="hidden lg:table-cell text-muted-foreground">Anonymised</TableCell>
-                          <TableCell className="text-muted-foreground whitespace-nowrap">{new Date(item.deleted_at).toLocaleString("en-IN")}</TableCell>
-                          <TableCell className="text-muted-foreground">{item.deletion_reason}</TableCell>
-                        </TableRow>)}
-                        {deletedUserHistory.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">No deleted-user history is available yet.</TableCell></TableRow>}
-                      </TableBody>
-                    </Table></div>
-                  </CardContent>
-                </Card>
-                )}
-              </div>
-            )}
-            <Card className="bg-card border-border mt-4">
-              <CardHeader>
-                <CardTitle className="text-foreground text-base sm:text-lg">Private TPS IDs</CardTitle>
-                <CardDescription className="text-muted-foreground text-sm">Internal account reference numbers. Visible only to the Founder and staff accounts authorised to view customers. IDs are read-only and never shown to users or on public pages.</CardDescription>
-              </CardHeader>
-              <CardContent className="p-0 sm:p-6">
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-border">
-                        <TableHead className="text-muted-foreground">TPS ID</TableHead>
-                        <TableHead className="text-muted-foreground">Name</TableHead>
-                        <TableHead className="text-muted-foreground hidden sm:table-cell">Email</TableHead>
-                        <TableHead className="text-muted-foreground">Registered</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {tpsUserIds.filter(item => {
-                        const q = userSearch.trim().toLowerCase();
-                        return !q || item.tps_id.toLowerCase().includes(q) || (item.full_name || "").toLowerCase().includes(q) || (item.email || "").toLowerCase().includes(q);
-                      }).map(item => (
-                        <TableRow key={item.user_id} className="border-border">
-                          <TableCell className="font-mono font-semibold text-primary whitespace-nowrap">{item.tps_id}</TableCell>
-                          <TableCell className="text-foreground">{item.full_name || "Name unavailable"}</TableCell>
-                          <TableCell className="text-muted-foreground hidden sm:table-cell">{item.email || "—"}</TableCell>
-                          <TableCell className="text-muted-foreground whitespace-nowrap">{new Date(item.registered_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</TableCell>
-                        </TableRow>
-                      ))}
-                      {tpsUserIds.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">TPS IDs are unavailable for this account or are still loading.</TableCell></TableRow>}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
+
           </TabsContent>
 
           {/* Bookings Tab */}
