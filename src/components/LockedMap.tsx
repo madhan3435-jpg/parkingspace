@@ -73,7 +73,7 @@ export const LockedMap = ({ className = "" }: { className?: string }) => {
       <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
         <p className="flex items-center gap-2 text-xs text-white/75">
           <Lock className="h-3.5 w-3.5 shrink-0 text-[#FFB547]" />
-          The numbers are parking places in the app. Where they are is shown after you sign up.
+          The numbers separate private TPS-listed spaces and public parking locations. Public parking charges may apply and are paid to the operator; private spaces offer 30-day passes.
         </p>
         <Button asChild size="sm" className="h-9 shrink-0 rounded-full bg-[#FFB547] px-4 font-semibold text-[#0F1A2E] hover:bg-[#FFB547]/90">
           <Link to="/signup">Sign up free</Link>
@@ -95,12 +95,12 @@ export const LockedMap = ({ className = "" }: { className?: string }) => {
                 <X className="h-4 w-4" />
               </button>
               <p className="pr-6 text-lg font-bold">
-                {c.total > 0 ? `${plural(c.total, "parking place", "parking places")} in ${c.city}` : `${c.city} is coming soon`}
+                {c.total > 0 ? `Parking options in ${c.city}` : `${c.city} is coming soon`}
               </p>
               <p className="mt-1 text-sm text-[#0F1A2E]/70">
                 {c.total > 0
-                  ? [c.private_spaces > 0 ? plural(c.private_spaces, "private space with a monthly pass", "private spaces with a monthly pass") : null,
-                     c.public_places > 0 ? plural(c.public_places, "public parking place", "public parking places") : null].filter(Boolean).join(" and ") + ". "
+                  ? [c.private_spaces > 0 ? plural(c.private_spaces, "private parking space with a 30-day pass", "private parking spaces with a 30-day pass") : null,
+                     c.public_places > 0 ? `${plural(c.public_places, "public parking location", "public parking locations")} · charges may apply` : null].filter(Boolean).join(" and ") + ". "
                   : ""}
                 Sign up free to see where they are.
               </p>
