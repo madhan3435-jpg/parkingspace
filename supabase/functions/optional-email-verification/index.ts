@@ -53,6 +53,15 @@ Deno.serve(async (req: Request) => {
     if (existingEmailUser.user && existingEmailUser.user.id !== authData.user.id) {
       return json({ error: "This email is already linked to another TPS account. Sign in to that account or contact support." }, 409);
     }
+    const { data: existingProfile, error: profileLookupError } = await admin.from("profiles")
+      .select("user_id").ilike("email", email).neq("user_id", authData.user.id).limit(1).maybeSingle();
+    if (profileLookupError) {
+      console.error("Could not check profile email ownership", profileLookupError.message);
+      return json({ error: "Could not validate this email address. Please try again." }, 503);
+    }
+    if (existingProfile) {
+      return json({ error: "This email is already used on another TPS profile." }, 409);
+    }
 
     const { data: recent } = await admin.from("email_verification_tokens")
       .select("created_at").eq("user_id", authData.user.id).is("used_at", null)
@@ -117,6 +126,10 @@ Deno.serve(async (req: Request) => {
     if (emailOwner.user && emailOwner.user.id !== row.user_id) {
       return json({ error: "This email is already linked to another TPS account." }, 409);
     }
+    const { data: existingProfile, error: profileLookupError } = await admin.from("profiles")
+      .select("user_id").ilike("email", row.email).neq("user_id", row.user_id).limit(1).maybeSingle();
+    if (profileLookupError) return json({ error: "Could not validate email ownership. Please contact support." }, 503);
+    if (existingProfile) return json({ error: "This email is already used on another TPS profile." }, 409);
 
     const { data: claimed, error: claimError } = await admin.from("email_verification_tokens")
       .update({ used_at: new Date().toISOString() })
@@ -124,16 +137,8 @@ Deno.serve(async (req: Request) => {
       .select("id").maybeSingle();
     if (claimError || !claimed) return json({ error: "This verification link has already been used or expired" }, 400);
 
-    if (isPhoneLogin) {
-      const { error: authUpdateError } = await admin.auth.admin.updateUserById(row.user_id, {
-        email: row.email,
-        email_confirm: true,
-      });
-      if (authUpdateError) {
-        console.error("Could not attach verified email to phone account", authUpdateError.message);
-        return json({ error: "This email could not be linked. It may already be used by another account." }, 409);
-      }
-    }
+    // Keep phone-based Auth identity unchanged. The verified contact email lives on
+    // the profile record, avoiding Auth email-change throttles and preserving mobile sign-in.
 
     const { error: profileError } = await admin.from("profiles")
       .update({ email: row.email, email_verified: true, email_verified_at: new Date().toISOString() })
