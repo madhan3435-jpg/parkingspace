@@ -1,6 +1,6 @@
 import { isPhoneLoginEmail, realEmail } from "@/lib/phoneLogin";
 import { VerifiedTick } from "@/components/VerifiedTick";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff, Search, ParkingCircle, Check, BadgeCheck, AlertTriangle, LogOut, Star, UserX } from "lucide-react";
+import { Loader2, User, Mail, Phone, ArrowLeft, Save, Shield, Lock, Eye, EyeOff, Search, ParkingCircle, Check, BadgeCheck, AlertTriangle, LogOut, Star, UserX, Camera } from "lucide-react";
 import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -37,6 +37,7 @@ interface ProfileData {
   govt_id_verified: boolean;
   email_verified?: boolean;
   email_verified_at?: string | null;
+  date_of_birth?: string | null;
 }
 
 const Profile = () => {
@@ -82,9 +83,14 @@ const Profile = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<"driver" | "owner">(preferredRole || "driver");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   
   const [formData, setFormData] = useState({
     full_name: "",
+    first_name: "",
+    last_name: "",
+    date_of_birth: "",
     phone: "",
     email: "",
   });
@@ -144,6 +150,9 @@ const Profile = () => {
       setProfile(data);
       setFormData({
         full_name: data.full_name || "",
+        first_name: (data.full_name || "").trim().split(/\s+/)[0] || "",
+        last_name: (data.full_name || "").trim().split(/\s+/).slice(1).join(" "),
+        date_of_birth: data.date_of_birth || "",
         phone: data.phone || "",
         // Show a real Auth email when present; phone-only accounts can add one here.
         email: realEmail(user?.email) || realEmail(data.email),
@@ -162,11 +171,12 @@ const Profile = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const fullName = `${formData.first_name.trim()} ${formData.last_name.trim()}`.trim();
     const phone = normalizeIndianPhone(phoneIsLogin ? profile?.phone || formData.phone : formData.phone);
     // Phone may be left empty only when the admin has made it optional
     const skipPhone = !phoneRequired && !phone;
     const schema = skipPhone ? profileSchema.pick({ full_name: true }) : profileSchema;
-    const validation = schema.safeParse({ full_name: formData.full_name.trim(), phone });
+    const validation = schema.safeParse({ full_name: fullName, phone });
     if (!validation.success) {
       toast({
         title: "Please check your details",
@@ -184,10 +194,11 @@ const Profile = () => {
       .from("profiles")
       .upsert({
         user_id: user!.id,
-        full_name: formData.full_name.trim(),
+        full_name: fullName,
         phone: phone || null,
+        date_of_birth: formData.date_of_birth || null,
       } as never, { onConflict: "user_id" })
-      .select("full_name, phone")
+      .select("full_name, phone, date_of_birth")
       .maybeSingle();
 
     if (error || !saved) {
@@ -198,7 +209,7 @@ const Profile = () => {
       });
     } else {
       // Keep the login account's name in sync (used in greetings and headers)
-      await supabase.auth.updateUser({ data: { full_name: formData.full_name.trim() } });
+      await supabase.auth.updateUser({ data: { full_name: fullName } });
       toast({
         title: "Success!",
         description: "Your profile has been updated.",
@@ -327,7 +338,7 @@ const Profile = () => {
           <Avatar className="h-16 w-16">
             <AvatarImage src={profile?.avatar_url || undefined} />
             <AvatarFallback className="text-lg bg-primary text-primary-foreground">
-              {getInitials(formData.full_name)}
+              {getInitials(`${formData.first_name} ${formData.last_name}`)}
             </AvatarFallback>
           </Avatar>
           <div>
@@ -379,21 +390,29 @@ const Profile = () => {
                     </div>
                   )}
 
-                  {/* Full Name */}
-                  <div className="space-y-2">
-                    <Label htmlFor="full_name" className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-muted-foreground" />
-                      Full Name *
-                    </Label>
-                    <Input
-                      id="full_name"
-                      name="full_name"
-                      placeholder="Enter your full name"
-                      value={formData.full_name}
-                      onChange={handleChange}
-                      required
-                    />
+                  <div className="flex flex-col items-center gap-3 rounded-xl border p-4">
+                    <Avatar className="h-24 w-24"><AvatarImage src={profile?.avatar_url || undefined} /><AvatarFallback>{getInitials(`${formData.first_name} ${formData.last_name}`)}</AvatarFallback></Avatar>
+                    <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={async (event) => {
+                      const file = event.target.files?.[0]; event.target.value = "";
+                      if (!file || !user?.id) return;
+                      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) { toast({ title: "Choose a JPG, PNG or WebP image under 5 MB", variant: "destructive" }); return; }
+                      setUploadingAvatar(true);
+                      const path = `${user.id}/${crypto.randomUUID()}.${file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"}`;
+                      const { error: uploadError } = await supabase.storage.from("profile-avatars").upload(path, file, { upsert: false, contentType: file.type });
+                      if (uploadError) { toast({ title: "Could not upload profile picture", description: uploadError.message, variant: "destructive" }); setUploadingAvatar(false); return; }
+                      const { data: publicData } = supabase.storage.from("profile-avatars").getPublicUrl(path);
+                      const { error: saveError } = await supabase.from("profiles").update({ avatar_url: publicData.publicUrl }).eq("user_id", user.id);
+                      setUploadingAvatar(false); if (saveError) { toast({ title: "Could not save profile picture", description: saveError.message, variant: "destructive" }); return; }
+                      await fetchProfile(true); await refreshProfile(); toast({ title: "Profile picture updated" });
+                    }} />
+                    <Button type="button" variant="outline" size="sm" disabled={uploadingAvatar} onClick={() => avatarInputRef.current?.click()}>{uploadingAvatar ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Camera className="mr-2 h-4 w-4" />}{uploadingAvatar ? "Uploading..." : "Edit profile picture"}</Button>
+                    <p className="text-xs text-muted-foreground">JPG, PNG or WebP · Maximum 5 MB</p>
                   </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2"><Label htmlFor="first_name">First name *</Label><Input id="first_name" name="first_name" autoComplete="given-name" value={formData.first_name} onChange={handleChange} maxLength={60} required /></div>
+                    <div className="space-y-2"><Label htmlFor="last_name">Last name</Label><Input id="last_name" name="last_name" autoComplete="family-name" value={formData.last_name} onChange={handleChange} maxLength={60} /></div>
+                  </div>
+                  <div className="space-y-2"><Label htmlFor="date_of_birth">Date of birth (optional)</Label><Input id="date_of_birth" name="date_of_birth" type="date" autoComplete="bday" value={formData.date_of_birth} max={new Date().toISOString().slice(0, 10)} onChange={handleChange} /></div>
 
                   {/* Email */}
                   <div className="space-y-2">
