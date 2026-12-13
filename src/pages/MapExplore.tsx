@@ -84,7 +84,7 @@ const FullMap = () => {
   const { user } = useAuth();
   // Hourly booking off = monthly passes only
   const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
-  // Public parking places (information only): blue dots on the map
+  // Public parking locations (directions only; charges may apply): blue dots on the map
   const { places: publicPlaces } = usePublicPlaces(true);
   const [showPublic, setShowPublic] = useState(true);
   const [selectedPlace, setSelectedPlace] = useState<PublicPlace | null>(null);
@@ -364,7 +364,7 @@ const FullMap = () => {
                 }`}
               >
                 <span className="h-2.5 w-2.5 rounded-full border border-white bg-sky-400" />
-                Public parking
+                Public parking · Charges may apply
               </button>
             )}
             {FILTERS.map(({ key, label, icon: Icon }) => {
