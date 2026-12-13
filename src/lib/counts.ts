@@ -28,9 +28,9 @@ export const areaParkingCount = async (text: string): Promise<{ private_spaces: 
 
 export const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
 
-/** "3 private spaces · 48 public parking places" (zero parts are left out). */
+/** Separate count labels: TPS-listed private parking spaces and public parking locations (directions only). */
 export const countLine = (c: CityCount) =>
   [
-    c.private_spaces > 0 ? plural(c.private_spaces, "private space", "private spaces") : null,
-    c.public_places > 0 ? plural(c.public_places, "public parking place", "public parking places") : null,
+    c.private_spaces > 0 ? plural(c.private_spaces, "private parking space", "private parking spaces") : null,
+    c.public_places > 0 ? plural(c.public_places, "public parking location", "public parking locations") : null,
   ].filter(Boolean).join(" · ");
