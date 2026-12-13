@@ -10,7 +10,7 @@ import { Car, Loader2, MessageCircle } from "lucide-react";
 const keyOf = (c: Pick<ChatThread, "space_id" | "other_id">) => `${c.space_id}:${c.other_id}`;
 
 /** Every chat I am part of, as a Space Seeker or as a Space Provider. Newest first. */
-const Messages = () => {
+const Inbox = () => {
   const { user } = useAuth();
   const { chats, loading, error, refetch } = useMyChats(!!user);
   const [params, setParams] = useSearchParams();
@@ -30,7 +30,7 @@ const Messages = () => {
   return (
     <MainLayout>
       <div className="container max-w-2xl px-4 py-6 pb-28 md:pb-10">
-        <h1 className="font-display text-2xl font-bold">Messages</h1>
+        <h1 className="font-display text-2xl font-bold">Inbox</h1>
         <p className="mt-1 text-sm text-muted-foreground">Chats with Space Providers and Space Seekers, about a parking space.</p>
 
         <div className="mt-5">
@@ -38,7 +38,7 @@ const Messages = () => {
             <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
           ) : error ? (
             <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
-              Messages could not be loaded ({error}). Please try again in a little while.
+              Inbox could not be loaded ({error}). Please try again in a little while.
             </p>
           ) : chats.length === 0 ? (
             <div className="rounded-3xl border border-border bg-card p-8 text-center">
@@ -103,4 +103,4 @@ const Messages = () => {
   );
 };
 
-export default Messages;
+export default Inbox;
