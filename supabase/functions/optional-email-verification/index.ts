@@ -33,8 +33,16 @@ Deno.serve(async (req: Request) => {
     const authClient = createClient(url, anonKey, { global: { headers: { Authorization: `Bearer ${accessToken}` } }, auth: { persistSession: false, autoRefreshToken: false } });
     const { data: authData, error: authError } = await authClient.auth.getUser(accessToken);
     if (authError || !authData.user) return json({ error: "Please sign in again" }, 401);
-    const email = authData.user.email?.trim().toLowerCase();
-    if (!email || email.endsWith("@phone.theparkingspace.invalid")) return json({ error: "This account does not have an email address to verify" }, 400);
+    const currentEmail = authData.user.email?.trim().toLowerCase() || "";
+    const isPhoneLogin = currentEmail.endsWith("@phone.theparkingspace.in") || currentEmail.endsWith("@phone.theparkingspace.invalid");
+    const requestedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const email = isPhoneLogin ? requestedEmail : (requestedEmail || currentEmail);
+    if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.endsWith("@phone.theparkingspace.in") || email.endsWith("@phone.theparkingspace.invalid")) {
+      return json({ error: "Enter a valid email address to verify" }, 400);
+    }
+    if (!isPhoneLogin && email !== currentEmail) {
+      return json({ error: "Please use the email address currently linked to your account" }, 400);
+    }
 
     const { data: recent } = await admin.from("email_verification_tokens")
       .select("created_at").eq("user_id", authData.user.id).is("used_at", null)
@@ -88,7 +96,9 @@ Deno.serve(async (req: Request) => {
     if (new Date(row.expires_at).getTime() <= Date.now()) return json({ error: "This verification link has expired. Request a new one from your profile." }, 400);
 
     const { data: authUser, error: userError } = await admin.auth.admin.getUserById(row.user_id);
-    if (userError || authUser.user?.email?.trim().toLowerCase() !== row.email) {
+    const currentEmail = authUser.user?.email?.trim().toLowerCase() || "";
+    const isPhoneLogin = currentEmail.endsWith("@phone.theparkingspace.in") || currentEmail.endsWith("@phone.theparkingspace.invalid");
+    if (userError || (!isPhoneLogin && currentEmail !== row.email)) {
       return json({ error: "The account email has changed. Please request a new verification link." }, 400);
     }
 
@@ -97,6 +107,17 @@ Deno.serve(async (req: Request) => {
       .eq("id", row.id).is("used_at", null).gt("expires_at", new Date().toISOString())
       .select("id").maybeSingle();
     if (claimError || !claimed) return json({ error: "This verification link has already been used or expired" }, 400);
+
+    if (isPhoneLogin) {
+      const { error: authUpdateError } = await admin.auth.admin.updateUserById(row.user_id, {
+        email: row.email,
+        email_confirm: true,
+      });
+      if (authUpdateError) {
+        console.error("Could not attach verified email to phone account", authUpdateError.message);
+        return json({ error: "This email could not be linked. It may already be used by another account." }, 409);
+      }
+    }
 
     const { error: profileError } = await admin.from("profiles")
       .update({ email: row.email, email_verified: true, email_verified_at: new Date().toISOString() })
