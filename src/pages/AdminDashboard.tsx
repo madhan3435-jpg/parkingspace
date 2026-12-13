@@ -55,6 +55,7 @@ interface Profile {
   created_at: string;
   is_blocked?: boolean;
   blocked_at?: string;
+  blocked_until?: string | null;
   blocked_reason?: string;
   is_verified?: boolean;
   email_verified?: boolean;
@@ -201,6 +202,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [showWarningDialog, setShowWarningDialog] = useState(false);
   const [showUserWarningsDialog, setShowUserWarningsDialog] = useState(false);
   const [blockReason, setBlockReason] = useState("");
+  const [blockDurationHours, setBlockDurationHours] = useState("168");
   const [warningMessage, setWarningMessage] = useState("");
   const [warningType, setWarningType] = useState<"warning" | "information">("warning");
   const [warningSeverity, setWarningSeverity] = useState<'low' | 'medium' | 'high'>('low');
@@ -260,7 +262,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       data: warningsData
     }] = await Promise.all([supabase.from("parking_spaces").select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity").order("created_at", {
       ascending: false
-    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, city, state, created_at, updated_at, is_blocked, blocked_at, blocked_reason, closed_at, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified, email_verified").order("created_at", {
+    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, city, state, created_at, updated_at, is_blocked, blocked_at, blocked_until, blocked_reason, closed_at, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified, email_verified").order("created_at", {
       ascending: false
     }), supabase.from("user_roles").select("*"), supabase.from("bookings").select("*").order("created_at", {
       ascending: false    }), supabase.from("cities").select("*").order("name"), supabase.from("support_tickets").select("*").order("created_at", {
@@ -603,11 +605,12 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const handleBlockUser = async () => {
     if (!selectedUser) return;
     setProcessingAction(true);
-    const isCurrentlyBlocked = selectedUser.is_blocked;
+    const isCurrentlyBlocked = !!selectedUser.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now());
     const { error } = await rpc("admin_set_user_blocked", {
       _user_id: selectedUser.user_id,
       _blocked: !isCurrentlyBlocked,
-      _reason: isCurrentlyBlocked ? null : blockReason
+      _reason: isCurrentlyBlocked ? null : blockReason.trim(),
+      _duration_hours: isCurrentlyBlocked ? null : Number(blockDurationHours)
     });
     if (error) {
       toast({
@@ -1223,18 +1226,22 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                                       setSelectedUser(profile);
                                       setShowBlockDialog(true);
                                     }}
-                                    title={profile.is_blocked ? "Unblock User" : "Block User"}
-                                  >
-                                    <Ban className="h-3 w-3 sm:h-4 sm:w-4" />
-                                  </Button>
+
                                 </div>
                               )}
                                 {isFounder && !profile.closed_at && (
+                                  <>
+                                  <Button variant="ghost" size="sm" className={profile.is_blocked && (!profile.blocked_until || new Date(profile.blocked_until).getTime() > Date.now()) ? "h-6 w-6 sm:h-8 sm:w-8 p-0 text-emerald-400" : "h-6 w-6 sm:h-8 sm:w-8 p-0 text-orange-400"}
+                                    onClick={() => { setSelectedUser(profile); setShowBlockDialog(true); }}
+                                    title={profile.is_blocked && (!profile.blocked_until || new Date(profile.blocked_until).getTime() > Date.now()) ? "Restore User Access" : "Temporarily Suspend User"} aria-label="Suspend or restore user">
+                                    <Ban className="h-3 w-3 sm:h-4 sm:w-4" />
+                                  </Button>
                                   <Button variant="ghost" size="sm" className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
                                     onClick={() => { setSelectedUser(profile); setShowDeleteUserDialog(true); }}
                                     title="Delete User" aria-label={`Delete ${profile.full_name || profile.email || "user"}`}>
                                     <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
                                   </Button>
+                                  </>
                                 )}
                               </div>
                             </TableCell>
@@ -1730,10 +1737,10 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             const person = profiles.find(p => p.user_id === id);
             if (person) { setSelectedUser(person); setShowWarningDialog(true); }
           }}
-          onBlock={(id) => {
+          onBlock={isFounder ? (id) => {
             const person = profiles.find(p => p.user_id === id);
             if (person) { setSelectedUser(person); setShowBlockDialog(true); }
-          }}
+          } : undefined}
         />
 
         <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
@@ -1741,22 +1748,35 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
             <AlertDialogHeader>
               <AlertDialogTitle className="text-foreground flex items-center gap-2">
                 <Ban className="h-5 w-5 text-orange-400" />
-                {selectedUser?.is_blocked ? "Unblock User" : "Block User"}
+                {selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now()) ? "Restore User Access" : "Temporarily Suspend User"}
               </AlertDialogTitle>
               <AlertDialogDescription className="text-muted-foreground">
-                {selectedUser?.is_blocked ? `Are you sure you want to unblock ${selectedUser?.full_name || selectedUser?.email}?` : `This will prevent ${selectedUser?.full_name || selectedUser?.email} from accessing the platform.`}
+                {selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now()) ? `Restore access for ${selectedUser?.full_name || selectedUser?.email} immediately?` : `This will suspend ${selectedUser?.full_name || selectedUser?.email}, disable sign-in, and hide their parking listings until the selected expiry.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
-            {!selectedUser?.is_blocked && <div className="py-4">
-                <Label className="text-muted-foreground">Reason for blocking (optional)</Label>
-                <Textarea value={blockReason} onChange={e => setBlockReason(e.target.value)} placeholder="Enter reason for blocking this user..." className="mt-2 bg-muted border-border text-foreground" />
+            {!(selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now())) && <div className="space-y-3 py-4">
+                <div>
+                  <Label className="text-muted-foreground">Suspension duration</Label>
+                  <Select value={blockDurationHours} onValueChange={setBlockDurationHours}>
+                    <SelectTrigger className="mt-2 bg-muted border-border text-foreground"><SelectValue placeholder="Choose duration" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="24">24 hours</SelectItem>
+                      <SelectItem value="168">7 days</SelectItem>
+                      <SelectItem value="720">30 days</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-muted-foreground">Reason (required)</Label>
+                  <Textarea value={blockReason} onChange={e => setBlockReason(e.target.value)} maxLength={500} placeholder="Enter the reason for this suspension..." className="mt-2 bg-muted border-border text-foreground" />
+                </div>
               </div>}
             <AlertDialogFooter>
               <AlertDialogCancel className="bg-muted border-border text-muted-foreground hover:bg-muted">
                 Cancel
               </AlertDialogCancel>
-              <AlertDialogAction onClick={handleBlockUser} disabled={processingAction} className={selectedUser?.is_blocked ? "bg-emerald-500 hover:bg-emerald-600" : "bg-orange-500 hover:bg-orange-600"}>
-                {processingAction ? "Processing..." : selectedUser?.is_blocked ? "Unblock" : "Block User"}
+              <AlertDialogAction onClick={handleBlockUser} disabled={processingAction || (!(selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now())) && blockReason.trim().length < 3)} className={selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now()) ? "bg-emerald-500 hover:bg-emerald-600" : "bg-orange-500 hover:bg-orange-600"}>
+                {processingAction ? "Processing..." : selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now()) ? "Restore Access" : "Suspend User"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
