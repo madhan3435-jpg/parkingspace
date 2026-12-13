@@ -41,7 +41,7 @@ const promisesList = [
   { title: "We show only what we know", text: "Real places and real prices. No made-up numbers." },
   { title: "We say when we're not sure", text: "A place we haven't checked is marked \"Parking not confirmed yet\"." },
   { title: "You pay at the location", text: "Cash or UPI to the Space Provider. There is no platform fee right now." },
-  { title: "Public parking is not ours", text: "We show it to help you. Its fees and rules belong to the metro, the mall or whoever runs it." },
+  { title: "Public parking: charges may apply", text: "We show public parking locations for information and directions only. Check charges and rules with the operator, and pay them directly. TPS does not collect these charges or take bookings for public parking." },
 ];
 
 const faqs = [
@@ -50,7 +50,7 @@ const faqs = [
   { q: "How does a monthly pass work?", a: "It covers 30 days for one vehicle. Show your code on the first day, pay for the 30 days at the location, then come and go any time. You can ask for 30 more days when you need them." },
   { q: "How is the price worked out?", a: "The Space Provider sets one price for 30 days. You can offer a lower price, and the Space Provider accepts or declines it." },
   { q: "Can I park for just an hour?", a: "Not in a Space Provider's space for now. Those are booked with a 30-day pass. For a short stop, the app shows public parking near you, such as metro stations, malls and bus stations, with directions." },
-  { q: "Can I book the public parking shown in the app?", a: "No. Metro, railway, bus station, mall and other public parking is shown for information, with a Directions button. You park and pay there as usual. Their fees and rules are their own." },
+  { q: "Can I book the public parking shown in the app?", a: "No. Public parking locations such as metro stations, railway stations, bus stations and malls are shown for information and directions only. Charges may apply. Check the rates and rules with the operator and pay directly at the location. TPS does not take bookings or collect payment for public parking." },
   { q: "What is event parking?", a: "It shows temporary parking places for selected events, with dates and directions. Follow the traffic police instructions." },
   { q: "What kind of space can I list?", a: "Any safe spot where a car or bike can park: an apartment slot, a house gate, a driveway, an empty plot or a shop front after hours." },
   { q: "Can I pay online?", a: "Not yet. You pay at the location by cash or UPI. Paying in the app is coming." },
@@ -169,14 +169,14 @@ const Landing = () => {
               <Navigation className="h-8 w-8 text-sky-600" aria-hidden />
               <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Public parking</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                Find parking at places like metro stations, malls and railway stations. Get directions and pay at the parking location.
+                Find public parking locations such as metro stations, malls and railway stations. TPS provides information and directions only. Charges may apply; check the rates and rules with the operator and pay directly at the location.
               </p>
             </div>
             <div className="rounded-[2rem] border border-border bg-card p-7 sm:p-10">
               <CalendarRange className="h-8 w-8" style={{ color: "#B7791F" }} aria-hidden />
               <h3 style={display} className="mt-4 text-2xl font-bold tracking-[-0.01em] sm:text-3xl">Private parking</h3>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                Book a parking space from an owner for 30 days. Send a request, get the owner’s approval and pay them directly.
+                Request a 30-day pass for a private parking space listed by a Space Provider. The Provider must accept your request, and you pay them directly.
               </p>
             </div>
             <div id="event-parking" className="scroll-mt-24 rounded-[2rem] border border-border bg-card p-7 sm:p-10">
