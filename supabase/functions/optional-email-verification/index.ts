@@ -37,11 +37,21 @@ Deno.serve(async (req: Request) => {
     const isPhoneLogin = currentEmail.endsWith("@phone.theparkingspace.in") || currentEmail.endsWith("@phone.theparkingspace.invalid");
     const requestedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const email = isPhoneLogin ? requestedEmail : (requestedEmail || currentEmail);
-    if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.endsWith("@phone.theparkingspace.in") || email.endsWith("@phone.theparkingspace.invalid")) {
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.endsWith("@phone.theparkingspace.in") || email.endsWith("@phone.theparkingspace.invalid")) {
       return json({ error: "Enter a valid email address to verify" }, 400);
     }
     if (!isPhoneLogin && email !== currentEmail) {
       return json({ error: "Please use the email address currently linked to your account" }, 400);
+    }
+
+    // Never let an email already attached to another Auth identity be claimed by this account.
+    const { data: existingEmailUser, error: existingEmailLookupError } = await admin.auth.admin.getUserByEmail(email);
+    if (existingEmailLookupError) {
+      console.error("Could not check email ownership", existingEmailLookupError.message);
+      return json({ error: "Could not validate this email address. Please try again." }, 503);
+    }
+    if (existingEmailUser.user && existingEmailUser.user.id !== authData.user.id) {
+      return json({ error: "This email is already linked to another TPS account. Sign in to that account or contact support." }, 409);
     }
 
     const { data: recent } = await admin.from("email_verification_tokens")
@@ -100,6 +110,12 @@ Deno.serve(async (req: Request) => {
     const isPhoneLogin = currentEmail.endsWith("@phone.theparkingspace.in") || currentEmail.endsWith("@phone.theparkingspace.invalid");
     if (userError || (!isPhoneLogin && currentEmail !== row.email)) {
       return json({ error: "The account email has changed. Please request a new verification link." }, 400);
+    }
+    // Re-check at redemption time to prevent races and email reassignment.
+    const { data: emailOwner, error: emailOwnerError } = await admin.auth.admin.getUserByEmail(row.email);
+    if (emailOwnerError) return json({ error: "Could not validate email ownership. Please contact support." }, 503);
+    if (emailOwner.user && emailOwner.user.id !== row.user_id) {
+      return json({ error: "This email is already linked to another TPS account." }, 409);
     }
 
     const { data: claimed, error: claimError } = await admin.from("email_verification_tokens")
