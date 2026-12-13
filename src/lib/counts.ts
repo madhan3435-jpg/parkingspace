@@ -32,5 +32,5 @@ export const plural = (n: number, one: string, many: string) => `${n.toLocaleStr
 export const countLine = (c: CityCount) =>
   [
     c.private_spaces > 0 ? plural(c.private_spaces, "private parking space", "private parking spaces") : null,
-    c.public_places > 0 ? plural(c.public_places, "public parking location", "public parking locations") : null,
+    c.public_places > 0 ? `${plural(c.public_places, "public parking location", "public parking locations")} · charges may apply` : null,
   ].filter(Boolean).join(" · ");
