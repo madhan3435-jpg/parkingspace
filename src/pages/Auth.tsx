@@ -17,6 +17,7 @@ import { useAppSettings } from "@/hooks/useAppSettings";
 import { AuthHelpDialog } from "@/components/AuthHelpDialog";
 import { AI_ENABLED } from "@/lib/features";
 import { looksLikePhone, phoneLoginEmail } from "@/lib/phoneLogin";
+import { CityStateFields } from "@/components/CityStateFields";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
@@ -374,16 +375,7 @@ const Auth = () => {
                       className="h-11 bg-background border-border focus:border-primary focus:ring-primary/20"
                     />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-city">City *</Label>
-                      <Input id="signup-city" value={city} onChange={e => setCity(e.target.value)} maxLength={100} autoComplete="address-level2" placeholder="e.g. Hyderabad" required className="h-11 bg-background border-border" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-state">State *</Label>
-                      <Input id="signup-state" value={state} onChange={e => setState(e.target.value)} maxLength={100} autoComplete="address-level1" placeholder="e.g. Telangana" required className="h-11 bg-background border-border" />
-                    </div>
-                  </div>
+                  <CityStateFields city={city} state={state} idPrefix="signup" onChange={({ city, state }) => { setCity(city); setState(state); }} />
                   <div className="space-y-2">
                     <Label htmlFor="signup-email" className="flex items-center gap-2 text-foreground font-medium">
                       <Mail className="h-4 w-4 text-primary" />
