@@ -159,9 +159,11 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [tpsUserIds, setTpsUserIds] = useState<TpsUserId[]>([]);
   const [userSearch, setUserSearch] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState<"all" | "driver" | "owner" | "admin">("all");
-  const [userEmailVerificationFilter, setUserEmailVerificationFilter] = useState<"all" | "verified" | "unverified">("all");
   const [userCityFilter, setUserCityFilter] = useState("all");
   const [userStateFilter, setUserStateFilter] = useState("all");
+  const [userPage, setUserPage] = useState(1);
+  const USERS_PER_PAGE = 25;
+  useEffect(() => setUserPage(1), [userSearch, userCityFilter, userStateFilter, userRoleFilter]);
   const [showDeletedHistory, setShowDeletedHistory] = useState(false);
   const [showPrivateTpsIds, setShowPrivateTpsIds] = useState(false);
   const [deletedUserHistory, setDeletedUserHistory] = useState<DeletedUserHistory[]>([]);
@@ -553,12 +555,13 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       || (p.state || "").toLowerCase().includes(q);
   })());
   const filteredProfiles = searchedProfiles.filter(p =>
-    (userRoleFilter === "all" || userRoleGroup(p.user_id) === userRoleFilter)
-    && (!isFounder || userEmailVerificationFilter === "all"
-      || (userEmailVerificationFilter === "verified" ? !!p.email_verified : !p.email_verified))
+    (!isFounder && (userRoleFilter === "all" || userRoleGroup(p.user_id) === userRoleFilter))
     && (!isFounder || userCityFilter === "all" || (p.city || "") === userCityFilter)
     && (!isFounder || userStateFilter === "all" || (p.state || "") === userStateFilter)
   );
+  const totalUserPages = Math.max(1, Math.ceil(filteredProfiles.length / USERS_PER_PAGE));
+  const safeUserPage = Math.min(userPage, totalUserPages);
+  const paginatedProfiles = filteredProfiles.slice((safeUserPage - 1) * USERS_PER_PAGE, safeUserPage * USERS_PER_PAGE);
   const locationSignupStats = Object.values(profiles.filter(p => !p.closed_at && p.city?.trim() && p.state?.trim()).reduce((acc, p) => {
     const key = `${p.city!.trim()}|||${p.state!.trim()}`;
     acc[key] = acc[key] || { city: p.city!.trim(), state: p.state!.trim(), count: 0 };
@@ -1085,17 +1088,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     aria-label="Search users"
                     className="sm:max-w-xs"
                   />
-                  <div className="w-full sm:w-56">
-                    <Select value={userRoleFilter} onValueChange={value => setUserRoleFilter(value as "all" | "driver" | "owner" | "admin")}>
-                      <SelectTrigger aria-label="Filter users by role"><SelectValue placeholder="Filter by role" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All users ({searchedProfiles.length})</SelectItem>
-                        <SelectItem value="driver">Space Seekers ({roleCount("driver")})</SelectItem>
-                        <SelectItem value="owner">Space Providers ({roleCount("owner")})</SelectItem>
-                        <SelectItem value="admin">Admins ({roleCount("admin")})</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
                   {isFounder && (
                     <div className="w-full sm:w-44">
                       <Select value={userStateFilter} onValueChange={setUserStateFilter}>
@@ -1118,18 +1110,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       </Select>
                     </div>
                   )}
-                  {isFounder && (
-                    <div className="w-full sm:w-52">
-                      <Select value={userEmailVerificationFilter} onValueChange={value => setUserEmailVerificationFilter(value as "all" | "verified" | "unverified")}>
-                        <SelectTrigger aria-label="Filter by email verification"><SelectValue placeholder="Email verification" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All email statuses ({searchedProfiles.length})</SelectItem>
-                          <SelectItem value="verified">Verified ({searchedProfiles.filter(p => !!p.email_verified).length})</SelectItem>
-                          <SelectItem value="unverified">Not verified ({searchedProfiles.filter(p => !p.email_verified).length})</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
                 </div>
               </CardHeader>
               <CardContent className="p-0 sm:p-6">
@@ -1139,12 +1119,11 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                       <TableRow className="border-border">
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Name</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell">Email</TableHead>
-                        {isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">Email verification</TableHead>}
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Phone</TableHead>
                         {isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">City</TableHead>}
                         {isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">State</TableHead>}
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Role</TableHead>
-                        <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
+                        {!isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">Role</TableHead>}
+                        {!isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Warns</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Joined</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Actions</TableHead>
@@ -1153,11 +1132,11 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     <TableBody>
                       {filteredProfiles.length === 0 && (
                         <TableRow>
-                          <TableCell colSpan={isFounder ? 11 : 8} className="text-center text-sm text-muted-foreground py-10">
+                          <TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-10">
                             No users match “{userSearch}”. Try part of the name, email or the last digits of the phone.
                           </TableCell>
                         </TableRow>
-                      )}                      {filteredProfiles.map(profile => {
+                      )}                      {paginatedProfiles.map(profile => {
                       const warningsCount = getUserWarningsCount(profile.user_id);
                       const isAdmin = ['admin', 'founder'].includes(getUserRole(profile.user_id));
                       return <TableRow key={profile.id} className="border-border hover:bg-muted/50">
@@ -1173,24 +1152,13 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                               </button>
                             </TableCell>
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden sm:table-cell max-w-[150px] truncate">{profile.email || "N/A"}</TableCell>
-                            {isFounder && <TableCell><Badge className={profile.email_verified ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : "bg-amber-500/10 text-amber-600 border-amber-500/20"}>{profile.email_verified ? "Verified" : "Not verified"}</Badge></TableCell>}
                             <TableCell className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">{profile.phone || "N/A"}</TableCell>
                             {isFounder && <TableCell className="text-muted-foreground text-xs sm:text-sm">{profile.city || "—"}</TableCell>}
                             {isFounder && <TableCell className="text-muted-foreground text-xs sm:text-sm">{profile.state || "—"}</TableCell>}
-                            <TableCell>
-                              <Badge className={`whitespace-nowrap capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
-                                {({ driver: "Space Seeker", owner: "Space Provider" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              {profile.is_blocked && (!profile.blocked_until || new Date(profile.blocked_until).getTime() > Date.now()) ? <Badge className="bg-red-500/10 text-red-400 border-red-500/20 text-[10px] sm:text-xs">
-                                  <Ban className="h-2.5 w-2.5 sm:h-3 sm:w-3 mr-0.5 sm:mr-1" />
-                                  <span className="hidden sm:inline">Blocked</span>
-                                </Badge> : <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[10px] sm:text-xs">
-                                  <span className="hidden sm:inline">Active</span>
-                                  <span className="sm:hidden">✓</span>
-                                </Badge>}
-                            </TableCell>
+                            {!isFounder && <>
+                              <TableCell><Badge className={`whitespace-nowrap capitalize text-[10px] sm:text-xs ${getUserRole(profile.user_id) === 'founder' ? 'bg-amber-400/15 text-amber-400 border-amber-400/30' : isAdmin ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : getUserRole(profile.user_id) === 'owner' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>{({ driver: "Space Seeker", owner: "Space Provider" } as Record<string, string>)[getUserRole(profile.user_id)] ?? getUserRole(profile.user_id)}</Badge></TableCell>
+                              <TableCell>{profile.is_blocked && (!profile.blocked_until || new Date(profile.blocked_until).getTime() > Date.now()) ? <Badge className="bg-red-500/10 text-red-400 border-red-500/20">Blocked</Badge> : <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">Active</Badge>}</TableCell>
+                            </>}
                             <TableCell className="hidden md:table-cell">
                               {warningsCount > 0 ? <Button variant="ghost" size="sm" className="text-amber-400 hover:text-amber-300 p-0 h-auto text-xs" onClick={() => {
                             setSelectedUser(profile);
@@ -1242,6 +1210,15 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     })}
                     </TableBody>
                   </Table>
+                </div>
+                <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-muted-foreground">Showing {filteredProfiles.length === 0 ? 0 : (safeUserPage - 1) * USERS_PER_PAGE + 1}–{Math.min(safeUserPage * USERS_PER_PAGE, filteredProfiles.length)} of {filteredProfiles.length} users</p>
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setUserPage(page => Math.max(1, page - 1))} disabled={safeUserPage <= 1}>Previous</Button>
+                    <span className="text-xs text-muted-foreground tabular-nums">Page {safeUserPage} of {totalUserPages}</span>
+                    <Button variant="outline" size="sm" onClick={() => setUserPage(page => Math.min(totalUserPages, page + 1))} disabled={safeUserPage >= totalUserPages}>Next</Button>
+                  </div>
+                </div>
                 </div>
               </CardContent>
             </Card>
