@@ -555,7 +555,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       || (p.state || "").toLowerCase().includes(q);
   })());
   const filteredProfiles = searchedProfiles.filter(p =>
-    (!isFounder && (userRoleFilter === "all" || userRoleGroup(p.user_id) === userRoleFilter))
+    (isFounder || userRoleFilter === "all" || userRoleGroup(p.user_id) === userRoleFilter)
     && (!isFounder || userCityFilter === "all" || (p.city || "") === userCityFilter)
     && (!isFounder || userStateFilter === "all" || (p.state || "") === userStateFilter)
   );
