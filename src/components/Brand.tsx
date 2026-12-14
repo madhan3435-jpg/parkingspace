@@ -11,8 +11,8 @@ interface BrandProps {
 }
 
 const sizes = {
-  sm: { box: "h-10 w-10", text: "text-sm" },
-  md: { box: "h-12 w-12", text: "text-lg" },
+  sm: { box: "h-11 w-11", text: "text-sm" },
+  md: { box: "h-14 w-14", text: "text-lg" },
   lg: { box: "h-20 w-20", text: "text-2xl" },
 };
 
