@@ -44,6 +44,8 @@ const Profile = () => {
   const { user, role, preferredRole, setPreferredRole, signOut, refreshProfile } = useAuth();
   // Signed up with only a mobile number: that number is the login, so it is not edited here
   const phoneIsLogin = isPhoneLoginEmail(user?.email);
+  const authProvider = user?.app_metadata?.provider;
+  const socialLogin = authProvider === "google" || authProvider === "facebook";
   const [rateOpen, setRateOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
   const [closeText, setCloseText] = useState("");
@@ -169,7 +171,9 @@ const Profile = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const fullName = `${formData.first_name.trim()} ${formData.last_name.trim()}`.trim();
+    const fullName = socialLogin
+      ? (profile?.full_name || String(user?.user_metadata?.full_name || user?.user_metadata?.name || "").trim())
+      : `${formData.first_name.trim()} ${formData.last_name.trim()}`.trim();
     const phone = normalizeIndianPhone(phoneIsLogin ? profile?.phone || formData.phone : formData.phone);
     // Phone may be left empty only when the admin has made it optional
     const skipPhone = !phoneRequired && !phone;
@@ -207,7 +211,9 @@ const Profile = () => {
       });
     } else {
       // Keep the login account's name in sync (used in greetings and headers)
-      await supabase.auth.updateUser({ data: { full_name: fullName } });
+      if (!socialLogin) {
+        await supabase.auth.updateUser({ data: { full_name: fullName } });
+      }
       toast({
         title: "Success!",
         description: "Your profile has been updated.",
@@ -386,9 +392,10 @@ const Profile = () => {
                     <p className="text-xs text-muted-foreground">JPG, PNG or WebP · Maximum 5 MB</p>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2"><Label htmlFor="first_name">First name *</Label><Input id="first_name" name="first_name" autoComplete="given-name" value={formData.first_name} onChange={handleChange} maxLength={60} required /></div>
-                    <div className="space-y-2"><Label htmlFor="last_name">Last name</Label><Input id="last_name" name="last_name" autoComplete="family-name" value={formData.last_name} onChange={handleChange} maxLength={60} /></div>
+                    <div className="space-y-2"><Label htmlFor="first_name">First name *</Label><Input id="first_name" name="first_name" autoComplete="given-name" value={formData.first_name} onChange={handleChange} maxLength={60} required readOnly={socialLogin} /></div>
+                    <div className="space-y-2"><Label htmlFor="last_name">Last name</Label><Input id="last_name" name="last_name" autoComplete="family-name" value={formData.last_name} onChange={handleChange} maxLength={60} readOnly={socialLogin} /></div>
                   </div>
+                  {socialLogin && <p className="text-xs text-muted-foreground">Your name and email are locked to your {authProvider === "google" ? "Google" : "Facebook"} sign-in identity and cannot be edited here. Contact support@theparkingspace.in if your provider identity needs correction.</p>}
                   <div className="space-y-2"><Label htmlFor="date_of_birth">Date of birth (optional)</Label><Input id="date_of_birth" name="date_of_birth" type="date" autoComplete="bday" value={formData.date_of_birth} max={new Date().toISOString().slice(0, 10)} onChange={handleChange} /></div>
 
                   {/* Email */}
@@ -405,6 +412,7 @@ const Profile = () => {
                         value={formData.email}
                         placeholder="Mobile-number sign-in (no email)"
                         onChange={handleChange}
+                        readOnly={socialLogin}
                         autoComplete="email"
                         className="min-w-0 w-full pr-24 text-xs sm:text-sm"
                       />
