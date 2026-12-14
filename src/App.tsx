@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { BrandedLoading } from "@/components/BrandedLoading";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, type ReactNode } from "react";
 import { PushManager } from "@/components/push/PushManager";
@@ -83,7 +84,7 @@ const App = () => (
             <UserLocationPrompt />
             <PushManager />
             <PageVisitTracker />
-            <Suspense fallback={null}>
+            <Suspense fallback={<BrandedLoading />}>
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<Home />} />
