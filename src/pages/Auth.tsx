@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [facebookLoading, setFacebookLoading] = useState(false);
   const { user, roleLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -40,6 +41,18 @@ const Auth = () => {
     }
   };
 
+  const handleFacebookSignIn = async () => {
+    setFacebookLoading(true);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "facebook",
+      options: { redirectTo: window.location.origin + "/auth" },
+    });
+    if (error) {
+      setFacebookLoading(false);
+      toast({ title: "Facebook sign-in is unavailable", description: error.message, variant: "destructive" });
+    }
+  };
+
   return (
     <MainLayout hideFooter hideBottomNav>
       <div className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 overflow-hidden">
@@ -62,9 +75,18 @@ const Auth = () => {
               )}
               Continue with Google
             </Button>
-            <p className="text-center text-sm text-muted-foreground">New to TPS? Your account will be created automatically after Google sign-in.</p>
+            <Button type="button" variant="outline" className="w-full h-12 rounded-xl font-semibold text-base" onClick={handleFacebookSignIn} disabled={facebookLoading}>
+              {facebookLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (
+                <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#1877F2" d="M24 12a12 12 0 1 0-13.875 11.85v-8.38H7.078V12h3.047V9.356c0-3.007 1.791-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953h-1.513c-1.49 0-1.955.925-1.955 1.874V12h3.328l-.532 3.47h-2.796v8.38A12.002 12.002 0 0 0 24 12Z"/>
+                  <path fill="#fff" d="M16.672 15.47 17.204 12h-3.328V9.75c0-.95.465-1.875 1.955-1.875h1.513V4.922s-1.374-.235-2.686-.235c-2.742 0-4.533 1.662-4.533 4.669V12H7.078v3.47h3.047v8.38a12.1 12.1 0 0 0 3.75 0v-8.38h2.797Z"/>
+                </svg>
+              )}
+              Continue with Facebook
+            </Button>
+            <p className="text-center text-sm text-muted-foreground">New to TPS? Your account will be created automatically after signing in with Google or Facebook.</p>
             <p className="text-center text-xs text-muted-foreground">
-              Use a Google account with a verified email address. By continuing, you agree to our{" "}
+              By continuing, you agree to our{" "}
               <a href="/terms" className="text-primary hover:underline font-medium">Terms</a>{" "}and{" "}
               <a href="/privacy" className="text-primary hover:underline font-medium">Privacy Policy</a>.
             </p>
