@@ -23,8 +23,13 @@ export const UserLocationPrompt = () => {
     let active = true;
     if (!user || loading || roleLoading) { setOpen(false); return; }
     setChecking(true);
-    supabase.from("profiles").select("city,state").eq("user_id", user.id).maybeSingle()
-      .then(({ data, error }) => {
+    const checkLocation = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("city,state")
+          .eq("user_id", user.id)
+          .maybeSingle();
         if (!active) return;
         if (error) {
           console.error("Could not check profile location:", error);
@@ -35,9 +40,16 @@ export const UserLocationPrompt = () => {
           setCity(data?.city ?? "");
           setState(data?.state ?? "");
           setOpen(true);
-        } else setOpen(false);
-      })
-      .finally(() => { if (active) setChecking(false); });
+        } else {
+          setOpen(false);
+        }
+      } catch (error) {
+        if (active) console.error("Could not check profile location:", error);
+      } finally {
+        if (active) setChecking(false);
+      }
+    };
+    void checkLocation();
     return () => { active = false; };
   }, [user?.id, loading, roleLoading]);
 

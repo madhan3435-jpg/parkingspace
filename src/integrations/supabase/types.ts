@@ -476,6 +476,8 @@ export type Database = {
           closed_at: string | null
           created_at: string
           date_of_birth: string | null
+          city: string | null
+          state: string | null
           email: string | null
           full_name: string | null
           govt_id_number: string | null
@@ -498,6 +500,8 @@ export type Database = {
           closed_at?: string | null
           created_at?: string
           date_of_birth?: string | null
+          city?: string | null
+          state?: string | null
           email?: string | null
           full_name?: string | null
           govt_id_number?: string | null
@@ -520,6 +524,8 @@ export type Database = {
           blocked_reason?: string | null
           closed_at?: string | null
           created_at?: string
+          city?: string | null
+          state?: string | null
           email?: string | null
           full_name?: string | null
           govt_id_number?: string | null
