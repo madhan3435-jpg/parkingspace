@@ -61,7 +61,7 @@ const Auth = () => {
           <CardHeader className="text-center pb-2 items-center">
             <div className="flex justify-center mb-4"><BrandMark size="lg" /></div>
             <CardTitle className="font-display text-2xl font-bold text-foreground">Welcome to TheParkingSpace</CardTitle>
-            <CardDescription className="text-muted-foreground">Sign in or create your account securely with Google.</CardDescription>
+            <CardDescription className="text-muted-foreground">Sign in or create your account.</CardDescription>
           </CardHeader>
           <CardContent className="pt-4 space-y-5">
             <Button type="button" variant="outline" className="w-full h-12 rounded-xl font-semibold text-base" onClick={handleGoogleSignIn} disabled={googleLoading}>
@@ -84,7 +84,6 @@ const Auth = () => {
               )}
               Continue with Facebook
             </Button>
-            <p className="text-center text-sm text-muted-foreground">New to TPS? Your account will be created automatically after signing in with Google or Facebook.</p>
             <p className="text-center text-xs text-muted-foreground">
               By continuing, you agree to our{" "}
               <a href="/terms" className="text-primary hover:underline font-medium">Terms</a>{" "}and{" "}
