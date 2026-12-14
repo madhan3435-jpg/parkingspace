@@ -329,6 +329,46 @@ const Profile = () => {
           </div>
         </div>
 
+        <Card className="mb-6">
+          <CardHeader className="pb-3">
+            <CardTitle>Choose how to use TheParkingSpace</CardTitle>
+            <CardDescription>Switch between both services with this same account. Your profile and verification stay the same.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Button
+                type="button"
+                variant={selectedRole === "driver" ? "default" : "outline"}
+                className="h-auto min-h-16 justify-start whitespace-normal py-3"
+                disabled={switchingRole}
+                onClick={() => handleSwitchRole("driver")}
+              >
+                <Search className="mr-3 h-5 w-5 shrink-0" />
+                <span className="text-left">
+                  <span className="block font-semibold">Space Seeker</span>
+                  <span className="block text-xs font-normal opacity-80">Find and book parking</span>
+                </span>
+                {selectedRole === "driver" && <Check className="ml-auto h-4 w-4" />}
+              </Button>
+              <Button
+                type="button"
+                variant={selectedRole === "owner" ? "default" : "outline"}
+                className="h-auto min-h-16 justify-start whitespace-normal py-3"
+                disabled={switchingRole}
+                onClick={() => handleSwitchRole("owner")}
+              >
+                <ParkingCircle className="mr-3 h-5 w-5 shrink-0" />
+                <span className="text-left">
+                  <span className="block font-semibold">Space Provider</span>
+                  <span className="block text-xs font-normal opacity-80">List spaces and manage bookings</span>
+                </span>
+                {selectedRole === "owner" && <Check className="ml-auto h-4 w-4" />}
+              </Button>
+            </div>
+            {switchingRole && <p className="mt-3 text-xs text-muted-foreground">Switching mode…</p>}
+          </CardContent>
+        </Card>
+
         <Tabs defaultValue="profile" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="profile" className="flex items-center gap-2">
