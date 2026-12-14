@@ -316,7 +316,6 @@ const Auth = () => {
                 <div className="space-y-4">
                   <GoogleButton />
                   <div className="flex items-center gap-3"><div className="h-px flex-1 bg-border" /><span className="text-xs text-muted-foreground">OR USE MOBILE NUMBER / PASSWORD</span><div className="h-px flex-1 bg-border" /></div>
-                </div>
                 <form onSubmit={handleLogin} className="space-y-5">
                   <div className="space-y-2">
                     <Label htmlFor="login-email" className="flex items-center gap-2 text-foreground font-medium">
@@ -367,6 +366,7 @@ const Auth = () => {
                     Sign In
                   </Button>
                 </form>
+                </div>
                 )}
               </TabsContent>
 
@@ -374,7 +374,6 @@ const Auth = () => {
                 <div className="space-y-4">
                   <GoogleButton />
                   <div className="flex items-center gap-3"><div className="h-px flex-1 bg-border" /><span className="text-xs text-muted-foreground">OR CREATE WITH MOBILE NUMBER</span><div className="h-px flex-1 bg-border" /></div>
-                </div>
                 <form onSubmit={handleSignup} className="space-y-5">
                   <div className="space-y-2">
                     <Label htmlFor="signup-name" className="flex items-center gap-2 text-foreground font-medium">
@@ -454,6 +453,7 @@ const Auth = () => {
                     Create Account
                   </Button>
                 </form>
+                </div>
               </TabsContent>
             </Tabs>
 
