@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useToast } from "@/hooks/use-toast";
 import { firstName, timeGreeting } from "@/lib/greeting";
-import { Loader2, Mail, Lock, User, ArrowRight, Phone } from "lucide-react";
+import { Loader2, Mail, Lock, User, ArrowRight, Phone, ChevronRight, Facebook } from "lucide-react";
 import { normalizeIndianPhone, phoneSchema, PHONE_ERROR } from "@/lib/validation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandMark } from "@/components/Brand";
@@ -30,6 +30,7 @@ const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const location = useLocation();
   const [activeTab, setActiveTab] = useState<"login" | "signup">(location.pathname === "/signup" ? "signup" : "login");
+  const [showSignupChoices, setShowSignupChoices] = useState(location.pathname === "/signup");
   const [lastError, setLastError] = useState("");
   const [forgotMode, setForgotMode] = useState(false);
   const [resetSent, setResetSent] = useState(false);
@@ -52,6 +53,18 @@ const Auth = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, navigate]);
+
+  const handleFacebookSignIn = async () => {
+    setGoogleLoading(true);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "facebook",
+      options: { redirectTo: window.location.origin + "/auth" },
+    });
+    if (error) {
+      setGoogleLoading(false);
+      toast({ title: "Facebook sign-up is unavailable", description: error.message, variant: "destructive" });
+    }
+  };
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
@@ -249,12 +262,32 @@ const Auth = () => {
             <div className="flex justify-center mb-4">
               <BrandMark size="lg" />
             </div>
-            <CardTitle className="font-display text-2xl font-bold text-foreground">Welcome to TheParkingSpace</CardTitle>
+            <CardTitle className="font-display text-2xl font-bold text-foreground">{showSignupChoices ? "How do you want to sign up?" : "Welcome to TheParkingSpace"}</CardTitle>
             <CardDescription className="text-muted-foreground">
-              Sign in to your account or create a new one
+              {showSignupChoices ? "Choose an option to create your account." : "Sign in to your account or create a new one"}
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
+            {showSignupChoices ? (
+              <div className="space-y-2">
+                <button type="button" onClick={() => { setShowSignupChoices(false); setActiveTab("signup"); }} className="flex min-h-20 w-full items-center justify-between border-b border-border px-1 py-5 text-left text-lg font-semibold text-foreground transition-colors hover:text-primary">
+                  <span>Sign up with your email</span><ChevronRight className="h-7 w-7 text-muted-foreground" />
+                </button>
+                <button type="button" onClick={handleFacebookSignIn} disabled={googleLoading} className="flex min-h-20 w-full items-center gap-4 border-b border-border px-1 py-5 text-left text-lg font-semibold text-foreground transition-colors hover:text-primary">
+                  <Facebook className="h-8 w-8 fill-current text-[#4267B2]" /><span className="flex-1">Continue with Facebook</span><ChevronRight className="h-7 w-7 text-muted-foreground" />
+                </button>
+                <button type="button" onClick={handleGoogleSignIn} disabled={googleLoading} className="flex min-h-16 w-full items-center gap-4 px-1 py-4 text-left text-lg font-semibold text-foreground transition-colors hover:text-primary">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-base font-bold text-primary">G</span><span className="flex-1">Continue with Google</span><ChevronRight className="h-7 w-7 text-muted-foreground" />
+                </button>
+                <p className="pt-6 text-center text-base text-muted-foreground">Already a member?{" "}
+                  <button type="button" onClick={() => { setShowSignupChoices(false); setActiveTab("login"); }} className="font-semibold text-primary hover:underline">Log in</button>
+                </p>
+              </div>
+            ) : (
+            <>
+            <div className="mb-3 text-right">
+              {location.pathname === "/signup" && <button type="button" onClick={() => setShowSignupChoices(true)} className="text-sm font-medium text-primary hover:underline">Back to sign-up options</button>}
+            </div>
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "login" | "signup")}>
               <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="login">
@@ -456,6 +489,8 @@ const Auth = () => {
                 </div>
               </TabsContent>
             </Tabs>
+            </>
+            )}
 
             <div className="mt-3 text-center">
               {AI_ENABLED && <AuthHelpDialog action={activeTab === "login" ? "login" : "signup"} lastError={lastError} />}
