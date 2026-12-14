@@ -74,8 +74,6 @@ const Profile = () => {
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [resendingVerification, setResendingVerification] = useState(false);
-  const [updatingEmail, setUpdatingEmail] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [switchingRole, setSwitchingRole] = useState(false);
   const [profile, setProfile] = useState<ProfileData | null>(null);
@@ -219,27 +217,6 @@ const Profile = () => {
     }
 
     setSaving(false);
-  };
-
-  const handleResendEmailVerification = async () => {
-    if (!user?.id || !formData.email.trim()) {
-      toast({ title: "Enter an email address", description: "Add the email address you want to verify.", variant: "destructive" });
-      return;
-    }
-    if (profile?.email_verified) {
-      toast({ title: "Email already verified", description: "Your email address has been verified." });
-      return;
-    }
-    setResendingVerification(true);
-    const { data, error } = await supabase.functions.invoke("optional-email-verification", {
-      body: { action: "send", email: formData.email.trim().toLowerCase() },
-    });
-    setResendingVerification(false);
-    if (error || data?.error) {
-      toast({ title: "Couldn't send verification email", description: data?.error || error?.message || "Please try again later.", variant: "destructive" });
-      return;
-    }
-    toast({ title: "Verification email sent", description: `We sent a verification link to ${formData.email}. It expires in 24 hours.` });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -428,7 +405,6 @@ const Profile = () => {
                         value={formData.email}
                         placeholder="Mobile-number sign-in (no email)"
                         onChange={handleChange}
-                        readOnly={!!profile?.email_verified}
                         autoComplete="email"
                         className="min-w-0 w-full pr-24 text-xs sm:text-sm"
                       />
@@ -439,53 +415,7 @@ const Profile = () => {
                         </span>
                       )}
                     </div>
-                    {!profile?.email_verified && <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={updatingEmail || !formData.email.trim() || formData.email.trim().toLowerCase() === (realEmail(user?.email) || "").toLowerCase()}
-                        onClick={async () => {
-                          const nextEmail = formData.email.trim().toLowerCase();
-                          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail) || nextEmail.length > 254) {
-                            toast({ title: "Enter a valid email address", variant: "destructive" });
-                            return;
-                          }
-                          setUpdatingEmail(true);
-                          const { data, error } = await supabase.functions.invoke("optional-email-verification", {
-                            body: { action: "send", email: nextEmail },
-                          });
-                          setUpdatingEmail(false);
-                          if (error || data?.error) {
-                            toast({ title: "Couldn't send verification email", description: data?.error || error?.message || "Please try again later.", variant: "destructive" });
-                            return;
-                          }
-                          toast({
-                            title: "Check your inbox",
-                            description: "We sent a verification link to " + nextEmail + ". Your mobile sign-in will continue to work until you verify it."
-                          });
-                        }}
-                      >
-                        {updatingEmail ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
-                        {updatingEmail ? "Updating..." : "Update Email"}
-                    </Button>}
-                    {phoneIsLogin && !realEmail(user?.email) && (
-                      <p className="text-xs text-muted-foreground">Add an email address and confirm it from your inbox. Your mobile number will continue to work for sign-in.</p>
-                    )}
-                    {formData.email && !phoneIsLogin && !profile?.email_verified && formData.email.trim().toLowerCase() === (realEmail(user?.email) || "").toLowerCase() && (
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
-                        <div className="text-sm">
-                          <p className="font-medium text-amber-700">Email not verified</p>
-                          <p className="text-xs text-muted-foreground">Email verification is optional. Click below to receive a verification link.</p>
-                        </div>
-                        <Button type="button" variant="outline" size="sm" onClick={handleResendEmailVerification} disabled={resendingVerification} className="shrink-0">
-                          {resendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
-                          {resendingVerification ? "Sending..." : "Verify Email"}
-                        </Button>
-                      </div>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      Email verification is optional and does not affect your ability to sign in.
-                    </p>
+                    <p className="text-xs text-muted-foreground">Your account email is managed by your sign-in provider.</p>
                   </div>
 
                   {/* Phone Number */}
