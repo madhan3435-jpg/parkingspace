@@ -15,25 +15,25 @@ interface Props {
 /** Canonical city picker: typing two characters offers database cities and choosing one fills its state. */
 export function CityStateFields({ city, state, onChange, idPrefix, className }: Props) {
   const listId = useId();
-  const [unused] = useMemo(() => [null], []);
-  // Fetch the canonical list from the same city catalogue used by parking listings.
-  const citiesRef = useMemo(() => ({ current: [] as Array<{ name: string; state: string }> }), []);
+  const [options, setOptions] = useState<Array<{ name: string; state: string }>>([]);
+
   useEffect(() => {
     let active = true;
-    supabase.from("cities").select("name,state").eq("is_active", true).order("name")
+    void supabase.from("cities").select("name,state").eq("is_active", true).order("name")
       .then(({ data, error }) => {
         if (!active || error || !data) return;
         setOptions(data);
       });
     return () => { active = false; };
-  }, [citiesRef]);
-  const options = citiesRef.current;
+  }, []);
+
   const normalized = city.trim().toLocaleLowerCase();
   const matches = options.filter(item => item.name.toLocaleLowerCase() === normalized);
   const handleCity = (value: string) => {
     const match = options.find(item => item.name.toLocaleLowerCase() === value.trim().toLocaleLowerCase());
     onChange({ city: match?.name ?? value, state: match?.state ?? "" });
   };
+
   return (
     <div className={className ?? "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
       <div className="space-y-2">
