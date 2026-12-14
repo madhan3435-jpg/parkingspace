@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { BrandedLoading } from "@/components/BrandedLoading";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -12,11 +13,7 @@ export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) 
 
   // Pages for certain roles (admin) wait until the role is known
   if (loading || (allowedRoles && user && roleLoading)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <BrandedLoading label="Getting things ready..." />;
   }
 
   if (!user) {
