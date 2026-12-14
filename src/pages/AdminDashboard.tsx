@@ -1123,7 +1123,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                         {isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">City</TableHead>}
                         {isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">State</TableHead>}
                         {!isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">Role</TableHead>}
-                        {!isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>
+                        {!isFounder && <TableHead className="text-muted-foreground text-xs sm:text-sm">Status</TableHead>}
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden md:table-cell">Warns</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm hidden lg:table-cell">Joined</TableHead>
                         <TableHead className="text-muted-foreground text-xs sm:text-sm">Actions</TableHead>
@@ -1218,7 +1218,6 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                     <span className="text-xs text-muted-foreground tabular-nums">Page {safeUserPage} of {totalUserPages}</span>
                     <Button variant="outline" size="sm" onClick={() => setUserPage(page => Math.min(totalUserPages, page + 1))} disabled={safeUserPage >= totalUserPages}>Next</Button>
                   </div>
-                </div>
                 </div>
               </CardContent>
             </Card>
