@@ -29,7 +29,13 @@ BEGIN
     u.email,
     p.phone,
     p.created_at,
-    (u.email_confirmed_at IS NOT NULL) AS email_verified,
+    EXISTS (
+      SELECT 1
+      FROM public.email_verification_tokens evt
+      WHERE evt.user_id = p.user_id
+        AND lower(evt.email) = lower(u.email)
+        AND evt.used_at IS NOT NULL
+    ) AS email_verified,
     EXISTS (
       SELECT 1
       FROM public.phone_verifications pv
@@ -60,7 +66,8 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  _email_confirmed_at timestamptz;
+  _user_email text;
+  _email_verified boolean;
   _profile_phone text;
 BEGIN
   IF auth.uid() IS NULL OR NOT public.is_founder(auth.uid()) THEN
@@ -76,8 +83,8 @@ BEGIN
     RAISE EXCEPTION 'Founder access cannot be changed here';
   END IF;
 
-  SELECT p.phone, u.email_confirmed_at
-    INTO _profile_phone, _email_confirmed_at
+  SELECT p.phone, u.email
+    INTO _profile_phone, _user_email
   FROM public.profiles p
   JOIN auth.users u ON u.id = p.user_id
   WHERE p.user_id = _user_id
@@ -90,7 +97,14 @@ BEGIN
   END IF;
 
   IF _enabled THEN
-    IF _email_confirmed_at IS NULL THEN
+    SELECT EXISTS (
+      SELECT 1
+      FROM public.email_verification_tokens evt
+      WHERE evt.user_id = _user_id
+        AND lower(evt.email) = lower(_user_email)
+        AND evt.used_at IS NOT NULL
+    ) INTO _email_verified;
+    IF NOT COALESCE(_email_verified, false) THEN
       RAISE EXCEPTION 'The user's email must be verified before Admin access can be granted';
     END IF;
     IF _profile_phone IS NULL OR NOT EXISTS (
