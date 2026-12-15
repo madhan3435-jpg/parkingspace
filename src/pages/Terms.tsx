@@ -121,7 +121,7 @@ const sections: TermsSection[] = [
     title: "11. Support, legal notices and updates",
     paragraphs: [
       "For general platform support, contact support@theparkingspace.in.",
-      "The identity and registered address of the entity operating TPS, together with the designated grievance contact and applicable response details, must be stated here before these terms are published as final legal terms.",
+      "For grievances relating to the platform, contact the Grievance Officer, TheParkingSpace, at support@theparkingspace.in. The platform operator is responsible for handling complaints received at this address. Please include enough detail for the issue to be investigated; do not email passwords or payment credentials.",
       "TPS may update these terms when the platform or applicable requirements change. The latest version and its effective date will be displayed on this page. Material changes will be communicated through the platform where appropriate.",
     ],
   },
@@ -160,7 +160,7 @@ const Terms = () => (
       </p>
       <p className="text-xs text-muted-foreground mt-2">
         This draft is not legal advice. It must be reviewed by a qualified lawyer and completed
-        with the operator's legal name, registered address and grievance contact before public
+        with the operator's verified legal name and registered address before public
         publication. Any monthly-pass early-termination notice or refund arrangement must also
         be expressly agreed and displayed before a monthly booking is confirmed.
       </p>
