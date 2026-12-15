@@ -28,6 +28,7 @@ import {
   Home,
   ExternalLink,
   MessageSquare,
+  UserCog,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Brand } from "@/components/Brand";
@@ -43,6 +44,7 @@ const sidebarLinks = [
   { href: "/admin/spaces", label: "Private spaces", icon: Home },
   { href: "/admin/places", label: "Public places", icon: MapPin },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/role-allotment", label: "Role Allotment", icon: UserCog },
   { href: "/admin/bookings", label: "Bookings", icon: Calendar },
   { href: "/admin/support", label: "Support Tickets", icon: MessageSquare },
   { href: "/admin/event-parking-partners", label: "Event partner verification", icon: Shield },
@@ -65,7 +67,10 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   }, [user]);
   const displayName = profileName || user?.email?.split("@")[0] || "Admin";
   const roleLabel = isFounder ? "Founder" : "Admin";
-  const visibleSidebarLinks = isFounder ? sidebarLinks : sidebarLinks.filter((link) => link.href !== "/admin/event-parking-partners");
+  const visibleSidebarLinks = sidebarLinks.filter((link) =>
+    (isFounder || link.href !== "/admin/event-parking-partners") &&
+    (isFounder || link.href !== "/admin/role-allotment")
+  );
 
   const handleSignOut = async () => {
     await signOut();
@@ -180,7 +185,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           </Button>
         </div>
         <nav className="py-6 px-3 space-y-1">
-          {sidebarLinks.map((link) => {
+          {visibleSidebarLinks.map((link) => {
             const isActive = location.pathname === link.href;
             return (
               <Link
