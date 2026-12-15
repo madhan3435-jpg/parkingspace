@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -78,7 +78,6 @@ export const UserLocationPrompt = () => {
       <DialogContent className="sm:max-w-md" onEscapeKeyDown={e => e.preventDefault()} onPointerDownOutside={e => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> Add your location</DialogTitle>
-          <DialogDescription>Help TheParkingSpace understand where our users are joining from. We only ask for your city and state—not GPS or your exact address.</DialogDescription>
         </DialogHeader>
         <CityStateFields city={city} state={state} idPrefix="profile-location" onChange={({ city, state }) => { setCity(city); setState(state); }} className="grid grid-cols-1 gap-4 sm:grid-cols-2 py-2" />
         <DialogFooter><Button onClick={save} disabled={saving}>{saving ? "Saving..." : "Save location"}</Button></DialogFooter>
