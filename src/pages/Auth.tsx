@@ -9,6 +9,37 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
+
+declare global {
+  interface Window {
+    google?: { accounts: { id: {
+      initialize: (config: { client_id: string; nonce: string; context: "signin"; auto_select: false; callback: (response: { credential?: string }) => void }) => void;
+      prompt: (callback?: (notification: { isNotDisplayed: () => boolean; isSkippedMoment: () => boolean; isDismissedMoment: () => boolean }) => void) => void;
+    } } };
+  }
+}
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
+
+const loadGoogleIdentityScript = () => new Promise<void>((resolve, reject) => {
+  if (window.google?.accounts?.id) return resolve();
+  const script = document.createElement("script");
+  script.src = "https://accounts.google.com/gsi/client";
+  script.async = true;
+  script.defer = true;
+  script.onload = () => resolve();
+  script.onerror = () => reject(new Error("Google Sign-In could not load."));
+  document.head.appendChild(script);
+});
+
+const createGoogleNonce = async () => {
+  const random = crypto.getRandomValues(new Uint8Array(32));
+  const nonce = btoa(String.fromCharCode(...random));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
+  const hashedNonce = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return { nonce, hashedNonce };
+};
+
 const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const { user, roleLoading } = useAuth();
@@ -49,23 +80,37 @@ const Auth = () => {
 
   const handleGoogleSignIn = async () => {
     if (googleLoading) return;
+    if (!GOOGLE_CLIENT_ID) {
+      toast({ title: "Google sign-in is not configured", description: "VITE_GOOGLE_CLIENT_ID is missing from the deployment environment.", variant: "destructive" });
+      return;
+    }
     setGoogleLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: window.location.origin + "/auth",
-          queryParams: { prompt: "select_account" },
+      await loadGoogleIdentityScript();
+      if (!window.google?.accounts?.id) throw new Error("Google Sign-In did not initialize.");
+      const { nonce, hashedNonce } = await createGoogleNonce();
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        nonce: hashedNonce,
+        context: "signin",
+        auto_select: false,
+        callback: async (response) => {
+          try {
+            if (!response.credential) throw new Error("Google did not return an identity token.");
+            const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: response.credential, nonce });
+            if (error) throw error;
+          } catch (error) {
+            setGoogleLoading(false);
+            toast({ title: "Google sign-in failed", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+          }
         },
       });
-      if (error) throw error;
+      window.google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment() || notification.isDismissedMoment()) setGoogleLoading(false);
+      });
     } catch (error) {
       setGoogleLoading(false);
-      toast({
-        title: "Google sign-in is unavailable",
-        description: error instanceof Error ? error.message : "Please try again.",
-        variant: "destructive",
-      });
+      toast({ title: "Google sign-in is unavailable", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
     }
   };
 
