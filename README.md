@@ -15,7 +15,7 @@ npm install
 npm run dev        # http://localhost:8080
 ```
 
-`.env` holds only public values (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`).
+`.env` holds only public values (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`, `VITE_GOOGLE_CLIENT_ID`). The Google OAuth **client ID** is public; never put the Google client secret in a `VITE_` variable or frontend code.
 **Never** put the `service_role` / secret key or any API key in `.env` or a `VITE_` variable.
 
 ## Database changes
