@@ -37,6 +37,7 @@ const MapExplore = lazy(() => import("./pages/MapExplore"));
 const OwnerDashboard = lazy(() => import("./pages/OwnerDashboard"));
 const AddParkingSpace = lazy(() => import("./pages/AddParkingSpace"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const FounderRoleAllotment = lazy(() => import("./pages/FounderRoleAllotment"));
 const SupportTickets = lazy(() => import("./pages/SupportTickets"));
 const EventParkingRegister = lazy(() => import("./pages/EventParkingRegister"));
 const EventParkingPartnerReview = lazy(() => import("./pages/EventParkingPartnerReview"));
@@ -122,6 +123,7 @@ const App = () => (
                 <Route path="/admin/spaces" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="spaces" /></ProtectedRoute>} />
                 <Route path="/admin/places" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="places" /></ProtectedRoute>} />
                 <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="users" /></ProtectedRoute>} />
+                <Route path="/admin/role-allotment" element={<ProtectedRoute allowedRoles={["admin"]}><FounderRoleAllotment /></ProtectedRoute>} />
                 <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="bookings" /></ProtectedRoute>} />
                 <Route path="/admin/cities" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="cities" /></ProtectedRoute>} />
                 <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard defaultTab="settings" /></ProtectedRoute>} />
