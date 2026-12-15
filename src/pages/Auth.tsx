@@ -17,6 +17,28 @@ const Auth = () => {
   const { toast } = useToast();
 
   useEffect(() => {
+    if (user) return;
+
+    // OAuth can be cancelled by returning from the provider. In browsers that
+    // restore this page from the back-forward cache, React state is preserved,
+    // so explicitly re-enable the button when the page becomes active again.
+    const resetGoogleLoading = () => setGoogleLoading(false);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") resetGoogleLoading();
+    };
+
+    window.addEventListener("pageshow", resetGoogleLoading);
+    window.addEventListener("focus", resetGoogleLoading);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("pageshow", resetGoogleLoading);
+      window.removeEventListener("focus", resetGoogleLoading);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [user]);
+
+  useEffect(() => {
     if (!user || roleLoading) return;
     const from = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
     const back = from?.pathname && !["/auth", "/login", "/signup"].includes(from.pathname)
@@ -26,17 +48,24 @@ const Auth = () => {
   }, [user, roleLoading, navigate, location.state]);
 
   const handleGoogleSignIn = async () => {
+    if (googleLoading) return;
     setGoogleLoading(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: window.location.origin + "/auth",
-        queryParams: { prompt: "select_account" },
-      },
-    });
-    if (error) {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + "/auth",
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error) throw error;
+    } catch (error) {
       setGoogleLoading(false);
-      toast({ title: "Google sign-in is unavailable", description: error.message, variant: "destructive" });
+      toast({
+        title: "Google sign-in is unavailable",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
