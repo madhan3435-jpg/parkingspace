@@ -198,6 +198,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
   const [showDeleteUserDialog, setShowDeleteUserDialog] = useState(false);
+  const [showAdminRoleDialog, setShowAdminRoleDialog] = useState(false);
   // The person whose details are open (update 29)
   const [detailsUserId, setDetailsUserId] = useState<string | null>(null);
   const detailsProfile = profiles.find(p => p.user_id === detailsUserId);
@@ -647,6 +648,34 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
     setSelectedUser(null);
     await fetchAllData();
   };
+  const handleSetAdminRole = async () => {
+    if (!isFounder || !selectedUser || selectedUser.user_id === user?.id || selectedUser.closed_at) return;
+    const currentlyAdmin = userRoles.some(r => r.user_id === selectedUser.user_id && r.role === "admin");
+    setProcessingAction(true);
+    const { error } = await rpc("founder_set_admin_role", {
+      _user_id: selectedUser.user_id,
+      _enabled: !currentlyAdmin
+    });
+    setProcessingAction(false);
+    if (error) {
+      toast({
+        title: currentlyAdmin ? "Unable to remove Admin access" : "Unable to make this user an Admin",
+        description: error.message || "Please try again.",
+        variant: "destructive"
+      });
+      return;
+    }
+    toast({
+      title: currentlyAdmin ? "Admin access removed" : "Admin access granted",
+      description: currentlyAdmin
+        ? "This user no longer has Admin access."
+        : "This user can now access the Admin dashboard."
+    });
+    setShowAdminRoleDialog(false);
+    setSelectedUser(null);
+    await fetchAllData();
+  };
+
   const handleSendWarning = async () => {
     if (!selectedUser || !warningMessage.trim()) return;
     setProcessingAction(true);
@@ -1173,6 +1202,21 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-0.5 sm:gap-1">
+                                {isFounder && !profile.closed_at && profile.user_id !== user?.id && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className={`h-7 px-2 text-[11px] whitespace-nowrap ${isAdmin ? "border-orange-500/40 text-orange-400 hover:bg-orange-500/10" : "border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"}`}
+                                    onClick={() => {
+                                      setSelectedUser(profile);
+                                      setShowAdminRoleDialog(true);
+                                    }}
+                                    title={isAdmin ? "Remove Admin access" : "Make Admin"}
+                                  >
+                                    {isAdmin ? "Remove Admin" : "Make Admin"}
+                                  </Button>
+                                )}
                               {!isAdmin && (
                                 <div className="flex items-center gap-0.5 sm:gap-1">
                                   <Button
@@ -1746,6 +1790,37 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
               </AlertDialogCancel>
               <AlertDialogAction onClick={handleBlockUser} disabled={processingAction || (!(selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now())) && blockReason.trim().length < 3)} className={selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now()) ? "bg-emerald-500 hover:bg-emerald-600" : "bg-orange-500 hover:bg-orange-600"}>
                 {processingAction ? "Processing..." : selectedUser?.is_blocked && (!selectedUser.blocked_until || new Date(selectedUser.blocked_until).getTime() > Date.now()) ? "Restore Access" : "Suspend User"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog open={showAdminRoleDialog} onOpenChange={setShowAdminRoleDialog}>
+          <AlertDialogContent className="bg-slate-900 border-border">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-foreground">
+                {selectedUser && userRoles.some(r => r.user_id === selectedUser.user_id && r.role === "admin")
+                  ? "Remove Admin access?"
+                  : "Make this user an Admin?"}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-muted-foreground">
+                {selectedUser && userRoles.some(r => r.user_id === selectedUser.user_id && r.role === "admin")
+                  ? "This user will lose access to the Admin dashboard. Their normal TPS account will remain active."
+                  : "This grants access to the Admin dashboard. You can remove this access later from this same Users list."}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="rounded-lg bg-muted p-3 text-sm text-foreground">
+              <div className="font-medium">{selectedUser?.full_name || "User"}</div>
+              <div className="text-muted-foreground">{selectedUser?.email || selectedUser?.phone || selectedUser?.user_id}</div>
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="bg-muted border-border text-muted-foreground">Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleSetAdminRole}
+                disabled={processingAction}
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                {processingAction ? "Saving..." : selectedUser && userRoles.some(r => r.user_id === selectedUser.user_id && r.role === "admin") ? "Remove Admin" : "Make Admin"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
