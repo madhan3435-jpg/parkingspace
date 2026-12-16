@@ -38,6 +38,10 @@ interface MapViewProps {
   publicPlaces?: PublicPlace[];
   /** Ask the browser for the person's location when the map opens (default yes). */
   askLocation?: boolean;
+  /** Coordinates to reverse-geocode for the home map's location label. */
+  geocodeLocation?: { lat: number; lng: number };
+  /** Receives the city/state resolved from the supplied GPS coordinates. */
+  onLocationLabelChange?: (place: { city: string; state: string } | null) => void;
 }
 
 const containerStyle = {
@@ -84,6 +88,37 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
       );
     }
   }, []);
+
+  // Resolve the GPS coordinates into a real city/state for the home map label.
+  // The label is derived from the same coordinates used to centre the map.
+  useEffect(() => {
+    if (!isLoaded || !onLocationLabelChange) return;
+    if (!geocodeLocation) {
+      onLocationLabelChange(null);
+      return;
+    }
+
+    let active = true;
+    const geocoder = new google.maps.Geocoder();
+    geocoder.geocode(
+      { location: geocodeLocation },
+      (results, status) => {
+        if (!active) return;
+        if (status !== "OK" || !results?.length) {
+          onLocationLabelChange(null);
+          return;
+        }
+
+        const components = results[0].address_components;
+        const find = (type: string) => components.find((part) => part.types.includes(type))?.long_name;
+        const city = find("locality") || find("postal_town") || find("administrative_area_level_2");
+        const state = find("administrative_area_level_1");
+        onLocationLabelChange(city && state ? { city, state } : null);
+      },
+    );
+
+    return () => { active = false; };
+  }, [isLoaded, geocodeLocation?.lat, geocodeLocation?.lng, onLocationLabelChange]);
 
   // Update selected marker when selectedSpaceId changes
   useEffect(() => {
