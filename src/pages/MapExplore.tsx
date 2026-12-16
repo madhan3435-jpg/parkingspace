@@ -162,7 +162,7 @@ const FullMap = () => {
   // Filtered set
   const filtered = useMemo(() => {
     let list = [...spacesWithDistance];
-    if (monthlyOnly) list = list.filter((s) => s.monthly_enabled && (Number(s.monthly_car_price) > 0 || Number(s.monthly_bike_price) > 0));
+    // In monthly-only mode, show every approved private space. A missing price means enquiry by chat, not exclusion.
     if (activeFilters.has("available")) list = list.filter((s) => s.available_slots > 0);
     if (activeFilters.has("ev")) list = list.filter((s) => s.has_ev_charging);
     if (activeFilters.has("covered")) list = list.filter((s) => s.is_covered);
@@ -231,7 +231,7 @@ const FullMap = () => {
 
   const fmtTime = (t: string | null) => (t ? t.slice(0, 5) : null);
   const priceLabel = (s: Space) =>
-    monthlyOnly ? [Number(s.monthly_car_price) > 0 ? `Car ₹${Number(s.monthly_car_price).toLocaleString("en-IN")}` : "", Number(s.monthly_bike_price) > 0 ? `Bike ₹${Number(s.monthly_bike_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") :
+    monthlyOnly ? [Number(s.monthly_car_price) > 0 ? `Car ₹${Number(s.monthly_car_price).toLocaleString("en-IN")}` : "", Number(s.monthly_bike_price) > 0 ? `Bike ₹${Number(s.monthly_bike_price).toLocaleString("en-IN")}` : ""] .filter(Boolean).join(" · ") || "Price on enquiry" :
     s.min_hourly_rate && s.max_hourly_rate ? `₹${s.min_hourly_rate}–₹${s.max_hourly_rate}` : s.hourly_rate ? `₹${s.hourly_rate}` : "—";
 
   // Missing API key / errors
