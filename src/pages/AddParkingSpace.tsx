@@ -215,9 +215,7 @@ const AddParkingSpace = () => {
       (req.listing_title && !formData.name.trim() && "Please add a title for your parking space") ||
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
       checkSpaceDetails(details, formData.vehicle_type !== "bike") ||
-      (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
-      (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
-        "Please set a price per hour, or choose Free") ||
+      (req.listing_hours && !formData.has_custom_hours && "Please set opening hours");
     if (missing) {
       toast({ title: "Missing details", description: missing, variant: "destructive" });
       return;
