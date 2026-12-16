@@ -211,7 +211,7 @@ const AddParkingSpace = () => {
     // Fields the admin has made mandatory (Admin → Settings)
     const missing =
       (req.listing_address && formData.address.trim().length < 15 && "Please enter the full address, including building, street, area and PIN code") ||
-      (req.listing_phone && !ownerPhone && "Phone number is required") ||
+      (!ownerPhone && "Phone number is required") ||
       (req.listing_title && !formData.name.trim() && "Please add a title for your parking space") ||
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
       checkSpaceDetails(details, formData.vehicle_type !== "bike") ||
@@ -803,7 +803,7 @@ const AddParkingSpace = () => {
               <div className="space-y-4">
                 <h3 className="font-semibold">Contact</h3>
                 <div className="space-y-2">
-                  <Label htmlFor="owner_phone">Phone Number {req.listing_phone ? "*" : "(Optional)"}</Label>
+                  <Label htmlFor="owner_phone">Phone Number *</Label>
                   <Input
                     id="owner_phone"
                     name="owner_phone"
@@ -812,7 +812,7 @@ const AddParkingSpace = () => {
                     placeholder="98765 43210"
                     value={formData.owner_phone}
                     onChange={handleChange}
-                    required={req.listing_phone}
+                    required
                   />
                 </div>
                 <PhoneVisibilityChoice
