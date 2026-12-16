@@ -139,14 +139,22 @@ const Index = () => {
       ?? cityDirectory.find((city) => city.name.toLowerCase().startsWith(cityQuery))
       ?? null;
   }, [cityDirectory, where]);
-  const heroState = matchedCity?.state ?? "Telangana";
-  const heroLandmark = stateLandmarks[heroState] ?? "Local landmark";
+  const [gpsPlace, setGpsPlace] = useState<{ city: string; state: string } | null>(null);
+  // An explicitly searched city takes precedence; otherwise use the GPS reverse-geocoded place.
+  const heroState = matchedCity?.state ?? gpsPlace?.state ?? null;
+  const heroLandmark = heroState ? stateLandmarks[heroState] ?? null : null;
+  const mapLocationLabel = matchedCity
+    ? `${matchedCity.name} · ${matchedCity.state}`
+    : gpsPlace
+      ? `${gpsPlace.city} · ${gpsPlace.state}`
+      : "Explore parking";
   const { data: landmarkImage } = useQuery({
     queryKey: ["home-state-landmark", heroLandmark],
+    enabled: !!heroLandmark,
     staleTime: 24 * 60 * 60 * 1000,
     queryFn: async () => {
       const params = new URLSearchParams({
-        action: "query", generator: "search", gsrsearch: heroLandmark,
+        action: "query", generator: "search", gsrsearch: heroLandmark!,
         gsrnamespace: "6", gsrlimit: "5", prop: "imageinfo", iiprop: "url",
         iiurlwidth: "1200", format: "json", origin: "*",
       });
@@ -269,13 +277,15 @@ const Index = () => {
             {/* A real map: zoom and move it; green dots are private TPS-listed spaces, blue dots are public parking locations (directions only; charges may apply) */}
             <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] w-full rounded-[2rem] border border-border shadow-xl overflow-hidden bg-muted">
               <div className="pointer-events-none absolute left-4 top-4 z-[400] rounded-full border border-primary/15 bg-background/90 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
-                <span className="text-primary">{heroState}</span><span className="mx-1.5 text-muted-foreground">·</span>{heroLandmark}
+                {mapLocationLabel}
               </div>
               <div className="absolute inset-0">
                 <MapView
                   parkingSpaces={spaces.filter((sp) => sp.latitude && sp.longitude)}
                   publicPlaces={places.filter((pl) => !pl.is_hidden)}
                   center={mapCenter}
+                  geocodeLocation={loc ?? undefined}
+                  onLocationLabelChange={setGpsPlace}
                   monthlyOnly
                   askLocation={false}
                 />
