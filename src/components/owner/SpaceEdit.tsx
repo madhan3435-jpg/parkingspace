@@ -123,6 +123,15 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
       return;
     }
 
+    const carAmount = car > 0 ? (carPrice.trim() === "" ? 0 : Number(carPrice)) : 0;
+    const bikeAmount = bike > 0 ? (bikePrice.trim() === "" ? 0 : Number(bikePrice)) : 0;
+    if (monthlyOnly && space.space_kind === "residential" &&
+        ((carAmount !== 0 && (!Number.isFinite(carAmount) || carAmount < 0)) ||
+         (bikeAmount !== 0 && (!Number.isFinite(bikeAmount) || bikeAmount < 0)))) {
+      toast({ title: "Check the price", description: "Enter a valid non-negative amount, or leave it blank for price on enquiry.", variant: "destructive" });
+      return;
+    }
+
     setSaving(true);
     const { data, error } = await rpc("owner_update_space", {
       _space_id: space.id,
@@ -145,13 +154,6 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
       return;
     }
     if (monthlyOnly && space.space_kind === "residential") {
-      const carAmount = car > 0 ? Number(carPrice) : 0;
-      const bikeAmount = bike > 0 ? Number(bikePrice) : 0;
-      const validPrice = (carAmount === 0 || (Number.isFinite(carAmount) && carAmount >= 0)) && (bikeAmount === 0 || (Number.isFinite(bikeAmount) && bikeAmount >= 0));
-      if (!validPrice) {
-        toast({ title: "Check the price", description: "Enter a valid non-negative amount, or leave it blank for price on enquiry.", variant: "destructive" });
-        return;
-      }
       const hasPrice = carAmount > 0 || bikeAmount > 0;
       const { error: priceError } = await supabase.from("parking_spaces").update({
         monthly_enabled: hasPrice,
