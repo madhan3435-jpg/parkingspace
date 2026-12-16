@@ -216,14 +216,8 @@ const AddParkingSpace = () => {
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
       checkSpaceDetails(details, formData.vehicle_type !== "bike") ||
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
-      (details.kind === "residential" && formData.monthly_enabled && acceptsCars && !(parseFloat(formData.monthly_car_price) > 0) && "Please set the car price for 30 days") ||
-      (details.kind === "residential" && formData.monthly_enabled && acceptsBikes && !(parseFloat(formData.monthly_bike_price) > 0) && "Please set the bike price for 30 days") ||
       (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
         "Please set a price per hour, or choose Free") ||
-      (!monthlyOnly && details.kind === "residential" && formData.parking_type === "paid" && formData.monthly_enabled &&
-        ((acceptsCars && !(parseFloat(formData.monthly_car_price) > 0)) ||
-         (acceptsBikes && !(parseFloat(formData.monthly_bike_price) > 0))) &&
-        "Please set a separate monthly price for each vehicle, or switch the monthly pass off");
     if (missing) {
       toast({ title: "Missing details", description: missing, variant: "destructive" });
       return;
@@ -323,7 +317,7 @@ const AddParkingSpace = () => {
       operating_hours_end: formData.has_custom_hours ? formData.operating_hours_end : null,
       status: "pending",
       // Monthly pass (columns added in the monthly-pass update)
-      monthly_enabled: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid"),
+      monthly_enabled: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid") && ((carCapacity <= 0 || parseFloat(formData.monthly_car_price) > 0) && (bikeCapacity <= 0 || parseFloat(formData.monthly_bike_price) > 0)),
       monthly_car_price: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid") && carCapacity > 0 ? parseFloat(formData.monthly_car_price) : null,
       monthly_bike_price: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid") && bikeCapacity > 0 ? parseFloat(formData.monthly_bike_price) : null,
       monthly_price: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid")
