@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { firstName, timeGreeting } from "@/lib/greeting";
-import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet } from "lucide-react";
+import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet, CarFront, ShieldCheck, Navigation } from "lucide-react";
 
 // Promises we can keep today (real numbers will replace these later)
 const promises = [
@@ -59,10 +59,9 @@ const Index = () => {
   return (
     <MainLayout>
       {/* ── Split hero ── */}
-      {/* ── Location-aware home hero ── */}
       <section className="relative isolate overflow-hidden">
         <div className="pointer-events-none absolute inset-0 grid-texture opacity-[0.28] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
-        <div className="container relative grid items-center gap-10 py-10 sm:py-14 lg:py-20">
+        <div className="container relative grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(390px,0.9fr)] lg:gap-14 lg:py-20 xl:gap-20">
           {/* Left — message */}
           <div className="space-y-7 max-w-3xl min-w-0">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-xs">
@@ -140,6 +139,55 @@ const Index = () => {
             </ul>
           </div>
 
+          {/* Right — visual balance and a clear product explanation */}
+          <div className="relative mx-auto hidden w-full max-w-[570px] lg:block">
+            <div className="absolute -inset-8 rounded-[3rem] bg-primary/10 blur-3xl" />
+            <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card/90 p-5 shadow-2xl shadow-black/20 xl:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Parking, made simpler</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Explore options around your destination</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" /> TheParkingSpace
+                </span>
+              </div>
+
+              <div className="relative mt-5 h-[300px] overflow-hidden rounded-2xl border border-border/70 bg-muted/60">
+                <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(120,140,170,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(120,140,170,.12)_1px,transparent_1px)] [background-size:28px_28px]" />
+                <div className="absolute -left-8 top-24 h-12 w-[120%] rotate-[-17deg] rounded-full border-y-[10px] border-background/90 bg-muted" />
+                <div className="absolute -left-10 top-48 h-10 w-[120%] rotate-[19deg] rounded-full border-y-[8px] border-background/90 bg-muted" />
+                <div className="absolute left-[16%] top-[-35px] h-[390px] w-10 rotate-[27deg] rounded-full border-x-[8px] border-background/90 bg-muted" />
+                <div className="absolute right-[18%] top-[-40px] h-[390px] w-8 rotate-[-31deg] rounded-full border-x-[7px] border-background/90 bg-muted" />
+
+                <div className="absolute left-[17%] top-[22%] flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-lg">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><CarFront className="h-4 w-4" /></span>
+                  <span><span className="block text-xs font-semibold text-foreground">Public parking</span><span className="block text-[10px] text-muted-foreground">Directions & details</span></span>
+                </div>
+                <div className="absolute right-[9%] top-[56%] flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-lg">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><CalendarCheck className="h-4 w-4" /></span>
+                  <span><span className="block text-xs font-semibold text-foreground">Private spaces</span><span className="block text-[10px] text-muted-foreground">30-day pass requests</span></span>
+                </div>
+                <div className="absolute left-[48%] top-[42%] grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl border-4 border-card bg-primary text-primary-foreground shadow-xl shadow-primary/30">
+                  <MapPin className="h-7 w-7" />
+                </div>
+                <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card/95 px-2.5 py-1.5 text-[10px] font-medium text-muted-foreground shadow">
+                  <Navigation className="h-3 w-3 text-primary" /> Find options near your destination
+                </div>
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="rounded-xl border border-border bg-background/70 p-3">
+                  <div className="flex items-center gap-2 text-primary"><MapPin className="h-4 w-4" /><span className="text-xs font-semibold text-foreground">Explore locations</span></div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Find public parking information and directions.</p>
+                </div>
+                <div className="rounded-xl border border-border bg-background/70 p-3">
+                  <div className="flex items-center gap-2 text-primary"><ShieldCheck className="h-4 w-4" /><span className="text-xs font-semibold text-foreground">Book private space</span></div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Request a monthly pass directly from a provider.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
