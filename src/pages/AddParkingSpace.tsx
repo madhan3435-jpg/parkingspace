@@ -318,10 +318,10 @@ const AddParkingSpace = () => {
       status: "pending",
       // Monthly pass (columns added in the monthly-pass update)
       monthly_enabled: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid") && ((carCapacity <= 0 || parseFloat(formData.monthly_car_price) > 0) && (bikeCapacity <= 0 || parseFloat(formData.monthly_bike_price) > 0)),
-      monthly_car_price: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid") && carCapacity > 0 ? parseFloat(formData.monthly_car_price) : null,
-      monthly_bike_price: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid") && bikeCapacity > 0 ? parseFloat(formData.monthly_bike_price) : null,
+      monthly_car_price: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid") && carCapacity > 0 && parseFloat(formData.monthly_car_price) > 0 ? parseFloat(formData.monthly_car_price) : null,
+      monthly_bike_price: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid") && bikeCapacity > 0 && parseFloat(formData.monthly_bike_price) > 0 ? parseFloat(formData.monthly_bike_price) : null,
       monthly_price: details.kind === "residential" && formData.monthly_enabled && (monthlyOnly || formData.parking_type === "paid")
-        ? (carCapacity > 0 ? parseFloat(formData.monthly_car_price) : parseFloat(formData.monthly_bike_price)) : null,
+        ? (carCapacity > 0 && parseFloat(formData.monthly_car_price) > 0 ? parseFloat(formData.monthly_car_price) : bikeCapacity > 0 && parseFloat(formData.monthly_bike_price) > 0 ? parseFloat(formData.monthly_bike_price) : null) : null,
     } as never]);
 
     if (error) {
