@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { rpc } from "@/lib/rpc";
+import { supabase } from "@/integrations/supabase/client";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { normalizeIndianPhone, phoneSchema, PHONE_ERROR } from "@/lib/validation";
 import { formatPhone } from "@/lib/spacePartner";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
@@ -24,6 +26,11 @@ export interface EditableSpace {
   total_slots: number;
   car_capacity?: number | null;
   bike_capacity?: number | null;
+  space_kind?: string | null;
+  monthly_enabled?: boolean | null;
+  monthly_price?: number | null;
+  monthly_car_price?: number | null;
+  monthly_bike_price?: number | null;
 }
 
 type Vehicles = "car" | "bike" | "both";
@@ -50,6 +57,7 @@ const notInstalled = (message: string) => /owner_update_space|owner_remove_space
  */
 export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: () => void }) => {
   const { toast } = useToast();
+  const monthlyOnly = !useAppSettings().settings.hourlyEnabled;
   const [open, setOpen] = useState(false);
   const [loadingPhone, setLoadingPhone] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -65,6 +73,8 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
   const [carLimit, setCarLimit] = useState("");
   const [bikeLimit, setBikeLimit] = useState("");
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
+  const [carPrice, setCarPrice] = useState("");
+  const [bikePrice, setBikePrice] = useState("");
 
   const start = async () => {
     const v = vehiclesOf(space);
@@ -76,6 +86,8 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
     setCarLimit(v === "both" && (space.car_capacity ?? 0) < space.total_slots ? String(space.car_capacity) : "");
     setBikeLimit(v === "both" && (space.bike_capacity ?? 0) < space.total_slots ? String(space.bike_capacity) : "");
     setPin(null);
+    setCarPrice(space.monthly_car_price != null ? String(space.monthly_car_price) : (space.car_capacity ?? 0) > 0 ? String(space.monthly_price ?? "") : "");
+    setBikePrice(space.monthly_bike_price != null ? String(space.monthly_bike_price) : (space.bike_capacity ?? 0) > 0 ? String(space.monthly_price ?? "") : "");
     setShowMap(false);
     setPhone("");
     setOpen(true);
@@ -132,6 +144,27 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
       });
       return;
     }
+    if (monthlyOnly && space.space_kind === "residential") {
+      const carAmount = car > 0 ? Number(carPrice) : 0;
+      const bikeAmount = bike > 0 ? Number(bikePrice) : 0;
+      const validPrice = (carAmount === 0 || (Number.isFinite(carAmount) && carAmount >= 0)) && (bikeAmount === 0 || (Number.isFinite(bikeAmount) && bikeAmount >= 0));
+      if (!validPrice) {
+        toast({ title: "Check the price", description: "Enter a valid non-negative amount, or leave it blank for price on enquiry.", variant: "destructive" });
+        return;
+      }
+      const hasPrice = carAmount > 0 || bikeAmount > 0;
+      const { error: priceError } = await supabase.from("parking_spaces").update({
+        monthly_enabled: hasPrice,
+        monthly_car_price: car > 0 && carAmount > 0 ? carAmount : null,
+        monthly_bike_price: bike > 0 && bikeAmount > 0 ? bikeAmount : null,
+        monthly_price: carAmount > 0 ? carAmount : bikeAmount > 0 ? bikeAmount : null,
+      } as never).eq("id", space.id);
+      if (priceError) {
+        toast({ title: "Details saved, but price was not updated", description: priceError.message, variant: "destructive" });
+        onSaved();
+        return;
+      }
+    }
     toast({ title: typeof data === "string" && data ? data : "Saved" });
     setOpen(false);
     onSaved();
@@ -169,7 +202,7 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
           <DialogHeader>
             <DialogTitle>Edit {space.name}</DialogTitle>
             <DialogDescription>
-              The price, photos and other details have their own buttons in My Spaces.
+              Update your space details and price here. Leave price blank if you prefer to discuss it by chat.
             </DialogDescription>
           </DialogHeader>
 
@@ -237,6 +270,17 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
             />
             <p className="text-xs text-muted-foreground">Space Seekers call this number about the space.</p>
           </div>
+
+          {monthlyOnly && space.space_kind === "residential" && (
+            <div className="space-y-3 rounded-xl border bg-muted/30 p-3">
+              <div>
+                <p className="text-sm font-semibold">Monthly parking price (30 days)</p>
+                <p className="text-xs text-muted-foreground">Optional. Leave blank to show “Price on enquiry” and let Space Seekers chat.</p>
+              </div>
+              {(space.car_capacity ?? 0) > 0 && <div className="flex items-center justify-between gap-3"><Label htmlFor={`se-price-car-${space.id}`} className="flex items-center gap-2"><Car className="h-4 w-4" />Car (₹)</Label><Input id={`se-price-car-${space.id}`} type="number" min="0" step="1" inputMode="numeric" placeholder="Price on enquiry" value={carPrice} onChange={(e) => setCarPrice(e.target.value)} className="h-10 max-w-[150px]" /></div>}
+              {(space.bike_capacity ?? 0) > 0 && <div className="flex items-center justify-between gap-3"><Label htmlFor={`se-price-bike-${space.id}`} className="flex items-center gap-2"><Bike className="h-4 w-4" />Bike (₹)</Label><Input id={`se-price-bike-${space.id}`} type="number" min="0" step="1" inputMode="numeric" placeholder="Price on enquiry" value={bikePrice} onChange={(e) => setBikePrice(e.target.value)} className="h-10 max-w-[150px]" /></div>}
+            </div>
+          )}
 
           <div className="space-y-2">
             <p className="text-sm font-semibold" id={`se-veh-${space.id}`}>This space takes</p>
