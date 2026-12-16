@@ -60,7 +60,7 @@ const Row = ({ space, onSaved, monthlyOnly }: { space: MonthlySpace; onSaved: ()
           {free ? "Free space: monthly pass not available" : hasPrice ? <>
             {hasCarPrice && <p>Car: {formatRupees(carValue)} / 30 days</p>}
             {hasBikePrice && <p>Bike: {formatRupees(bikeValue)} / 30 days</p>}
-          </> : monthlyOnly ? "No monthly prices yet. Space Seekers can't find this space." : "Monthly pass: off"}
+          </> : monthlyOnly ? "No price set yet. Space Seekers can still find the space and chat." : "Monthly pass: off"}
         </div>
       </div>
       {!free && !editing && <Button size="sm" variant="outline" className="h-9 rounded-lg shrink-0" onClick={() => setEditing(true)}>{hasPrice ? "Change prices" : monthlyOnly ? "Set prices" : "Set up"}</Button>}
