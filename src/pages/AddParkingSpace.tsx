@@ -203,11 +203,6 @@ const AddParkingSpace = () => {
 
     const ownerPhone = normalizeIndianPhone(formData.owner_phone);
 
-    const acceptsCars = formData.vehicle_type !== "bike" &&
-      (formData.vehicle_type !== "both" || formData.car_capacity.trim() === "" || Number(formData.car_capacity) > 0);
-    const acceptsBikes = formData.vehicle_type !== "car" &&
-      (formData.vehicle_type !== "both" || formData.bike_capacity.trim() === "" || Number(formData.bike_capacity) > 0);
-
     // Fields the admin has made mandatory (Admin → Settings)
     const missing =
       (req.listing_address && formData.address.trim().length < 15 && "Please enter the full address, including building, street, area and PIN code") ||
