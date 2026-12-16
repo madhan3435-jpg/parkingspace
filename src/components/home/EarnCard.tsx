@@ -17,7 +17,7 @@ const spaceState = (s: MySpace): { text: string; ok: boolean } => {
   if (s.status === "pending") return { text: "Waiting for approval", ok: false };
   if (s.status !== "approved") return { text: "Not approved. Write to support@theparkingspace.in", ok: false };
   const hasMonthlyPrice = s.monthly_enabled && [s.monthly_car_price, s.monthly_bike_price, s.monthly_price].some((price) => Number(price) > 0);
-  if (!hasMonthlyPrice) return { text: "No price yet: hidden from search until you set one", ok: false };
+  if (!hasMonthlyPrice) return { text: "Listed · price on enquiry (Space Seekers can chat)", ok: true };
   if (s.is_available === false) return { text: "Bookings are switched off", ok: false };
   return { text: "Taking bookings", ok: true };
 };
