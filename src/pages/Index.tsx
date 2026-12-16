@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { tidyText } from "@/lib/utils";
 import { DemandAreasHome } from "@/components/DemandAreas";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { firstName, timeGreeting } from "@/lib/greeting";
-import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet, Landmark } from "lucide-react";
+import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet } from "lucide-react";
 
 // Promises we can keep today (real numbers will replace these later)
 const promises = [
@@ -48,34 +48,6 @@ const Index = () => {
       ?? cityDirectory.find((city) => city.name.toLowerCase().startsWith(cityQuery))
       ?? null;
   }, [cityDirectory, where]);
-  const [gpsPlace, setGpsPlace] = useState<{ city: string; state: string } | null>(null);
-  // An explicitly searched city takes precedence; otherwise use the GPS reverse-geocoded place.
-  const heroState = matchedCity?.state ?? gpsPlace?.state ?? null;
-  const heroLandmark = heroState ? stateLandmarks[heroState] ?? null : null;
-  const mapLocationLabel = matchedCity
-    ? `${matchedCity.name} · ${matchedCity.state}`
-    : gpsPlace
-      ? `${gpsPlace.city} · ${gpsPlace.state}`
-      : "Explore parking";
-  const { data: landmarkImage } = useQuery({
-    queryKey: ["home-state-landmark", heroLandmark],
-    enabled: !!heroLandmark,
-    staleTime: 24 * 60 * 60 * 1000,
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        action: "query", generator: "search", gsrsearch: heroLandmark!,
-        gsrnamespace: "6", gsrlimit: "5", prop: "imageinfo", iiprop: "url",
-        iiurlwidth: "1200", format: "json", origin: "*",
-      });
-      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
-      if (!response.ok) throw new Error("Landmark image unavailable");
-      const result = await response.json();
-      const pages = Object.values(result?.query?.pages ?? {}) as Array<{ imageinfo?: Array<{ thumburl?: string; url?: string }> }>;
-      return pages.find((page) => page.imageinfo?.[0]?.thumburl || page.imageinfo?.[0]?.url)?.imageinfo?.[0]?.thumburl
-        ?? pages.find((page) => page.imageinfo?.[0]?.url)?.imageinfo?.[0]?.url
-        ?? null;
-    },
-  });
   const name = firstName(profileName, user?.email);
 
   const goSearch = (e: React.FormEvent) => {
