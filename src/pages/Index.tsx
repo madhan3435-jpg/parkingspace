@@ -62,15 +62,6 @@ const Index = () => {
       {/* ── Location-aware home hero ── */}
       <section className="relative isolate overflow-hidden">
         <div className="pointer-events-none absolute inset-0 grid-texture opacity-[0.28] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
-        {landmarkImage && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] overflow-hidden md:block">
-            <img src={landmarkImage} alt="" aria-hidden="true" className="h-full w-full object-cover object-center opacity-[0.12] grayscale" />
-            <div className="absolute inset-0 bg-gradient-to-r from-background via-background/75 to-background/35" />
-          </div>
-        )}
-        <div className="pointer-events-none absolute right-[-3rem] top-8 hidden h-64 w-64 items-center justify-center rounded-full bg-primary/[0.04] text-primary/15 md:flex">
-          <Landmark className="h-40 w-40" strokeWidth={0.7} />
-        </div>
         <div className="container relative grid items-center gap-10 py-10 sm:py-14 lg:py-20">
           {/* Left — message */}
           <div className="space-y-7 max-w-3xl min-w-0">
