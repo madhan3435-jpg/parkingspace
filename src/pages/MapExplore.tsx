@@ -13,7 +13,6 @@ import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { Header } from "@/components/layout/Header";
 import { BottomNav } from "@/components/layout/BottomNav";
-import { LockedMap } from "@/components/LockedMap";
 import { Button } from "@/components/ui/button";
 import {
   MapPin, Navigation, Locate, Plus, Minus, Crosshair, Layers, Car,
@@ -630,7 +629,6 @@ const MapExplore = () => {
           <p className="mt-1 text-sm text-muted-foreground">
             Sign up free to see every place on the map, with names, prices and directions.
           </p>
-          <LockedMap className="mt-4" />
         </div>
       </main>
       <BottomNav />
