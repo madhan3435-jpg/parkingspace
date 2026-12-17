@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -10,60 +10,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
 
-declare global {
-  interface Window {
-    google?: { accounts: { id: {
-      initialize: (config: { client_id: string; nonce: string; context: "signin"; auto_select: false; callback: (response: { credential?: string }) => void }) => void;
-      prompt: (callback?: (notification: { isNotDisplayed: () => boolean; isSkippedMoment: () => boolean; isDismissedMoment: () => boolean }) => void) => void;
-    } } };
-  }
-}
-
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
-
-const loadGoogleIdentityScript = () => new Promise<void>((resolve, reject) => {
-  if (window.google?.accounts?.id) return resolve();
-  const script = document.createElement("script");
-  script.src = "https://accounts.google.com/gsi/client";
-  script.async = true;
-  script.defer = true;
-  script.onload = () => resolve();
-  script.onerror = () => reject(new Error("Google Sign-In could not load."));
-  document.head.appendChild(script);
-});
-
-const createGoogleNonce = async () => {
-  const random = crypto.getRandomValues(new Uint8Array(32));
-  const nonce = btoa(String.fromCharCode(...random));
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
-  const hashedNonce = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  return { nonce, hashedNonce };
-};
-
 const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
-  const googleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const googleAttemptRef = useRef(0);
-
-  const finishGoogleAttempt = (attempt: number) => {
-    if (googleAttemptRef.current !== attempt) return;
-    if (googleTimeoutRef.current) clearTimeout(googleTimeoutRef.current);
-    googleTimeoutRef.current = null;
-    setGoogleLoading(false);
-  };
   const { user, roleLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  useEffect(() => {
-    // Clear any pending watchdog when this page is left or unmounted.
-    return () => {
-      googleAttemptRef.current += 1;
-      if (googleTimeoutRef.current) clearTimeout(googleTimeoutRef.current);
-      googleTimeoutRef.current = null;
-    };
-  }, []);
 
   useEffect(() => {
     if (!user || roleLoading) return;
@@ -76,63 +28,28 @@ const Auth = () => {
 
   const handleGoogleSignIn = async () => {
     if (googleLoading) return;
-    if (!GOOGLE_CLIENT_ID) {
-      toast({ title: "Google sign-in is not configured", description: "VITE_GOOGLE_CLIENT_ID is missing from the deployment environment.", variant: "destructive" });
-      return;
-    }
-
-    const attempt = ++googleAttemptRef.current;
     setGoogleLoading(true);
-    // Google Identity Services may fail to call its prompt callback on some
-    // mobile browsers. Never leave the user with a permanently disabled button.
-    googleTimeoutRef.current = setTimeout(() => {
-      finishGoogleAttempt(attempt);
-      toast({
-        title: "Google sign-in timed out",
-        description: "Google did not respond. Check your connection and try again, or use another sign-in method.",
-        variant: "destructive",
-      });
-    }, 45000);
 
     try {
-      await loadGoogleIdentityScript();
-      if (googleAttemptRef.current !== attempt) return;
-      if (!window.google?.accounts?.id) throw new Error("Google Sign-In did not initialize.");
-
-      const { nonce, hashedNonce } = await createGoogleNonce();
-      if (googleAttemptRef.current !== attempt) return;
-
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        nonce: hashedNonce,
-        context: "signin",
-        auto_select: false,
-        callback: async (response) => {
-          if (googleAttemptRef.current !== attempt) return;
-          try {
-            if (!response.credential) throw new Error("Google did not return an identity token.");
-            const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: response.credential, nonce });
-            if (error) throw error;
-          } catch (error) {
-            finishGoogleAttempt(attempt);
-            toast({ title: "Google sign-in failed", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
-          }
+      // Use Supabase's standard OAuth redirect flow. Google Identity Services
+      // One Tap is frequently suppressed by iOS Safari privacy protections.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin,
         },
       });
 
-      window.google.accounts.id.prompt((notification) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment() || notification.isDismissedMoment()) {
-          finishGoogleAttempt(attempt);
-          toast({
-            title: "Google sign-in was not opened",
-            description: "Your browser did not display the Google sign-in prompt. Please try again or use another sign-in method.",
-            variant: "destructive",
-          });
-        }
-      });
+      if (error) throw error;
+      // On success Supabase navigates to Google; keep the loading state while
+      // the browser leaves this page. The app restores the session on return.
     } catch (error) {
-      finishGoogleAttempt(attempt);
-      toast({ title: "Google sign-in is unavailable", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+      setGoogleLoading(false);
+      toast({
+        title: "Google sign-in could not start",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
