@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -42,32 +42,28 @@ const createGoogleNonce = async () => {
 
 const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
+  const googleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const googleAttemptRef = useRef(0);
+
+  const finishGoogleAttempt = (attempt: number) => {
+    if (googleAttemptRef.current !== attempt) return;
+    if (googleTimeoutRef.current) clearTimeout(googleTimeoutRef.current);
+    googleTimeoutRef.current = null;
+    setGoogleLoading(false);
+  };
   const { user, roleLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user) return;
-
-    // OAuth can be cancelled by returning from the provider. In browsers that
-    // restore this page from the back-forward cache, React state is preserved,
-    // so explicitly re-enable the button when the page becomes active again.
-    const resetGoogleLoading = () => setGoogleLoading(false);
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") resetGoogleLoading();
-    };
-
-    window.addEventListener("pageshow", resetGoogleLoading);
-    window.addEventListener("focus", resetGoogleLoading);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
+    // Clear any pending watchdog when this page is left or unmounted.
     return () => {
-      window.removeEventListener("pageshow", resetGoogleLoading);
-      window.removeEventListener("focus", resetGoogleLoading);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      googleAttemptRef.current += 1;
+      if (googleTimeoutRef.current) clearTimeout(googleTimeoutRef.current);
+      googleTimeoutRef.current = null;
     };
-  }, [user]);
+  }, []);
 
   useEffect(() => {
     if (!user || roleLoading) return;
@@ -84,32 +80,58 @@ const Auth = () => {
       toast({ title: "Google sign-in is not configured", description: "VITE_GOOGLE_CLIENT_ID is missing from the deployment environment.", variant: "destructive" });
       return;
     }
+
+    const attempt = ++googleAttemptRef.current;
     setGoogleLoading(true);
+    // Google Identity Services may fail to call its prompt callback on some
+    // mobile browsers. Never leave the user with a permanently disabled button.
+    googleTimeoutRef.current = setTimeout(() => {
+      finishGoogleAttempt(attempt);
+      toast({
+        title: "Google sign-in timed out",
+        description: "Google did not respond. Check your connection and try again, or use another sign-in method.",
+        variant: "destructive",
+      });
+    }, 45000);
+
     try {
       await loadGoogleIdentityScript();
+      if (googleAttemptRef.current !== attempt) return;
       if (!window.google?.accounts?.id) throw new Error("Google Sign-In did not initialize.");
+
       const { nonce, hashedNonce } = await createGoogleNonce();
+      if (googleAttemptRef.current !== attempt) return;
+
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         nonce: hashedNonce,
         context: "signin",
         auto_select: false,
         callback: async (response) => {
+          if (googleAttemptRef.current !== attempt) return;
           try {
             if (!response.credential) throw new Error("Google did not return an identity token.");
             const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: response.credential, nonce });
             if (error) throw error;
           } catch (error) {
-            setGoogleLoading(false);
+            finishGoogleAttempt(attempt);
             toast({ title: "Google sign-in failed", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
           }
         },
       });
+
       window.google.accounts.id.prompt((notification) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment() || notification.isDismissedMoment()) setGoogleLoading(false);
+        if (notification.isNotDisplayed() || notification.isSkippedMoment() || notification.isDismissedMoment()) {
+          finishGoogleAttempt(attempt);
+          toast({
+            title: "Google sign-in was not opened",
+            description: "Your browser did not display the Google sign-in prompt. Please try again or use another sign-in method.",
+            variant: "destructive",
+          });
+        }
       });
     } catch (error) {
-      setGoogleLoading(false);
+      finishGoogleAttempt(attempt);
       toast({ title: "Google sign-in is unavailable", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
     }
   };
