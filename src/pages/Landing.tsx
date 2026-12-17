@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Apple, BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Play, Search as SearchIcon, Star } from "lucide-react";
+import { BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Search as SearchIcon, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -323,35 +323,23 @@ const Landing = () => {
       </section>
 
       {/* ── Mobile apps coming soon ── */}
-      <section id="mobile-apps" className="scroll-mt-20 py-16 sm:py-20">
+      <section id="mobile-apps" className="scroll-mt-20 py-12 sm:py-16">
         <div className="container">
-          <div className="overflow-hidden rounded-[2rem] p-8 text-white sm:p-12" style={{ background: INK }}>
-            <div className="mx-auto max-w-3xl text-center">
+          <div className="overflow-hidden rounded-3xl px-6 py-9 text-white sm:px-10 sm:py-12" style={{ background: INK }}>
+            <div className="mx-auto max-w-2xl text-center">
               <span className="inline-flex rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em]" style={{ background: "rgba(255,181,71,0.16)", color: AMBER }}>
                 Coming soon
               </span>
-              <h2 style={display} className="mt-5 text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">
-                TheParkingSpace is coming to your phone
+              <h2 style={display} className="mt-4 text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
+                TPS is coming to your phone!
               </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">
-                We’re working towards bringing TheParkingSpace to Android and iPhone. Until then, you can use the website to find parking or list your space.
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
+                We’re working on Android and iPhone apps. Until then, enjoy the full TPS experience on our website.
               </p>
-              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-6 py-4">
-                  <Play className="h-6 w-6" style={{ color: AMBER }} aria-hidden />
-                  <span className="text-left">
-                    <span className="block text-xs text-white/55">Android app</span>
-                    <span className="block font-semibold text-white">Google Play · Coming soon</span>
-                  </span>
-                </div>
-                <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-6 py-4">
-                  <Apple className="h-6 w-6 text-white" aria-hidden />
-                  <span className="text-left">
-                    <span className="block text-xs text-white/55">iPhone app</span>
-                    <span className="block font-semibold text-white">App Store · Coming soon</span>
-                  </span>
-                </div>
-              </div>
+              <Button asChild size="lg" className="mt-6 h-12 rounded-full px-7 font-semibold hover:opacity-90" style={{ background: AMBER, color: INK }}>
+                <Link to="/search">Explore TPS on Web</Link>
+              </Button>
+              <p className="mt-3 text-xs text-white/55">Android · iPhone · Coming soon</p>
             </div>
           </div>
         </div>
