@@ -95,7 +95,7 @@ export const EarningsCalculator = ({ compact = false, onChange }: Props) => {
         <div className="space-y-3">
           <div className="flex items-baseline justify-between gap-4">
             <label id="calc-spaces" className="text-sm font-medium text-foreground">
-              {vehicle === "car" ? "Cars" : "Bikes"} you have room for
+              Number of parking spaces ({vehicle === "car" ? "cars" : "bikes"})
             </label>
             <span className="text-lg font-bold tabular-nums text-foreground">{spaces}</span>
           </div>
@@ -104,14 +104,15 @@ export const EarningsCalculator = ({ compact = false, onChange }: Props) => {
       </div>
 
       <div className={`rounded-2xl bg-[#0F1A2E] text-white ${compact ? "p-5" : "p-7"}`}>
-        <p className="text-sm text-white/70">At this price you would collect</p>
+        <p className="text-sm text-white/70">Estimated collection</p>
         <p className={`mt-1 font-extrabold tabular-nums tracking-tight text-[#FFB547] ${compact ? "text-4xl" : "text-5xl"}`} aria-live="polite">{inr(monthly)}</p>
-        <p className="text-sm text-white/70">every 30 days, if {spaces === 1 ? "the space has" : `all ${spaces} spaces have`} a pass</p>
+        <p className="text-sm text-white/70">per 30 days, if {spaces === 1 ? "the space has" : `all ${spaces} spaces have`} a pass</p>
         <p className="mt-3 text-sm text-white/80">
-          <span className="font-bold tabular-nums text-white">{inr(monthly * 12)}</span> over 12 passes in a row (about a year)
+          <span className="font-bold tabular-nums text-white">{inr(monthly)} × 12 = {inr(monthly * 12)}</span>
+          <span className="mt-1 block text-white/65">Illustrative total for 12 consecutive paid passes</span>
         </p>
         <p className="mt-4 border-t border-white/15 pt-4 text-xs leading-relaxed text-white/60">
-          This is your own price multiplied out. It is not a promise of bookings. Listing is free, and there is no platform fee right now.
+          This estimate multiplies your chosen price by your spaces. Actual bookings and payments are not guaranteed. Listing is free, with no platform fee right now.
         </p>
       </div>
     </div>
