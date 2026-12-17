@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "TheParkingSpace",
+  "name": "TPS",
   "short_name": "TPS",
   "description": "Find parking near you or list your empty parking space.",
   "start_url": "/",
