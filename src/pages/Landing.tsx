@@ -156,7 +156,6 @@ const Landing = () => {
               </Button>
               <p className="text-sm text-white/55">Free to join. Pay the Space Provider at the location.</p>
             </div>
-            <AddToHomeScreen />
           </div>
         </div>
         <ApartmentScene className="relative mt-6 block h-[260px] w-full sm:h-[380px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[470px] xl:h-[max(520px,32.5vw)]" />
@@ -344,6 +343,9 @@ const Landing = () => {
               <Button asChild size="lg" className="mt-6 h-12 rounded-full px-7 font-semibold hover:opacity-90" style={{ background: AMBER, color: INK }}>
                 <Link to="/search">Explore TPS on Web</Link>
               </Button>
+              <div className="flex justify-center">
+                <AddToHomeScreen />
+              </div>
               <p className="mt-3 text-xs text-white/55">Android · iPhone · Coming soon</p>
             </div>
           </div>
