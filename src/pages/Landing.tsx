@@ -302,17 +302,23 @@ const Landing = () => {
       </section>
 
       {/* ── Questions ── */}
-      <section id="faq" className="scroll-mt-20 py-16 sm:py-24">
-        <div className="container grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
-          <h2 style={display} className="text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Questions people ask</h2>
-          <Accordion type="single" collapsible className="w-full">
-            {faqs.map((f, n) => (
-              <AccordionItem key={f.q} value={`q${n}`}>
-                <AccordionTrigger className="text-left text-base font-semibold sm:text-lg">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-base leading-relaxed text-muted-foreground">{f.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+      <section id="faq" className="scroll-mt-20 py-16 text-white sm:py-24" style={{ background: NIGHT }}>
+        <div className="container">
+          <div className="mx-auto mb-9 max-w-2xl text-center sm:mb-12">
+            <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: AMBER }}>TPS · Help centre</p>
+            <h2 style={display} className="mt-3 text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">Frequently asked questions</h2>
+            <p className="mt-4 text-base leading-relaxed text-white/65 sm:text-lg">Everything you need to know about finding parking and listing your space.</p>
+          </div>
+          <div className="mx-auto max-w-4xl rounded-3xl border border-white/15 bg-white/[0.04] px-5 py-2 shadow-xl sm:px-8 sm:py-4">
+            <Accordion type="single" collapsible className="w-full">
+              {faqs.map((f, n) => (
+                <AccordionItem key={f.q} value={`q${n}`} className="border-white/15">
+                  <AccordionTrigger className="py-5 text-left text-base font-semibold text-white hover:no-underline hover:text-white/80 sm:py-6 sm:text-lg">{f.q}</AccordionTrigger>
+                  <AccordionContent className="max-w-3xl pb-5 text-sm leading-relaxed text-white/70 sm:pb-6 sm:text-base">{f.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
         </div>
       </section>
 
