@@ -49,8 +49,6 @@ const createGoogleNonce = async () => {
 const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const googleButtonRef = useRef<HTMLDivElement>(null);
-  const googleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const googleAttemptRef = useRef(0);
   const { user, roleLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -72,7 +70,6 @@ const Auth = () => {
           auto_select: false,
           ux_mode: "popup",
           callback: async (response) => {
-            const attempt = googleAttemptRef.current;
             try {
               if (!response.credential) throw new Error("Google did not return an identity token.");
               setGoogleLoading(true);
@@ -81,9 +78,7 @@ const Auth = () => {
             } catch (error) {
               toast({ title: "Google sign-in failed", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
             } finally {
-              if (googleTimeoutRef.current) clearTimeout(googleTimeoutRef.current);
-              googleTimeoutRef.current = null;
-              if (googleAttemptRef.current === attempt) setGoogleLoading(false);
+              setGoogleLoading(false);
             }
           },
         });
@@ -99,9 +94,6 @@ const Auth = () => {
     void setupGoogleButton();
     return () => {
       cancelled = true;
-      googleAttemptRef.current += 1;
-      if (googleTimeoutRef.current) clearTimeout(googleTimeoutRef.current);
-      googleTimeoutRef.current = null;
       window.google?.accounts?.id.cancel();
     };
   }, [toast]);
@@ -115,19 +107,7 @@ const Auth = () => {
     navigate(back, { replace: true });
   }, [user, roleLoading, navigate, location.state]);
 
-  const handleGoogleSignIn = () => {
-    // The Google-rendered button handles its own trusted user gesture and popup.
-    // Keep a watchdog so a blocked popup never leaves the UI loading forever.
-    const attempt = ++googleAttemptRef.current;
-    setGoogleLoading(true);
-    if (googleTimeoutRef.current) clearTimeout(googleTimeoutRef.current);
-    googleTimeoutRef.current = setTimeout(() => {
-      if (googleAttemptRef.current === attempt) {
-        setGoogleLoading(false);
-        toast({ title: "Google sign-in did not complete", description: "Please allow the Google sign-in popup and try again.", variant: "destructive" });
-      }
-    }, 45000);
-  };
+
 
   return (
     <MainLayout hideFooter hideBottomNav>
