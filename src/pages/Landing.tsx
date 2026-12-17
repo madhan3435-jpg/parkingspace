@@ -271,14 +271,17 @@ const Landing = () => {
       <DemandAreasLanding ink={INK} amber={AMBER} display={display} />
 
       {/* ── What we promise ── */}
-      <section id="promise" className="scroll-mt-20 py-16 sm:py-24">
+      <section id="promise" className="scroll-mt-20 py-14 sm:py-20">
         <div className="container">
-          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] sm:text-5xl">What we promise</h2>
-          <div className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+          <h2 style={display} className="max-w-2xl text-3xl font-bold tracking-[-0.02em] sm:text-4xl">What we promise</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {promisesList.map((pr) => (
-              <div key={pr.title} className="border-l-4 pl-5" style={{ borderColor: AMBER }}>
-                <p className="text-xl font-semibold">{pr.title}</p>
-                <p className="mt-1.5 text-lg leading-relaxed text-muted-foreground">{pr.text}</p>
+              <div key={pr.title} className="flex h-full gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
+                <span aria-hidden className="mt-1 h-10 w-1 shrink-0 rounded-full" style={{ background: AMBER }} />
+                <div>
+                  <p className="text-lg font-semibold">{pr.title}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">{pr.text}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -286,15 +289,15 @@ const Landing = () => {
       </section>
 
       {/* ── Safety ── */}
-      <section className="py-16 text-white sm:py-24" style={{ background: INK }}>
+      <section className="py-14 text-white sm:py-20" style={{ background: INK }}>
         <div className="container">
-          <h2 style={display} className="max-w-2xl text-4xl font-bold tracking-[-0.02em] text-white sm:text-5xl">Safe for both sides</h2>
-          <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 style={display} className="max-w-2xl text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">Safe for both sides</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {trust.map((t) => (
-              <div key={t.title}>
+              <div key={t.title} className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
                 <t.icon className="h-7 w-7" style={{ color: AMBER }} aria-hidden />
-                <p className="mt-4 text-lg font-semibold">{t.title}</p>
-                <p className="mt-2 leading-relaxed text-white/65">{t.text}</p>
+                <p className="mt-4 text-base font-semibold leading-snug text-white">{t.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-white/65">{t.text}</p>
               </div>
             ))}
           </div>
