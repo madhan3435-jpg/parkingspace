@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Apple, BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Play, Star } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Apple, BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Play, Search as SearchIcon, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -122,15 +122,37 @@ const Landing = () => {
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/70 sm:mt-5 sm:text-lg">
               Get a monthly pass for a space near your home or office. Or list your own space and collect 30 days of parking money at the start.
             </p>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:flex">
-              <Button asChild size="lg" className={`px-3 sm:px-8 ${amberButton}`} style={{ background: AMBER, color: INK }}>
-                <Link to="/search">Find parking</Link>
+            <form
+              className="mt-6 flex max-w-2xl flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-2 shadow-2xl backdrop-blur-sm sm:mt-8 sm:flex-row"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const query = searchLocation.trim();
+                navigate(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
+              }}
+              role="search"
+              aria-label="Find parking"
+            >
+              <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3">
+                <SearchIcon className="h-5 w-5 shrink-0 text-white/60" aria-hidden />
+                <span className="sr-only">Area, landmark or destination</span>
+                <input
+                  value={searchLocation}
+                  onChange={(event) => setSearchLocation(event.target.value)}
+                  placeholder="Area, landmark or destination"
+                  autoComplete="street-address"
+                  className="h-12 min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-white/50"
+                />
+              </label>
+              <Button type="submit" size="lg" className={`h-12 rounded-xl px-7 text-base font-semibold hover:opacity-90 `} style={{ background: AMBER, color: INK }}>
+                Search parking
               </Button>
-              <Button asChild size="lg" variant="outline" className={`px-3 sm:px-8 ${ghostButton}`}>
+            </form>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Button asChild variant="outline" className={`h-11 rounded-full border-white/30 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white`}>
                 <Link to="/signup">List my space</Link>
               </Button>
+              <p className="text-sm text-white/55">Free to join. Pay the Space Provider at the location.</p>
             </div>
-            <p className="mt-5 hidden text-sm text-white/55 sm:block">Free to join. Pay at the location. Monthly passes are starting in Hyderabad.</p>
           </div>
         </div>
         <ApartmentScene className="relative mt-6 block h-[260px] w-full sm:h-[380px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[470px] xl:h-[max(520px,32.5vw)]" />
