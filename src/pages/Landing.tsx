@@ -358,21 +358,20 @@ const Landing = () => {
       </section>
 
       {/* ── Final call ── */}
-      <section className="container pb-16 sm:pb-24">
-        <div className="rounded-[2rem] p-8 text-white sm:p-14" style={{ background: INK }}>
-          <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-xl">
-              <h2 style={display} className="text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">One account to park and to earn</h2>
-              <p className="mt-3 text-white/70">Sign up free with just your mobile number.</p>
-            </div>
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Button asChild size="lg" className={`px-9 ${amberButton}`} style={{ background: AMBER, color: INK }}>
-                <Link to="/signup">Sign up</Link>
+      <section className="container pb-12 sm:pb-16">
+        <div className="rounded-3xl border border-white/5 p-4 text-white sm:p-5" style={{ background: NIGHT }}>
+          <div className="rounded-2xl p-5 sm:p-7" style={{ background: "#101D33" }}>
+            <h2 style={display} className="text-xl font-bold tracking-[-0.02em] text-white sm:text-2xl">Ready to get started with TPS?</h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/70 sm:text-base">Find your parking space or start earning from the space you own.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Button asChild size="lg" className="h-11 rounded-full px-5 font-semibold hover:opacity-90" style={{ background: AMBER, color: INK }}>
+                <Link to="/signup">Sign up free</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className={`px-9 ${ghostButton}`}>
+              <Button asChild size="lg" variant="outline" className="h-11 rounded-full border-white/30 bg-white/5 px-5 text-white hover:bg-white/10 hover:text-white">
                 <Link to="/login">Log in</Link>
               </Button>
             </div>
+            <p className="mt-3 text-xs text-white/65">One account. Two ways to use TPS. No joining fee.</p>
           </div>
         </div>
       </section>
