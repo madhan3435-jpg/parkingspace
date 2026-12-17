@@ -16,8 +16,6 @@ import SearchFilters, { ActiveFilters, FilterState, priceMaxFor } from "@/compon
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { rpc } from "@/lib/rpc";
 import { usePublicPlaces, hasPin, PublicPlace, PlaceKind, PLACE_KINDS, KIND_LABEL } from "@/lib/publicPlaces";
-import { CityCountsPublic } from "@/components/CityCounts";
-import { LockedMap } from "@/components/LockedMap";
 import { useSpaceRatings } from "@/lib/ratings";
 import { PublicPlaceCard } from "@/components/PublicPlaceCard";
 import { EventParkingSection, EventParkingTeaser } from "@/components/EventParking";
@@ -422,8 +420,6 @@ const Search = () => {
                     <h2 className="font-display text-xl font-bold">Two types of parking</h2>
                     <p className="mt-1 text-sm text-muted-foreground">Public parking locations are for information and directions only; charges may apply and are paid to the operator. Private spaces are listed by Space Providers and can be requested with a 30-day pass.</p>
                     <div className="mt-4"><EventParkingTeaser /></div>
-                    <LockedMap className="mt-4 text-left" />
-                    <div className="mt-4 flex justify-center"><CityCountsPublic /></div>
                     <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
                       <Button asChild className="h-11 rounded-xl px-6 font-semibold"><Link to="/signup"><UserPlus className="mr-2 h-4 w-4" />Sign up free</Link></Button>
                       <Button asChild variant="outline" className="h-11 rounded-xl px-6 font-semibold"><Link to="/login"><LogIn className="mr-2 h-4 w-4" />Log in</Link></Button>
