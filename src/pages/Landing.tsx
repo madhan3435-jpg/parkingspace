@@ -9,6 +9,7 @@ import { EarningsCalculator } from "@/components/landing/EarningsCalculator";
 import { DemandAreasLanding } from "@/components/DemandAreas";
 import { AreaCheck, CityCountsPublic } from "@/components/CityCounts";
 import { LockedMap } from "@/components/LockedMap";
+import AddToHomeScreen from "@/components/landing/AddToHomeScreen";
 
 // Palette: night sky + streetlight amber.
 // White text = the parking side. Amber = the earning side. This runs through the whole page.
@@ -155,6 +156,7 @@ const Landing = () => {
               </Button>
               <p className="text-sm text-white/55">Free to join. Pay the Space Provider at the location.</p>
             </div>
+            <AddToHomeScreen />
           </div>
         </div>
         <ApartmentScene className="relative mt-6 block h-[260px] w-full sm:h-[380px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[470px] xl:h-[max(520px,32.5vw)]" />
