@@ -118,11 +118,11 @@ const Landing = () => {
         <div className="container relative z-10 pt-8 sm:pt-14 lg:pb-[max(9.5rem,12vw)] lg:pt-10">
           <div className="max-w-[34rem] xl:max-w-[40rem]">
             <h1 style={display} className="text-[2.4rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-[3.3rem] xl:text-[3.65rem]">
-              <span className="block text-white">Find parking near you in Hyderabad.</span>
-              <span className="mt-1 block" style={{ color: AMBER }}>Or earn every month from your empty parking space.</span>
+              <span className="block text-white">Find parking near you.</span>
+              <span className="mt-1 block" style={{ color: AMBER }}>Earn from your empty parking space.</span>
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/70 sm:mt-5 sm:text-lg">
-              Get a monthly pass for a space near your home or office. Or list your own space and collect 30 days of parking money at the start.
+              Find monthly parking nearby or list your unused space and earn every month.
             </p>
             <form
               className="mt-6 flex max-w-2xl flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-2 shadow-2xl backdrop-blur-sm sm:mt-8 sm:flex-row"
