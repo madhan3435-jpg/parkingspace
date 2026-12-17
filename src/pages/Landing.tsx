@@ -103,6 +103,8 @@ const Steps = ({ steps, onDark = false }: { steps: { title: string; text: string
 );
 
 const Landing = () => {
+  const navigate = useNavigate();
+  const [searchLocation, setSearchLocation] = useState("");
   const [animationsReady, setAnimationsReady] = useState(false);
   useEffect(() => setAnimationsReady(true), []);
 
