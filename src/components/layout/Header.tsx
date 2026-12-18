@@ -64,13 +64,6 @@ export const Header = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  const markAllRead = async () => {
-    if (!user || unreadCount === 0) return;
-    await supabase.from("notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
-    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-    setUnreadCount(0);
-  };
-
   const clearAllNotifs = async () => {
     if (!user) return;
     const { error } = await supabase.from("notifications").delete().eq("user_id", user.id);
@@ -79,10 +72,7 @@ export const Header = () => {
     setUnreadCount(0);
   };
 
-  const toggleNotif = () => {
-    setNotifOpen((o) => !o);
-    if (!notifOpen && unreadCount > 0) markAllRead();
-  };
+  const toggleNotif = () => setNotifOpen((o) => !o);
 
   const handleNotificationClick = useCallback(async (notif: Notification) => {
     if (!notif.is_read) {
@@ -94,7 +84,7 @@ export const Header = () => {
     const data = notif.data as Record<string, any> | null;
     if (notif.type === "chat_message") navigate(data?.parking_space_id && data?.chat_with ? `/messages?space=${data.parking_space_id}&with=${data.chat_with}` : "/messages");
     else if (notif.type === "new_booking") navigate("/owner/dashboard");
-    else if (notif.type === "booking_confirmed" || notif.type === "booking_rejected") navigate("/bookings");
+    else if (["booking_confirmed", "booking_rejected", "booking_expired", "booking_start_reminder", "booking_end_reminder"].includes(notif.type)) navigate("/bookings");
     else if (notif.type === "booking_status_update" || notif.type === "extension_request") navigate("/owner/dashboard");
     else if (notif.type === "extension_answer") navigate("/bookings");
     else if (notif.type.startsWith("space_")) navigate("/owner/dashboard");
