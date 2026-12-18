@@ -167,6 +167,7 @@ const OwnerDashboard = () => {
   const [removeSpace, setRemoveSpace] = useState<ParkingSpace | null>(null);
   const [removingSpaceId, setRemovingSpaceId] = useState<string | null>(null);
   const [spaces, setSpaces] = useState<ParkingSpace[]>([]);
+  const [missingPhoneSpaceIds, setMissingPhoneSpaceIds] = useState<Set<string>>(new Set());
   const [spacesLoading, setSpacesLoading] = useState(true);
   const [spacesLoadError, setSpacesLoadError] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -295,7 +296,14 @@ const OwnerDashboard = () => {
         .is("deleted_at" as never, null)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      setSpaces((spacesData ?? []) as unknown as ParkingSpace[]);
+      const loadedSpaces = (spacesData ?? []) as unknown as ParkingSpace[];
+      setSpaces(loadedSpaces);
+      // owner_phone is intentionally excluded from direct table reads; use the permission-checked RPC.
+      const phoneChecks = await Promise.all(loadedSpaces.map(async (space) => {
+        const { data: phone } = await rpc("get_owner_phone", { _parking_space_id: space.id });
+        return [space.id, typeof phone !== "string" || !phone.trim()] as const;
+      }));
+      setMissingPhoneSpaceIds(new Set(phoneChecks.filter(([, missing]) => missing).map(([id]) => id)));
     } catch (error) {
       console.error("Could not load the owner's spaces:", error);
       setSpacesLoadError(true);
@@ -832,6 +840,12 @@ const OwnerDashboard = () => {
                     </p>
                     <SpaceDetails space={space} onSaved={fetchSpaces} />
                   </div>
+                  {missingPhoneSpaceIds.has(space.id) && (
+                    <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+                      <p className="font-medium text-amber-800 dark:text-amber-300">Please add a mobile number</p>
+                      <p className="mt-1 text-muted-foreground">Your existing listing will not be suspended because this number is missing. Tap Edit above and add a valid mobile number so Space Seekers can contact you.</p>
+                    </div>
+                  )}
                   {space.status === "approved" && (
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
                       <div className="min-w-0">
