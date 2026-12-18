@@ -63,7 +63,7 @@ const Notifications = () => {
     const data = item.data ?? {};
     if (item.type === "chat_message") navigate(data.parking_space_id && data.chat_with ? `/messages?space=${data.parking_space_id}&with=${data.chat_with}` : "/messages");
     else if (item.type === "new_booking" || item.type === "booking_status_update" || item.type === "extension_request" || item.type.startsWith("space_")) navigate("/owner/dashboard");
-    else if (item.type === "booking_confirmed" || item.type === "booking_rejected" || item.type === "extension_answer") navigate("/bookings");
+    else if (["booking_confirmed", "booking_rejected", "booking_expired", "booking_start_reminder", "booking_end_reminder", "extension_answer"].includes(item.type)) navigate("/bookings");
     else if (item.type === "new_signup") navigate("/admin/users");
     else if (item.type === "owner_removed_space") navigate("/admin/spaces");
     else if (item.type === "admin_warning") navigate("/help");
