@@ -14,11 +14,14 @@ BEGIN
     RAISE EXCEPTION 'Please select the parking location on the map';
   END IF;
 
-  IF (TG_OP = 'INSERT' OR NULLIF(trim(NEW.owner_phone), '') IS NOT NULL)
-     AND (
-       NULLIF(trim(NEW.owner_phone), '') IS NULL
-       OR trim(NEW.owner_phone) !~ '^\\+91[6-9][0-9]{9}$'
-     ) THEN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.owner_phone IS NULL OR trim(NEW.owner_phone) = ''
+       OR NEW.owner_phone !~ $re$^\+91[6-9][0-9]{9}$re$ THEN
+      RAISE EXCEPTION 'A valid 10-digit Indian mobile number is required';
+    END IF;
+  ELSIF NEW.owner_phone IS DISTINCT FROM OLD.owner_phone
+        AND (NEW.owner_phone IS NULL OR trim(NEW.owner_phone) = ''
+             OR NEW.owner_phone !~ $re$^\+91[6-9][0-9]{9}$re$) THEN
     RAISE EXCEPTION 'A valid 10-digit Indian mobile number is required';
   END IF;
 
