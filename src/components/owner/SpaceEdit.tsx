@@ -271,6 +271,11 @@ export const SpaceEdit = ({ space, onSaved }: { space: EditableSpace; onSaved: (
               className="h-11"
             />
             <p className="text-xs text-muted-foreground">Space Seekers call this number about the space.</p>
+            {!loadingPhone && !phone && (
+              <p className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-amber-800 dark:text-amber-300">
+                Please add a mobile number for this space so Space Seekers can contact you. Your existing listing will remain as it is while you update it.
+              </p>
+            )}
           </div>
 
           {monthlyOnly && space.space_kind === "residential" && (
