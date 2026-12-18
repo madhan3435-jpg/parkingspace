@@ -55,7 +55,7 @@ const defaultCenter = {
   lng: 78.4867,
 };
 
-const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthlyOnly, publicPlaces = [], askLocation = true }: MapViewProps) => {
+const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthlyOnly, publicPlaces = [], askLocation = true, geocodeLocation, onLocationLabelChange }: MapViewProps) => {
   const [selectedPlace, setSelectedPlace] = useState<PublicPlace | null>(null);
   const { user } = useAuth();
   const [map, setMap] = useState<google.maps.Map | null>(null);
