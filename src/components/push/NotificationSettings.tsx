@@ -15,10 +15,10 @@ export const NotificationSettings = () => {
   const iosNeedsInstall = (state === "unsupported" || state === "unavailable") && isIosBrowserNotInstalled();
 
   const message: Record<PushState, string> = {
-    granted: "On. You'll get alerts for new requests, accepted bookings and cancellations.",
-    default: "Off. Turn on to hear about bookings right away.",
+    granted: "On. You'll get alerts for bookings, booking updates and new messages.",
+    default: "Off. Turn on to hear about bookings and messages right away.",
     denied: "Blocked in your browser. Open your browser's site settings for theparkingspace.in and allow notifications.",
-    unsupported: "This browser can't show notifications. Try Chrome.",
+    unsupported: "This browser can't show push notifications. Try an up-to-date supported browser.",
     unavailable: "Available on www.theparkingspace.in.",
   };
 
@@ -26,7 +26,7 @@ export const NotificationSettings = () => {
     <div className="flex items-start gap-3 rounded-xl border p-3">
       {state === "granted" ? <BellRing className="h-5 w-5 text-primary mt-0.5" /> : <BellOff className="h-5 w-5 text-muted-foreground mt-0.5" />}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium">Booking alerts</p>
+        <p className="text-sm font-medium">Push notifications</p>
         <p className="text-xs text-muted-foreground">
           {iosNeedsInstall
             ? "On iPhone: tap Share, then “Add to Home Screen”, open the app from there, then turn alerts on."
