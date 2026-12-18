@@ -385,8 +385,17 @@ const Search = () => {
                   </div>
 
                   <div className="mt-3 flex justify-end lg:hidden">
-                    <Button type="button" size="sm" variant="outline" onClick={() => setMobileMapOpen((open) => !open)} className="h-9 rounded-xl">
-                      <MapPin className="mr-1.5 h-4 w-4" />{mobileMapOpen ? "Show parking list" : "Show map"}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setMobileMapOpen((open) => !open)}
+                      aria-expanded={mobileMapOpen}
+                      aria-controls="mobile-parking-results"
+                      className="h-9 rounded-xl"
+                    >
+                      <MapPin className="mr-1.5 h-4 w-4" />
+                      {mobileMapOpen ? "Show parking list" : "Show map"}
                     </Button>
                   </div>
                   {user && scope !== "private" && kindsHere.length > 1 && (
@@ -412,7 +421,7 @@ const Search = () => {
 
           {/* Content */}
           <div className="grid w-full min-w-0 max-w-full min-h-0 flex-1 grid-cols-1 overflow-x-clip lg:flex-none lg:grid-cols-2 lg:items-stretch lg:overflow-visible">
-            <div ref={containerRef} className={`${mobileMapOpen ? "hidden lg:block" : "block"} w-full min-w-0 max-w-full min-h-0 overscroll-contain scroll-smooth scrollbar-hide pb-24 lg:overflow-visible lg:pb-0`}>
+            <div id="mobile-parking-results" ref={containerRef} className={`${mobileMapOpen ? "hidden lg:block" : "block"} w-full min-w-0 max-w-full min-h-0 overscroll-contain scroll-smooth scrollbar-hide pb-24 lg:overflow-visible lg:pb-0`}>
               <PullToRefreshIndicator indicatorStyle={indicatorStyle} progress={progress} refreshing={refreshing} />
               <div className="w-full min-w-0 max-w-full p-3 space-y-3 sm:p-5">
                 {!user && (
@@ -526,7 +535,7 @@ const Search = () => {
               </div>
             </div>
 
-            <div className="hidden min-h-[600px] lg:block lg:h-full">
+            <div className={`${mobileMapOpen ? "block" : "hidden"} h-[55vh] min-h-[360px] w-full min-w-0 lg:block lg:h-full lg:min-h-[600px]`}>
               {user ? <MapView
                 parkingSpaces={scope === "public" ? [] : shownSpaces}
                 publicPlaces={scope === "private" ? [] : shownPlaces}
