@@ -52,7 +52,7 @@ export const PushManager = () => {
   return (
     <div
       role="dialog"
-      aria-label="Turn on booking alerts"
+      aria-label="Turn on booking and message alerts"
       className="fixed inset-x-3 bottom-24 md:bottom-6 md:left-auto md:right-6 md:w-96 z-50 rounded-2xl border bg-card p-4 shadow-xl"
     >
       <button type="button" onClick={dismiss} aria-label="Not now" className="absolute right-3 top-3 rounded-md p-1 text-muted-foreground hover:text-foreground">
@@ -63,8 +63,8 @@ export const PushManager = () => {
           <BellRing className="h-5 w-5" />
         </span>
         <div>
-          <p className="font-semibold">Get booking alerts</p>
-          <p className="text-sm text-muted-foreground">Know right away when someone books your space or accepts your booking.</p>
+          <p className="font-semibold">Get booking and message alerts</p>
+          <p className="text-sm text-muted-foreground">Get notified about new booking requests, booking updates and unread messages.</p>
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
