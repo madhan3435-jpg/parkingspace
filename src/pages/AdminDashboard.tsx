@@ -60,6 +60,7 @@ interface Profile {
   is_verified?: boolean;
   email_verified?: boolean;
   closed_at?: string | null;
+  last_login_at?: string | null;
   city?: string | null;
   state?: string | null;
 }
