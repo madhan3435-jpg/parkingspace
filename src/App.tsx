@@ -48,6 +48,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const MyBookings = lazy(() => import("./pages/MyBookings"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const EmailVerification = lazy(() => import("./pages/EmailVerification"));
+const CompleteProfile = lazy(() => import("./pages/CompleteProfile"));
 
 const GuestOnly = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
@@ -129,6 +130,7 @@ const App = () => (
                 {/* Protected Routes */}
                 <Route path="/select-role" element={<ProtectedRoute><SelectRole /></ProtectedRoute>} />
                 <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                <Route path="/complete-profile" element={<ProtectedRoute><CompleteProfile /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                 <Route path="/bookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
                 <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
