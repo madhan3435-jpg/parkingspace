@@ -12,9 +12,20 @@ interface Props {
   className?: string;
 }
 
-/** Canonical city picker: typing two characters offers database cities and choosing one fills its state. */
+const INDIAN_STATES_AND_UTS = [
+  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
+  "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
+  "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
+  "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+  "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry",
+];
+
+/** Suggests known cities and fills their state; both fields remain editable for unlisted places. */
 export function CityStateFields({ city, state, onChange, idPrefix, className }: Props) {
   const listId = useId();
+  const stateListId = useId();
   const [options, setOptions] = useState<Array<{ name: string; state: string }>>([]);
 
   useEffect(() => {
@@ -31,7 +42,7 @@ export function CityStateFields({ city, state, onChange, idPrefix, className }: 
   const matches = options.filter(item => item.name.toLocaleLowerCase() === normalized);
   const handleCity = (value: string) => {
     const match = options.find(item => item.name.toLocaleLowerCase() === value.trim().toLocaleLowerCase());
-    onChange({ city: match?.name ?? value, state: match?.state ?? "" });
+    onChange({ city: match?.name ?? value, state: match ? match.state : state });
   };
 
   return (
@@ -42,17 +53,24 @@ export function CityStateFields({ city, state, onChange, idPrefix, className }: 
           onChange={e => handleCity(e.target.value)} onBlur={() => {
             const match = options.find(item => item.name.toLocaleLowerCase() === city.trim().toLocaleLowerCase());
             if (match) onChange({ city: match.name, state: match.state });
-          }} placeholder="Type at least 2 letters, e.g. Hyd" autoComplete="address-level2" required />
+          }} placeholder="Enter or select your city" autoComplete="address-level2" required />
         <datalist id={listId}>
           {city.trim().length >= 2 && options.filter(item => item.name.toLocaleLowerCase().includes(normalized)).slice(0, 12).map(item =>
             <option key={item.name + item.state} value={item.name}>{item.state}</option>
           )}
         </datalist>
-        {city.trim().length >= 2 && matches.length === 0 && <p className="text-xs text-muted-foreground">Choose a city from the suggestions to fill its state.</p>}
+        {city.trim().length >= 2 && matches.length === 0 && (
+          <p className="text-xs text-muted-foreground">City not listed? Enter it manually and select or type your state.</p>
+        )}
       </div>
       <div className="space-y-2">
-        <Label htmlFor={idPrefix + "-state"}>State</Label>
-        <Input id={idPrefix + "-state"} value={state} readOnly placeholder="Automatically filled from city" autoComplete="address-level1" />
+        <Label htmlFor={idPrefix + "-state"}>State *</Label>
+        <Input id={idPrefix + "-state"} list={stateListId} value={state} maxLength={100}
+          onChange={e => onChange({ city, state: e.target.value })}
+          placeholder="Select or enter your state" autoComplete="address-level1" required />
+        <datalist id={stateListId}>
+          {INDIAN_STATES_AND_UTS.map(item => <option key={item} value={item} />)}
+        </datalist>
       </div>
     </div>
   );
