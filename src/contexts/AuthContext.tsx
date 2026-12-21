@@ -19,6 +19,7 @@ interface AuthContextType {
   isFirstLogin: boolean;
   /** Name from the Profile page (used for "Good morning, Madhan") */
   profileName: string | null;
+  profilePhone: string | null;
   signUp: (email: string, password: string, fullName: string, phone: string, city: string, state: string) => Promise<{ error: Error | null; needsConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -47,6 +48,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [profileName, setProfileName] = useState<string | null>(null);
+  const [profilePhone, setProfilePhone] = useState<string | null>(null);
   const [isFirstLogin, setIsFirstLogin] = useState(false);
   const [roleLoading, setRoleLoading] = useState(false);
   // The account whose role and profile are loaded (or loading) right now
@@ -91,25 +93,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { data, error } = await supabase
         .from("profiles")
-        .select("preferred_role, is_first_login, full_name, closed_at, is_blocked, blocked_until")
+        .select("preferred_role, is_first_login, full_name, phone, closed_at, is_blocked, blocked_until")
         .eq("user_id", userId)
         .single();
 
       if (error || !data) {
-        return { preferredRole: null, isFirstLogin: true, fullName: null, closed: false, suspended: false };
+        return { preferredRole: null, isFirstLogin: true, fullName: null, phone: null, closed: false, suspended: false };
       }
 
-      const row = data as unknown as { preferred_role: string | null; is_first_login: boolean | null; full_name: string | null; closed_at: string | null; is_blocked: boolean | null; blocked_until: string | null };
+      const row = data as unknown as { preferred_role: string | null; is_first_login: boolean | null; full_name: string | null; phone: string | null; closed_at: string | null; is_blocked: boolean | null; blocked_until: string | null };
       return {
         preferredRole: row.preferred_role as "driver" | "owner" | null,
         isFirstLogin: row.is_first_login ?? true,
         fullName: row.full_name,
+        phone: row.phone,
         closed: !!row.closed_at,
         suspended: !!row.is_blocked && (!row.blocked_until || new Date(row.blocked_until).getTime() > Date.now()),
       };
     } catch (error) {
       console.error("Error fetching preferred role:", error);
-      return { preferredRole: null, isFirstLogin: true, fullName: null, closed: false };
+      return { preferredRole: null, isFirstLogin: true, fullName: null, phone: null, closed: false };
     }
   };
 
@@ -125,13 +128,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (loadedFor.current !== userId) return;
       setRole(userRole);
 
-      const { preferredRole: prefRole, isFirstLogin: firstLogin, fullName, closed, suspended } = await fetchPreferredRole(userId);
+      const { preferredRole: prefRole, isFirstLogin: firstLogin, fullName, phone, closed, suspended } = await fetchPreferredRole(userId);
       if (loadedFor.current !== userId) return;
       // A closed account never stays logged in
       if (closed || suspended) { await supabase.auth.signOut(); return; }
       setPreferredRoleState(prefRole);
       setIsFirstLogin(firstLogin);
       setProfileName(fullName);
+      setProfilePhone(phone);
     } finally {
       if (loadedFor.current === userId) setRoleLoading(false);
     }
@@ -220,8 +224,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshProfile = useCallback(async () => {
     const id = loadedFor.current;
     if (!id) return;
-    const { fullName } = await fetchPreferredRole(id);
-    if (loadedFor.current === id) setProfileName(fullName);
+    const { fullName, phone } = await fetchPreferredRole(id);
+    if (loadedFor.current === id) {
+      setProfileName(fullName);
+      setProfilePhone(phone);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -337,6 +344,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setRole(null);
     setRoleLoading(false);
     setProfileName(null);
+    setProfilePhone(null);
     setIsFounder(false);
     setPreferredRoleState(null);
     setIsFirstLogin(false);
@@ -355,6 +363,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         roleLoading,
         isFirstLogin,
         profileName,
+        profilePhone,
         signUp,
         signIn,
         signOut,
