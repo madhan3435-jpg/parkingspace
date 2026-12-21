@@ -264,7 +264,7 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
       data: warningsData
     }] = await Promise.all([supabase.from("parking_spaces").select("id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity").order("created_at", {
       ascending: false
-    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, city, state, created_at, updated_at, is_blocked, blocked_at, blocked_until, blocked_reason, closed_at, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified, email_verified").order("created_at", {
+    }), supabase.from("profiles").select("id, user_id, full_name, email, phone, city, state, created_at, updated_at, last_login_at, is_blocked, blocked_at, blocked_until, blocked_reason, closed_at, preferred_role, is_first_login, phone_verified, govt_id_verified, govt_id_type, avatar_url, is_verified, email_verified").order("created_at", {
       ascending: false
     }), supabase.from("user_roles").select("*"), supabase.from("bookings").select("*").order("created_at", {
       ascending: false    }), supabase.from("cities").select("*").order("name"), supabase.from("support_tickets").select("*").order("created_at", {
@@ -892,77 +892,48 @@ const AdminDashboard = ({ defaultTab = "overview" }: AdminDashboardProps) => {
               </Card>
             </div>
 
-            {/* Recent Activity */}
-            <div className="grid lg:grid-cols-2 gap-6">
-              {/* Recent Page Visits */}
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-foreground">
-                    <Eye className="h-5 w-5 text-primary" />
-                    Recent Page Visits
-                  </CardTitle>
-                  <CardDescription className="text-muted-foreground">Who viewed the website</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3 max-h-80 overflow-auto">
-                    {pageVisits.slice(0, 10).map(visit => <div key={visit.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className={`h-8 w-8 rounded-full flex items-center justify-center ${visit.user_id ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                            {visit.user_id ? <UserCheck className="h-4 w-4" /> : <Globe className="h-4 w-4" />}
-                          </div>
-                          <div>
-                            <p className="font-medium text-sm text-foreground">{getUserName(visit.user_id)}</p>
-                            <p className="text-xs text-muted-foreground">{visit.page_path}</p>
-                          </div>
+            {/* Simple user login overview: excludes founder and admin accounts */}
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-foreground">
+                  <LogIn className="h-5 w-5 text-primary" />
+                  User Login Status
+                </CardTitle>
+                <CardDescription className="text-muted-foreground">
+                  Regular users only — latest login and account status
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2 max-h-96 overflow-auto">
+                  {profiles
+                    .filter(profile => !profile.closed_at && !["admin", "founder"].includes(getUserRole(profile.user_id)))
+                    .sort((a, b) => new Date(b.last_login_at || 0).getTime() - new Date(a.last_login_at || 0).getTime())
+                    .slice(0, 20)
+                    .map(profile => (
+                      <div key={profile.user_id} className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 p-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-foreground">
+                            {profile.full_name || profile.email || "TPS User"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Last login: {profile.last_login_at
+                              ? new Date(profile.last_login_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+                              : "Never logged in"}
+                          </p>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(visit.created_at).toLocaleTimeString()}
-                        </span>
-                      </div>)}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Recent User Activity */}
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-foreground">
-                    <Activity className="h-5 w-5 text-primary" />
-                    Recent User Activity
-                  </CardTitle>
-                  <CardDescription className="text-muted-foreground">Logins, signups, and actions</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3 max-h-80 overflow-auto">
-                    {userActivity.slice(0, 10).map(activity => <div key={activity.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                            <LogIn className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-sm text-foreground">{getUserName(activity.user_id)}</p>
-                            <p className="text-xs text-muted-foreground">{activity.action}</p>
-                          </div>
-                        </div>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(activity.created_at).toLocaleTimeString()}
-                        </span>
-                      </div>)}
-                    {userActivity.length === 0 && <p className="text-muted-foreground text-center py-8">No activity recorded yet</p>}
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-border">
-                    <Button 
-                      variant="outline" 
-                      className="w-full"
-                      onClick={() => window.location.href = '/'}
-                    >
-                      <Home className="h-4 w-4 mr-2" />
-                      Back to Home
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                        <Badge className={profile.is_blocked
+                          ? "shrink-0 border-red-500/20 bg-red-500/10 text-red-500"
+                          : "shrink-0 border-emerald-500/20 bg-emerald-500/10 text-emerald-500"}>
+                          {profile.is_blocked ? "Blocked" : "Active"}
+                        </Badge>
+                      </div>
+                    ))}
+                  {profiles.filter(profile => !profile.closed_at && !["admin", "founder"].includes(getUserRole(profile.user_id))).length === 0 && (
+                    <p className="py-8 text-center text-sm text-muted-foreground">No users to display</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Spaces Tab */}
