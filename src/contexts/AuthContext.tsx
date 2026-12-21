@@ -236,8 +236,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // Create the normal client session immediately; no email link is required.
-      const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+      const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({ email, password });
       if (loginError) return { error: loginError };
+      if (loginData.user) { try { await rpc("record_my_login"); } catch { /* analytics must not block login */ } }
       return { error: null, needsConfirmation: false };
     } catch (error) {
       return { error: error as Error };
@@ -259,6 +260,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return { error: new Error("This account is temporarily suspended or closed. Please contact support@theparkingspace.in.") };
         }
       }
+      if (data.user) { try { await rpc("record_my_login"); } catch { /* analytics must not block login */ } }
       return { error: null };
     } catch (error) {
       return { error: error as Error };
