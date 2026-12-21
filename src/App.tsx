@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
@@ -55,6 +55,23 @@ const GuestOnly = ({ children }: { children: ReactNode }) => {
   return !loading && user ? <Navigate to="/" replace /> : <>{children}</>;
 };
 
+
+const PhoneCompletionGate = ({ children }: { children: ReactNode }) => {
+  const { user, loading, roleLoading, profilePhone } = useAuth();
+  const location = useLocation();
+  if (!user || loading) return <>{children}</>;
+  if (roleLoading) {
+    return <div className="min-h-screen flex items-center justify-center"><div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  }
+  if (!profilePhone?.trim() && location.pathname !== "/complete-profile") {
+    return <Navigate to="/complete-profile" state={{ from: location }} replace />;
+  }
+  if (profilePhone?.trim() && location.pathname === "/complete-profile") {
+    return <Navigate to="/" replace />;
+  }
+  return <>{children}</>;
+};
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -84,6 +101,7 @@ const App = () => (
             <UserLocationPrompt />
             <PushManager />
             <PageVisitTracker />
+            <PhoneCompletionGate>
             <Suspense fallback={null}>
               <Routes>
                 {/* Public Routes */}
@@ -132,6 +150,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
+            </PhoneCompletionGate>
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>
