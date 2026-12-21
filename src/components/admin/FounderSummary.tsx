@@ -39,6 +39,7 @@ export const FounderSummary = () => {
   const name = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] || "Founder";
 
   return (
+    <>
     <Card className="border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card">
       <CardContent className="p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-4">
@@ -96,6 +97,7 @@ export const FounderSummary = () => {
       </CardContent>
     </Card>
     <FounderEngagement />
+    </>
   );
 };
 
