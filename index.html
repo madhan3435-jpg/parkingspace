@@ -37,6 +37,50 @@
     <meta name="twitter:description" content="Find parking near you. Or earn every month from your empty parking space." />
     <meta name="twitter:image" content="https://www.theparkingspace.in/og-image.png" />
     <meta name="theme-color" content="#010824" />
+
+    <!-- Best-effort PWA privacy shield: masks the page in app-switcher/background previews.
+         Browsers do not expose an API to block screenshots or screen recording. -->
+    <style>
+      html.tps-privacy-shield::after {
+        content: "TheParkingSpace";
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #010824;
+        color: #ffffff;
+        font: 700 22px/1.3 Inter, system-ui, sans-serif;
+        letter-spacing: 0.02em;
+        text-align: center;
+        pointer-events: none;
+      }
+    </style>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        function shield() {
+          root.classList.add("tps-privacy-shield");
+        }
+        function reveal() {
+          if (document.visibilityState === "visible") {
+            root.classList.remove("tps-privacy-shield");
+          }
+        }
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden") shield();
+          else requestAnimationFrame(reveal);
+        });
+        window.addEventListener("pagehide", shield);
+        window.addEventListener("pageshow", reveal);
+        window.addEventListener("focus", reveal);
+
+        if (document.visibilityState === "hidden") shield();
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" />
