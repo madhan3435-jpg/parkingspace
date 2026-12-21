@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { rpc } from "@/lib/rpc";
 import { useAuth } from "@/contexts/AuthContext";
 import { Crown, Loader2 } from "lucide-react";
+import { FounderEngagement } from "@/components/admin/FounderEngagement";
 
 interface Slice {
   bookings: { total: number; pending: number; completed: number; confirmed: number; revenue: number; platform_earnings: number; owner_earnings: number };
@@ -94,6 +95,7 @@ export const FounderSummary = () => {
         )}
       </CardContent>
     </Card>
+    <FounderEngagement />
   );
 };
 
