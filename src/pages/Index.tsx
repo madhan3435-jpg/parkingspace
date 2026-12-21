@@ -139,52 +139,37 @@ const Index = () => {
             </ul>
           </div>
 
-          {/* Right — visual balance and a clear product explanation */}
-          <div className="relative mx-auto hidden w-full max-w-[570px] lg:block">
-            <div className="absolute -inset-8 rounded-[3rem] bg-primary/10 blur-3xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card/90 p-5 shadow-2xl shadow-black/20 xl:p-7">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-foreground">Parking, made simpler</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Explore options around your destination</p>
+          {/* Right — simple parking illustration and three clear options */}
+          <div className="relative mx-auto grid w-full max-w-[570px] grid-cols-[minmax(0,1fr)_minmax(150px,0.8fr)] items-center gap-4">
+            <div className="relative flex min-h-[250px] items-center justify-center overflow-hidden rounded-[2rem] border border-border/70 bg-gradient-to-br from-primary/15 via-card to-background p-5">
+              <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_50%_45%,hsl(var(--primary)/.22),transparent_60%)]" />
+              <div className="relative flex flex-col items-center">
+                <div className="mb-2 grid h-14 w-14 place-items-center rounded-2xl border border-primary/30 bg-primary text-primary-foreground shadow-xl shadow-primary/30">
+                  <span className="text-3xl font-black">P</span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" /> TheParkingSpace
-                </span>
+                <div className="h-8 w-1 rounded-full bg-primary/70" />
+                <div className="relative grid h-28 w-48 place-items-center rounded-[2rem] border border-primary/30 bg-primary/10 shadow-2xl shadow-primary/20">
+                  <div className="absolute inset-x-5 bottom-4 h-3 rounded-full bg-primary/20 blur-sm" />
+                  <CarFront className="relative h-24 w-24 text-primary drop-shadow-lg" strokeWidth={1.5} />
+                </div>
+                <p className="mt-3 text-xs font-medium text-muted-foreground">Parking made simple</p>
               </div>
-
-              <div className="relative mt-5 h-[300px] overflow-hidden rounded-2xl border border-border/70 bg-muted/60">
-                <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(120,140,170,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(120,140,170,.12)_1px,transparent_1px)] [background-size:28px_28px]" />
-                <div className="absolute -left-8 top-24 h-12 w-[120%] rotate-[-17deg] rounded-full border-y-[10px] border-background/90 bg-muted" />
-                <div className="absolute -left-10 top-48 h-10 w-[120%] rotate-[19deg] rounded-full border-y-[8px] border-background/90 bg-muted" />
-                <div className="absolute left-[16%] top-[-35px] h-[390px] w-10 rotate-[27deg] rounded-full border-x-[8px] border-background/90 bg-muted" />
-                <div className="absolute right-[18%] top-[-40px] h-[390px] w-8 rotate-[-31deg] rounded-full border-x-[7px] border-background/90 bg-muted" />
-
-                <div className="absolute left-[17%] top-[22%] flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-lg">
-                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><CarFront className="h-4 w-4" /></span>
-                  <span><span className="block text-xs font-semibold text-foreground">Public parking</span><span className="block text-[10px] text-muted-foreground">Directions & details</span></span>
-                </div>
-                <div className="absolute right-[9%] top-[56%] flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-lg">
-                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary"><CalendarCheck className="h-4 w-4" /></span>
-                  <span><span className="block text-xs font-semibold text-foreground">Private spaces</span><span className="block text-[10px] text-muted-foreground">30-day pass requests</span></span>
-                </div>
-                <div className="absolute left-[48%] top-[42%] grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl border-4 border-card bg-primary text-primary-foreground shadow-xl shadow-primary/30">
-                  <MapPin className="h-7 w-7" />
-                </div>
-                <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card/95 px-2.5 py-1.5 text-[10px] font-medium text-muted-foreground shadow">
-                  <Navigation className="h-3 w-3 text-primary" /> Find options near your destination
-                </div>
+            </div>
+            <div className="grid gap-3">
+              <div className="rounded-2xl border border-border bg-card p-4">
+                <MapPin className="mb-2 h-6 w-6 text-primary" />
+                <p className="text-sm font-semibold text-foreground">Public Parking</p>
+                <p className="mt-1 text-xs text-muted-foreground">Directions & details</p>
               </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-border bg-background/70 p-3">
-                  <div className="flex items-center gap-2 text-primary"><MapPin className="h-4 w-4" /><span className="text-xs font-semibold text-foreground">Explore locations</span></div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Find public parking information and directions.</p>
-                </div>
-                <div className="rounded-xl border border-border bg-background/70 p-3">
-                  <div className="flex items-center gap-2 text-primary"><ShieldCheck className="h-4 w-4" /><span className="text-xs font-semibold text-foreground">Book private space</span></div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Request a monthly pass directly from a provider.</p>
-                </div>
+              <div className="rounded-2xl border border-border bg-card p-4">
+                <CalendarCheck className="mb-2 h-6 w-6 text-primary" />
+                <p className="text-sm font-semibold text-foreground">Private Spaces</p>
+                <p className="mt-1 text-xs text-muted-foreground">Request a 30-day pass</p>
+              </div>
+              <div className="rounded-2xl border border-border bg-card p-4">
+                <Wallet className="mb-2 h-6 w-6 text-primary" />
+                <p className="text-sm font-semibold text-foreground">Simple & Direct</p>
+                <p className="mt-1 text-xs text-muted-foreground">Contact the provider and pay directly</p>
               </div>
             </div>
           </div>
@@ -206,22 +191,29 @@ const Index = () => {
       {/* ── Event parking that is over: shown as "was available" for 30 days ── */}
       <EventParkingSection mode="past" layout="home" />
 
-      {/* ── How it works ── */}
-      <section className="container pb-32 md:pb-20" aria-labelledby="how-it-works">
-        <h2 id="how-it-works" className="font-display text-2xl sm:text-3xl font-bold mb-5">How it works</h2>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {steps.map((step, i) => (
-            <li key={step.title} className="relative rounded-3xl border border-border bg-card p-6">
-              <div className="flex items-center gap-3">
+      {/* ── Compact horizontal how-it-works panel ── */}
+      <section className="container pb-24 md:pb-20" aria-labelledby="how-it-works">
+        <div className="rounded-3xl border border-border bg-card/80 p-5 sm:p-7">
+          <h2 id="how-it-works" className="font-display text-2xl font-bold">How it works</h2>
+          <ol className="mt-5 grid gap-5 md:grid-cols-3 md:gap-7">
+            {steps.map((step, i) => (
+              <li key={step.title} className="flex items-start gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-sm font-bold text-primary-foreground">
                   {i + 1}
                 </span>
-                <h3 className="text-lg font-semibold">{step.title}</h3>
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{step.desc}</p>
-            </li>
-          ))}
-        </ol>
+                <div className="min-w-0">
+                  <h3 className="font-semibold">{step.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="flex items-center gap-3 text-sm"><ShieldCheck className="h-6 w-6 shrink-0 text-primary" /><span><strong className="block">Verified providers</strong><span className="text-muted-foreground">Listed by trusted providers</span></span></div>
+          <div className="flex items-center gap-3 text-sm"><Wallet className="h-6 w-6 shrink-0 text-primary" /><span><strong className="block">No platform fees</strong><span className="text-muted-foreground">Contact and pay directly</span></span></div>
+          <div className="flex items-center gap-3 text-sm"><MapPin className="h-6 w-6 shrink-0 text-primary" /><span><strong className="block">Across multiple cities</strong><span className="text-muted-foreground">Find parking where you need it</span></span></div>
+        </div>
       </section>
     </MainLayout>
   );
