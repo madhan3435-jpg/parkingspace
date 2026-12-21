@@ -7,11 +7,11 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
-  const { user, role, loading, roleLoading, isFirstLogin } = useAuth();
+  const { user, role, loading, roleLoading, isFirstLogin, profilePhone } = useAuth();
   const location = useLocation();
 
   // Pages for certain roles (admin) wait until the role is known
-  if (loading || (allowedRoles && user && roleLoading)) {
+  if (loading || (user && roleLoading)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -22,6 +22,9 @@ export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) 
   if (!user) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
+
+  if (!profilePhone?.trim() && location.pathname !== "/complete-profile") return <Navigate to="/complete-profile" state={{ from: location }} replace />;
+  if (profilePhone?.trim() && location.pathname === "/complete-profile") return <Navigate to="/" replace />;
 
   // Redirect to role selection if first login (except for the select-role page itself)
   // One account does both (park and list), so nobody is sent to pick a role any more.
