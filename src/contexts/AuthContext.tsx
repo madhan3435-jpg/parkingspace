@@ -165,6 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setPreferredRoleState(null);
         setIsFirstLogin(false);
         setProfileName(null);
+        setProfilePhone(null);
         setRoleLoading(false);
       }
       // Initial loading is completed only after getSession() has resolved.
