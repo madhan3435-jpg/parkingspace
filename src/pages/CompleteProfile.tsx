@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Loader2, Phone, ShieldCheck } from "lucide-react";
+import { Loader2, Phone } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,10 +62,6 @@ const CompleteProfile = () => {
                 <Label htmlFor="required-phone">Mobile number</Label>
                 <Input id="required-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={18} required autoFocus />
                 <p className="text-xs text-muted-foreground">Enter your 10-digit Indian mobile number. It will be saved with the +91 country code.</p>
-              </div>
-              <div className="flex items-start gap-2 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>Your number is stored in your TPS profile. OTP verification is not enabled yet, so the number is not verified for ownership.</span>
               </div>
               <Button type="submit" className="w-full" disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
