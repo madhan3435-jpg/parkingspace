@@ -110,19 +110,24 @@ export const CityCards = () => {
         </div>
         <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{counts.length} cities</span>
       </div>
-      <ul className="divide-y divide-border rounded-xl border border-border bg-card px-3">
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {visibleCities.map((city: CityCount) => {
           const total = city.private_spaces + city.public_places;
           return (
-            <li key={city.city} className="flex min-w-0 items-center justify-between gap-3 py-3">
-              <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold">{city.city}</h3>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {total > 0 ? countLine(city) : "No listings yet"}
-                </p>
+            <li key={city.city} className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition-colors hover:border-primary/35 sm:p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <MapPin className="h-5 w-5" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-semibold sm:text-base">{city.city}</h3>
+                  <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">
+                    {total > 0 ? countLine(city) : "No listings yet"}
+                  </p>
+                </div>
               </div>
               {total > 0 && (
-                <Button asChild size="sm" className="h-8 shrink-0 rounded-lg px-3 text-xs">
+                <Button asChild size="sm" className="h-9 shrink-0 rounded-xl px-3 text-xs">
                   <Link to={`/search?city=${encodeURIComponent(city.city)}`}>View</Link>
                 </Button>
               )}
