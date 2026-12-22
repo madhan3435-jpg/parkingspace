@@ -48,7 +48,8 @@ const Profile = () => {
   const socialLogin = authProvider === "google" || authProvider === "facebook";
   const [rateOpen, setRateOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
-  const [closeText, setCloseText] = useState("");
+  const [closeReason, setCloseReason] = useState("");
+  const [closeReasonOther, setCloseReasonOther] = useState("");
   const [closing, setClosing] = useState(false);
 
   const handleLogout = async () => {
@@ -58,7 +59,8 @@ const Profile = () => {
 
   const handleCloseAccount = async () => {
     setClosing(true);
-    const { error } = await rpc("close_my_account");
+    const reason = closeReason === "Other" ? `Other: ${closeReasonOther.trim()}` : closeReason;
+    const { error } = await rpc("close_my_account", { _reason: reason });
     setClosing(false);
     if (error) {
       toast({ title: "Couldn't close your account", description: error.message, variant: "destructive" });
@@ -588,7 +590,7 @@ const Profile = () => {
             </Button>
             <button
               type="button"
-              onClick={() => { setCloseText(""); setCloseOpen(true); }}
+              onClick={() => { setCloseReason(""); setCloseReasonOther(""); setCloseOpen(true); }}
               className="flex w-full items-center gap-2 px-1 pt-2 text-sm text-destructive hover:underline underline-offset-4"
             >
               <UserX className="h-4 w-4" />Close my account
@@ -617,14 +619,37 @@ const Profile = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="close-confirm">Type <span className="font-semibold">CLOSE</span> to confirm</Label>
-            <Input id="close-confirm" value={closeText} onChange={(e) => setCloseText(e.target.value)} autoComplete="off" />
+            <Label htmlFor="close-reason">Why are you closing your account?</Label>
+            <select
+              id="close-reason"
+              value={closeReason}
+              onChange={(e) => { setCloseReason(e.target.value); setCloseReasonOther(""); }}
+              className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              required
+            >
+              <option value="">Select a reason</option>
+              <option value="I no longer need TPS">I no longer need TPS</option>
+              <option value="I found another parking solution">I found another parking solution</option>
+              <option value="I faced issues using TPS">I faced issues using TPS</option>
+              <option value="Too many notifications">Too many notifications</option>
+              <option value="Privacy or security concerns">Privacy or security concerns</option>
+              <option value="Other">Other</option>
+            </select>
+            {closeReason === "Other" && (
+              <Input
+                aria-label="Please specify your reason"
+                placeholder="Please tell us why (optional details)"
+                value={closeReasonOther}
+                onChange={(e) => setCloseReasonOther(e.target.value.slice(0, 300))}
+                maxLength={300}
+              />
+            )}
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={closing}>Keep my account</AlertDialogCancel>
             <Button
               variant="destructive"
-              disabled={closeText.trim().toUpperCase() !== "CLOSE" || closing}
+              disabled={!closeReason || (closeReason === "Other" && !closeReasonOther.trim()) || closing}
               onClick={handleCloseAccount}
             >
               {closing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Close account
