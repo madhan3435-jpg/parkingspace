@@ -10,7 +10,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useAuth } from "@/contexts/AuthContext";
-import { firstName, timeGreeting } from "@/lib/greeting";
 import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet, ShieldCheck } from "lucide-react";
 
 // Promises we can keep today (real numbers will replace these later)
@@ -28,7 +27,7 @@ const steps = [
 ];
 
 const Index = () => {
-  const { user, profileName } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [where, setWhere] = useState("");
   const { data: cityDirectory = [] } = useQuery({
@@ -48,8 +47,6 @@ const Index = () => {
       ?? cityDirectory.find((city) => city.name.toLowerCase().startsWith(cityQuery))
       ?? null;
   }, [cityDirectory, where]);
-  const name = firstName(profileName, user?.email);
-
   const goSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = where.trim();
