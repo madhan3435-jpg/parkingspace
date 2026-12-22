@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-labelledby="title desc">
+  <title id="title">Black classic Contessa car</title>
+  <desc id="desc">A classic black four-door sedan with chrome trim and round headlights.</desc>
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#59616d"/>
+      <stop offset=".18" stop-color="#171c25"/>
+      <stop offset=".58" stop-color="#05070b"/>
+      <stop offset=".82" stop-color="#252b34"/>
+      <stop offset="1" stop-color="#080a0e"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9fb5c8"/>
+      <stop offset=".28" stop-color="#24384b"/>
+      <stop offset="1" stop-color="#07111b"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".45" stop-color="#aeb8c3"/>
+      <stop offset=".7" stop-color="#59636e"/>
+      <stop offset="1" stop-color="#e8edf2"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop stop-color="#fffde7"/>
+      <stop offset=".55" stop-color="#f5e8b1"/>
+      <stop offset="1" stop-color="#8c8c7c"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-100%" width="140%" height="300%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <ellipse cx="302" cy="278" rx="235" ry="17" fill="#172033" opacity=".2" filter="url(#shadow)"/>
+  <path d="M61 211 76 183 112 168 154 159 189 104Q200 86 226 84L397 84Q419 85 435 106L479 164 523 178Q544 186 548 208L541 241Q537 255 519 257H82Q59 254 56 237Z" fill="url(#body)" stroke="#080b10" stroke-width="5"/>
+  <path d="M178 158 205 109Q211 96 229 96H291V158Z" fill="url(#glass)" stroke="#b8c2cc" stroke-width="4"/>
+  <path d="M302 96H394Q410 97 421 112L454 158H302Z" fill="url(#glass)" stroke="#b8c2cc" stroke-width="4"/>
+  <path d="M298 96V160" stroke="#c7d0d8" stroke-width="5"/>
+  <path d="M181 162H455" stroke="#d7dde4" stroke-width="4" opacity=".9"/>
+  <path d="M75 190 145 174 478 174 525 191" fill="none" stroke="#7f8994" stroke-width="4"/>
+  <path d="M84 204H520" stroke="#e0e5eb" stroke-width="4"/>
+  <path d="M91 217H513" stroke="#626d79" stroke-width="3"/>
+  <path d="M303 165V236M454 165V236" stroke="#717b86" stroke-width="3"/>
+  <path d="M314 178H441" stroke="#59636e" stroke-width="2"/>
+  <rect x="294" y="190" width="137" height="10" rx="3" fill="#090d12" stroke="#9aa4af" stroke-width="2"/>
+  <path d="M306 194H418" stroke="#8c96a1" stroke-width="2" stroke-dasharray="4 5"/>
+  <rect x="215" y="171" width="15" height="5" rx="2" fill="#d9e0e8"/>
+  <rect x="368" y="171" width="15" height="5" rx="2" fill="#d9e0e8"/>
+  <path d="M64 206 91 204 91 231 61 232Z" fill="#111720" stroke="#c8d0d8" stroke-width="4"/>
+  <circle cx="112" cy="208" r="17" fill="#171d25" stroke="#c4ccd4" stroke-width="4"/>
+  <circle cx="112" cy="208" r="11" fill="url(#lamp)"/>
+  <circle cx="145" cy="208" r="17" fill="#171d25" stroke="#c4ccd4" stroke-width="4"/>
+  <circle cx="145" cy="208" r="11" fill="url(#lamp)"/>
+  <path d="M158 194H282V225H158Z" fill="#10151d" stroke="#89939e" stroke-width="3"/>
+  <path d="M171 200V220M184 198V222M197 198V222M210 198V222M223 198V222M236 198V222M249 198V222M262 198V222" stroke="#7d8792" stroke-width="3"/>
+  <path d="M478 190 518 197 529 213 524 229 481 229Z" fill="#10151a" stroke="#aeb8c2" stroke-width="3"/>
+  <path d="M489 202 515 206 519 218 490 218Z" fill="#d8e6ef" opacity=".85"/>
+  <rect x="73" y="235" width="457" height="13" rx="5" fill="url(#chrome)" stroke="#626b76" stroke-width="2"/>
+  <path d="M70 249H530" stroke="#07090d" stroke-width="6"/>
+  <rect x="100" y="231" width="42" height="5" rx="2" fill="#dce3e9"/>
+  <rect x="457" y="231" width="42" height="5" rx="2" fill="#dce3e9"/>
+  <path d="M165 247Q165 217 195 217H207Q237 217 237 247" fill="#090d12"/>
+  <path d="M388 247Q388 217 418 217H430Q460 217 460 247" fill="#090d12"/>
+  <circle cx="201" cy="244" r="37" fill="#080b10" stroke="#5c6570" stroke-width="5"/>
+  <circle cx="201" cy="244" r="25" fill="#c3ccd5" stroke="#f1f4f7" stroke-width="4"/>
+  <circle cx="201" cy="244" r="8" fill="#66717d"/>
+  <path d="M201 222V266M179 244H223M185 228 217 260M217 228 185 260" stroke="#78838f" stroke-width="3"/>
+  <circle cx="424" cy="244" r="37" fill="#080b10" stroke="#5c6570" stroke-width="5"/>
+  <circle cx="424" cy="244" r="25" fill="#c3ccd5" stroke="#f1f4f7" stroke-width="4"/>
+  <circle cx="424" cy="244" r="8" fill="#66717d"/>
+  <path d="M424 222V266M402 244H446M408 228 440 260M440 228 408 260" stroke="#78838f" stroke-width="3"/>
+  <rect x="92" y="217" width="56" height="13" rx="3" fill="#f0f2f4" stroke="#606a75" stroke-width="2"/>
+  <text x="120" y="226.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#111827">CONTESSA</text>
+  <path d="M72 181 104 169 139 163" fill="none" stroke="#aeb8c2" stroke-width="3"/>
+  <path d="M475 165 514 178" fill="none" stroke="#9ba5b0" stroke-width="3"/>
+  <rect x="258" y="171" width="18" height="5" rx="2" fill="#d5dde5"/>
+  <path d="M258 174H276" stroke="#fff" stroke-width="2"/>
+</svg>
