@@ -10,7 +10,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useAuth } from "@/contexts/AuthContext";
-import { firstName, timeGreeting } from "@/lib/greeting";
 import { Search, MapPin, Banknote, KeyRound, BadgeIndianRupee, CalendarCheck, Wallet, ShieldCheck } from "lucide-react";
 
 // Promises we can keep today (real numbers will replace these later)
@@ -28,7 +27,7 @@ const steps = [
 ];
 
 const Index = () => {
-  const { user, profileName } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [where, setWhere] = useState("");
   const { data: cityDirectory = [] } = useQuery({
@@ -48,8 +47,6 @@ const Index = () => {
       ?? cityDirectory.find((city) => city.name.toLowerCase().startsWith(cityQuery))
       ?? null;
   }, [cityDirectory, where]);
-  const name = firstName(profileName, user?.email);
-
   const goSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = where.trim();
@@ -62,29 +59,24 @@ const Index = () => {
       <section className="relative isolate overflow-hidden bg-gradient-to-b from-primary/[0.035] via-background to-background">
         <div className="pointer-events-none absolute inset-0 grid-texture opacity-[0.18] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
         <div className="container relative py-7 sm:py-12 lg:py-16">
-          <div className="grid grid-cols-[minmax(0,1.12fr)_minmax(112px,0.88fr)] items-center gap-2 sm:grid-cols-2 sm:gap-8 lg:gap-12">
+          <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(112px,0.75fr)] items-center gap-2 sm:grid-cols-2 sm:gap-8 lg:gap-12">
             <div className="min-w-0 space-y-3 sm:space-y-5">
-              {user && name && (
-                <p className="text-sm font-semibold text-foreground sm:text-base">
-                  {timeGreeting()}, {name} 👋
-                </p>
-              )}
               <h1 className="font-display text-[1.75rem] leading-[1.08] sm:text-5xl lg:text-6xl font-bold tracking-tight text-balance">
                 Find, List &amp; Book <span className="text-gradient-primary">Parking Spaces</span>
               </h1>
               <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-lg">
-                Public parking directions, private monthly spaces and direct contact with providers — all in one place.
+                Public parking, private spaces and direct booking — all in one place.
               </p>
             </div>
 
-            <div className="relative mx-auto flex w-full max-w-[390px] flex-col items-center justify-end self-stretch">
+            <div className="relative mx-auto flex w-full max-w-[390px] flex-col items-center justify-center self-stretch">
               <div className="relative z-10 mb-[-0.25rem] grid h-14 w-14 place-items-center rounded-[1.2rem] bg-primary text-3xl font-black text-primary-foreground shadow-lg shadow-primary/25 sm:h-20 sm:w-20 sm:rounded-[1.6rem] sm:text-5xl">
                 P
               </div>
               <img
                 src="/images/black-contessa.svg"
                 alt="Classic black Contessa car representing TheParkingSpace"
-                className="relative z-10 -mt-1 w-full max-w-[360px] drop-shadow-[0_14px_12px_rgba(15,23,42,0.16)]"
+                className="relative z-10 -mt-1 w-full max-w-[390px] scale-[1.08] drop-shadow-[0_14px_12px_rgba(15,23,42,0.16)]"
                 width="600"
                 height="320"
                 fetchPriority="high"
@@ -146,10 +138,10 @@ const Index = () => {
       </section>
 
       {/* ── Event parking on now (from police advisories). Nothing when there is none. ── */}
-      <EventParkingSection mode="live" layout="home" />
-
-      {/* ── Real counts for each city, and "coming soon" where passes are not open yet ── */}
+      {/* ── City discovery follows the hero, as in the mobile reference. ── */}
       <CityCards />
+
+      <EventParkingSection mode="live" layout="home" />
 
       {/* ── Earn from an empty space (with the calculator), and what a monthly pass is ── */}
       {user && <EarnCard />}
