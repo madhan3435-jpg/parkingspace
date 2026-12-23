@@ -104,6 +104,23 @@ const Auth = () => {
     };
   }, [toast]);
 
+  const handleEmailSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setEmailLoading(true);
+    const identifier = emailOrUsername.trim();
+    const email = identifier.toLowerCase() === "admin123" ? "test@gmail.com" : identifier;
+    try {
+      const { error } = await signIn(email, password);
+      if (error) {
+        toast({ title: "Sign-in failed", description: error.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Sign-in failed", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!user || roleLoading) return;
     const from = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
@@ -126,7 +143,20 @@ const Auth = () => {
             <CardDescription className="text-muted-foreground">Sign in or create your account.</CardDescription>
           </CardHeader>
           <CardContent className="pt-4 space-y-5">
-            <form onSubmit={handleEmailSignIn} className="space-y-3" aria-label="Sign in with email and password">\n              <div className="space-y-1.5">\n                <Label htmlFor="login-identifier">Email or username</Label>\n                <Input id="login-identifier" type="text" autoComplete="username" placeholder="Email address or admin username" value={emailOrUsername} onChange={(event) => setEmailOrUsername(event.target.value)} required />\n              </div>\n              <div className="space-y-1.5">\n                <Label htmlFor="login-password">Password</Label>\n                <Input id="login-password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(event) => setPassword(event.target.value)} required />\n              </div>\n              <Button type="submit" className="w-full" disabled={emailLoading || googleLoading}>\n                {emailLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}\n                Sign in with email\n              </Button>\n            </form>\n\n            <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /><span>OR</span><span className="h-px flex-1 bg-border" /></div>\n\n            <div className="relative w-full min-h-12 flex items-center justify-center" aria-label="Continue with Google">
+            <form onSubmit={handleEmailSignIn} className="space-y-3" aria-label="Sign in with email and password">
+              <div className="space-y-1.5">
+                <Label htmlFor="login-identifier">Email or username</Label>
+                <Input id="login-identifier" type="text" autoComplete="username" placeholder="Email address or admin username" value={emailOrUsername} onChange={(event) => setEmailOrUsername(event.target.value)} required />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="login-password">Password</Label>
+                <Input id="login-password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+              </div>
+              <Button type="submit" className="w-full" disabled={emailLoading || googleLoading}>
+                {emailLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
+                Sign in with email
+              </Button>
+            </form>\n\n            <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /><span>OR</span><span className="h-px flex-1 bg-border" /></div>\n\n            <div className="relative w-full min-h-12 flex items-center justify-center" aria-label="Continue with Google">
               <div ref={googleButtonRef} className="w-full flex justify-center" />
               {googleLoading && <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-background/70 pointer-events-none"><Loader2 className="h-5 w-5 animate-spin" /></div>}
             </div>
