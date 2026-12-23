@@ -59,7 +59,7 @@ const Index = () => {
       <section className="relative isolate overflow-hidden bg-gradient-to-b from-primary/[0.035] via-background to-background">
         <div className="pointer-events-none absolute inset-0 grid-texture opacity-[0.18] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
         <div className="container relative py-7 sm:py-12 lg:py-16">
-          <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(112px,0.75fr)] items-center gap-2 sm:grid-cols-2 sm:gap-8 lg:gap-12">
+          <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] items-center gap-3 sm:grid-cols-2 sm:gap-8 lg:gap-12">
             <div className="min-w-0 space-y-3 sm:space-y-5">
               <h1 className="font-display text-[1.75rem] leading-[1.08] sm:text-5xl lg:text-6xl font-bold tracking-tight text-balance">
                 Find, List &amp; Book <span className="text-gradient-primary">Parking Spaces</span>
@@ -69,14 +69,14 @@ const Index = () => {
               </p>
             </div>
 
-            <div className="relative mx-auto flex w-full max-w-[390px] flex-col items-center justify-center self-stretch">
+            <div className="relative mx-auto flex w-full max-w-[440px] flex-col items-center justify-center self-stretch">
               <div className="relative z-10 mb-[-0.25rem] grid h-14 w-14 place-items-center rounded-[1.2rem] bg-primary text-3xl font-black text-primary-foreground shadow-lg shadow-primary/25 sm:h-20 sm:w-20 sm:rounded-[1.6rem] sm:text-5xl">
                 P
               </div>
               <img
                 src="/images/contessa-tps-web.jpg"
                 alt="Classic black Contessa car representing TheParkingSpace"
-                className="relative z-10 -mt-1 w-full max-w-[390px] scale-[1.08] drop-shadow-[0_14px_12px_rgba(15,23,42,0.16)]"
+                className="relative z-10 -mt-1 w-full max-w-[440px] scale-[1.16] drop-shadow-[0_14px_12px_rgba(15,23,42,0.16)]"
                 width="600"
                 height="320"
                 fetchPriority="high"
