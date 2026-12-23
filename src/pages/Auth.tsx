@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { BrandMark } from "@/components/Brand";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,8 +51,11 @@ const createGoogleNonce = async () => {
 
 const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [emailOrUsername, setEmailOrUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailLoading, setEmailLoading] = useState(false);
   const googleButtonRef = useRef<HTMLDivElement>(null);
-  const { user, roleLoading } = useAuth();
+  const { user, roleLoading, signIn } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -120,7 +126,7 @@ const Auth = () => {
             <CardDescription className="text-muted-foreground">Sign in or create your account.</CardDescription>
           </CardHeader>
           <CardContent className="pt-4 space-y-5">
-            <div className="relative w-full min-h-12 flex items-center justify-center" aria-label="Continue with Google">
+            <form onSubmit={handleEmailSignIn} className="space-y-3" aria-label="Sign in with email and password">\n              <div className="space-y-1.5">\n                <Label htmlFor="login-identifier">Email or username</Label>\n                <Input id="login-identifier" type="text" autoComplete="username" placeholder="Email address or admin username" value={emailOrUsername} onChange={(event) => setEmailOrUsername(event.target.value)} required />\n              </div>\n              <div className="space-y-1.5">\n                <Label htmlFor="login-password">Password</Label>\n                <Input id="login-password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(event) => setPassword(event.target.value)} required />\n              </div>\n              <Button type="submit" className="w-full" disabled={emailLoading || googleLoading}>\n                {emailLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}\n                Sign in with email\n              </Button>\n            </form>\n\n            <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /><span>OR</span><span className="h-px flex-1 bg-border" /></div>\n\n            <div className="relative w-full min-h-12 flex items-center justify-center" aria-label="Continue with Google">
               <div ref={googleButtonRef} className="w-full flex justify-center" />
               {googleLoading && <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-background/70 pointer-events-none"><Loader2 className="h-5 w-5 animate-spin" /></div>}
             </div>
