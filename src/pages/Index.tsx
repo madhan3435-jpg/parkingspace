@@ -56,36 +56,32 @@ const Index = () => {
   return (
     <MainLayout>
       {/* ── Compact mobile-first parking hero ── */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-primary/[0.035] via-background to-background">
-        <div className="pointer-events-none absolute inset-0 grid-texture opacity-[0.18] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
-        <div className="container relative py-7 sm:py-12 lg:py-16">
-          <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] items-center gap-3 sm:grid-cols-2 sm:gap-8 lg:gap-12">
+      <section className="relative isolate overflow-hidden bg-[#0A1222] text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_35%,rgba(59,130,246,0.13),transparent_42%)]" />
+        <div className="container relative py-9 sm:py-14 lg:py-16">
+          <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] sm:gap-8 lg:gap-12">
             <div className="min-w-0 space-y-3 sm:space-y-5">
-              <h1 className="font-display text-[1.75rem] leading-[1.08] sm:text-5xl lg:text-6xl font-bold tracking-tight text-balance">
-                Find, List &amp; Book <span className="text-gradient-primary">Parking Spaces</span>
+              <h1 className="font-display text-[2rem] leading-[1.08] sm:text-5xl lg:text-6xl font-bold tracking-tight text-balance text-white">
+                Find, List &amp; Book <span className="text-[#4B8DF8]">Parking Spaces</span>
               </h1>
-              <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="max-w-md text-sm leading-relaxed text-white/65 sm:text-lg">
                 Public parking, private spaces and direct booking — all in one place.
               </p>
             </div>
 
-            <div className="relative mx-auto flex w-full max-w-[440px] flex-col items-center justify-center self-stretch">
-              <div className="relative z-10 mb-[-0.25rem] grid h-14 w-14 place-items-center rounded-[1.2rem] bg-primary text-3xl font-black text-primary-foreground shadow-lg shadow-primary/25 sm:h-20 sm:w-20 sm:rounded-[1.6rem] sm:text-5xl">
-                P
-              </div>
+            <div className="relative mx-auto flex w-full max-w-[500px] items-center justify-center">
               <img
-                src="/images/contessa-tps-web.jpg"
+                src="/images/black-contessa.svg"
                 alt="Classic black Contessa car representing TheParkingSpace"
-                className="relative z-10 -mt-1 w-full max-w-[440px] scale-[1.16] drop-shadow-[0_14px_12px_rgba(15,23,42,0.16)]"
+                className="relative z-10 w-full max-w-[500px] object-contain drop-shadow-[0_22px_24px_rgba(0,0,0,0.38)]"
                 width="600"
                 height="320"
                 fetchPriority="high"
               />
-              <p className="mt-0.5 text-center text-[10px] font-medium text-muted-foreground sm:text-sm">Parking made simple</p>
             </div>
           </div>
 
-          <form onSubmit={goSearch} role="search" className="mt-6 flex min-h-14 items-center gap-2 rounded-2xl border-2 border-border bg-card p-1.5 pl-3 shadow-sm transition-colors focus-within:border-primary sm:mt-8 sm:min-h-16 sm:pl-5">
+          <form onSubmit={goSearch} role="search" className="mt-7 flex min-h-14 items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.06] p-1.5 pl-3 shadow-lg shadow-black/10 transition-colors focus-within:border-[#4B8DF8] sm:mt-9 sm:min-h-16 sm:pl-5">
             <Search className="h-5 w-5 shrink-0 text-primary sm:h-6 sm:w-6" />
             <input
               value={where}
@@ -94,17 +90,17 @@ const Index = () => {
               list="tps-home-city-suggestions"
               aria-label="Search parking, location or city"
               maxLength={80}
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground sm:text-base"
+              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/45 sm:text-base"
             />
-            <Button type="submit" size="icon" aria-label="Search parking" className="h-11 w-11 shrink-0 rounded-xl sm:h-12 sm:w-12">
+            <Button type="submit" size="icon" aria-label="Search parking" className="h-11 w-11 shrink-0 rounded-xl bg-[#3B82F6] text-white hover:bg-[#2563EB] sm:h-12 sm:w-12">
               <Search className="h-5 w-5" />
             </Button>
           </form>
 
           <ul className="mt-5 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-4">
             {promises.map((p) => (
-              <li key={p.label} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[11px] leading-tight text-muted-foreground sm:text-sm">
-                <p.icon className="h-5 w-5 text-primary sm:h-6 sm:w-6" />
+              <li key={p.label} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[11px] leading-tight text-white/60 sm:text-sm">
+                <p.icon className="h-5 w-5 text-[#4B8DF8] sm:h-6 sm:w-6" />
                 {p.label}
               </li>
             ))}
