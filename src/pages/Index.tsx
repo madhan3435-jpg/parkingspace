@@ -74,7 +74,7 @@ const Index = () => {
                 P
               </div>
               <img
-                src="/images/black-contessa.svg"
+                src="/images/contessa-tps-web.jpg"
                 alt="Classic black Contessa car representing TheParkingSpace"
                 className="relative z-10 -mt-1 w-full max-w-[390px] scale-[1.08] drop-shadow-[0_14px_12px_rgba(15,23,42,0.16)]"
                 width="600"
