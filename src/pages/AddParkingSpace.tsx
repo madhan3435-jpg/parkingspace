@@ -215,7 +215,7 @@ const AddParkingSpace = () => {
       (req.listing_phone && !ownerPhone && "Phone number is required") ||
       (req.listing_title && !formData.name.trim() && "Please add a title for your parking space") ||
       (req.listing_description && formData.description.trim().length < 20 && "Please add a description (at least 20 characters)") ||
-      checkSpaceDetails(details, formData.vehicle_type !== "bike") ||
+      checkSpaceDetails(details, formData.vehicle_type !== "bike" && formData.vehicle_type !== "lorry") ||
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
       (details.kind === "residential" && formData.monthly_enabled && acceptsCars && !(parseFloat(formData.monthly_car_price) > 0) && "Please set the car price for 30 days") ||
       (details.kind === "residential" && formData.monthly_enabled && acceptsBikes && !(parseFloat(formData.monthly_bike_price) > 0) && "Please set the bike price for 30 days") ||
@@ -520,7 +520,7 @@ const AddParkingSpace = () => {
                     { value: "bike", label: "Bike Only", icon: Bike },
                     { value: "both", label: "Both", icon: null },
                     { value: "lorry", label: "Lorry Only", icon: Truck },
-                  ].map((type) => (
+                  ].filter((type) => !monthlyOnly || type.value !== "lorry").map((type) => (
                     <label
                       key={type.value}
                       className={`flex flex-col items-center justify-center p-4 border rounded-lg cursor-pointer transition-colors ${
@@ -557,7 +557,7 @@ const AddParkingSpace = () => {
                 <SpaceDetailFields
                   value={details}
                   onChange={setDetails}
-                  takesCars={formData.vehicle_type !== "bike"}
+                  takesCars={formData.vehicle_type !== "bike" && formData.vehicle_type !== "lorry"}
                   showPhoneChoice={false}
                   idPrefix="new-space"
                 />
