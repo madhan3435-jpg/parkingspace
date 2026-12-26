@@ -34,7 +34,7 @@ interface City { id: string; name: string; state: string; }
 interface ParkingSpace {
   id: string; name: string; address: string; latitude: number; longitude: number;
   hourly_rate: number; min_hourly_rate: number | null; max_hourly_rate: number | null;
-  available_slots: number; total_slots: number; car_capacity: number; bike_capacity: number;
+  available_slots: number; total_slots: number; car_capacity: number; bike_capacity: number; heavy_vehicle_capacity?: number | null;
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[];
   parking_type: string | null; parking_category: string | null; owner_id: string;
   owner_phone?: string | null; space_kind?: string | null; max_car_size?: string | null; phone_visibility?: string | null; is_available: boolean; cities: City; distance?: number;
@@ -66,7 +66,7 @@ const Search = () => {
   useEffect(() => { setFilters(filtersFor(monthlyOnly)); }, [monthlyOnly]);
   // Public parking is a directions-only directory; private spaces are TPS listings with monthly-pass requests.
   const [scope, setScope] = useState<"all" | "public" | "private">("all");
-  const [vehicle, setVehicle] = useState<"any" | "car" | "bike">("any");
+  const [vehicle, setVehicle] = useState<"any" | "car" | "bike" | "lorry">("any");
   // One type of public place at a time: Metro, Railway, Mall…
   const [placeKind, setPlaceKind] = useState<PlaceKind | "all">("all");
   const { places: allPlaces } = usePublicPlaces(true);
@@ -174,7 +174,7 @@ const Search = () => {
     // Several searches can be running at once (city, filters): only the newest one is shown
     setLoading(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
+    let query: any = (supabase.from("parking_spaces") as any).select(`id, owner_id, name, address, latitude, longitude, hourly_rate, min_hourly_rate, max_hourly_rate, available_slots, total_slots, car_capacity, bike_capacity, heavy_vehicle_capacity, heavy_vehicle_rate, is_covered, has_cctv, has_ev_charging, images, parking_type, parking_category, is_available, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`).eq("status", "approved").eq("is_available", true);
     // Leave out spaces the Space Provider has closed for now
     const nowIso = new Date().toISOString();
     query = query.or(`closed_from.is.null,closed_from.gt."${nowIso}",closed_until.lte."${nowIso}"`);
@@ -256,7 +256,7 @@ const Search = () => {
 
   // Private spaces after the Car / Bike choice
   const shownSpaces = useMemo(() => parkingSpaces.filter((sp) => {
-    const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : (sp.bike_capacity ?? 0) > 0;
+    const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : vehicle === "bike" ? (sp.bike_capacity ?? 0) > 0 : (sp.heavy_vehicle_capacity ?? 0) > 0;
     if (!acceptsVehicle) return false;
     if (!monthlyOnly || !sp.monthly_enabled) return true;
     const prices = vehicle === "bike" ? [Number(sp.monthly_bike_price)]
@@ -372,7 +372,7 @@ const Search = () => {
                       ))}
                     </div>
                     <div className="flex gap-2">
-                      {([["car", "Car"], ["bike", "Bike"]] as const).map(([key, label]) => (
+                      {([["car", "Car"], ["bike", "Bike"], ["lorry", "Lorry"]] as const).map(([key, label]) => (
                         <button
                           key={key}
                           type="button"
