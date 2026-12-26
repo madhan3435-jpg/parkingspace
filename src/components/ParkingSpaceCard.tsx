@@ -103,7 +103,7 @@ export const ParkingSpaceCard = memo(({
   const total = space.total_slots ?? 0;
   const hasSlots = available > 0;
   const [loginOpen, setLoginOpen] = useState(false);
-  const details = detailLabels(space, { cars: (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0) });
+  const details = detailLabels(space, { cars: (space.car_capacity ?? 0) > 0 || (!((space.bike_capacity ?? 0) > 0) && !((space.heavy_vehicle_capacity ?? 0) > 0)) });
   const monthlyPrice = (vehicle: "car" | "bike") => vehicle === "car" ? carMonthly : bikeMonthly;
   const stopAction = (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); };
   const openDetails = () => {
