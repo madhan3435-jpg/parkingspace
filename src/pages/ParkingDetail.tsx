@@ -70,6 +70,7 @@ interface ParkingSpace {
   car_capacity: number;
   bike_capacity: number;
   heavy_vehicle_capacity: number | null;
+  heavy_vehicle_available?: number | null;
   is_covered: boolean;
   has_cctv: boolean;
   has_ev_charging: boolean;
@@ -142,7 +143,7 @@ const ParkingDetail = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("parking_spaces")
-      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, car_available, bike_available, closed_from, closed_until, closed_for_vehicle, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`)
+      .select(`id, owner_id, name, description, address, city_id, area_id, latitude, longitude, hourly_rate, total_slots, available_slots, amenities, images, status, is_covered, has_cctv, has_ev_charging, operating_hours_start, operating_hours_end, created_at, updated_at, parking_type, min_hourly_rate, max_hourly_rate, car_capacity, bike_capacity, parking_category, is_available, bike_rate, car_rate, heavy_vehicle_rate, heavy_vehicle_capacity, monthly_enabled, monthly_price, monthly_car_price, monthly_bike_price, car_available, bike_available, heavy_vehicle_available, closed_from, closed_until, closed_for_vehicle, admin_checked, space_kind, max_car_size, phone_visibility, cities (id, name, state)`)
       .eq("id", id)
       .maybeSingle();
     if (!error) setSpace(data ? (data as unknown as ParkingSpace) : null);
@@ -547,6 +548,9 @@ const ParkingDetail = () => {
               availableSlots={space.available_slots}
               carAvailable={space.car_available}
               bikeAvailable={space.bike_available}
+              heavyVehicleRate={space.heavy_vehicle_rate}
+              heavyVehicleCapacity={space.heavy_vehicle_capacity}
+              heavyVehicleAvailable={space.heavy_vehicle_available}
               userId={user.id}
               onBookingComplete={handleBookingComplete}
             />
