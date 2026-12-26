@@ -1,0 +1,1 @@
+GRANT SELECT (heavy_vehicle_available) ON public.parking_spaces TO authenticated;
