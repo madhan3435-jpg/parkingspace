@@ -258,7 +258,7 @@ const Search = () => {
   // Private spaces after the Car / Bike choice
   const shownSpaces = useMemo(() => parkingSpaces.filter((sp) => {
     const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : vehicle === "bike" ? (sp.bike_capacity ?? 0) > 0 : (sp.heavy_vehicle_capacity ?? 0) > 0;
-    if (monthlyOnly && vehicle === "lorry") return false;
+    if (monthlyOnly && ((sp.heavy_vehicle_capacity ?? 0) > 0 || vehicle === "lorry")) return false;
     if (!acceptsVehicle) return false;
     if (!monthlyOnly || !sp.monthly_enabled) return true;
     const prices = vehicle === "bike" ? [Number(sp.monthly_bike_price)]
