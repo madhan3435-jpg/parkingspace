@@ -246,7 +246,7 @@ const ParkingDetail = () => {
   const hasMonthly = !!space.monthly_enabled && (monthlyCarPrice > 0 || monthlyBikePrice > 0);
   const isCommercial = space.space_kind === "commercial";
 
-  const takesCars = (space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0);
+  const takesCars = (space.car_capacity ?? 0) > 0 || (!((space.bike_capacity ?? 0) > 0) && !((space.heavy_vehicle_capacity ?? 0) > 0));
   // Answers the Space Provider gave. "Open to sky" is only said once they have answered.
   const aboutRows = [
     kindLabel(space.space_kind) && { label: "Kind of space", value: kindLabel(space.space_kind)! },
@@ -308,7 +308,7 @@ const ParkingDetail = () => {
           </div>
           {space.car_available != null && (
             <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
-              {((space.car_capacity ?? 0) > 0 || !((space.bike_capacity ?? 0) > 0)) && (
+              {((space.car_capacity ?? 0) > 0 || (!((space.bike_capacity ?? 0) > 0) && !((space.heavy_vehicle_capacity ?? 0) > 0))) && (
                 <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ${space.car_available > 0 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"}`}>
                   <Car className="h-3.5 w-3.5" /> Cars: {space.car_available > 0 ? `${space.car_available} free` : "Full"}
                 </span>
@@ -552,7 +552,7 @@ const ParkingDetail = () => {
               hourlyRate={space.hourly_rate}
               carRate={space.car_rate}
               bikeRate={space.bike_rate}
-              carCapacity={space.car_capacity || space.total_slots}
+              carCapacity={space.heavy_vehicle_capacity ? space.car_capacity : (space.car_capacity || space.total_slots)}
               bikeCapacity={space.bike_capacity}
               availableSlots={space.available_slots}
               carAvailable={space.car_available}
