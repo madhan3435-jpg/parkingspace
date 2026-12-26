@@ -96,6 +96,7 @@ export const ParkingSpaceCard = memo(({
   const carMonthly = Number(space.monthly_car_price) || 0;
   const bikeMonthly = Number(space.monthly_bike_price) || 0;
   const hasMonthly = !!space.monthly_enabled && (carMonthly > 0 || bikeMonthly > 0);
+  const vehicleLabels = [(space.car_capacity ?? 0) > 0 ? "Car" : "", (space.bike_capacity ?? 0) > 0 ? "Bike" : "", (space.heavy_vehicle_capacity ?? 0) > 0 ? "Lorry" : ""].filter(Boolean);
   const isCommercial = space.space_kind === "commercial";
   const canBook = !isCommercial && (!monthlyOnly || hasMonthly);
   const available = space.available_slots ?? 0;
@@ -200,7 +201,7 @@ export const ParkingSpaceCard = memo(({
           </div>
         ) : (
           <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-            <Car className="h-3 w-3"/> {(space.car_capacity ?? 0) > 0 ? "Car" : ""}{(space.car_capacity ?? 0) > 0 && (space.bike_capacity ?? 0) > 0 ? " · " : ""}{(space.bike_capacity ?? 0) > 0 ? "Bike" : ""}{(space.heavy_vehicle_capacity ?? 0) > 0 ? " · Lorry" : ""}
+            <Car className="h-3 w-3"/> {vehicleLabels.join(" · ")}
           </span>
         )}
       </div>
