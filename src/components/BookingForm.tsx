@@ -62,7 +62,7 @@ export const BookingForm = ({
 }: BookingFormProps) => {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [hours, setHours] = useState(1);
-  const [vehicleType, setVehicleType] = useState("car");
+  const [vehicleType, setVehicleType] = useState(() => carCapacity > 0 ? "car" : (bikeCapacity ?? 0) > 0 ? "bike" : (heavyVehicleCapacity ?? 0) > 0 ? "lorry" : "car");
   const vehicleCount = 1; // one vehicle per booking
   const [vehicle, setVehicle] = useState<VehicleDetailsValue>(emptyVehicleDetails);
   const [bookingDate, setBookingDate] = useState<Date | undefined>(undefined);
@@ -84,7 +84,7 @@ export const BookingForm = ({
 
   const getCapacity = () => {
     switch (vehicleType) {
-      case "bike": return bikeCapacity || availableSlots;
+      case "bike": return bikeCapacity ?? availableSlots;
       case "lorry": return heavyVehicleCapacity || 0;
       default: return carCapacity;
     }
@@ -250,12 +250,12 @@ export const BookingForm = ({
         <Label className="text-sm font-medium">Vehicle Type</Label>
         <Tabs value={vehicleType} onValueChange={(v) => setVehicleType(v)}>
           <TabsList className="w-full">
-            <TabsTrigger value="car" className="flex-1 gap-1.5">
+            {carCapacity > 0 && <TabsTrigger value="car" className="flex-1 gap-1.5">
               <Car className="h-4 w-4" /> Car
-            </TabsTrigger>
-            <TabsTrigger value="bike" className="flex-1 gap-1.5">
+            </TabsTrigger>}
+            {(bikeCapacity ?? 0) > 0 && <TabsTrigger value="bike" className="flex-1 gap-1.5">
               <Bike className="h-4 w-4" /> Bike
-            </TabsTrigger>
+            </TabsTrigger>}
             {(heavyVehicleCapacity ?? 0) > 0 && <TabsTrigger value="lorry" className="flex-1 gap-1.5">
               <Truck className="h-4 w-4" /> Lorry
             </TabsTrigger>}
