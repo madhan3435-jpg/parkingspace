@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BadgeCheck, CalendarRange, KeyRound, Navigation, Phone, Search as SearchIcon, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarCheck, CalendarRange, KeyRound, Navigation, Phone, Search as SearchIcon, Star, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -58,25 +58,24 @@ const faqs = [
 ];
 
 const amberButton = "h-14 rounded-full text-base font-semibold hover:opacity-90";
-const ghostButton = "h-14 rounded-full border-white/30 bg-white/5 text-base font-semibold text-white hover:bg-white/10 hover:text-white";
 
 const LandingHeader = () => (
-  <header className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b border-white/10 backdrop-blur-md" style={{ background: "rgba(10,18,34,0.86)" }}>
-    <div className="container flex h-16 items-center justify-between gap-3">
-      <Brand size="sm" tone="onDark" />
-      <nav aria-label="Page sections" className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
-        <Link to="/parking" className="hover:text-white">Parking Locations</Link>
-        <a href="#ways" className="hover:text-white">Parking types</a>
-        <a href="#how" className="hover:text-white">How it works</a>
-        <a href="#earn" className="hover:text-white">What you can earn</a>
-        <a href="#faq" className="hover:text-white">Questions</a>
+  <header className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b border-blue-100/80 bg-white/95 text-slate-900 shadow-sm backdrop-blur-xl">
+    <div className="container flex h-[4.5rem] items-center justify-between gap-3">
+      <Brand size="sm" />
+      <nav aria-label="Page sections" className="hidden items-center gap-7 text-sm font-semibold text-slate-600 lg:flex">
+        <Link to="/parking" className="hover:text-primary">Parking Locations</Link>
+        <a href="#ways" className="hover:text-primary">Parking types</a>
+        <a href="#how" className="hover:text-primary">How it works</a>
+        <a href="#earn" className="hover:text-primary">What you can earn</a>
+        <a href="#faq" className="hover:text-primary">Questions</a>
       </nav>
-      <div className="flex items-center gap-1 sm:gap-2">
-        <Button asChild variant="ghost" size="sm" className="h-10 text-white hover:bg-white/10 hover:text-white">
-          <Link to="/login">Log in</Link>
+      <div className="flex items-center gap-2">
+        <Button asChild variant="outline" size="sm" className="hidden h-10 rounded-full border-primary px-4 font-semibold text-primary hover:bg-primary/5 sm:inline-flex">
+          <Link to="/signup">List Your Space</Link>
         </Button>
-        <Button asChild size="sm" className="h-10 rounded-full px-5 font-semibold hover:opacity-90" style={{ background: AMBER, color: INK }}>
-          <Link to="/signup">Sign up</Link>
+        <Button asChild size="sm" className="h-10 rounded-full bg-primary px-5 font-semibold text-white shadow-sm hover:bg-primary/90">
+          <Link to="/login">Login / Sign Up</Link>
         </Button>
       </div>
     </div>
@@ -114,76 +113,78 @@ const Landing = () => {
     <LandingHeader />
 
     <main>
-      {/* ── Hero: the two things you can do, and the street scene ── */}
-      <section className="relative overflow-hidden text-white" style={{ background: `linear-gradient(180deg, ${NIGHT} 0%, ${INK} 62%, #16233F 100%)` }}>
-        <div className="container relative z-10 pt-8 sm:pt-14 lg:pb-[max(9.5rem,12vw)] lg:pt-10">
-          <div className="max-w-[34rem] xl:max-w-[40rem]">
-            <h1 style={display} className="text-[2.4rem] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-[3.3rem] xl:text-[3.65rem]">
-              <span className="block text-white">Find parking near you.</span>
-              <span className="mt-1 block" style={{ color: AMBER }}>Earn from your empty parking space.</span>
+      {/* Screenshot-inspired responsive homepage hero */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#f4f8ff] via-white to-[#f7faff] text-slate-950">
+        <div className="container relative grid items-center gap-1 pb-8 pt-8 sm:pb-10 sm:pt-12 lg:min-h-[390px] lg:grid-cols-[0.95fr_1.05fr] lg:gap-4 lg:pb-4 lg:pt-8">
+          <div className="relative z-10 max-w-xl">
+            <h1 style={display} className="text-[2.45rem] font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-5xl lg:text-[3.35rem]">
+              Find, List &amp; Book<br />Parking Spaces
             </h1>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-white/70 sm:mt-5 sm:text-lg">
-              Find monthly parking nearby or list your unused space and earn every month.
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-700 sm:text-lg">
+              Public parking, private spaces and direct booking — all in one place.
             </p>
-            <form
-              className="mt-6 flex max-w-2xl flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-2 shadow-2xl backdrop-blur-sm sm:mt-8 sm:flex-row"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const query = searchLocation.trim();
-                navigate(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
-              }}
-              role="search"
-              aria-label="Find parking"
-            >
-              <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3">
-                <SearchIcon className="h-5 w-5 shrink-0 text-white/60" aria-hidden />
-                <span className="sr-only">Area, landmark or destination</span>
-                <input
-                  value={searchLocation}
-                  onChange={(event) => setSearchLocation(event.target.value)}
-                  placeholder="Area, landmark or destination"
-                  autoComplete="street-address"
-                  className="h-12 min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-white/50"
-                />
-              </label>
-              <Button type="submit" size="lg" className={`h-12 rounded-xl px-7 text-base font-semibold hover:opacity-90 `} style={{ background: AMBER, color: INK }}>
-                Search parking
-              </Button>
-            </form>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Button asChild variant="outline" className={`h-11 rounded-full border-white/30 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white`}>
-                <Link to="/signup">List my space</Link>
-              </Button>
-              <p className="text-sm text-white/55">Free to join. Pay the Space Provider at the location.</p>
-            </div>
+          </div>
+          <div className="relative -mt-1 h-[190px] overflow-hidden sm:h-[260px] lg:mt-0 lg:h-[300px]">
+            <ApartmentScene className="absolute inset-0 h-full w-full" />
+          </div>
+          <form
+            className="relative z-10 -mt-1 flex min-h-[58px] w-full items-center gap-3 rounded-full border border-blue-100 bg-white p-1.5 pl-5 shadow-[0_8px_28px_rgba(30,64,175,0.10)] sm:col-span-2 sm:mx-auto sm:max-w-5xl"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const query = searchLocation.trim();
+              navigate(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
+            }}
+            role="search"
+            aria-label="Find parking"
+          >
+            <SearchIcon className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+            <label className="sr-only" htmlFor="landing-parking-search">Search parking, location or city</label>
+            <input
+              id="landing-parking-search"
+              value={searchLocation}
+              onChange={(event) => setSearchLocation(event.target.value)}
+              placeholder="Search parking, location or city"
+              autoComplete="street-address"
+              className="h-12 min-w-0 flex-1 bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
+            />
+            <Button type="submit" size="icon" aria-label="Search" className="h-12 w-14 shrink-0 rounded-full bg-primary text-white hover:bg-primary/90">
+              <SearchIcon className="h-5 w-5" />
+            </Button>
+          </form>
+          <div className="grid grid-cols-3 gap-2 py-5 text-center sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-4xl sm:py-6">
+            {[
+              { icon: Wallet, label: "Pay at the location" },
+              { icon: KeyRound, label: "Code on day one" },
+              { icon: BadgeCheck, label: "Free to list" },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center justify-center gap-2 border-r border-blue-100 px-1 last:border-0 sm:gap-3">
+                <item.icon className="h-6 w-6 shrink-0 text-primary sm:h-7 sm:w-7" aria-hidden />
+                <span className="text-xs font-medium text-slate-700 sm:text-sm">{item.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3 sm:gap-4">
+            {[
+              { icon: Navigation, title: "Public Parking", desc: "Directions & details", to: "/parking" },
+              { icon: CalendarCheck, title: "Private Spaces", desc: "Request a 30-day pass", to: "/search" },
+              { icon: Wallet, title: "Simple & Direct", desc: "Contact the provider and pay directly", to: "/search" },
+            ].map((item, index) => (
+              <Link key={item.title} to={item.to} className={`group flex min-h-[116px] items-center gap-4 rounded-[1.5rem] border p-4 shadow-[0_5px_18px_rgba(30,64,175,0.06)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:min-h-[132px] sm:p-5 ${index === 0 ? "border-blue-200 bg-blue-50/90" : "border-slate-200 bg-white"}`}>
+                <item.icon className="h-9 w-9 shrink-0 text-primary sm:h-10 sm:w-10" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span style={display} className="block text-lg font-extrabold leading-tight text-slate-950 sm:text-xl">{item.title}</span>
+                  <span className="mt-1 block text-sm leading-snug text-slate-700">{item.desc}</span>
+                </span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-white text-primary shadow-sm transition-transform group-hover:translate-x-1"><ArrowRight className="h-4 w-4" /></span>
+              </Link>
+            ))}
           </div>
         </div>
-        <ApartmentScene className="relative mt-6 block h-[260px] w-full sm:h-[380px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[470px] xl:h-[max(520px,32.5vw)]" />
       </section>
 
-      {/* ── How many near you: real numbers; names and locations only after sign-up ── */}
-      <section id="near" className="scroll-mt-20 py-14 text-white sm:py-20" style={{ background: INK }}>
-        <div className="container grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
-            <h2 style={display} className="text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">How many parking places are near you?</h2>
-            <p className="mt-3 max-w-md text-lg leading-relaxed text-white/70">
-              Type your area and see the number. Sign up free to see where they are and get directions.
-            </p>
-            <div className="mt-6"><AreaCheck /></div>
-          </div>
-          <div>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-wide" style={{ color: AMBER }}>In the app today</p>
-            <LockedMap className="mb-4" />
-            <CityCountsPublic tone="dark" />
-            <p className="mt-5 text-white/70">
-              Signing up takes under a minute: your full name, a mobile number and a password. No email needed, and it's free.
-            </p>
-            <Button asChild size="lg" className={`mt-5 px-8 ${amberButton}`} style={{ background: AMBER, color: INK }}>
-              <Link to="/signup">Sign up free</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <div className="bg-[#f7faff] pb-7 pt-3">
+        <CityCountsPublic />
+      </div>
 
       {/* ── Two ways to park ── */}
       <section id="ways" className="scroll-mt-20 pt-16 sm:pt-24">
