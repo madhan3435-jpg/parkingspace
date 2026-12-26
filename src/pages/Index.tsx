@@ -204,27 +204,27 @@ const Index = () => {
             )}
 
             <h1 className="font-display text-[2.15rem] leading-[1.02] sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-balance">
-              Find parking
+              Find, List &amp; Book
               <br />
-              <span className="text-gradient-primary">near you.</span>
+              <span className="text-gradient-primary">Parking Spaces</span>
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
-              Public parking locations are for information and directions only. Charges may apply; pay the operator directly. Request a 30-day pass for a private space listed by a Space Provider.
+              Public parking, private spaces and direct booking — all in one place.
             </p>
 
             {/* Search straight from the home page */}
-            <form onSubmit={goSearch} role="search" className="flex items-center gap-2 max-w-md rounded-2xl border-2 border-border bg-card p-1.5 pl-4 focus-within:border-primary transition-colors">
-              <MapPin className="h-5 w-5 text-muted-foreground shrink-0" />
+            <form onSubmit={goSearch} role="search" className="flex items-center gap-2 max-w-2xl rounded-full border border-blue-100 bg-white p-1.5 pl-5 shadow-[0_8px_28px_rgba(30,64,175,0.10)] focus-within:border-primary transition-colors">
+              <MapPin className="h-5 w-5 text-primary shrink-0" />
               <input
                 value={where}
                 onChange={(e) => setWhere(e.target.value)}
-                placeholder="Enter a city or where you are going"
+                placeholder="Search parking, location or city"
                 list="tps-home-city-suggestions"
                 aria-label="Where are you going?"
-                className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+                className="h-12 min-w-0 flex-1 bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
               />
-              <Button type="submit" size="sm" className="h-11 rounded-xl px-4">Search</Button>
+              <Button type="submit" size="icon" aria-label="Search" className="h-12 w-14 shrink-0 rounded-full bg-primary text-white hover:bg-primary/90"><Search className="h-5 w-5" /></Button>
             </form>
 
             <div className="flex flex-col sm:flex-row gap-3 max-w-md">
@@ -264,82 +264,64 @@ const Index = () => {
             </ul>
           </div>
 
-          {/* Right — live map visual */}
+          {/* Screenshot-inspired parking illustration and live nearest-space card */}
           <div className="relative">
-            {/* A real map: zoom and move it; green dots are private TPS-listed spaces, blue dots are public parking locations (directions only; charges may apply) */}
-            <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] w-full rounded-[2rem] border border-border shadow-xl overflow-hidden bg-muted">
-              <div className="pointer-events-none absolute left-4 top-4 z-[400] rounded-full border border-primary/15 bg-background/90 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
-                <span className="text-primary">{heroState}</span><span className="mx-1.5 text-muted-foreground">·</span>{heroLandmark}
-              </div>
-              <div className="absolute inset-0">
-                <MapView
-                  parkingSpaces={spaces.filter((sp) => sp.latitude && sp.longitude)}
-                  publicPlaces={places.filter((pl) => !pl.is_hidden)}
-                  center={mapCenter}
-                  monthlyOnly
-                  askLocation={false}
-                />
-              </div>
-              {/* opens the full map */}
-              <Link to="/map" className="absolute right-3 bottom-3 rounded-full border border-border bg-card/95 backdrop-blur px-3 py-1.5 shadow-md text-xs font-medium flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> Open the full map
-              </Link>
+            <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-50 via-white to-sky-50 sm:min-h-[290px]">
+              <svg viewBox="0 0 640 340" role="img" aria-label="Black car parked beneath a blue parking pin" className="h-full w-full max-h-[340px]">
+                <defs>
+                  <linearGradient id="home-car-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#39465a"/><stop offset="1" stopColor="#090f1b"/></linearGradient>
+                  <linearGradient id="home-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#dbeafe"/><stop offset="1" stopColor="#64748b"/></linearGradient>
+                  <filter id="home-car-shadow" x="-20%" y="-30%" width="140%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+                </defs>
+                <circle cx="490" cy="150" r="112" fill="#dbeafe" opacity=".55"/>
+                <path d="M0 278h640v62H0z" fill="#e8f1ff"/>
+                <path d="M35 278h570" stroke="#c5d7f3" strokeWidth="3" strokeDasharray="14 12"/>
+                <g opacity=".65" fill="#cbdcf5"><path d="M50 278V140h58v138zM118 278V104h45v174zM175 278V165h48v113zM530 278V130h54v148zM592 278V176h34v102z"/></g>
+                <path d="M400 36c0-38 30-68 68-68s68 30 68 68c0 54-68 127-68 127S400 90 400 36z" fill="#0755e9"/>
+                <circle cx="468" cy="36" r="34" fill="#fff"/>
+                <text x="468" y="49" textAnchor="middle" fontSize="43" fontWeight="800" fill="#0755e9">P</text>
+                <ellipse cx="300" cy="285" rx="225" ry="20" fill="#64748b" opacity=".2" filter="url(#home-car-shadow)"/>
+                <g transform="translate(48 115)">
+                  <path d="M36 116l25-61c8-20 25-32 48-35l168-4c25 0 42 10 58 29l38 48 44 13c15 4 24 16 24 31v29H20v-27c0-12 5-19 16-23z" fill="url(#home-car-body)" stroke="#111827" strokeWidth="5"/>
+                  <path d="M111 34l158-2c17 0 29 8 40 21l25 34H83l17-39c3-8 5-12 11-14z" fill="url(#home-glass)" stroke="#111827" strokeWidth="5"/>
+                  <path d="M188 34v53M86 91h258" stroke="#172033" strokeWidth="5"/>
+                  <path d="M30 128h400" stroke="#64748b" strokeWidth="3" opacity=".7"/>
+                  <rect x="20" y="119" width="28" height="12" rx="5" fill="#fef3c7"/><rect x="396" y="119" width="28" height="12" rx="5" fill="#fef3c7"/>
+                  <circle cx="112" cy="164" r="31" fill="#101827" stroke="#64748b" strokeWidth="8"/><circle cx="112" cy="164" r="12" fill="#cbd5e1"/>
+                  <circle cx="342" cy="164" r="31" fill="#101827" stroke="#64748b" strokeWidth="8"/><circle cx="342" cy="164" r="12" fill="#cbd5e1"/>
+                  <path d="M66 108h320" stroke="#94a3b8" strokeWidth="3" opacity=".5"/>
+                </g>
+              </svg>
             </div>
-
-              {/* The nearest real space (or public parking). Never an example. */}
-              <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-                {nearestLoading ? (
-                  <div className="space-y-2 animate-pulse">
-                    <div className="h-4 w-2/3 rounded bg-muted" />
-                    <div className="h-3 w-1/2 rounded bg-muted" />
-                  </div>
-                ) : nearest?.type === "space" ? (
-                  <Link to={`/parking/${nearest.space.id}`} className="block">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="font-display font-semibold text-sm leading-snug line-clamp-1">{tidyText(nearest.space.name)}</p>
-                      <span className="shrink-0 text-right text-xs font-bold text-primary">
-                        {[Number(nearest.space.monthly_car_price) > 0 ? `Car ₹${Number(nearest.space.monthly_car_price).toLocaleString("en-IN")}` : "", Number(nearest.space.monthly_bike_price) > 0 ? `Bike ₹${Number(nearest.space.monthly_bike_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ")}
-                        <span className="block text-[10px] font-normal text-muted-foreground">for 30 days</span>
-                      </span>
-                    </div>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin className="h-3 w-3 shrink-0" />
-                      <span className="line-clamp-1">{away(nearest.km) ?? tidyText(nearest.space.address)}</span>
-                    </p>
-                    <div className="mt-2.5 flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">{hasLocation ? "Nearest private space" : "A private space"}</span>
-                      <span className="text-xs font-semibold text-primary">Monthly pass ›</span>
-                    </div>
-                  </Link>
-                ) : nearest?.type === "place" ? (
-                  <a href={directionsUrl(nearest.place)} className="block">
-                    <span className="inline-block rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                      {KIND_LABEL[nearest.place.kind]} · public parking
+            <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+              {nearestLoading ? (
+                <div className="space-y-2 animate-pulse"><div className="h-4 w-2/3 rounded bg-muted" /><div className="h-3 w-1/2 rounded bg-muted" /></div>
+              ) : nearest?.type === "space" ? (
+                <Link to={`/parking/${nearest.space.id}`} className="block">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-display font-semibold text-sm leading-snug line-clamp-1">{tidyText(nearest.space.name)}</p>
+                    <span className="shrink-0 text-right text-xs font-bold text-primary">
+                      {[Number(nearest.space.monthly_car_price) > 0 ? `Car ₹${Number(nearest.space.monthly_car_price).toLocaleString("en-IN")}` : "", Number(nearest.space.monthly_bike_price) > 0 ? `Bike ₹${Number(nearest.space.monthly_bike_price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ")}
+                      <span className="block text-[10px] font-normal text-muted-foreground">for 30 days</span>
                     </span>
-                    <p className="mt-1 font-display font-semibold text-sm leading-snug line-clamp-1">{nearest.place.name}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {away(nearest.km)} · Car: {yesNoText(nearest.place.car)} · Bike: {yesNoText(nearest.place.bike)}
-                    </p>
-                    <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-primary">
-                      <Navigation className="h-3.5 w-3.5" /> Directions (not booked here)
-                    </p>
-                  </a>
-                ) : (
-                  <div>
-                    <p className="font-display font-semibold text-sm">No private spaces near you yet</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">You can still see public parking with directions.</p>
-                    <Link to="/search" className="mt-2 inline-block text-xs font-semibold text-primary">See public parking ›</Link>
                   </div>
-                )}
-                {!hasLocation && !nearestLoading && (
-                  <button type="button" onClick={locate} className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border py-2 text-xs font-medium text-foreground">
-                    <LocateFixed className="h-3.5 w-3.5 text-primary" />
-                    {asked ? "Location is off. Allow it in your browser to see what's near you" : "Turn on location to see what's near you"}
-                  </button>
-                )}
-              </div>
-
+                  <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3 shrink-0" /><span className="line-clamp-1">{away(nearest.km) ?? tidyText(nearest.space.address)}</span></p>
+                  <div className="mt-2.5 flex items-center justify-between"><span className="text-xs text-muted-foreground">{hasLocation ? "Nearest private space" : "A private space"}</span><span className="text-xs font-semibold text-primary">Monthly pass ›</span></div>
+                </Link>
+              ) : nearest?.type === "place" ? (
+                <a href={directionsUrl(nearest.place)} className="block">
+                  <span className="inline-block rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{KIND_LABEL[nearest.place.kind]} · public parking</span>
+                  <p className="mt-1 font-display font-semibold text-sm leading-snug line-clamp-1">{nearest.place.name}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{away(nearest.km)} · Car: {yesNoText(nearest.place.car)} · Bike: {yesNoText(nearest.place.bike)}</p>
+                  <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-primary"><Navigation className="h-3.5 w-3.5" /> Directions (not booked here)</p>
+                </a>
+              ) : (
+                <div><p className="font-display font-semibold text-sm">No private spaces near you yet</p><p className="mt-0.5 text-xs text-muted-foreground">You can still see public parking with directions.</p><Link to="/search" className="mt-2 inline-block text-xs font-semibold text-primary">See public parking ›</Link></div>
+              )}
+              {!hasLocation && !nearestLoading && <button type="button" onClick={locate} className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border py-2 text-xs font-medium text-foreground"><LocateFixed className="h-3.5 w-3.5 text-primary" />{asked ? "Location is off. Allow it in your browser to see what's near you" : "Turn on location to see what's near you"}</button>}
+            </div>
           </div>
+
         </div>
       </section>
 
