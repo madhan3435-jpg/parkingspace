@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MapPin, ArrowLeft, Car, Bike, Sparkles } from "lucide-react";
+import { Loader2, MapPin, ArrowLeft, Car, Bike, Truck, Sparkles } from "lucide-react";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
 import { parkingSpaceSchema, normalizeIndianPhone } from "@/lib/validation";
 import { useAppSettings } from "@/hooks/useAppSettings";
@@ -57,7 +57,7 @@ const AddParkingSpace = () => {
     return {
       price: price >= 1 && price <= 100000 ? String(Math.round(price)) : "",
       spaces: spaces >= 1 && spaces <= 50 ? String(Math.round(spaces)) : "1",
-      vehicle: (vehicle === "car" || vehicle === "bike" ? vehicle : "both") as "car" | "bike" | "both",
+      vehicle: (vehicle === "car" || vehicle === "bike" || vehicle === "lorry" ? vehicle : "both") as "car" | "bike" | "lorry" | "both",
     };
   })();
 
@@ -71,6 +71,7 @@ const AddParkingSpace = () => {
     hourly_rate: "",
     bike_rate: "",
     car_rate: "",
+    heavy_vehicle_rate: "",
     min_hourly_rate: "",
     max_hourly_rate: "",
     total_slots: fromCalc.spaces,
@@ -203,9 +204,9 @@ const AddParkingSpace = () => {
 
     const ownerPhone = normalizeIndianPhone(formData.owner_phone);
 
-    const acceptsCars = formData.vehicle_type !== "bike" &&
+    const acceptsCars = formData.vehicle_type !== "bike" && formData.vehicle_type !== "lorry" &&
       (formData.vehicle_type !== "both" || formData.car_capacity.trim() === "" || Number(formData.car_capacity) > 0);
-    const acceptsBikes = formData.vehicle_type !== "car" &&
+    const acceptsBikes = formData.vehicle_type !== "car" && formData.vehicle_type !== "lorry" &&
       (formData.vehicle_type !== "both" || formData.bike_capacity.trim() === "" || Number(formData.bike_capacity) > 0);
 
     // Fields the admin has made mandatory (Admin → Settings)
@@ -218,7 +219,7 @@ const AddParkingSpace = () => {
       (req.listing_hours && !formData.has_custom_hours && "Please set opening hours") ||
       (details.kind === "residential" && formData.monthly_enabled && acceptsCars && !(parseFloat(formData.monthly_car_price) > 0) && "Please set the car price for 30 days") ||
       (details.kind === "residential" && formData.monthly_enabled && acceptsBikes && !(parseFloat(formData.monthly_bike_price) > 0) && "Please set the bike price for 30 days") ||
-      (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) &&
+      (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.car_rate) > 0) && !(parseFloat(formData.bike_rate) > 0) && !(parseFloat(formData.heavy_vehicle_rate) > 0) &&
         "Please set a price per hour, or choose Free") ||
       (!monthlyOnly && details.kind === "residential" && formData.parking_type === "paid" && formData.monthly_enabled &&
         ((acceptsCars && !(parseFloat(formData.monthly_car_price) > 0)) ||
@@ -263,6 +264,7 @@ const AddParkingSpace = () => {
     // Set capacities based on vehicle type
     let carCapacity = 0;
     let bikeCapacity = 0;
+    let heavyVehicleCapacity = 0;
     const totalSlots = parseInt(formData.total_slots);
     if (!(totalSlots >= 1)) {
       toast({ title: "Missing details", description: "Enter how many slots the space has", variant: "destructive" });
@@ -273,6 +275,12 @@ const AddParkingSpace = () => {
       carCapacity = totalSlots;
     } else if (formData.vehicle_type === "bike") {
       bikeCapacity = totalSlots;
+    } else if (formData.vehicle_type === "lorry") {
+      heavyVehicleCapacity = totalSlots;
+      if (!monthlyOnly && formData.parking_type === "paid" && !(parseFloat(formData.heavy_vehicle_rate) > 0)) {
+        toast({ title: "Missing lorry rate", description: "Enter the hourly rate for lorry parking.", variant: "destructive" });
+        return;
+      }
     } else {
       // Cars and bikes share the slots. With no limit typed, any slot can take either
       // (so a one-slot space takes a car OR a bike, not "0 cars and 1 bike").
@@ -305,6 +313,8 @@ const AddParkingSpace = () => {
       hourly_rate: details.kind === "commercial" || monthlyOnly || formData.parking_type === "free" ? 0 : parseFloat(formData.hourly_rate) || parseFloat(formData.car_rate) || parseFloat(formData.bike_rate) || 0,
       bike_rate: details.kind === "commercial" || monthlyOnly || formData.parking_type === "free" ? 0 : parseFloat(formData.bike_rate) || 0,
       car_rate: details.kind === "commercial" || monthlyOnly || formData.parking_type === "free" ? 0 : parseFloat(formData.car_rate) || 0,
+      heavy_vehicle_rate: details.kind === "commercial" || monthlyOnly || formData.parking_type === "free" ? 0 : parseFloat(formData.heavy_vehicle_rate) || 0,
+      heavy_vehicle_capacity: heavyVehicleCapacity,
       min_hourly_rate: formData.min_hourly_rate ? parseFloat(formData.min_hourly_rate) : null,
       max_hourly_rate: formData.max_hourly_rate ? parseFloat(formData.max_hourly_rate) : null,
       total_slots: totalSlots,
@@ -504,11 +514,12 @@ const AddParkingSpace = () => {
               {/* Vehicle Type */}
               <div className="space-y-4">
                 <h3 className="font-semibold">Vehicle Type</h3>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
                     { value: "car", label: "Car Only", icon: Car },
                     { value: "bike", label: "Bike Only", icon: Bike },
                     { value: "both", label: "Both", icon: null },
+                    { value: "lorry", label: "Lorry Only", icon: Truck },
                   ].map((type) => (
                     <label
                       key={type.value}
@@ -643,6 +654,13 @@ const AddParkingSpace = () => {
                       onChange={handleChange}
                       className="max-w-[120px]"
                     />
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="heavy_vehicle_rate" className="flex items-center gap-2 min-w-fit">
+                      <Truck className="h-4 w-4" /> Lorry (₹/hr)
+                    </Label>
+                    <Input id="heavy_vehicle_rate" name="heavy_vehicle_rate" type="number" min="0" placeholder="100" value={formData.heavy_vehicle_rate} onChange={handleChange} className="max-w-[120px]" />
+                  </div>
+
                   </div>
 
                 </div>
@@ -653,11 +671,11 @@ const AddParkingSpace = () => {
                   <div className="space-y-3 p-4 border rounded-lg bg-muted/30">
                     <div className="flex items-center justify-between gap-4"><p className="font-medium">Offer a monthly pass?</p><Switch checked={formData.monthly_enabled} onCheckedChange={(v) => setFormData((prev) => ({ ...prev, monthly_enabled: v }))} /></div>
                     {formData.monthly_enabled && <><p className="font-medium">Monthly parking prices (30 days)</p>
-                    {formData.vehicle_type !== "bike" && <div className="flex items-center justify-between gap-4">
+                    {formData.vehicle_type !== "bike" && formData.vehicle_type !== "lorry" && <div className="flex items-center justify-between gap-4">
                       <Label htmlFor="monthly_car_price">Car price (₹) *</Label>
                       <Input id="monthly_car_price" name="monthly_car_price" type="number" min="1" placeholder="2500" value={formData.monthly_car_price} onChange={handleChange} className="max-w-[120px]" />
                     </div>}
-                    {formData.vehicle_type !== "car" && <div className="flex items-center justify-between gap-4">
+                    {formData.vehicle_type !== "car" && formData.vehicle_type !== "lorry" && <div className="flex items-center justify-between gap-4">
                       <Label htmlFor="monthly_bike_price">Bike price (₹) *</Label>
                       <Input id="monthly_bike_price" name="monthly_bike_price" type="number" min="1" placeholder="500" value={formData.monthly_bike_price} onChange={handleChange} className="max-w-[120px]" />
                     </div>}
@@ -681,11 +699,11 @@ const AddParkingSpace = () => {
                   </div>
                   {formData.monthly_enabled && (
                     <div className="space-y-3">
-                      {formData.vehicle_type !== "bike" && <div className="flex items-center justify-between gap-4">
+                      {formData.vehicle_type !== "bike" && formData.vehicle_type !== "lorry" && <div className="flex items-center justify-between gap-4">
                         <Label htmlFor="monthly_car_price">Car · 30 days (₹)</Label>
                         <Input id="monthly_car_price" name="monthly_car_price" type="number" min="1" placeholder="2500" value={formData.monthly_car_price} onChange={handleChange} className="max-w-[120px]" />
                       </div>}
-                      {formData.vehicle_type !== "car" && <div className="flex items-center justify-between gap-4">
+                      {formData.vehicle_type !== "car" && formData.vehicle_type !== "lorry" && <div className="flex items-center justify-between gap-4">
                         <Label htmlFor="monthly_bike_price">Bike · 30 days (₹)</Label>
                         <Input id="monthly_bike_price" name="monthly_bike_price" type="number" min="1" placeholder="500" value={formData.monthly_bike_price} onChange={handleChange} className="max-w-[120px]" />
                       </div>}
