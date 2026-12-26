@@ -27,6 +27,7 @@ interface ParkingSpaceCardProps {
     car_capacity?: number;
     bike_capacity?: number;
     heavy_vehicle_capacity?: number | null;
+    heavy_vehicle_rate?: number | null;
     total_slots?: number;
     available_slots?: number;
     is_covered?: boolean;
@@ -57,6 +58,7 @@ interface ParkingSpaceCardProps {
   isLoggedIn: boolean;
   /** Hourly booking is off: show the price for 30 days instead of the hourly rate. */
   monthlyOnly?: boolean;
+  selectedVehicle?: "any" | "car" | "bike" | "lorry";
   isSelected?: boolean;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
@@ -81,6 +83,7 @@ export const ParkingSpaceCard = memo(({
   space,
   isLoggedIn,
   monthlyOnly = false,
+  selectedVehicle = "any",
   isSelected = false,
   onMouseEnter,
   onMouseLeave,
@@ -178,7 +181,7 @@ export const ParkingSpaceCard = memo(({
 
       {isLoggedIn && !isCommercial && !hasMonthly && !monthlyOnly && (
         <div className="mt-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-2">
-          <p className="text-sm font-bold text-primary">{space.min_hourly_rate && space.max_hourly_rate ? `₹${space.min_hourly_rate}–₹${space.max_hourly_rate}` : space.hourly_rate ? `₹${space.hourly_rate}` : "Contact for price"} <span className="text-[10px] font-normal text-muted-foreground">/ hour</span></p>
+          <p className="text-sm font-bold text-primary">{selectedVehicle === "lorry" ? (space.heavy_vehicle_rate ? `₹${space.heavy_vehicle_rate}` : space.hourly_rate ? `₹${space.hourly_rate}` : "Contact for price") : space.min_hourly_rate && space.max_hourly_rate ? `₹${space.min_hourly_rate}–₹${space.max_hourly_rate}` : space.hourly_rate ? `₹${space.hourly_rate}` : "Contact for price"} <span className="text-[10px] font-normal text-muted-foreground">/ hour</span></p>
         </div>
       )}
 
