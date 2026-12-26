@@ -186,9 +186,9 @@ const Index = () => {
         <div className="pointer-events-none absolute right-[-3rem] top-8 hidden h-64 w-64 items-center justify-center rounded-full bg-primary/[0.04] text-primary/15 md:flex">
           <Landmark className="h-40 w-40" strokeWidth={0.7} />
         </div>
-        <div className="container relative grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-8 lg:py-20">
+        <div className="container relative grid grid-cols-[1.12fr_0.88fr] items-center gap-3 py-6 sm:grid-cols-2 sm:gap-8 sm:py-12 lg:gap-8 lg:py-16">
           {/* Left — message */}
-          <div className="space-y-7 max-w-xl min-w-0">
+          <div className="min-w-0 max-w-xl space-y-4 sm:space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-xs">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-primary animate-pulse-soft" />
@@ -203,13 +203,13 @@ const Index = () => {
               </p>
             )}
 
-            <h1 className="font-display text-[2.15rem] leading-[1.02] sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-balance">
+            <h1 className="font-display text-[1.55rem] leading-[1.04] sm:text-5xl lg:text-[3.7rem] font-bold tracking-tight text-balance">
               Find, List &amp; Book
               <br />
               <span className="text-gradient-primary">Parking Spaces</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
+            <p className="text-xs leading-snug text-muted-foreground sm:max-w-md sm:text-lg sm:leading-relaxed">
               Public parking, private spaces and direct booking — all in one place.
             </p>
 
@@ -266,7 +266,7 @@ const Index = () => {
 
           {/* Screenshot-inspired parking illustration and live nearest-space card */}
           <div className="relative">
-            <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-50 via-white to-sky-50 sm:min-h-[290px]">
+            <div className="relative flex min-h-[170px] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-blue-50 via-white to-sky-50 sm:min-h-[290px] sm:rounded-[2rem]">
               <svg viewBox="0 0 640 340" role="img" aria-label="Black car parked beneath a blue parking pin" className="h-full w-full max-h-[340px]">
                 <defs>
                   <linearGradient id="home-car-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#39465a"/><stop offset="1" stopColor="#090f1b"/></linearGradient>
@@ -293,7 +293,7 @@ const Index = () => {
                 </g>
               </svg>
             </div>
-            <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <div className="mt-2 rounded-xl border border-border bg-card p-2.5 shadow-sm sm:mt-4 sm:rounded-2xl sm:p-4">
               {nearestLoading ? (
                 <div className="space-y-2 animate-pulse"><div className="h-4 w-2/3 rounded bg-muted" /><div className="h-3 w-1/2 rounded bg-muted" /></div>
               ) : nearest?.type === "space" ? (
