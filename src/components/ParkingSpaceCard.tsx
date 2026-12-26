@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Car, Bike, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus, CalendarCheck, Layers } from "lucide-react";
+import { Car, Bike, Truck, MapPin, Shield, Zap, Phone, MessageCircle, Navigation, LogIn, UserPlus, CalendarCheck, Layers } from "lucide-react";
 import { detailLabels } from "@/lib/spaceDetails";
 import { BrandMark } from "@/components/Brand";
 import { VerifiedTick } from "@/components/VerifiedTick";
@@ -26,6 +26,7 @@ interface ParkingSpaceCardProps {
     images?: string[] | null;
     car_capacity?: number;
     bike_capacity?: number;
+    heavy_vehicle_capacity?: number | null;
     total_slots?: number;
     available_slots?: number;
     is_covered?: boolean;
@@ -195,10 +196,11 @@ export const ParkingSpaceCard = memo(({
           <div className="ml-auto flex w-full min-w-0 max-w-full flex-wrap items-center justify-start gap-2 text-[11px] text-muted-foreground sm:w-auto sm:justify-end">
             {(space.car_capacity ?? 0) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1"><Car className="h-3.5 w-3.5" /> Car parking: <strong className="text-foreground">{space.car_capacity}</strong></span>}
             {(space.bike_capacity ?? 0) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1"><Bike className="h-3.5 w-3.5" /> Bike parking: <strong className="text-foreground">{space.bike_capacity}</strong></span>}
+            {(space.heavy_vehicle_capacity ?? 0) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1"><Truck className="h-3.5 w-3.5" /> Lorry parking: <strong className="text-foreground">{space.heavy_vehicle_capacity}</strong></span>}
           </div>
         ) : (
           <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-            <Car className="h-3 w-3"/> {(space.car_capacity ?? 0) > 0 ? "Car" : ""}{(space.car_capacity ?? 0) > 0 && (space.bike_capacity ?? 0) > 0 ? " · " : ""}{(space.bike_capacity ?? 0) > 0 ? "Bike" : ""}
+            <Car className="h-3 w-3"/> {(space.car_capacity ?? 0) > 0 ? "Car" : ""}{(space.car_capacity ?? 0) > 0 && (space.bike_capacity ?? 0) > 0 ? " · " : ""}{(space.bike_capacity ?? 0) > 0 ? "Bike" : ""}{(space.heavy_vehicle_capacity ?? 0) > 0 ? " · Lorry" : ""}
           </span>
         )}
       </div>
