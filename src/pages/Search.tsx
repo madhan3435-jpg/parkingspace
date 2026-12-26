@@ -35,6 +35,7 @@ interface ParkingSpace {
   id: string; name: string; address: string; latitude: number; longitude: number;
   hourly_rate: number; min_hourly_rate: number | null; max_hourly_rate: number | null;
   available_slots: number; total_slots: number; car_capacity: number; bike_capacity: number; heavy_vehicle_capacity?: number | null;
+  heavy_vehicle_available?: number | null;
   is_covered: boolean; has_cctv: boolean; has_ev_charging: boolean; images: string[];
   parking_type: string | null; parking_category: string | null; owner_id: string;
   owner_phone?: string | null; space_kind?: string | null; max_car_size?: string | null; phone_visibility?: string | null; is_available: boolean; cities: City; distance?: number;
@@ -257,11 +258,12 @@ const Search = () => {
   // Private spaces after the Car / Bike choice
   const shownSpaces = useMemo(() => parkingSpaces.filter((sp) => {
     const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : vehicle === "bike" ? (sp.bike_capacity ?? 0) > 0 : (sp.heavy_vehicle_capacity ?? 0) > 0;
+    if (monthlyOnly && vehicle === "lorry") return false;
     if (!acceptsVehicle) return false;
     if (!monthlyOnly || !sp.monthly_enabled) return true;
     const prices = vehicle === "bike" ? [Number(sp.monthly_bike_price)]
       : vehicle === "car" ? [Number(sp.monthly_car_price)]
-      : [Number(sp.monthly_car_price), Number(sp.monthly_bike_price)];
+      : vehicle === "lorry" ? [] : [Number(sp.monthly_car_price), Number(sp.monthly_bike_price)];
     return prices.some(price => price > 0 && price >= filters.priceRange[0] && price <= filters.priceRange[1]);
   }), [parkingSpaces, vehicle, monthlyOnly, filters.priceRange]);
 
