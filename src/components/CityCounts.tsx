@@ -102,31 +102,32 @@ export const CityCards = () => {
   const visibleCities = orderedCities.slice(0, visibleCount);
 
   return (
-    <section className="container pb-6 sm:pb-8" aria-labelledby="by-city">
-      <div className="mb-3 flex items-center justify-between gap-3">
+    <section className="container pb-6 pt-3 sm:pb-8 sm:pt-5" aria-labelledby="by-city">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="by-city" className="font-display text-xl font-bold sm:text-2xl">Parking by city</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">Explore available parking across cities</p>
+          <h2 id="by-city" className="font-display text-2xl font-bold tracking-tight sm:text-2xl">Parking by city</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Explore available parking across cities</p>
         </div>
         <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{counts.length} cities</span>
       </div>
-      <ul className="grid gap-2.5">
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {visibleCities.map((city: CityCount) => {
           const total = city.private_spaces + city.public_places;
-          const initials = city.city.split(/\\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
           return (
-            <li key={city.city} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-[0_4px_16px_rgba(30,64,175,0.06)] sm:gap-4 sm:p-4">
-              <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-sky-50 text-lg font-extrabold text-primary sm:h-16 sm:w-16">
-                {initials}
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate text-base font-bold text-slate-950 sm:text-lg">{city.city}</h3>
-                <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
-                  {total > 0 ? countLine(city) : "No listings yet"}
-                </p>
+            <li key={city.city} className="flex min-h-[88px] min-w-0 items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.045)] transition-colors hover:border-primary/35 sm:p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                  <MapPin className="h-7 w-7" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="truncate text-lg font-bold sm:text-lg">{city.city}</h3>
+                  <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">
+                    {total > 0 ? countLine(city) : "No listings yet"}
+                  </p>
+                </div>
               </div>
               {total > 0 && (
-                <Button asChild size="sm" className="h-9 shrink-0 rounded-full px-4 text-xs sm:h-10 sm:px-5">
+                <Button asChild size="sm" className="h-10 shrink-0 rounded-full px-4 text-sm font-semibold">
                   <Link to={`/search?city=${encodeURIComponent(city.city)}`}>View</Link>
                 </Button>
               )}
