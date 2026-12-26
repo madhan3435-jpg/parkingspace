@@ -257,13 +257,16 @@ const Search = () => {
 
   // Private spaces after the Car / Bike choice
   const shownSpaces = useMemo(() => parkingSpaces.filter((sp) => {
-    const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : vehicle === "bike" ? (sp.bike_capacity ?? 0) > 0 : (sp.heavy_vehicle_capacity ?? 0) > 0;
-    if (monthlyOnly && ((sp.heavy_vehicle_capacity ?? 0) > 0 || vehicle === "lorry")) return false;
+    // Lorry listings use hourly heavy-vehicle pricing, independently of the
+    // app-wide monthly-pass setting used for car and bike listings.
+    if (vehicle === "lorry") return (sp.heavy_vehicle_capacity ?? 0) > 0;
+    const acceptsVehicle = vehicle === "any" ? true : vehicle === "car" ? (sp.car_capacity ?? 0) > 0 || !((sp.bike_capacity ?? 0) > 0) : (sp.bike_capacity ?? 0) > 0;
+    if (monthlyOnly && (sp.heavy_vehicle_capacity ?? 0) > 0) return false;
     if (!acceptsVehicle) return false;
     if (!monthlyOnly || !sp.monthly_enabled) return true;
     const prices = vehicle === "bike" ? [Number(sp.monthly_bike_price)]
       : vehicle === "car" ? [Number(sp.monthly_car_price)]
-      : vehicle === "lorry" ? [] : [Number(sp.monthly_car_price), Number(sp.monthly_bike_price)];
+      : [Number(sp.monthly_car_price), Number(sp.monthly_bike_price)];
     return prices.some(price => price > 0 && price >= filters.priceRange[0] && price <= filters.priceRange[1]);
   }), [parkingSpaces, vehicle, monthlyOnly, filters.priceRange]);
 
@@ -474,7 +477,7 @@ const Search = () => {
                   <>
                     <div className="flex items-center justify-between px-1">
                       <p className="text-xs text-muted-foreground font-medium">
-                        {shownSpaces.length} private parking space{shownSpaces.length !== 1 ? "s" : ""} · monthly pass
+                        {shownSpaces.length} private parking space{shownSpaces.length !== 1 ? "s" : ""} · {vehicle === "lorry" ? "hourly lorry parking" : "monthly pass"}
                       </p>
                       {AI_ENABLED && (
                       <button
@@ -499,7 +502,8 @@ const Search = () => {
                           owner_phone: partners[space.id]?.phone ?? null,
                         }}
                         isLoggedIn={!!user}
-                        monthlyOnly={monthlyOnly}
+                        monthlyOnly={monthlyOnly && vehicle !== "lorry"}
+                        selectedVehicle={vehicle}
                         isSelected={selectedSpaceId === space.id}
                         onMouseEnter={() => setSelectedSpaceId(space.id)}
                         onMouseLeave={() => setSelectedSpaceId(null)}
