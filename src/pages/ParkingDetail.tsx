@@ -31,6 +31,7 @@ import {
   Navigation,
   Car,
   Bike,
+  Truck,
   Shield,
   Zap,
   Clock,
@@ -317,6 +318,11 @@ const ParkingDetail = () => {
                   <Bike className="h-3.5 w-3.5" /> Bikes: {(space.bike_available ?? 0) > 0 ? `${space.bike_available} free` : "Full"}
                 </span>
               )}
+              {(space.heavy_vehicle_capacity ?? 0) > 0 && (
+                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ${(space.heavy_vehicle_available ?? 0) > 0 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"}`}>
+                  <Truck className="h-3.5 w-3.5" /> Lorries: {(space.heavy_vehicle_available ?? 0) > 0 ? `${space.heavy_vehicle_available} free` : "Full"}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -363,6 +369,9 @@ const ParkingDetail = () => {
                 )}
                 {space.bike_capacity > 0 && (
                   <CapacityChip icon={Bike} label="Bikes" count={space.bike_capacity} />
+                )}
+                {(space.heavy_vehicle_capacity ?? 0) > 0 && (
+                  <CapacityChip icon={Truck} label="Lorries" count={space.heavy_vehicle_capacity ?? 0} />
                 )}
               </div>
             </CardContent>
