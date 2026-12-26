@@ -47,7 +47,10 @@ export const ApartmentScene = ({ className }: { className?: string }) => (
     <path d="M35 330h830" stroke="#c7d9f2" strokeWidth="4" strokeDasharray="18 16" />
     <ellipse cx="420" cy="352" rx="335" ry="26" fill="#334155" opacity=".22" filter="url(#contessa-shadow)" />
 
-    {/* Classic, squared-off Contessa saloon */}
+    <style>{`@keyframes contessa-drive { 0%, 8% { transform: translateX(-235px); } 43%, 82% { transform: translateX(0); } 100% { transform: translateX(-235px); } } .contessa-drive { animation: contessa-drive 11s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .contessa-drive { animation: none; } }`}</style>
+
+    {/* Classic, squared-off Contessa saloon drives into its bay */}
+    <g className="contessa-drive">
     <g transform="translate(58 92)">
       {/* Main body */}
       <path d="M42 196l18-56q8-20 30-25l70-10 43-61q13-18 38-18h164q26 0 43 19l48 60 73 10q26 4 35 27l17 54v39H28v-19q0-13 14-20z"
@@ -83,6 +86,7 @@ export const ApartmentScene = ({ className }: { className?: string }) => (
       <rect x="365" y="171" width="88" height="19" rx="3" fill="#dbeafe" />
       <text x="409" y="185" textAnchor="middle" fontSize="12" fontWeight="700" fill="#172033">CONTESSA</text>
       <path d="M44 153h58M674 153h38" stroke="#f8fafc" strokeWidth="5" strokeLinecap="round" />
+    </g>
     </g>
   </svg>
 );
