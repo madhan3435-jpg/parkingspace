@@ -654,13 +654,13 @@ const AddParkingSpace = () => {
                       onChange={handleChange}
                       className="max-w-[120px]"
                     />
+                  </div>
+
                   <div className="flex items-center justify-between gap-4">
                     <Label htmlFor="heavy_vehicle_rate" className="flex items-center gap-2 min-w-fit">
                       <Truck className="h-4 w-4" /> Lorry (₹/hr)
                     </Label>
                     <Input id="heavy_vehicle_rate" name="heavy_vehicle_rate" type="number" min="0" placeholder="100" value={formData.heavy_vehicle_rate} onChange={handleChange} className="max-w-[120px]" />
-                  </div>
-
                   </div>
 
                 </div>
