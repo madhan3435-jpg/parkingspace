@@ -110,19 +110,23 @@ export const CityCards = () => {
         </div>
         <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{counts.length} cities</span>
       </div>
-      <ul className="divide-y divide-border rounded-xl border border-border bg-card px-3">
+      <ul className="grid gap-2.5">
         {visibleCities.map((city: CityCount) => {
           const total = city.private_spaces + city.public_places;
+          const initials = city.city.split(/\\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
           return (
-            <li key={city.city} className="flex min-w-0 items-center justify-between gap-3 py-3">
-              <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold">{city.city}</h3>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+            <li key={city.city} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-[0_4px_16px_rgba(30,64,175,0.06)] sm:gap-4 sm:p-4">
+              <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-sky-50 text-lg font-extrabold text-primary sm:h-16 sm:w-16">
+                {initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-base font-bold text-slate-950 sm:text-lg">{city.city}</h3>
+                <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
                   {total > 0 ? countLine(city) : "No listings yet"}
                 </p>
               </div>
               {total > 0 && (
-                <Button asChild size="sm" className="h-8 shrink-0 rounded-lg px-3 text-xs">
+                <Button asChild size="sm" className="h-9 shrink-0 rounded-full px-4 text-xs sm:h-10 sm:px-5">
                   <Link to={`/search?city=${encodeURIComponent(city.city)}`}>View</Link>
                 </Button>
               )}
