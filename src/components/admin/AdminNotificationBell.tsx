@@ -136,13 +136,19 @@ export const AdminNotificationBell = () => {
                   )}
                 </>
               );
-              return n.type === "new_signup" ? (
+              const isSignup = n.type === "new_signup";
+              const isNewSpace = n.type === "new_space";
+              return isSignup || isNewSpace ? (
                 <DropdownMenuItem
                   key={n.id}
                   className="flex items-start gap-2.5 px-3 py-2.5 border-b last:border-b-0 rounded-none cursor-pointer"
-                  onClick={() => navigate("/admin/users")}
+                  onClick={() => navigate(isSignup ? "/admin/users" : "/admin/spaces")}
                 >
-                  <UserPlus className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                  {isSignup ? (
+                    <UserPlus className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                  ) : (
+                    <MapPin className="h-4 w-4 mt-0.5 text-amber-500 shrink-0" />
+                  )}
                   <div className="min-w-0">{body}</div>
                 </DropdownMenuItem>
               ) : (
