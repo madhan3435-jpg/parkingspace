@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { BrandMark } from "@/components/Brand";
@@ -11,8 +13,12 @@ import { supabase } from "@/integrations/supabase/client";
 
 const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
-  const { user, roleLoading } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailLoading, setEmailLoading] = useState(false);
+  const { user, roleLoading, signIn } = useAuth();
   const location = useLocation();
+  const isQaSignupRoute = location.pathname === "/signup";
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -24,6 +30,23 @@ const Auth = () => {
       : "/";
     navigate(back, { replace: true });
   }, [user, roleLoading, navigate, location.state]);
+
+  const handleEmailSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
+    if (isQaSignupRoute && normalizedEmail !== "admin123@gmail.com") {
+      toast({ title: "Staging QA account only", description: "The signup test route accepts the designated QA email only.", variant: "destructive" });
+      return;
+    }
+    setEmailLoading(true);
+    const { error } = await signIn(normalizedEmail, password);
+    setEmailLoading(false);
+    if (error) {
+      toast({ title: "Sign-in failed", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Signed in", description: "Your staging QA session is ready." });
+  };
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
@@ -51,6 +74,27 @@ const Auth = () => {
             <CardDescription className="text-muted-foreground">Sign in or create your account.</CardDescription>
           </CardHeader>
           <CardContent className="pt-4 space-y-5">
+            <form onSubmit={handleEmailSignIn} className="space-y-4">
+              {isQaSignupRoute && (
+                <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+                  Staging QA access: this route accepts only the designated test email. Authentication is verified by Supabase.
+                </div>
+              )}
+              <div className="space-y-2">
+                <Label htmlFor="auth-email">Email ID</Label>
+                <Input id="auth-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Enter email ID" required maxLength={254} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="auth-password">Password</Label>
+                <Input id="auth-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter password" required minLength={6} maxLength={128} />
+              </div>
+              <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-base" disabled={emailLoading || googleLoading}>
+                {emailLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Continue with email
+              </Button>
+            </form>
+
+            <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />OR<span className="h-px flex-1 bg-border" /></div>
             <Button type="button" variant="outline" className="w-full h-12 rounded-xl font-semibold text-base" onClick={handleGoogleSignIn} disabled={googleLoading}>
               {googleLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (
                 <svg className="mr-2 h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
