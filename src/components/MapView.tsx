@@ -89,18 +89,22 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
     }
   }, []);
 
-  // Resolve the same coordinates that actually centre this map. Using a
-  // separate/stale geocodeLocation prop can show (for example) Hyderabad while
-  // the map is centred on Pune.
+  // Resolve the map's real viewport centre, not just its initial React prop.
+  // The map can move independently when a marker is selected or the user pans it.
   useEffect(() => {
-    if (!isLoaded || !onLocationLabelChange) return;
+    if (!map || !onLocationLabelChange) return;
 
     let active = true;
+    let latestRequest = 0;
     const geocoder = new google.maps.Geocoder();
-    geocoder.geocode(
-      { location: mapCenter },
-      (results, status) => {
-        if (!active) return;
+
+    const updateLocationLabel = () => {
+      const center = map.getCenter()?.toJSON();
+      if (!center) return;
+
+      const requestId = ++latestRequest;
+      geocoder.geocode({ location: center }, (results, status) => {
+        if (!active || requestId !== latestRequest) return;
         if (status !== "OK" || !results?.length) {
           onLocationLabelChange(null);
           return;
@@ -111,11 +115,17 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
         const city = find("locality") || find("postal_town") || find("administrative_area_level_2");
         const state = find("administrative_area_level_1");
         onLocationLabelChange(city && state ? { city, state } : null);
-      },
-    );
+      });
+    };
 
-    return () => { active = false; };
-  }, [isLoaded, mapCenter.lat, mapCenter.lng, onLocationLabelChange]);
+    updateLocationLabel();
+    const listener = map.addListener("idle", updateLocationLabel);
+
+    return () => {
+      active = false;
+      listener.remove();
+    };
+  }, [map, onLocationLabelChange]);
 
   // Update selected marker when selectedSpaceId changes
   useEffect(() => {
