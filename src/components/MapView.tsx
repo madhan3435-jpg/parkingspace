@@ -89,19 +89,16 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
     }
   }, []);
 
-  // Resolve the GPS coordinates into a real city/state for the home map label.
-  // The label is derived from the same coordinates used to centre the map.
+  // Resolve the same coordinates that actually centre this map. Using a
+  // separate/stale geocodeLocation prop can show (for example) Hyderabad while
+  // the map is centred on Pune.
   useEffect(() => {
     if (!isLoaded || !onLocationLabelChange) return;
-    if (!geocodeLocation) {
-      onLocationLabelChange(null);
-      return;
-    }
 
     let active = true;
     const geocoder = new google.maps.Geocoder();
     geocoder.geocode(
-      { location: geocodeLocation },
+      { location: mapCenter },
       (results, status) => {
         if (!active) return;
         if (status !== "OK" || !results?.length) {
@@ -118,7 +115,7 @@ const MapView = ({ parkingSpaces, selectedSpaceId, onMarkerClick, center, monthl
     );
 
     return () => { active = false; };
-  }, [isLoaded, geocodeLocation?.lat, geocodeLocation?.lng, onLocationLabelChange]);
+  }, [isLoaded, mapCenter.lat, mapCenter.lng, onLocationLabelChange]);
 
   // Update selected marker when selectedSpaceId changes
   useEffect(() => {
